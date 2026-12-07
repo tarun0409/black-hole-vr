@@ -59,6 +59,12 @@ To review the higher-accuracy lensing mode:
 
 Both lensing modes bend rays around a nonrotating black hole. The far side of the thin disk becomes visible above the shadow, and more strongly bent rays can produce additional images. See [physics and approximations](docs/PHYSICS.md) for the physical inputs and rendering limits.
 
+To preview the experimental DISK-01/05 disk field, add `--look cinematic --disk-flow F --disk-flow-mapping C`. Two optional flags change the result:
+- `--disk-flow-temperature-exponent 0.125` gives the restrained colour response.
+- `--exposure -1` gives the recommended display headroom.
+
+`--disk-flow F2` selects the multi-scale experiment. Without these flags the accepted disk renders unchanged. See [DISK-01-05.md](docs/DISK-01-05.md).
+
 The default `--disk-preset legacy` preserves the accepted Phase 5 disk. The experimental `--disk-preset conservative` and `--disk-preset cinematic` use a finite-thickness disk with sheared procedural plasma. See the [DISK-01 review report](docs/DISK-01.md) for the controls, model assumptions and RTX comparison command.
 
 ## Falling observer preview

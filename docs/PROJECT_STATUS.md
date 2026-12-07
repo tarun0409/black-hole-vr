@@ -1,5 +1,17 @@
 # Project status
 
+## DISK-01 / 05 · experimental renderer integration, 2026-12-07
+
+- **Source control.** Imported the bundle history into the main repository. `main` holds iteration 04 and the accepted baseline is tagged `phase5-baseline`. Iteration 05 is on `disk-01-iteration-05`.
+- **Integration.** F is integrated as a non-default disk field (`--disk-flow`), with emission mappings A–D, stage probes and an experimental display curve. The default renders stay pixel-identical to the accepted baseline.
+- **Detail survival.** The field survives sampling, accumulation and the frequency shift. The cinematic tone curve is the dominant loss.
+- **Candidate.** F with mapping Cr at −1 EV (V5) is the recommended integrated candidate. It gives 1.4–1.8 times the legacy disk's final detail at the accepted exposure, as irregular structure instead of concentric bands.
+- **Legacy at real cut times.** The legacy texture fades into rings at the disk times the film actually reaches.
+- **F2.** A multi-scale experiment with the best structure. It needs iteration 04-style validation next.
+- **Motion.** MP4 samples are at 30 FPS. Motion acceptance is pending.
+- **Tests.** 36 tests pass with OpenGL.
+- **Next.** The independent review. Production replacement, I2 and Phase 6 remain unauthorized. [Report](DISK-01-05.md)
+
 ## DISK-01 / 04 · sustained multi-scale flow, 2026-12-07
 
 - Completed and ran the standalone five-minute study on the RTX 3050 from this session: 23 captures, eleven cases, three seeds, 2048² and 4096². Every capture verified the renderer and replayed deterministically. A separate run compares R16F and R32F state.

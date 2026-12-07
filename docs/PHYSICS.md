@@ -59,3 +59,27 @@ The face-on test prescribes a circular Keplerian radial dependence and, for C an
 **Grid transport and replenishment (H).** Each tick backtraces from every texel and bilinearly samples the previous R16F state. This is semi-Lagrangian advection, which is stable but diffusive. The bounded MacCormack option advects forward and backward to estimate the error, adds half of it, and clamps the result to the four donor texels so it cannot create new extrema. [Selle et al., unconditionally stable MacCormack](https://doi.org/10.1007/s10915-007-9166-4) The source option relaxes the tracer toward a noise pattern with weight 1 − exp(−Δt Ω(r)/(0.27·2π)). That is a relaxation time of 0.27 local orbital periods. The source pattern rotates rigidly at 0.42 rad/s, which matches Ω(r) at about 13.4 r_g. This is an artistic replenishment term, not a physical source. A rigid pattern speed resembles a density wave's, but the source has no spiral structure.
 
 **Diagnostic display.** Measurements use the raw R16F tracer. Images use iteration 03's fixed display, which multiplies the tracer by (6 r_g/r)^0.35 and an outer edge taper, with no per-image normalization, tone mapping or exposure. [Study report](DISK-01-04.md)
+
+## DISK-01 / 05 renderer integration
+
+**What is sampled.** The F tracer (above) is generated into a disk-plane texture and read at every lensed crossing of the thin disk, in disk coordinates in r_g. It rotates with the legacy law Ω = 1.4 (6 r_g/r)^3/2 rad per disk second. All lensed images of one disk point therefore read the same structure. The tracer remains a procedural structure field. Nothing here solves MHD, and visual plausibility is not validation of a turbulence model.
+
+**From tracer to light.** Each mapping keeps the legacy Newtonian zero-torque flux profile and palette, and is mean-matched to the legacy texture's mean modulation.
+- **A** treats brightness as proportional to the tracer. This is an artistic baseline.
+- **B** treats the standardized tracer z as a log-normal surface-density ratio, Σ/Σ̄ = exp(0.6 z). Log-normal density distributions are typical of supersonic and MHD turbulence. The width 0.6 is an assumed order of magnitude, not a fit. In a steady thin disk the locally dissipated flux is (9/8) ν Σ Ω² with ν = α c_s H, so at fixed α, c_s and Ω the emitted flux scales as Σ. [Shakura & Sunyaev](https://ui.adsabs.harvard.edu/abs/1973A%26A....24..337S/abstract)
+- **C** also lets the effective temperature follow the local flux, T_eff ∝ F^1/4 ∝ Σ^1/4, through the palette's temperature input.
+- **Cr** halves that temperature exponent to 1/8. The legacy palette maps small temperature changes to large hue changes, which is an artistic response, so the restrained exponent keeps colour variation proportionate.
+- **D** weights fine structure separately. It is artistic.
+
+**Display.** Exposure scales linear radiance before the tone curve. It is a display parameter and does not change emission. The −1 EV experiment moves most disk radiance below the curve's knee, where relative contrast is transferred unchanged.
+
+**Observer effects.** In the infall views the existing g³ intensity factor and approximate colour shift raise disk radiance by 1.18× at 60 r_g, 1.53× at 30 r_g and 2.30× at 14 r_g (medians). That pushes close views into the tone shoulder. The shift is applied to F's emission exactly as to the legacy disk's. Stationary black-hole views apply no shift.
+
+**F2 multi-scale experiment.** Four scale components, at wavelengths 2.2, 0.83, 0.32 and 0.125 r_g, are each renewed in epochs like F:
+- **Lifetimes** shorten as ℓ^2/3, the scaling of an eddy turnover time in a Kolmogorov-like cascade, used here as an artistic proxy.
+- **Amplitudes** fall as ℓ^1/3, a passive-scalar inertial-range slope.
+- **Intermittency:** a long-lived envelope modulates the two finest scales.
+- **Renewal bands** are offset per scale so their boundaries never coincide.
+- **Gain** is calibrated so the tracer standard deviation matches F (0.19).
+
+These are motivated scalings for procedural structure, not results of a disk simulation. [Kolmogorov 1941, as reprinted in Proc. R. Soc. A](https://doi.org/10.1098/rspa.1991.0075) · [Study report](DISK-01-05.md)

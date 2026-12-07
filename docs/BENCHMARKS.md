@@ -1,5 +1,18 @@
 # Benchmarks
 
+## DISK-01 iteration 05
+
+These are RTX 3050 measurements of the integrated renderer: cinematic look, Schwarzschild lensing, the five review presets. They are warm GPU timer medians of 12 samples after a one-second sustained warm-up. *Frame* covers the scene and display passes, with the field already generated for that time. *Field* is one regeneration of the 2048² disk-plane texture including its mips. Readback and encoding are excluded.
+
+| Variant | 720p frame ms | 4K frame ms | Field ms |
+| --- | --- | --- | ---: |
+| Legacy | 2.08–3.02 | 16.6–24.2 | — |
+| F, mapping A | 2.03–2.88 | 15.9–23.7 | 3.5 |
+| F, Cr, −1 EV | 2.00–2.90 | 16.1–23.8 | 3.5 |
+| F2, Cr, −1 EV | 1.97–2.88 | 16.6–23.9 | 13.2 |
+
+Sampling the field costs nothing measurable: the texture lookup replaces the legacy noise. Field generation is a fixed per-frame cost, independent of output resolution, and adds 15–21% (F) or 55–80% (F2) at 4K. The field texture with mips uses 10.7 MiB. End-to-end offline throughput was not measured. [Report](DISK-01-05.md#9-performance-rtx-3050-warm-gpu-timer-medians)
+
 ## DISK-01 iteration 04
 
 These are RTX 3050 standalone face-on fields, run from a Claude Code session whose standalone context reported `NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2`, OpenGL 3.3.0, driver 576.28. The figures are GPU timer medians of 30 samples after a one-second sustained warm-up. Update means one new state and display samples the cached state. Readback, PNG encoding and Python statistics are excluded.
