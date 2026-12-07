@@ -53,6 +53,15 @@ for label, field in (("Fshort", "F-short"), ("F040", "F-0.40"), ("F048", "F-0.48
     VARIANTS[f"L-{label}-C"] = flow(field, "C")
 for label, display_args in DISPLAY.items():
     VARIANTS[f"V4-F-C-{label}"] = VARIANTS["V2-F-C"] + display_args
+# Restrained C: half the effective-temperature exponent, so colour follows density subtly.
+VARIANTS["V2-F-Cr"] = flow("F", "C", temperature_exponent=0.125)
+VARIANTS["V4-F-Cr-ev-1"] = VARIANTS["V2-F-Cr"] + DISPLAY["ev-1"]
+for label, field in (("Fshort", "F-short"), ("F048", "F-0.48"), ("Flong", "F-long")):
+    VARIANTS[f"V5-{label}-Cr-ev-1"] = flow(field, "C", temperature_exponent=0.125) + DISPLAY["ev-1"]
+# F2 multi-scale field (flow_multiscale.glsl) with the restrained mapping.
+VARIANTS["V6-F2-Cr"] = flow("F2", "C", temperature_exponent=0.125)
+VARIANTS["V6-F2-Cr-ev-1"] = VARIANTS["V6-F2-Cr"] + DISPLAY["ev-1"]
+VARIANTS["V6-F2-A"] = flow("F2", "A")
 VARIANTS["V4-legacy-loglin"] = DISPLAY["loglin"]
 VARIANTS["V4-legacy-ev-1"] = DISPLAY["ev-1"]
 

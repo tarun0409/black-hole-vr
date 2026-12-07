@@ -24,7 +24,7 @@ sys.path.insert(0, str(TOOLS))
 from flow05_metrics import blur  # noqa: E402
 
 OUT = ROOT / "renders/refinements/DISK-01/05/intrinsic"
-FIELDS = ("B", "F-short", "F-0.40", "F-0.48", "F", "F-long")
+FIELDS = ("B", "F-short", "F-0.40", "F-0.48", "F", "F-long", "F2")
 CENTRE, PATCH_RG = (9.6, -7.2), 9.36   # the iteration 03/04 native crop, in r_g
 TIME = 120.0
 
@@ -140,7 +140,7 @@ def main():
         k, p, beyond = spectrum(values, scale)
         report["resolution"][str(size)] = {"pixels_per_rg": scale, "nyquist_cycles_per_rg": scale / 2,
                                            "power_fraction_beyond": beyond}
-        resolution_series.append((f"F {size}²", list(zip(k, p))))
+        resolution_series.append((f"F {size} px", list(zip(k, p))))
         crop = Image.fromarray((np.clip(values, 0, 1) * 255).astype(np.uint8)[::-1])
         crops.append(crop.resize((480, 480), Image.Resampling.LANCZOS if size > 2048 else Image.Resampling.BICUBIC))
     chart(args.out / "spectrum-resolution.png", resolution_series, "F at 2K, 4K and 8K: same disk patch")
@@ -148,7 +148,7 @@ def main():
     draw = ImageDraw.Draw(sheet)
     for i, (crop, size) in enumerate(zip(crops, (2048, 4096, 8192), strict=True)):
         sheet.paste(crop.convert("RGB"), (484 * i, 0))
-        draw.text((484 * i + 6, 484), f"F | {size}² texture | same 9.36 r_g patch shown at 480 px", fill="white")
+        draw.text((484 * i + 6, 484), f"F | {size} px texture | same 9.36 r_g patch shown at 480 px", fill="white")
     sheet.save(args.out / "resolution-patches.png")
     field_series = []
     for field in FIELDS:
@@ -164,7 +164,7 @@ def main():
         report["fields"][field] = {"power_fraction_beyond": beyond, "coherence_mean": float(coherence.mean()),
                                    "orbit_alignment_mean": float(alignment.mean()),
                                    "diversity": diversity(data, extent, scale)}
-        if field in ("B", "F-short", "F", "F-long"):
+        if field in ("F-short", "F", "F-long", "F2"):
             field_series.append((field, list(zip(k, p))))
     chart(args.out / "spectrum-fields.png", field_series, "Spectra of the F family at 2K")
     (args.out / "intrinsic.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

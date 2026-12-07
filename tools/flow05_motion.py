@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
-from flow05_render import CONFIG, OUT, font, open_view, read_rgb  # noqa: E402
+from flow05_render import CONFIG, OUT, VARIANTS, font, open_view, read_rgb  # noqa: E402
 from video import Mp4Writer  # noqa: E402
 
 FPS = 30
@@ -62,16 +62,58 @@ def render_sequence(pose, extra, size, steps):
     return frames
 
 
+def standalone(out: Path, seconds=10, start=120.0, panel=720):
+    """F and F2 face-on fields side by side at 30 FPS, through the iteration 03 diagnostic display."""
+    from importlib.resources import files
+    import moderngl
+    from cosmic_engine.flow import FlowField, FlowSettings
+
+    ctx = moderngl.create_standalone_context(require=330)
+    vertex = files("cosmic_engine").joinpath("shaders", "preview.vert").read_text(encoding="utf-8")
+    show = ctx.program(vertex_shader=vertex, fragment_shader=(TOOLS / "flow03/display.frag").read_text())
+    quad = ctx.vertex_array(show, [])
+    show["radii"].value = (6.0, 18.0)
+    show["falloff"].value = 0.35
+    show["sample_field"].value = True
+    show["output_size"].value = (panel, panel)
+    target = ctx.simple_framebuffer((panel, panel), components=4)
+    fields = {name: FlowField(ctx, vertex, FlowSettings(field=name, size=2048), 6.0, 18.0) for name in ("F", "F2")}
+    out.mkdir(parents=True, exist_ok=True)
+    for channel, label in ((0, "density"), (2, "gold")):
+        path = out / f"standalone-F-vs-F2-{label}-{int(start)}s.mp4"
+        with Mp4Writer(path, (2 * panel, panel), FPS) as writer:
+            for frame in range(seconds * FPS):
+                time = start + frame / FPS
+                canvas = Image.new("RGB", (2 * panel, panel))
+                draw = ImageDraw.Draw(canvas)
+                for index, (name, flow) in enumerate(fields.items()):
+                    flow.update(time)
+                    target.use()
+                    flow.texture.use(0)
+                    show["channel"].value = channel
+                    quad.render(vertices=3)
+                    canvas.paste(Image.fromarray(read_rgb(target)), (index * panel, 0))
+                    draw.text((index * panel + 10, 8), f"{name} | t = {time:7.3f} s", fill="white", font=font(18))
+                writer.write(canvas)
+        print(path.name, flush=True)
+
+
 def main():
     from refinement import read_presets
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--candidate", nargs="+", required=True, help="renderer arguments for the candidate")
-    parser.add_argument("--label", required=True)
+    parser.add_argument("--variant", choices=tuple(VARIANTS), help="candidate variant from flow05_render")
+    parser.add_argument("--label")
+    parser.add_argument("--standalone", action="store_true", help="F versus F2 field video instead")
     parser.add_argument("--samples", nargs="+", default=None)
     parser.add_argument("--width", type=int, default=960)
     parser.add_argument("--out", type=Path, default=OUT / "motion")
     args = parser.parse_args()
+    if args.standalone:
+        standalone(args.out)
+        return
+    args.candidate = VARIANTS[args.variant]
+    args.label = args.label or args.variant
     size = (args.width, args.width * 9 // 16 // 2 * 2)
     all_schedules = schedules()
     names = args.samples or list(all_schedules)

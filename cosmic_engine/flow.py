@@ -16,7 +16,10 @@ import numpy as np
 
 
 # Lifetime of each structure epoch in local orbital periods. 0 is exact rotation (B).
-FLOW_FIELDS = {"B": 0.0, "F-short": 0.32, "F-0.40": 0.40, "F-0.48": 0.48, "F": 0.64, "F-long": 1.28}
+FLOW_FIELDS = {"B": 0.0, "F-short": 0.32, "F-0.40": 0.40, "F-0.48": 0.48, "F": 0.64, "F-long": 1.28,
+               "F2": 1.0}
+# F2 (flow_multiscale.glsl): the lifetime above is that of its largest scale.
+F2_INTERMITTENCY = 0.45
 FLOW_MAPPINGS = ("A", "B", "C", "D")
 # Parameters per mapping: log-density width, flux exponent, temperature exponent, fine-scale gain.
 MAPPING_DEFAULTS = {
@@ -76,6 +79,16 @@ def mapping_modulation(level0: np.ndarray, low: np.ndarray, mapping: str, parame
     return np.exp(sigma * (z_low + detail_gain * z_high))
 
 
+def flow_defines(settings: FlowSettings) -> tuple[str, ...]:
+    return ("FLOW_F2",) if settings.field == "F2" else ()
+
+
+def flow_sources(settings: FlowSettings, main: str | None = None) -> tuple[str, ...]:
+    """Shader files for the field, in dependency order (universe.glsl supplies noise)."""
+    names = ("universe.glsl", "flow_field.glsl") + (("flow_multiscale.glsl",) if settings.field == "F2" else ())
+    return names + ((main,) if main else ())
+
+
 class FlowField:
     def __init__(self, context: moderngl.Context, vertex_shader: str, settings: FlowSettings,
                  inner_radius: float, outer_radius: float):
@@ -84,9 +97,10 @@ class FlowField:
         if not 256 <= settings.size <= 8192 or settings.size & (settings.size - 1):
             raise ValueError("Flow texture side must be a power of two between 256 and 8192")
         shaders = files("cosmic_engine").joinpath("shaders")
-        source = "#version 330 core\n" + "\n".join(
+        defines = "".join(f"#define {name}\n" for name in flow_defines(settings))
+        source = "#version 330 core\n" + defines + "\n".join(
             shaders.joinpath(name).read_text(encoding="utf-8")
-            for name in ("universe.glsl", "flow_field.glsl", "flow_generate.frag"))
+            for name in flow_sources(settings, "flow_generate.frag"))
         self.context, self.settings = context, settings
         self.extent = 2.08 * outer_radius
         self.texel = self.extent / settings.size
@@ -101,8 +115,17 @@ class FlowField:
         for name, value in (("flow_side", float(settings.size)), ("flow_extent", self.extent),
                             ("flow_margin", EDGE_MARGIN), ("flow_radii", self.radii),
                             ("flow_key", self.key), ("flow_lifetime", settings.lifetime)):
-            self.program[name].value = value
+            uniform = self.program.get(name, None)  # F2 compiles out F's lifetime uniform
+            if uniform is not None:
+                uniform.value = value
         self.time = None
+        self.gain = 1.0
+        if settings.field == "F2":
+            self.program["flow_f2_lifetime"].value = settings.lifetime
+            self.program["flow_f2_intermittency"].value = F2_INTERMITTENCY
+            self.program["flow_f2_gain"].value = 1.0
+            self.gain = TRACER_SD / self.annulus_sd()
+            self.program["flow_f2_gain"].value = self.gain
         self.normalization = self.calibrate()
 
     def update(self, time: float, *, force: bool = False) -> None:
@@ -128,6 +151,18 @@ class FlowField:
         data = self.texture.read(level=level, alignment=1)
         return np.frombuffer(data, np.float16).reshape(side, side).astype(np.float32)
 
+    def annulus_mask(self) -> np.ndarray:
+        centres = (np.arange(self.settings.size) + 0.5) / self.settings.size - 0.5
+        radius = np.hypot(centres[None, :], centres[:, None]) * self.extent
+        return (radius > self.radii[0]) & (radius < self.radii[1])
+
+    def annulus_sd(self) -> float:
+        """Standard deviation of the tracer over the annulus at time zero."""
+        self.update(0.0, force=True)
+        values = self.read(0)[self.annulus_mask()]
+        self.time = None
+        return float(values.std())
+
     def calibrate(self) -> float:
         """Mean emission modulation over the annulus at time zero, for mean-matching."""
         self.update(0.0, force=True)
@@ -152,6 +187,8 @@ class FlowField:
             "flow_tracer_stats": (TRACER_MEAN, TRACER_SD), "flow_low_level": float(LOW_PASS_LEVEL),
             "flow_radii": self.radii, "flow_key": self.key, "flow_lifetime": self.settings.lifetime,
             "flow_time": self.time if self.time is not None else 0.0,
+            "flow_f2_lifetime": self.settings.lifetime, "flow_f2_intermittency": F2_INTERMITTENCY,
+            "flow_f2_gain": self.gain,
         }
         for name, value in uniforms.items():
             uniform = program.get(name, None)

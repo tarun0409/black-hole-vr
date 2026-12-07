@@ -6,7 +6,7 @@ import moderngl
 import moderngl_window
 
 from .camera import Camera
-from .flow import FlowField, FlowSettings
+from .flow import FlowField, FlowSettings, flow_defines, flow_sources
 from .infall import END_RADIUS, HORIZON_RADIUS, InfallTimeline, RadialInfall
 from .plasma import DISK_EXPERIMENTS, PLASMA_OPTIONS, resolve_plasma
 from .preview_options import TONE_CURVES, add_scene_arguments, timing_label
@@ -60,10 +60,11 @@ class ShaderPreview(moderngl_window.WindowConfig):
             sources = ["universe.glsl", fragment]
             defines = ""
             if self.flow_settings:
-                defines += "#define FLOW_DISK\n"
+                defines += "#define FLOW_DISK\n" + "".join(f"#define {d}\n" for d in flow_defines(self.flow_settings))
                 if self.argv.disk_flow_diagnostics:
                     defines += "#define FLOW_DIAGNOSTICS\n"
-                sources.insert(1, "flow_field.glsl")
+                for offset, name in enumerate(flow_sources(self.flow_settings)[1:]):
+                    sources.insert(1 + offset, name)
             if self.has_black_hole:
                 sources.insert(1, "schwarzschild.glsl")
                 if self.argv.disk_experiment != "off":

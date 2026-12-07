@@ -46,7 +46,14 @@ float flow_band(vec2 p, float r, float band) {
          + sin(0.25*flow_tau*s)*flow_epoch(p,r,wc,cadence,age,k,band);
 }
 
+#ifdef FLOW_F2
+float f2_value(vec2 p);  // DISK-01/05 multi-scale experiment, flow_multiscale.glsl
+#endif
+
 float flow_value(vec2 p) {
+#ifdef FLOW_F2
+    return f2_value(p);
+#endif
     float r = max(length(p), 1e-4);
     if (flow_lifetime <= 0.0) {
         return flow_tracer(flow_turn(p, -flow_omega(r)*flow_time));
