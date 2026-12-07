@@ -1,14 +1,18 @@
 # Cosmic Engine — project handoff
 
-## Where to resume · 2026-12-07
+## Where to resume · 2026-12-08
 
 **The accepted reference is the Phase 5 perspective renderer with the original thin, golden-white disk.** The owner approved the cinematic visuals and revised radio voice. Independent review rejected DISK-01 iteration 01 and accepted the diagnostic work from iteration 02. All experimental disk variants remain opt-in. The production default is `--disk-preset legacy --disk-experiment off`.
 
-**Current task (supersedes everything below).** DISK-01 iteration 07 is complete and awaits independent review. Work is on branch `disk-01-iteration-07`.
-- **Recommended morphology reference, candidate O** (`--disk-flow O --disk-flow-size 4096` with the V7 display flags). It keeps F2's large scales and adds nested, sheared, finite-length filaments with parent coupling, cavities and weak disruption. It gives 2.6–2.9 times V7's finest displayed detail in native 4K close-ups, at unchanged brightness.
-- **Key review question:** O is more aligned than F2. Does it read as plasma or as combed hair?
-- **Cost.** 1.04 s per frame at 4096². A faster filament evaluation is recommended before any production use.
-- **Next action:** wait for the review decision. Send the reviewer `renders/refinements/DISK-01/07/independent-review.zip`.
+**Current task (supersedes everything below).** DISK-01 iteration 08 is in progress on branch `disk-01-iteration-08`. Iteration 07 was accepted: candidate O at 4096² with the V7 display is the experimental morphology reference, not production.
+- **Track A:** make O's filament evaluation fast without changing its output (target below 100 ms at 4096², from 1040 ms).
+- **Track B:** local morphology diversity where O still reads as combed fibres.
+- **Track C:** radiative interpretation (density against dissipation) and a more incandescent material.
+- **Next action:** see the latest entry at the end of this file.
+
+**Previous status (iteration 07).** Iteration 07 completed on branch `disk-01-iteration-07` and was accepted.
+- **Candidate O** (`--disk-flow O --disk-flow-size 4096` with the V7 display flags) keeps F2's large scales and adds nested, sheared, finite-length filaments with parent coupling, cavities and weak disruption, giving 2.6–2.9 times V7's finest displayed detail in native 4K close-ups at unchanged brightness.
+- **Cost.** 1.04 s per frame at 4096².
 
 [Iteration 07 report](docs/DISK-01-07.md)
 
@@ -451,3 +455,28 @@ The iteration 06 GPU timing routine queued 1 s draws and triggered a GPU watchdo
 - whether to optimize filament evaluation or refine morphology further next.
 
 **Next authorized action:** none. Await the independent review decision.
+
+### DISK-01 / 07 review decision and / 08 authorization · 2026-12-08
+
+**Decision.** The independent reviewer accepted iteration 07.
+- Candidate O at 4096², with the unchanged V7 display, is the new experimental morphology reference.
+- It is not the production default.
+- O must be preserved exactly, along with V7, F2-fine, V6 and the legacy production renderer.
+
+**What the reviewer saw.**
+- O delivers genuine fine-scale structure: native 4K crops show luminous wisps and streams absent in V7, and V7's dusty, granular look is substantially reduced.
+- Dominant orbital coherence is desirable. Some regions still resemble combed fibres, though much less than earlier experiments.
+- The brightest close-up regions look like pale cream silk rather than incandescent material.
+- More random turbulence is not necessarily the answer. The emission model may be conflating physical quantities that should be represented separately.
+- All 14 MP4s were decoded. Whole-frame temporal change is generally lower in O than V7, but local temporal aliasing and shimmer are not conclusively ruled out.
+
+**Iteration 08 authorization: three independent tracks.**
+- **A, computational efficiency.** Profile the 1040 ms O generation by measurement (search, parameter generation, hashing, transcendentals, shear, ribbon shape, levels, nesting, N, memory, occupancy). Experiments: A1 precomputed per-timestamp filament parameters; A2 spatial indexing with no search truncation; A3 filament rasterization as an independent alternative; A4 a hybrid of demonstrated gains. Aim below 100 ms at 4096² if feasible without reducing resolution, population, scale, coverage, complexity or temporal quality. Keep the original evaluator as the reference; prefer bit-identical output, otherwise justified tolerances with worst-case inspection. Bound GPU work so the watchdog is not triggered; do not change Windows watchdog settings.
+- **B, local morphology.** Find the actual cause of the remaining combed look with matched intrinsic and rendered crops. B1: a broader fine-lifetime distribution (a shorter-lived subset). B2: spatially correlated orientation and deformation diversity, with a new hypothesis rather than a repeat of the tilt sweep. B3 (only if justified): a small short-lived, less-sheared population in active regions. Preserve dominant orbital motion; avoid vortices and marbling; do not optimize for a lower global coherence number.
+- **C, radiative material.** Research density against dissipation and emission (MRI dissipation, vertical transport, thermalization, optically thick disks, coronal heating, photospheric smoothing), recording sources. C1: expose O's components separately and interpret them. C2: an experimental broad thermal plus fine dissipation emission model, energy-conserving, with no temperature assigned for colour's sake. C3: a more incandescent, self-luminous presentation within the V7 display. Compare P2, P3 and P4 for promising candidates without locking the palette.
+- **Temporal sampling.** Projected filament displacement per frame, higher-rate references, temporal supersampling and shutter integration where justified, compatible with 360° rendering and separate from the approximate clock model.
+- **Evidence.** Required cases: original O, optimized O, morphology-refined O, O with the radiative model, and the best justified combination. Matched views (close-up, 14 r_g film pose, intermediate, face-on, edge-on, distant, strong-field), native 4K crops, radiative stage diagnostics, a higher-resolution or spherical test for 8K VR, MP4s, performance at 2048² and 4096², `docs/DISK-01-08.md` and a compact review ZIP.
+
+Legacy stays unchanged. Stop for independent review before I2, a production replacement or Phase 6.
+
+**Execution.** Work continues on branch `disk-01-iteration-08`, created from the iteration 07 tip (bc259d2).

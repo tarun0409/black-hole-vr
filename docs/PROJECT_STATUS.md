@@ -1,5 +1,12 @@
 # Project status
 
+## DISK-01 / 08 · efficient filaments, local morphology and radiative material, in progress 2026-12-08
+
+- **Source control.** Work is on `disk-01-iteration-08`, from the accepted iteration 07 tip. `main` and `phase5-baseline` are unchanged.
+- **Review decision.** Iteration 07 was accepted. Candidate O at 4096² with the V7 display is the experimental morphology reference; it is not production.
+- **Tracks.** A: make O's evaluation fast with identical output. B: local structural diversity. C: radiative interpretation and a more incandescent material. Plus temporal sampling.
+- **Next.** In progress. Production replacement, I2 and Phase 6 remain unauthorized.
+
 ## DISK-01 / 07 · intrinsic filament morphology, 2026-12-08
 
 - **Source control.** Work is on `disk-01-iteration-07`. `main` and `phase5-baseline` are unchanged.
@@ -15,7 +22,7 @@
   - Field generation takes 1.04 s per frame at 4096².
 - **GRMHD data.** No public dataset resolves a thin disk at these scales; our own shearing-box runs are the credible data path.
 - **Tests.** 46 pass with OpenGL. Legacy renders are pixel-identical at all nine presets.
-- **Next.** Independent review. Production replacement, I2 and Phase 6 remain unauthorized. [Report](DISK-01-07.md)
+- **Review.** Accepted 2026-12-08 as the experimental morphology reference (not production). [Report](DISK-01-07.md)
 
 ## DISK-01 / 06 · F2 validation and highlight detail, 2026-12-07
 
