@@ -36,6 +36,8 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--disk-flow-diagnostics", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--disk-flow-palette", choices=("legacy", "neutral", "warm", "amber", "blackbody"),
                         default="legacy", help="Emitted chromaticity at fixed emitted luminance (DISK-01/06).")
+    # DISK-01/07 review tooling: JSON list of morphology parameter overrides.
+    parser.add_argument("--disk-flow-morph", default="[]", help=argparse.SUPPRESS)
     parser.add_argument("--disk-flow-blackbody-peak", type=float, default=1.0e7,
                         help="Blackbody palette: assumed effective temperature at the flux peak, in kelvin.")
     for field, (flag, _, _, help_text) in PLASMA_OPTIONS.items():

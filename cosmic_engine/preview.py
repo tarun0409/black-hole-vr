@@ -1,3 +1,4 @@
+import json
 from importlib.resources import files
 from math import cos, degrees, pi, radians, sin, tan
 from pathlib import Path
@@ -55,7 +56,8 @@ class ShaderPreview(moderngl_window.WindowConfig):
                 sigma=self.argv.disk_flow_sigma, flux_exponent=self.argv.disk_flow_flux_exponent,
                 temperature_exponent=self.argv.disk_flow_temperature_exponent,
                 detail_gain=self.argv.disk_flow_detail_gain, palette=self.argv.disk_flow_palette,
-                blackbody_peak_k=self.argv.disk_flow_blackbody_peak)
+                blackbody_peak_k=self.argv.disk_flow_blackbody_peak,
+                morph=tuple(tuple(item) for item in json.loads(self.argv.disk_flow_morph)))
         self.flow = None
         if self.has_camera:
             sources = ["universe.glsl", fragment]

@@ -20,6 +20,52 @@ FLOW_FIELDS = {"B": 0.0, "F-short": 0.32, "F-0.40": 0.40, "F-0.48": 0.48, "F": 0
                "F2": 1.0, "F2-fine": 1.0}
 # F2 (flow_multiscale.glsl): the lifetime above is that of its largest scale.
 F2_INTERMITTENCY = 0.45
+
+# DISK-01/07 morphology experiments (flow_morphology.glsl), all built on F2.
+# Per filament level (0: meso or single, 1: fine): rows (row height in ln r, cells per
+# ring, slots per cell, spawn probability), life (lifetime in local orbital periods,
+# lifetime spread, shear variation, length log-sigma), shape (birth width and
+# half-length in r_g at r = 10, both scaling with r; birth tilt and tilt spread in
+# radians, trailing positive), deform (curvature, S-bend as a fraction of length,
+# log-amplitude sigma, log-width sigma). mix: level 0 and level 1 standard deviations
+# relative to the F2 components they replace, parent coupling (M), displacement in r_g (N).
+# nest: child concentration inside level 0, (calibrated level 0 mean), cavity depth.
+# detail: taper flatness (1 spindle, 3 ribbon), width modulation along the length,
+# knot (brightness) contrast along the length, knots per length.
+SINGLE = {"rows": (0.03, 128.0, 3.0, 0.7), "life": (0.35, 0.3, 0.0, 0.35),
+          "shape": (0.03, 0.18, 0.436, 0.175), "deform": (0.0, 0.0, 0.6, 0.3), "detail": (1.0, 0.0, 0.0, 0.0)}
+MESO = {"rows": (0.06, 64.0, 3.0, 0.8), "life": (0.5, 0.3, 0.0, 0.4),
+        "shape": (0.07, 0.45, 0.35, 0.21), "deform": (0.25, 0.04, 0.5, 0.3), "detail": (1.0, 0.0, 0.0, 0.0)}
+FINE = {"rows": (0.025, 160.0, 4.0, 0.85), "life": (0.3, 0.3, 0.0, 0.45),
+        "shape": (0.018, 0.15, 0.30, 0.26), "deform": (0.3, 0.05, 0.8, 0.35), "detail": (1.0, 0.0, 0.0, 0.0)}
+NESTED = {name: (MESO[name], FINE[name]) for name in MESO} | {"mix": (1.0, 1.0, 0.0, 0.0), "nest": (0.7, 0.0, 0.0, 0.0)}
+FILAMENTS = {name: (SINGLE[name], FINE[name]) for name in SINGLE} | {"mix": (1.0, 0.0, 0.0, 0.0),
+                                                                     "nest": (0.0, 0.0, 0.0, 0.0)}
+# Ribbon-like filaments: nearly constant width with tapered tips, gentle width
+# variation and brightness knots along the length.
+RIBBON = (("detail", 0, 0, 3.0), ("detail", 0, 1, 0.25), ("detail", 0, 2, 0.35), ("detail", 0, 3, 2.5),
+          ("detail", 1, 0, 3.0), ("detail", 1, 1, 0.3), ("detail", 1, 2, 0.45), ("detail", 1, 3, 3.0))
+L3 = RIBBON + (("mix", 0, 0.7), ("mix", 1, 2.0), ("nest", 0, 0.5))
+# Candidate O: F2's two largest scales, nested ribbon filaments (meso and fine), parent
+# coupling (M), cavities, weak renewed displacement and per-filament shear variation (N).
+O_MESO = {"rows": (0.06, 64.0, 3.0, 0.8), "life": (0.5, 0.3, 0.3, 0.4), "shape": (0.07, 0.45, 0.35, 0.21),
+          "deform": (0.25, 0.04, 0.5, 0.3), "detail": (3.0, 0.35, 0.5, 2.5)}
+O_FINE = {"rows": (0.018, 220.0, 4.0, 0.85), "life": (0.3, 0.3, 0.3, 0.45), "shape": (0.015, 0.25, 0.30, 0.26),
+          "deform": (0.3, 0.05, 1.0, 0.35), "detail": (3.0, 0.3, 0.5, 3.0)}
+O_PARAMS = {name: (O_MESO[name], O_FINE[name]) for name in O_MESO} | {"mix": (1.2, 3.5, 0.7, 0.04),
+                                                                     "nest": (0.5, 0.0, 0.3, 0.0)}
+# name: (shader defines, base parameters, preset overrides)
+MORPH_FIELDS = {
+    "K-grad": (("K_GRADIENT",), None, ()), "K-ridge": (("K_RIDGE",), None, ()), "K-warp": (("K_WARP",), None, ()),
+    "K-gabor": (("MORPH_FINE", "MORPH_GABOR"), FILAMENTS, ()), "L": (("MORPH_FINE",), FILAMENTS, ()),
+    "L2": (("MORPH_FINE", "MORPH_TWO_LEVEL", "MORPH_CELL_SEARCH 4"), NESTED, ()),
+    "L3": (("MORPH_FINE", "MORPH_TWO_LEVEL", "MORPH_CELL_SEARCH 4"), NESTED, L3),
+    "L3-dense": (("MORPH_FINE", "MORPH_TWO_LEVEL", "MORPH_CELL_SEARCH 4"), NESTED,
+                 L3[:-1] + (("nest", 0, 0.3), ("rows", 1, 2, 4.0), ("rows", 1, 0, 0.018), ("rows", 1, 1, 220.0))),
+    "O": (("MORPH_FINE", "MORPH_TWO_LEVEL", "MORPH_CELL_SEARCH 5"), O_PARAMS, ()),
+}
+FLOW_FIELDS.update({name: 1.0 for name in MORPH_FIELDS})
+VALUE_NOISE_SD = 0.166  # measured standard deviation of noise() - 0.5
 FLOW_MAPPINGS = ("A", "B", "C", "D")
 # Parameters per mapping: log-density width, flux exponent, temperature exponent, fine-scale gain.
 MAPPING_DEFAULTS = {
@@ -53,6 +99,21 @@ class FlowSettings:
     # P4 only: assumed effective temperature at the flux peak. The renderer's
     # temperature is relative (peak 1); this sets the absolute scale for colour.
     blackbody_peak_k: float = 1.0e7
+    # DISK-01/07 only: parameter overrides, (group, level, index, value) for per-level
+    # groups and (group, index, value) for mix and nest.
+    morph: tuple = ()
+
+    @property
+    def filaments(self) -> dict:
+        _, base, preset = MORPH_FIELDS[self.field]
+        groups = {name: [list(level) for level in values] if name not in ("mix", "nest") else list(values)
+                  for name, values in (base or FILAMENTS).items()}
+        for item in preset + tuple(self.morph):
+            if item[0] in ("mix", "nest"):
+                groups[item[0]][item[1]] = item[2]
+            else:
+                groups[item[0]][item[1]][item[2]] = item[3]
+        return groups
 
     @property
     def lifetime(self) -> float:
@@ -129,6 +190,8 @@ def blackbody_rgb(temperature_k) -> np.ndarray:
 def flow_defines(settings: FlowSettings) -> tuple[str, ...]:
     if settings.field == "F2-fine":
         return ("FLOW_F2", "F2_FINE_WEIGHT")
+    if settings.field in MORPH_FIELDS:
+        return ("FLOW_F2", "FLOW_MORPH") + MORPH_FIELDS[settings.field][0]
     if settings.field != "F2":
         return ()
     if settings.ablation is None:
@@ -140,7 +203,9 @@ def flow_defines(settings: FlowSettings) -> tuple[str, ...]:
 
 def flow_sources(settings: FlowSettings, main: str | None = None) -> tuple[str, ...]:
     """Shader files for the field, in dependency order (universe.glsl supplies noise)."""
-    names = ("universe.glsl", "flow_field.glsl") + (("flow_multiscale.glsl",) if "FLOW_F2" in flow_defines(settings) else ())
+    defines = flow_defines(settings)
+    names = ("universe.glsl", "flow_field.glsl") + (("flow_morphology.glsl",) if "FLOW_MORPH" in defines else ()) \
+        + (("flow_multiscale.glsl",) if "FLOW_F2" in defines else ())
     return names + ((main,) if main else ())
 
 
@@ -175,12 +240,15 @@ class FlowField:
                 uniform.value = value
         self.time = None
         self.gain = 1.0
+        self.morph = {}
         if "FLOW_F2" in flow_defines(settings):
             self.program["flow_f2_lifetime"].value = settings.lifetime
             intermittency = self.program.get("flow_f2_intermittency", None)
             if intermittency is not None:
                 intermittency.value = F2_INTERMITTENCY
             self.program["flow_f2_gain"].value = 1.0
+            if "FLOW_MORPH" in flow_defines(settings):
+                self.calibrate_morphology()
             self.gain = TRACER_SD / self.annulus_sd()
             self.program["flow_f2_gain"].value = self.gain
         self.normalization = self.calibrate()
@@ -220,6 +288,67 @@ class FlowField:
         radius = np.hypot(centres[None, :], centres[:, None]) * self.extent
         return (radius > self.radii[0]) & (radius < self.radii[1])
 
+    def raw_statistics(self, mode: int, side: int = 1024, times=(0.0, 60.0, 180.0)) -> tuple[float, float]:
+        """Annulus mean and standard deviation of a raw morphology quantity, in float32."""
+        target_texture = self.context.texture((side, side), 1, dtype="f4")
+        target = self.context.framebuffer(color_attachments=[target_texture])
+        previous = self.context.fbo
+        self.program["morph_raw"].value = mode
+        self.program["flow_side"].value = float(side)
+        centres = (np.arange(side) + 0.5) / side - 0.5
+        radius = np.hypot(centres[None, :], centres[:, None]) * self.extent
+        annulus = (radius > self.radii[0]) & (radius < self.radii[1])
+        values = []
+        for time in times:
+            target.use()
+            self.program["flow_time"].value = time
+            self.quad.render(mode=moderngl.TRIANGLES, vertices=3)
+            values.append(np.frombuffer(target_texture.read(alignment=1), np.float32).reshape(side, side)[annulus])
+        self.program["morph_raw"].value = 0
+        self.program["flow_side"].value = float(self.settings.size)
+        try:
+            previous.use()
+        except AttributeError:
+            pass
+        target.release()
+        target_texture.release()
+        values = np.concatenate(values)
+        return float(values.mean()), float(values.std())
+
+    def calibrate_morphology(self) -> None:
+        """Match each filament level's spread to the F2 component(s) it replaces, then centre the total."""
+        params = self.settings.filaments
+        defines = flow_defines(self.settings)
+        for group in ("rows", "life", "shape", "deform", "detail"):
+            uniform = self.program.get("morph_" + group, None)
+            if uniform is not None:
+                uniform.value = [tuple(level) for level in params[group]]
+        self.program["morph_offset"].value = 0.0
+        mix, nest = list(params["mix"]), list(params["nest"])
+        if "MORPH_FINE" in defines:
+            two = "MORPH_TWO_LEVEL" in defines
+            targets = (0.52 * VALUE_NOISE_SD, 0.375 * VALUE_NOISE_SD) if two else (0.375 * VALUE_NOISE_SD, 0.0)
+            self.program["morph_mix"].value = (1.0, 1.0 if two and mix[1] > 0 else 0.0, 0.0, mix[3])
+            self.program["morph_nest"].value = (nest[0], 1.0, nest[2], 0.0)
+            mean0, sd0 = self.raw_statistics(2)
+            nest[1] = mean0
+            self.program["morph_nest"].value = tuple(nest)
+            ratio0, ratio1 = mix[0], mix[1]
+            mix[0] = ratio0 * targets[0] / sd0
+            self.morph["level0_mean_sd"] = (mean0, sd0)
+            if two and ratio1 > 0:
+                mean1, sd1 = self.raw_statistics(3)
+                mix[1] = ratio1 * targets[1] / sd1
+                self.morph["level1_mean_sd"] = (mean1, sd1)
+            else:
+                mix[1] = 0.0
+            self.program["morph_mix"].value = tuple(mix)
+        offset, _ = self.raw_statistics(1)
+        self.program["morph_offset"].value = offset
+        self.morph.update({"mix": tuple(mix), "nest": tuple(nest), "offset": offset,
+                           **{g: [tuple(level) for level in params[g]]
+                              for g in ("rows", "life", "shape", "deform", "detail")}})
+
     def annulus_sd(self) -> float:
         """Standard deviation of the tracer over the annulus at time zero."""
         self.update(0.0, force=True)
@@ -255,6 +384,7 @@ class FlowField:
             "flow_f2_gain": self.gain,
             "flow_palette": PALETTES.index(self.settings.palette),
         }
+        uniforms.update({"morph_" + name: value for name, value in self.morph.items() if "_mean_sd" not in name})
         if self.blackbody is not None:
             self.blackbody.use(location=unit + 1)
             uniforms.update({"flow_blackbody_lut": unit + 1, "flow_blackbody_peak": self.settings.blackbody_peak_k,

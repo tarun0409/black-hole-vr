@@ -24,7 +24,28 @@ float f2_noise(vec2 q, float frequency, float salt) {
     vec3 x = vec3(q * frequency, 3.7 * salt) + flow_key;
     // A gentle domain warp keeps features off the value-noise lattice directions.
     vec2 warp = vec2(noise(0.5 * x + vec3(5.2, 1.3, 0.0)), noise(0.5 * x + vec3(-2.8, 7.1, 0.0))) - 0.5;
-    return noise(x + vec3(1.1 * warp, 0.0)) - 0.5;
+#ifdef K_WARP
+    // DISK-01/07 K: stronger, lower-frequency warp of the two finest scales only.
+    if (salt >= 3.0 && salt < 5.0) {
+        warp = vec2(noise(0.25 * x + vec3(5.2, 1.3, 0.0)), noise(0.25 * x + vec3(-2.8, 7.1, 0.0))) - 0.5;
+        warp *= 2.6 / 1.1;
+    }
+#endif
+#ifdef K_GRADIENT
+    // DISK-01/07 K: gradient noise (quintic) in place of value noise at every scale.
+    float n = gnoise(x + vec3(1.1 * warp, 0.0));
+#else
+    float n = noise(x + vec3(1.1 * warp, 0.0)) - 0.5;
+#endif
+#ifdef K_RIDGE
+    // DISK-01/07 K: resolved creases along the zero set of the two finest scales.
+    // sqrt(n^2 + e^2) is a smooth |n|; e sets the crease width relative to the gradient.
+    if (salt >= 3.0 && salt < 5.0) {
+        n = 0.0975 - sqrt(n * n + 0.0004);
+        n *= 1.70;
+    }
+#endif
+    return n;
 }
 
 float f2_epoch(vec2 p, float r, float wc, float cadence, float age, float epoch, float band,
@@ -66,9 +87,16 @@ float f2_value(vec2 p) {
     // Envelope: a coarse, long-lived component, standardized (value noise sd ~ 0.12).
     float envelope = exp(flow_f2_intermittency * f2_component(p, r, 2.0 * flow_f2_lifetime, 0.30, 9.0) / 0.12
                          - 0.5 * flow_f2_intermittency * flow_f2_intermittency);
+    float coarse = 0.0;
     for (int i = 0; i < 4; ++i) {
 #ifdef F2_REMOVE_SINGLE
         if (i > 0) break;
+#endif
+#ifdef MORPH_FINE
+        if (i == 3) break;  // DISK-01/07: the finest scale is replaced by morph_fine below
+#endif
+#ifdef MORPH_TWO_LEVEL
+        if (i == 2) break;  // DISK-01/07: both fine scales are replaced by nested filaments
 #endif
         float lifetime = flow_f2_lifetime * pow(f2_frequency[0] / f2_frequency[i], 2.0 / 3.0);
 #ifdef F2_REMOVE_LIFETIME
@@ -86,7 +114,18 @@ float f2_value(vec2 p) {
 #endif
         float component = weight * f2_component(p, r, lifetime, f2_frequency[i], float(i + 1));
         total += i >= 2 ? envelope * component : component;
+        if (i < 2) coarse += component;
     }
+#ifdef MORPH_FINE
+    if (morph_raw >= 2) return morph_raw_value(p, r);
+    total += morph_fine(p, r, coarse, envelope);
+    // Optional cavities: emissivity suppressed where the parent scales are low.
+    total -= morph_nest.z * smoothstep(0.8, 1.8, -coarse / 0.2045);
+#endif
+#if defined(MORPH_FINE) || defined(K_GRADIENT) || defined(K_RIDGE) || defined(K_WARP)
+    total -= morph_offset;
+    if (morph_raw == 1) return total;
+#endif
     // Soft saturation instead of a hard clamp: amplified fine structure in active
     // regions approaches the [0, 1] limits smoothly instead of forming flat patches.
 #ifdef F2_REMOVE_SATURATION
