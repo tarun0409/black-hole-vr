@@ -1,0 +1,45 @@
+# Engineering decisions
+
+## Shader-first stack
+
+Start with Python 3.12, ModernGL, GLSL 3.30 and moderngl-window with its Pyglet backend. A fragment shader can directly express mathematical scenes, which keeps the first experiment small. Revisit the choice if measured performance or technical requirements favor another approach.
+
+The preview uses a full-screen triangle and two uniforms for elapsed time and drawable dimensions. Uniforms are inputs shared by all shader invocations in a draw. Pixel coordinates use the framebuffer height for both axes so resizing preserves the circular wave pattern.
+
+Direct graphics dependency versions are pinned in pyproject.toml. The tests also run with the standard library. Transitive dependencies currently resolve at installation time. Add explicit NumPy use, SciPy numerical integration, YAML experience configuration and FFmpeg encoding when the corresponding work requires them.
+
+The live preview defaults to refresh synchronization. FPS and frame time summarize wall-clock frame intervals over roughly half a second, including any refresh wait. Reproducible offline rendering will require an explicit frame clock and configuration inputs.
+
+## World-space sky sampling
+
+The universe preview generates a perspective ray from the pixel, vertical field of view and camera basis. The environment accepts a world-space origin and direction, so spherical projection can supply different rays to the same scene sampler. Star layers hash cells on a virtual sphere using integer coordinates and a seed. Each star fades to zero within its cell, avoiding a discontinuity at the lookup boundary. The shader estimates pixel angular footprint to soften undersampled stars.
+
+Stars and galaxies sit at effectively infinite distance. Nearby dust uses scene-space cloud centers and responds to translation. The keyboard preview starts at a fixed pose and uses frame time to move at a consistent rate during normal rendering. It caps large movement steps after stalls. Offline camera paths can supply explicit poses independently of keyboard timing.
+
+## Black hole render path
+
+Keep the universe as the default preview and use `--scene black-hole` for Phase 2. Both camera scenes compile their fragment entry point with the same `universe.glsl` source for rays, environment sampling, noise and display mapping. The black hole shader handles its own disk intersection and shadow occlusion. Explicit elapsed time controls disk texture motion, so the shader can render a fixed pose and time reproducibly.
+
+The owner preferred the original Phase 2 disk after reviewing alternatives. The active shader uses the original sheared procedural texture and attenuates fine detail where the projected pixel width and accumulated shear make it difficult to resolve.
+
+Phase 3 defaults to coarse midpoint ray tracing for the black hole scene. The higher-accuracy mode uses the same disk and sky with a smaller RK4 step. The off mode retains the Phase 2 render, which serves as a visual baseline.
+
+## Falling observer
+
+Keep the automatic radial trajectory in Python and initialize infalling rays in GLSL using the horizon-regular local frame. Infall is a separate scene with the higher-accuracy integrator. The stationary preview remains a comparison baseline. The playback clock controls proper time, and the preview ends at a finite interior radius so reviewers can inspect the result.
+
+The optional cinematic timeline maps 80% of video time to the approach and 20% to the interior. A cubic approach clock joins a linear interior clock with the same positive rate at the horizon. This preserves smooth inward motion. Preview speed advances video time independently of that mapping. The standard infall preview still uses a constant proper-time rate.
+
+## Cinematic rendering and audio
+
+The timed cut starts at 60 r_g so the disk grows substantially during the approach. The same trajectory still reaches the horizon at the 80% mark. Starting radius is independently configurable for scale review.
+
+The cinematic display draws exposed linear light to a floating-point framebuffer, filters bright regions in two half-resolution passes, and composites bloom before tone mapping and sRGB encoding. A restrained grade cools shadows and warms highlights. The separate baseline display keeps earlier looks available at the same pose. The desktop preview presents SDR. The bloom kernel uses screen coordinates, so Phase 6 needs to evaluate seam handling for panoramic output. The display uses the standard piecewise sRGB transfer function. [Khronos OpenVG specification, sRGB equations](https://registry.khronos.org/OpenVG/specs/openvg_1_0_1.pdf#page=21)
+
+The optional score generates a deterministic mono loop in memory, with a centered bed and a quieter directional cue positioned relative to the camera. The cue is musical. It does not represent sound propagation in space. Audio playback follows pause and end state, with fades on the timed cut. Offline mixdown and spatial video delivery remain production work. [Pyglet positional audio](https://pyglet.readthedocs.io/en/latest/programming_guide/media.html#positional-audio)
+
+## Waypoint Station narration
+
+Vesper is the mission call sign for the fictional coordinate-based X-ray designation CXOU J184732.9−312845. Astronaut Rao speaks from Waypoint Station during the approach. The two interior cues are onboard recordings. A centered, band-limited voice should remain easy to follow as the viewer turns. The five calls are driven by video time. The 80% crossing is silent. [Chandra discovered-source naming convention](https://cxc.harvard.edu/cdo/scipubs.html)
+
+Use local desktop speech for a scratch performance or provide five WAV takes. At accelerated speeds or when speech generation fails, timed captions keep the same script and cues available for review.

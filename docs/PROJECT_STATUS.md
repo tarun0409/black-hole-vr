@@ -1,0 +1,69 @@
+# Project status
+
+## Phase 5 checkpoint, 2026-12-07
+
+- The owner set the finished runtime to five minutes with the horizon at 80%. The cinematic timeline crosses at 4:00 and ends after one minute inside. The timeline maintains a positive, continuous proper-time rate through the crossing. A separate preview-speed multiplier enables quick review.
+- Verified the preview timing and interior visibility. The five-minute cut at 30× crosses at 8 seconds and ends at 10 seconds. All 12 tests passed with OpenGL on Intel Iris Xe. GPU tests checked the exterior sky angle and axial redshift against Cunningham's Schwarzschild optics at 2, 1 and 0.75 r_g.
+- Added a cinematic HDR intermediate, exposure, restrained bloom, tone mapping and grading. The timed cut starts at 60 r_g for a wider sense of scale. The original stationary black hole render remains the baseline. A matched baseline capture was unchanged pixel for pixel.
+- Added an optional procedural ambient score with a camera-relative cue. Verified XAudio2 startup, playback progress, pause, direction changes and stop at the cut endpoint. Listening evaluation and the final audio mix remain open.
+- The owner approved the visuals and reported no audible score. Added stronger upper harmonics, raised preview gain, shortened the fade-in and added `--audio-volume`. PCM tests verify audible-band content and the seamless loop boundary. Owner listening confirmation remains open.
+- Added Vesper’s opening designation and Rao’s five Waypoint Station calls. The first three sound live, and the two after crossing are onboard recordings. Validated cue timing, radio filtering, caption fallback, score ducking, pause and local WAV playback with test signals. All 16 tests passed with OpenGL enabled. Installed Windows voices could be enumerated, but Windows speech synthesis failed in the Codex session. The scratch spoken performance needs verification in desktop PowerShell or recorded WAV takes.
+- Prepared a single-take human audition with a clipped opening line, steadier radio compression and short transmission static. Verified that one WAV plays at 0:25 and missing takes use their timed captions. The human take and listening review remain pending.
+- The owner chose the generated voice over the human audition. Strengthened the transmission static and added short, partial signal fades while keeping the same voice and cues. Use `--narration` without any recordings. Desktop listening review remains open.
+- All 14 tests passed with OpenGL enabled on Intel Iris Xe. Verified bloom filtering, resizing to odd dimensions, the 4:00 crossing and the five-minute cut endpoint. BENCHMARKS.md records the short baseline and cinematic runs. The renderer still presents SDR. RTX 3050 measurement and real-time desktop visual and audio review remain open.
+
+The owner approved the cinematic visuals and revised narration at the Phase 5 review boundary. Phase 6 begins with genuine spherical ray generation and equirectangular rendering. Next, compare one matched perspective and 360-degree frame, check the longitude seam and poles, and benchmark the panoramic resolutions before committing to an output resolution.
+
+## Phase 4 checkpoint, 2026-12-07
+
+- Added `--scene infall` with radial free fall, an observer proper-time clock, aberration, gravitational and Doppler frequency shifts, and beaming. The trajectory crosses the horizon and ends at 0.75 r_g. Space pauses, B turns the view around, and R restarts.
+- The trajectory is in `cosmic_engine/infall.py`. The shader initializes rays from the Painlevé–Gullstrand infall frame and uses the existing Schwarzschild orbit integrator and disk emission.
+- All ten tests passed with OpenGL enabled on Intel Iris Xe. Verified the free-fall velocity numerically, finite proper crossing time, visible rear-facing sky through the horizon and at 1 r_g, and a stable paused image. Captures from the stationary straight-ray and Schwarzschild modes matched their earlier baselines pixel for pixel.
+- BENCHMARKS.md records an early-trajectory Intel preview sample. Desktop visual review and RTX 3050 measurements remain open. Color shifts and the interior lighting boundary are documented approximations.
+
+The owner approved moving into Phase 5 pacing and rear-view validation. See the Phase 5 pacing checkpoint above.
+
+## Phase 3 checkpoint, 2026-12-07
+
+- Added fast midpoint and higher-accuracy RK4 Schwarzschild ray tracing to the black hole scene. The view shows a lensed far side of the disk and an additional narrow image near the shadow. The original disk emission is used in both modes.
+- The integrator is in `cosmic_engine/shaders/schwarzschild.glsl` and the disk and sky intersections are in `black_hole.frag`. `--lensing off` matched the original Phase 2 capture pixel for pixel.
+- The opt-in OpenGL test passed on Intel Iris Xe. It checks capture versus escape around the critical impact parameter, the circular orbit at 3 r_g, bending against independent quadrature and conservation of the orbit first integral in the higher-accuracy mode. All seven tests passed with OpenGL enabled.
+- Compared all three modes at 1280 × 720 on Intel. Desktop review and RTX 3050 timing are pending. Unresolved higher-order structure and warped star filtering can alias near the critical curve. See BENCHMARKS.md and PHYSICS.md.
+
+The owner confirmed the viewing controls work in the desktop preview. Phase 3 is at the review boundary. A controlled comparison of the three lensing modes on the RTX 3050 remains open. After approval, Phase 4 begins with radial free fall, an observer proper-time clock and the infalling camera's local frame.
+
+## Phase 2 checkpoint, 2026-12-07
+
+- Added `--scene black-hole` with straight-ray shadow occlusion, an inclined accretion disk, differential rotation, procedural plasma detail and temperature-dependent artistic colors. Exposure, disk luminosity, outer radius and inclination are configurable.
+- The shader is in `cosmic_engine/shaders/black_hole.frag`. Both camera scenes reuse the environment in `cosmic_engine/shaders/universe.glsl`. The underlying physics and omissions are documented in PHYSICS.md.
+- Six tests passed. All three scenes compiled and rendered on Intel Iris Xe. Black hole readbacks verified deterministic fixed-time frames, a dark central pixel, visible animation and changes from all four scene controls. Inspected a captured default frame and adjusted the starting distance to fit the disk. BENCHMARKS.md records the short preview timing.
+- The shadow proxy cannot depict close approaches or the interior. Phase 2 timing on the RTX 3050 remains unmeasured.
+- Refined disk detail after the owner saw softness at 1080p. Intel Iris Xe readbacks at 720p and 1080p verified deterministic fixed-time output, continued texture motion at 60 seconds and a smooth transition across a texture crossfade. Inspected a 1080p frame at 60 seconds. Desktop visual confirmation of the revised texture remains pending.
+- After the owner reported that softness persisted, added finer high-contrast filaments with pixel-footprint filtering. A matched 1080p Intel readback showed stronger local contrast in a disk crop and verified repeatability and crossfade continuity. Desktop review of this pass remains open.
+- Replaced the filament darkening with a continuous emissive base plus additive bright bands and strands after feedback about patchy black gaps. In a matched 1080p disk crop, the fifth-percentile luma rose from 75 to 138 on an 8-bit scale. GPU checks confirmed animation, fixed-time repeatability and a dark central shadow. Desktop review of the new emission remains open.
+- Restored an even glow around each radius after the remaining dim patches were reported. Continuous bright bands provide contrast, with the rotating noise bending the bands while the base follows the smooth radial emission profile. Verified animation, repeatability and crossfade continuity at 720p and 1080p on Intel and inspected a 1080p capture.
+- The owner preferred the first delivered Phase 2 rendition. Restored its original shader, including the original texture, banding and filtering. The intervening visual experiments above are historical.
+
+The owner confirmed that the restored original rendition works on the desktop. Phase 2 is at its review boundary. Once approved, start Phase 3 with an inexpensive lensing approximation that can be compared against the straight-ray preview. Validate photon trajectories in Schwarzschild spacetime as a later step in that phase.
+
+## Phase 1 checkpoint, 2026-12-07
+
+- Implemented the procedural universe in `cosmic_engine/shaders/universe.frag` and camera movement in `cosmic_engine/camera.py`. The default preview uses world-space stars, spiral galaxies and dust clouds. The original shader remains available with `--scene waves`.
+- The preview accepts a star seed and vertical field of view. Perspective ray generation is independent of the sky sampler, which can later accept equirectangular rays.
+- Six tests passed. An Intel Iris Xe OpenGL run verified shader compilation, identical framebuffer bytes for identical inputs, changed output for camera motion and a different seed, and restoration of the original output when restoring the pose. Simulated key state exercised forward movement, rotation and reset. The window title updated during a frame loop.
+- Collected a short Intel preview timing. The owner's desktop log also confirms the universe preview ran on the RTX 3050 for 21.84 seconds at a reported 1092.74 FPS. Offline throughput and sustained resource measurements remain open.
+- Added mouse-drag look, yaw and pitch in the title, and optional automatic yaw with `--pan` after the owner reported an apparently stationary preview. An Intel OpenGL run verified that a simulated Pyglet drag event and automatic panning each changed the rendered framebuffer and updated the title.
+
+The owner confirmed that the camera now pans in the desktop preview. Manual translation and dust parallax have no separate desktop visual confirmation. Phase 1 is at its review boundary. After approval, Phase 2 begins with the black hole shadow and procedural accretion disk.
+
+## Phase 0 checkpoint, 2026-12-07
+
+- Initialized Git in an empty project directory and created .venv using Python 3.12.1. Git 2.52.0.windows.1, Node 24.16.0 and npm 11.13.0 were available. FFmpeg was absent from PATH.
+- The handover records Windows 11 on an ASUS Vivobook K3605VC with an Intel Core i5-13500H and 16 GB RAM. Local `nvidia-smi` confirmed the RTX 3050 Laptop GPU is present. See BENCHMARKS.md for the device snapshot.
+- The preview entry point, GLSL shaders, package metadata and tests are in place. The shader is an animated full-screen wave pattern. The app requests OpenGL 3.3 and reports the active context and interactive timing.
+- Three non-graphics tests passed with both unittest and pytest, and CLI help ran successfully. Desktop installation resolved the initial sandbox package-index blocker.
+- The owner's desktop log confirms a 10.51-second shader preview run on Intel Iris Xe with OpenGL 3.3. See BENCHMARKS.md for startup and timing details.
+
+- The owner's follow-up desktop log confirms the preview ran for 5.13 seconds on the NVIDIA GeForce RTX 3050 4GB Laptop GPU with OpenGL 3.3 and driver 576.28. Both GPU selections are recorded in BENCHMARKS.md.
+
+Phase 0 implementation and GPU verification are complete and ready for owner review. The logs do not capture visual confirmation of the animation, title updates or resize behavior. Sustained performance and offline throughput remain open questions. After owner approval, the next concrete action is to start Phase 1 with deterministic, direction-based stars.

@@ -1,0 +1,125 @@
+# Cosmic Engine
+
+Cosmic Engine is a code-driven graphics project for immersive astronomical videos. The interactive preview opens a procedural universe with stars, distant galaxies and nearby dust.
+
+## Windows setup
+
+From the repository root in PowerShell, with Python 3.12 and a desktop driver supporting OpenGL 3.3 or newer:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+.\.venv\Scripts\python.exe -m cosmic_engine --size 1280x720
+```
+
+Reuse the existing virtual environment if it is already present. The install command needs access to the Python package index. If Codex blocks the connection, run the install and preview commands in a regular desktop PowerShell from this directory. Activation is optional.
+
+The terminal prints `GL_VENDOR`, `GL_RENDERER` and `GL_VERSION`. An NVIDIA renderer string naming the RTX 3050 confirms the preview is using that GPU. The window title shows the current framebuffer resolution and a short average of interactive FPS and milliseconds per frame. Framebuffer dimensions count actual drawable pixels and can differ from the requested window dimensions. Use `--no-vsync` to request uncapped presentation. Close the window when finished.
+
+## Universe controls
+
+The camera starts still. Use `--pan` to turn right automatically at 12 degrees per second. The title shows yaw and pitch so you can check whether the camera is turning.
+
+| Control | Action |
+| --- | --- |
+| Click and drag | Look around |
+| Arrow keys | Look left, right, up or down |
+| W / S | Move forward or backward |
+| A / D | Strafe left or right |
+| Q / E | Move down or up relative to the camera |
+| R | Reset position and orientation |
+
+Use `--seed 42` to select the star layout and `--fov 65` to set the vertical field of view in degrees. Use `--scene waves` to run the original Phase 0 preview.
+
+## Black hole preview
+
+```powershell
+.\.venv\Scripts\python.exe -m cosmic_engine --scene black-hole --size 1280x720
+```
+
+The camera starts pointed at the disk, whose texture rotates continuously. The usual camera controls also work in this scene.
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `--exposure` | 0 | Brightness of the whole scene before tone mapping, in stops from −8 to +8 |
+| `--disk-luminosity` | 1 | Disk emission multiplier from 0 to 20 |
+| `--disk-outer-radius` | 18 | Outer disk radius from 8 to 40 gravitational radii |
+| `--disk-inclination` | 68 | Tilt in degrees from 0 (face-on) to 85, as seen from the reset pose |
+| `--lensing` | `fast` | Choose `off` for the original straight-ray view, `fast` for coarse ray tracing or `schwarzschild` for higher-accuracy ray tracing |
+
+To review the higher-accuracy lensing mode:
+
+```powershell
+.\.venv\Scripts\python.exe -m cosmic_engine --scene black-hole --lensing schwarzschild --size 1280x720
+```
+
+Both lensing modes bend rays around a nonrotating black hole. The far side of the thin disk becomes visible above the shadow, and more strongly bent rays can produce additional images. See [physics and approximations](docs/PHYSICS.md) for the physical inputs and rendering limits.
+
+## Falling observer preview
+
+```powershell
+.\.venv\Scripts\python.exe -m cosmic_engine --scene infall --size 1280x720
+```
+
+The camera follows an automatic radial fall. The title shows the radius in gravitational radii and the observer's proper time in units of GM/c³. The event horizon is at 2 gravitational radii and the default preview crosses it about 19 seconds after launch.
+
+- **B** turns the view 180°. Look back near the crossing to see light from outside the black hole.
+- **Space** pauses or resumes the fall. **R** restarts it.
+- Drag or use the arrow keys to look around. Translation follows the fall trajectory.
+- `--fall-rate 1` gives one unit of proper time per playback second. The default is 4.
+
+The infall scene uses the higher-accuracy Schwarzschild integrator and ends at 0.75 gravitational radii. The front view can go dark before the horizon while the sky is still visible behind the observer.
+
+### Cinematic pacing preview
+
+```powershell
+.\.venv\Scripts\python.exe -m cosmic_engine --scene infall --size 1280x720 --video-minutes 5 --preview-speed 30
+```
+
+The five-minute cut crosses the horizon at 4:00 and spends the final minute inside. The 30× preview runs in 10 seconds and crosses at 8 seconds. Remove `--preview-speed 30` to watch at the intended pace. The window title shows both video progress and observer proper time. Use **B** to turn toward the exterior sky. The timeline accepts 5–10 minutes for pacing comparisons.
+
+For cinematic review with the optional ambient score, run at playback speed:
+
+```powershell
+.\.venv\Scripts\python.exe -m cosmic_engine --scene infall --size 1280x720 --video-minutes 5 --audio
+```
+
+The timed cut starts at 60 gravitational radii and uses the cinematic tone map, color grade and bloom. Use `--fall-start 30` to match the closer starting pose of the physics preview. Adjust global exposure with `--exposure`, bloom strength with `--bloom` (default 0.16), or switch to `--look baseline` for a display-only comparison at the same pose. The stationary black hole uses the baseline by default and accepts `--look cinematic` for comparison.
+
+The optional procedural score is a low drone with audible upper harmonics and a quieter camera-relative cue. The timed cut fades in over the first two video seconds. Use `--audio-volume 1` for maximum app volume (default 0.8). The terminal reports the audio backend when `--audio` is enabled. The accelerated preview speeds up the picture timeline while the loop plays at its normal pitch.
+
+### Waypoint Station narration
+
+```powershell
+.\.venv\Scripts\python.exe -m cosmic_engine --scene infall --video-minutes 5 --audio --narration
+```
+
+`--narration` introduces the fictional target Vesper and schedules Rao’s calls at 0:25, 1:40, 3:40, 4:08 and 4:45 in the five-minute cut. The last two are onboard recordings and there is no voice at 4:00. The ambient score drops while Rao speaks. At normal speed the preview uses a Windows desktop voice, with a band-limited radio effect. If Windows cannot render the voice, the terminal reports the failure and the preview displays the calls as timed captions. Accelerated playback also uses captions.
+
+Use `--narration-dir PATH` to audition recorded performances. Start with a single `rao-1.wav` for the 0:25 cue. The other calls appear as captions until you provide `rao-2.wav` through `rao-5.wav`. Use dry mono or stereo 16-bit PCM WAV. The preview applies compression, radio filtering, and brief static at the edges of each call. The script lives in [narration.py](cosmic_engine/narration.py).
+
+For the first take, read: “Descent, Waypoint. Rao here. You’re lined up on Vesper. The gold band ahead is the disk.” Use short pauses and a steady speaking pitch. Aim for about 10 seconds.
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
+
+To include the Schwarzschild and horizon-crossing shader validation on a desktop with an OpenGL driver:
+
+```powershell
+$env:COSMIC_TEST_OPENGL = '1'
+.\.venv\Scripts\python.exe -m pytest
+Remove-Item Env:COSMIC_TEST_OPENGL
+```
+
+The same non-graphics tests can run before package installation:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The vertex shader covers the window with one triangle. In the universe preview, the fragment shader builds a viewing ray for each pixel. The starfield uses the ray's world direction, so stars stay fixed in the sky as the camera turns. Nearby dust also uses camera position, so moving can change its apparent position relative to the stars.
+
+See [project status](docs/PROJECT_STATUS.md), [vision](docs/PROJECT_VISION.md), [roadmap](docs/ROADMAP.md), [decisions](docs/DECISIONS.md), [physics](docs/PHYSICS.md) and [benchmarks](docs/BENCHMARKS.md).

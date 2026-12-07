@@ -1,0 +1,66 @@
+from importlib.resources import files
+
+import moderngl
+
+
+class CinematicDisplay:
+    """Render linear HDR, filter highlights at half resolution, then present SDR."""
+
+    def __init__(self, context: moderngl.Context, vertex_shader: str, bloom: float, *, panorama: bool = False):
+        self.context = context
+        shaders = files("cosmic_engine").joinpath("shaders")
+        self.blur = self.context.program(
+            vertex_shader=vertex_shader,
+            fragment_shader=shaders.joinpath("bloom.frag").read_text(encoding="utf-8"),
+        )
+        self.present = self.context.program(
+            vertex_shader=vertex_shader,
+            fragment_shader=shaders.joinpath("cinematic.frag").read_text(encoding="utf-8"),
+        )
+        self.blur_quad = self.context.vertex_array(self.blur, [])
+        self.present_quad = self.context.vertex_array(self.present, [])
+        self.present["scene_color"].value = 0
+        self.present["bloom_color"].value = 1
+        self.present["bloom_strength"].value = bloom
+        self.blur["panorama"].value = panorama
+        self.panorama = panorama
+        self.size = None
+        self.targets = ()
+
+    def draw(self, triangle: moderngl.VertexArray, size: tuple[int, int]) -> None:
+        destination = self.context.fbo
+        if size != self.size:
+            for target, texture in self.targets:
+                target.release()
+                texture.release()
+            half_size = tuple(max(1, (dimension + 1) // 2) for dimension in size)
+            textures = [self.context.texture(dimensions, 4, dtype="f2") for dimensions in (size, half_size, half_size)]
+            for texture in textures:
+                texture.filter = moderngl.LINEAR, moderngl.LINEAR
+                texture.repeat_x = self.panorama
+                texture.repeat_y = False
+            self.targets = tuple((self.context.framebuffer(color_attachments=[texture]), texture) for texture in textures)
+            self.size = size
+            self.present["resolution"].value = size
+            self.blur["target_size"].value = half_size
+
+        (scene, scene_texture), (horizontal, horizontal_texture), (vertical, vertical_texture) = self.targets
+        scene.use()
+        triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+
+        horizontal.use()
+        scene_texture.use(location=0)
+        self.blur["prefilter"].value = True
+        self.blur["direction"].value = (1.0 / horizontal.width, 0.0)
+        self.blur_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+
+        vertical.use()
+        horizontal_texture.use(location=0)
+        self.blur["prefilter"].value = False
+        self.blur["direction"].value = (0.0, 1.0 / vertical.height)
+        self.blur_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+
+        destination.use()
+        scene_texture.use(location=0)
+        vertical_texture.use(location=1)
+        self.present_quad.render(mode=moderngl.TRIANGLES, vertices=3)

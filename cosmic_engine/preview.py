@@ -1,0 +1,279 @@
+from importlib.resources import files
+from math import cos, degrees, pi, radians, sin, tan
+from pathlib import Path
+
+import moderngl
+import moderngl_window
+
+from .camera import Camera
+from .infall import END_RADIUS, HORIZON_RADIUS, InfallTimeline, RadialInfall
+from .preview_options import add_scene_arguments, timing_label
+
+
+class ShaderPreview(moderngl_window.WindowConfig):
+    gl_version = (3, 3)
+    title = "Cosmic Engine"
+    aspect_ratio = None
+
+    add_arguments = staticmethod(add_scene_arguments)
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        for key in ("GL_VENDOR", "GL_RENDERER", "GL_VERSION"):
+            print(f"{key} = {self.ctx.info[key]}", flush=True)
+
+        shaders = files("cosmic_engine").joinpath("shaders")
+        self.scene = self.argv.scene
+        self.pan = self.argv.pan
+        self.panorama = self.argv.projection == "equirectangular"
+        self.has_camera = self.scene != "waves"
+        self.has_black_hole = self.scene in ("black-hole", "infall")
+        self.cinematic = self.argv.look == "cinematic" or (
+            self.argv.look == "auto" and self.scene == "infall" and self.argv.video_minutes is not None
+        )
+        start_radius = self.argv.fall_start or (60.0 if self.argv.video_minutes else 30.0)
+        self.fall = RadialInfall(start_radius) if self.scene == "infall" else None
+        self.timeline = (
+            InfallTimeline(self.argv.video_minutes * 60) if self.fall and self.argv.video_minutes else None
+        )
+        self.playback_time = 0.0
+        self.fall_time = 0.0
+        self.last_render_time = 0.0
+        self.paused = False
+        fragment = "black_hole.frag" if self.has_black_hole else "universe.frag"
+        if self.has_camera:
+            sources = ["universe.glsl", fragment]
+            if self.has_black_hole:
+                sources.insert(1, "schwarzschild.glsl")
+            fragment_shader = "#version 330 core\n" + "\n".join(
+                shaders.joinpath(name).read_text(encoding="utf-8")
+                for name in sources
+            )
+        else:
+            fragment_shader = shaders.joinpath("preview.frag").read_text(encoding="utf-8")
+        vertex_shader = shaders.joinpath("preview.vert").read_text(encoding="utf-8")
+        self.program = self.ctx.program(vertex_shader=vertex_shader, fragment_shader=fragment_shader)
+        self.triangle = self.ctx.vertex_array(self.program, [])
+        self.display = None
+        if self.cinematic:
+            from .postprocess import CinematicDisplay
+
+            self.display = CinematicDisplay(self.ctx, vertex_shader, self.argv.bloom, panorama=self.panorama)
+        self.score = None
+        if self.fall and self.argv.audio:
+            from .ambient import AmbientScore
+
+            self.score = AmbientScore(self.argv.audio_volume)
+            print(f"Ambient audio backend = {self.score.driver}", flush=True)
+            if self.score.driver in ("SilentDriver", "unavailable"):
+                print("Ambient audio has no active output device.", flush=True)
+        self.narration = None
+        if self.timeline and self.argv.narration:
+            from pyglet.text import Label
+
+            from .narration import StationNarration, TARGET_DESIGNATION, TARGET_NAME
+
+            self.narration = StationNarration(self.argv.preview_speed, self.argv.audio_volume, self.argv.narration_dir)
+            self.target_label = Label(
+                f"{TARGET_NAME.upper()}  ·  {TARGET_DESIGNATION}",
+                font_name="Segoe UI", font_size=14, anchor_y="top", color=(219, 231, 242, 255),
+            )
+            self.caption_label = Label(
+                font_name="Segoe UI", font_size=13, anchor_x="center", anchor_y="bottom",
+                align="center", multiline=True, width=500, color=(234, 241, 248, 255),
+            )
+        self.elapsed = 0.0
+        self.frame_count = 0
+        self.camera = Camera()
+        if self.has_camera:
+            self.program["equirectangular"].value = self.panorama
+            self.program["star_seed"].value = self.argv.seed
+            self.program["tan_half_fov"].value = tan(radians(self.argv.fov) / 2)
+        if self.has_black_hole:
+            mode = 2 if self.fall else ("off", "fast", "schwarzschild").index(self.argv.lensing)
+            self.program["lensing_mode"].value = mode
+            self.program["infalling"].value = self.fall is not None
+            inclination = radians(self.argv.disk_inclination)
+            roll = radians(8)
+            self.program["disk_normal"].value = (
+                sin(roll) * sin(inclination), cos(roll) * sin(inclination), cos(inclination)
+            )
+            self.program["disk_outer_radius"].value = self.argv.disk_outer_radius
+            self.program["disk_luminosity"].value = self.argv.disk_luminosity
+            self.program["exposure"].value = 2 ** self.argv.exposure
+            self.program["render_hdr"].value = self.cinematic
+
+    def update_camera(self, frametime: float) -> None:
+        keys = self.wnd.keys
+        pressed = self.wnd.is_key_pressed
+        if pressed(keys.R):
+            self.camera = Camera()
+            self.fall_time = 0.0
+            self.playback_time = 0.0
+            self.paused = False
+        else:
+            turn = (pressed(keys.RIGHT) - pressed(keys.LEFT), pressed(keys.UP) - pressed(keys.DOWN))
+            move = (
+                pressed(keys.D) - pressed(keys.A),
+                pressed(keys.E) - pressed(keys.Q),
+                pressed(keys.W) - pressed(keys.S),
+            )
+            self.camera.update(frametime, turn, move, speed=0.0 if self.fall else 2.0)
+            if self.pan:
+                self.camera.rotate(radians(12) * max(0.0, min(frametime, 0.1)), 0.0)
+        right, up, forward = self.camera.basis()
+        self.program["camera_right"].value = right
+        self.program["camera_up"].value = up
+        self.program["camera_forward"].value = forward
+        self.program["camera_position"].value = self.camera.position
+        if self.fall:
+            radius = self.fall.radius_at_time(self.fall_time)
+            self.program["observer_radius"].value = radius
+            if self.narration:
+                self.caption_label.text = self.narration.update(self.playback_time, self.timeline.duration, self.paused)
+            if self.score:
+                # Pyglet's default listener faces -Z. Express the inward cue in camera space.
+                direction = (-right[2], -up[2], forward[2])
+                progress = self.fall_time / self.fall.time_at_radius(END_RADIUS)
+                envelope = 1.0
+                if self.timeline:
+                    envelope = min(1.0, self.playback_time / 2.0, (self.timeline.duration - self.playback_time) / 8.0)
+                if self.narration and self.narration.player and self.narration.player.playing:
+                    envelope *= 0.27
+                self.score.update(progress, envelope, direction, not self.paused and radius > END_RADIUS)
+
+    def on_close(self) -> None:
+        if self.narration:
+            self.narration.close()
+        if self.score:
+            self.score.close()
+            self.score = None
+
+    def on_key_event(self, key, action, modifiers) -> None:
+        if self.fall and action == self.wnd.keys.ACTION_PRESS:
+            if key == self.wnd.keys.SPACE:
+                self.paused = not self.paused
+            elif key == self.wnd.keys.B:
+                self.camera.rotate(pi, -2.0 * self.camera.pitch)
+
+    def on_mouse_drag_event(self, x: int, y: int, dx: int, dy: int) -> None:
+        if self.has_camera:
+            self.camera.rotate(radians(0.15 * dx), radians(-0.15 * dy))
+
+    def on_render(self, time: float, frametime: float) -> None:
+        width, height = self.wnd.buffer_size
+        if width <= 0 or height <= 0:
+            return
+
+        self.draw_scene(time, frametime, (width, height))
+        if self.narration and not self.panorama:
+            if 1.0 <= self.playback_time < 8.0:
+                self.target_label.position = (width * 0.05, height * 0.92, 0)
+                self.target_label.draw()
+            if self.caption_label.text:
+                self.caption_label.position = (width / 2, height * 0.08, 0)
+                self.caption_label.width = max(1, round(width * 0.72))
+                self.caption_label.draw()
+        self.update_title(width, height, frametime)
+
+    def draw_scene(self, time: float, frametime: float, size: tuple[int, int], *, fixed_time: bool = False) -> None:
+        self.program["resolution"].value = size
+        if self.fall:
+            if fixed_time:
+                if self.timeline:
+                    self.playback_time = min(time, self.timeline.duration)
+                    self.fall_time = self.timeline.proper_time_at(self.playback_time, self.fall)
+                else:
+                    self.fall_time = min(time * self.argv.fall_rate, self.fall.time_at_radius(END_RADIUS))
+            elif not self.paused:
+                elapsed = max(0.0, time - self.last_render_time)
+                if self.timeline:
+                    self.playback_time = min(
+                        self.timeline.duration, self.playback_time + elapsed * self.argv.preview_speed
+                    )
+                    self.fall_time = self.timeline.proper_time_at(self.playback_time, self.fall)
+                else:
+                    end_time = self.fall.time_at_radius(END_RADIUS)
+                    self.fall_time = min(end_time, self.fall_time + elapsed * self.argv.fall_rate)
+            self.last_render_time = time
+        if self.has_camera:
+            self.update_camera(frametime)
+        if self.scene != "universe":
+            animation_time = self.fall_time / (4.0 if self.timeline else self.argv.fall_rate) if self.fall else time
+            self.program["elapsed_time"].value = animation_time
+        if self.display:
+            self.display.draw(self.triangle, size)
+        else:
+            self.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+    def update_title(self, width: int, height: int, frametime: float) -> None:
+        if frametime > 0:
+            self.elapsed += frametime
+            self.frame_count += 1
+        if self.elapsed >= 0.5:
+            label = timing_label(self.frame_count, self.elapsed)
+            title = f"{self.title} | {width}x{height} | {label}"
+            if self.has_camera:
+                yaw = degrees(self.camera.yaw)
+                pitch = degrees(self.camera.pitch)
+                title += f" | Yaw {yaw:.1f}° Pitch {pitch:.1f}° | Drag to look"
+            if self.fall:
+                radius = self.fall.radius_at_time(self.fall_time)
+                if abs(radius - HORIZON_RADIUS) < 1e-6:
+                    location = "Horizon"
+                else:
+                    location = "Outside" if radius > HORIZON_RADIUS else "Inside"
+                title = (f"{self.title} | {location} | r={radius:.3f} r_g | "
+                         f"Proper time {self.fall_time:.2f} t_g | {label}")
+                if self.timeline:
+                    minutes, seconds = divmod(int(round(self.playback_time, 9)), 60)
+                    title += f" | Video {minutes}:{seconds:02d} ({100 * self.playback_time / self.timeline.duration:.1f}%)"
+                if self.paused:
+                    title += " | Paused"
+                if radius <= END_RADIUS:
+                    title += " | End of preview"
+            self.wnd.title = title
+            self.elapsed = 0.0
+            self.frame_count = 0
+
+
+def run_preview(
+    size: tuple[int, int], *, vsync: bool, scene: str, seed: int, fov: float, pan: bool = False,
+    exposure: float = 0.0, disk_luminosity: float = 1.0,
+    disk_outer_radius: float = 18.0, disk_inclination: float = 68.0,
+    lensing: str = "fast", fall_rate: float = 4.0,
+    video_minutes: float | None = None, preview_speed: float = 1.0,
+    look: str = "auto", bloom: float = 0.16, fall_start: float | None = None, audio: bool = False,
+    audio_volume: float = 0.8,
+    narration: bool = False, narration_dir: Path | None = None,
+    projection: str = "perspective", frame: Path | None = None, at: float = 0.0, benchmark: bool = False,
+) -> None:
+    args = [
+        "--window", "pyglet", "--size", f"{size[0]}x{size[1]}", "--vsync", str(vsync),
+        "--scene", scene, "--seed", str(seed), "--fov", str(fov),
+        "--exposure", str(exposure), "--disk-luminosity", str(disk_luminosity),
+        "--disk-outer-radius", str(disk_outer_radius), "--disk-inclination", str(disk_inclination),
+        "--lensing", lensing,
+        "--fall-rate", str(fall_rate),
+        "--look", look, "--bloom", str(bloom),
+        "--projection", projection,
+    ]
+    if pan:
+        args.append("--pan")
+    if video_minutes is not None:
+        args += ["--video-minutes", str(video_minutes), "--preview-speed", str(preview_speed)]
+    if fall_start is not None:
+        args += ["--fall-start", str(fall_start)]
+    if audio and not (frame or benchmark):
+        args.append("--audio")
+    if narration and not (frame or benchmark):
+        args.append("--narration")
+    if narration_dir is not None:
+        args += ["--narration-dir", str(narration_dir)]
+    if audio or narration:
+        args += ["--audio-volume", str(audio_volume)]
+    if frame or benchmark:
+        from .capture import capture_preview
+
+        capture_preview(ShaderPreview, args, size, at, frame, benchmark)
+    else:
+        moderngl_window.run_window_config(ShaderPreview, args=args)
