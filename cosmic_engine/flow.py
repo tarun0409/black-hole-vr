@@ -52,8 +52,11 @@ O_MESO = {"rows": (0.06, 64.0, 3.0, 0.8), "life": (0.5, 0.3, 0.3, 0.4), "shape":
           "deform": (0.25, 0.04, 0.5, 0.3), "detail": (3.0, 0.35, 0.5, 2.5)}
 O_FINE = {"rows": (0.018, 220.0, 4.0, 0.85), "life": (0.3, 0.3, 0.3, 0.45), "shape": (0.015, 0.25, 0.30, 0.26),
           "deform": (0.3, 0.05, 1.0, 0.35), "detail": (3.0, 0.3, 0.5, 3.0)}
-O_PARAMS = {name: (O_MESO[name], O_FINE[name]) for name in O_MESO} | {"mix": (1.2, 3.5, 0.7, 0.04),
+O_PARAMS = {name: (O_MESO[name], O_FINE[name]) for name in O_MESO} | {"mix": (1.2, 3.5, 0.7, 0.08),
                                                                      "nest": (0.5, 0.0, 0.3, 0.0)}
+# Rows and cells searched each side per level. Verified against a 5-row, 9-cell search on
+# six patches: no texel differs by more than 0.0026 (1.4% of the tracer sd).
+O_PARAMS["search"] = ((1, 4), (3, 5))
 # name: (shader defines, base parameters, preset overrides)
 MORPH_FIELDS = {
     "K-grad": (("K_GRADIENT",), None, ()), "K-ridge": (("K_RIDGE",), None, ()), "K-warp": (("K_WARP",), None, ()),
@@ -62,7 +65,7 @@ MORPH_FIELDS = {
     "L3": (("MORPH_FINE", "MORPH_TWO_LEVEL", "MORPH_CELL_SEARCH 4"), NESTED, L3),
     "L3-dense": (("MORPH_FINE", "MORPH_TWO_LEVEL", "MORPH_CELL_SEARCH 4"), NESTED,
                  L3[:-1] + (("nest", 0, 0.3), ("rows", 1, 2, 4.0), ("rows", 1, 0, 0.018), ("rows", 1, 1, 220.0))),
-    "O": (("MORPH_FINE", "MORPH_TWO_LEVEL", "MORPH_CELL_SEARCH 5"), O_PARAMS, ()),
+    "O": (("MORPH_FINE", "MORPH_TWO_LEVEL", "MORPH_CELL_SEARCH 5", "MORPH_ROW_SEARCH 2"), O_PARAMS, ()),
 }
 FLOW_FIELDS.update({name: 1.0 for name in MORPH_FIELDS})
 VALUE_NOISE_SD = 0.166  # measured standard deviation of noise() - 0.5
@@ -109,8 +112,12 @@ class FlowSettings:
         groups = {name: [list(level) for level in values] if name not in ("mix", "nest") else list(values)
                   for name, values in (base or FILAMENTS).items()}
         for item in preset + tuple(self.morph):
+            if item[0] == "define":
+                continue
             if item[0] in ("mix", "nest"):
                 groups[item[0]][item[1]] = item[2]
+            elif item[0] == "search":
+                groups.setdefault("search", [[0, 0], [0, 0]])[item[1]][item[2]] = item[3]
             else:
                 groups[item[0]][item[1]][item[2]] = item[3]
         return groups
@@ -191,7 +198,9 @@ def flow_defines(settings: FlowSettings) -> tuple[str, ...]:
     if settings.field == "F2-fine":
         return ("FLOW_F2", "F2_FINE_WEIGHT")
     if settings.field in MORPH_FIELDS:
-        return ("FLOW_F2", "FLOW_MORPH") + MORPH_FIELDS[settings.field][0]
+        # Review ablations may add shader switches, e.g. ("define", "F2_REMOVE_OFFSET").
+        extra = tuple(item[1] for item in settings.morph if item[0] == "define")
+        return ("FLOW_F2", "FLOW_MORPH") + MORPH_FIELDS[settings.field][0] + extra
     if settings.field != "F2":
         return ()
     if settings.ablation is None:
@@ -249,8 +258,14 @@ class FlowField:
             self.program["flow_f2_gain"].value = 1.0
             if "FLOW_MORPH" in flow_defines(settings):
                 self.calibrate_morphology()
-            self.gain = TRACER_SD / self.annulus_sd()
-            self.program["flow_f2_gain"].value = self.gain
+                # Point samples at several times, so the gain is independent of texture size.
+                for _ in range(2):
+                    _, sd = self.raw_statistics(0)
+                    self.gain *= TRACER_SD / sd
+                    self.program["flow_f2_gain"].value = self.gain
+            else:
+                self.gain = TRACER_SD / self.annulus_sd()
+                self.program["flow_f2_gain"].value = self.gain
         self.normalization = self.calibrate()
         self.blackbody = None
         if settings.palette == "blackbody":
@@ -319,6 +334,10 @@ class FlowField:
         """Match each filament level's spread to the F2 component(s) it replaces, then centre the total."""
         params = self.settings.filaments
         defines = flow_defines(self.settings)
+        search = self.program.get("morph_search", None)
+        if search is not None:
+            search.value = [tuple(int(v) for v in level) for level in params.get("search", ((0, 0), (0, 0)))]
+            self.morph["search"] = search.value
         for group in ("rows", "life", "shape", "deform", "detail"):
             uniform = self.program.get("morph_" + group, None)
             if uniform is not None:
@@ -346,6 +365,7 @@ class FlowField:
         offset, _ = self.raw_statistics(1)
         self.program["morph_offset"].value = offset
         self.morph.update({"mix": tuple(mix), "nest": tuple(nest), "offset": offset,
+                           "search": self.morph.get("search", [(0, 0), (0, 0)]),
                            **{g: [tuple(level) for level in params[g]]
                               for g in ("rows", "life", "shape", "deform", "detail")}})
 

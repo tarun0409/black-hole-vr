@@ -109,3 +109,36 @@ Above about 10⁵ K the visible chromaticity is within 0.005 of the infinite-tem
 - **Shifts.** Doppler and gravitational shifts change intensity and approximate colour, not the apparent rate of evolution.
 
 [Report](DISK-01-06.md)
+
+## DISK-01 / 07 intrinsic filament morphology (experimental)
+
+**What the references support.** In MRI turbulence the smallest structures live at and below the disk thickness H:
+- correlations are tilted about 7–17° trailing from azimuth, with axis ratios of about 6:1;
+- dissipation concentrates in thin ribbons about 0.7H long and 0.1H wide;
+- half the dissipation occurs in 7.5–10% of the volume;
+- most structures live under one orbit.
+
+([Guan et al. 2009](https://arxiv.org/abs/0901.0273), [Ross & Latter 2018](https://arxiv.org/abs/1803.08757), [Zhdankin et al. 2017](https://arxiv.org/abs/1702.02857).) For a thin disk with H/R ≈ 0.03 at 6–18 r_g, that is ribbons about 0.1–0.4 r_g long and 0.02–0.05 r_g wide.
+
+**Candidate O** (`--disk-flow O`, non-default).
+- **Large scales.** O keeps F2's two largest scales, 2.2 and 0.83 r_g. They are an artistic large-scale modulation, since thin-disk MRI does not produce structure larger than H.
+- **Filaments replace F2's two finest scales.** They are explicit finite-length ribbons:
+  - **Cells.** They live in polar rows of constant ln r; each row's cells co-rotate at that row's Keplerian rate.
+  - **Birth.** Each filament is born with a trailing tilt, about 20° for the meso level and 17° for the fine level, with a random spread, and with a log-normal width, length and brightness.
+  - **Life and motion.** It fades in and out over its own life (sin² envelope). Material points keep their own Keplerian rate, so differential rotation advects and shears it exactly: it thins and lengthens as it ages.
+  - **Scale.** Width and length scale with r, as H does at constant H/R.
+- **Two nested levels.**
+  - **Meso:** birth width 0.07 r_g, half-length 0.45 r_g at r = 10.
+  - **Fine:** birth width 0.015 r_g, half-length 0.25 r_g.
+  - Fine filaments are concentrated inside meso filaments.
+- **Coupling, cavities and disruption.**
+  - Both levels are modulated by F2's own large scales (log-normal coupling 0.7), which gives clusters and quiet regions.
+  - Emissivity cavities follow the low parent regions.
+  - A weak, renewed curl displacement (typical amplitude 0.08 r_g) bends the filaments without vortices. It changes on a time scale of a few seconds of disk time, about 1–2% of the local orbital velocity. That is larger than expected thin-disk turbulent velocities (of order α^(1/2) c_s, well under 1% of orbital speed), so it is an artistic disruption amplitude.
+
+**Not supported.**
+- **Sharp filament edges in the image.** An optically thick photosphere averages many structures through H, so sharp emission filaments are better supported in coronal or optically thin emission than in a thermalized photosphere.
+- **The field is not MHD.** Nothing is solved: filaments do not interact, exchange energy or conserve mass. Visual plausibility is not validation.
+- **Statistics are imposed.** Filament tilts, widths and lifetimes are chosen to match published statistics, not derived.
+
+[Report](DISK-01-07.md)

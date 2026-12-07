@@ -17,6 +17,9 @@ float f2_component(vec2 p, float r, float lifetime, float frequency, float salt)
 #ifndef MORPH_CELL_SEARCH
 #define MORPH_CELL_SEARCH 3   // cells searched each side; covers drift and shear over a lifetime
 #endif
+#ifndef MORPH_ROW_SEARCH
+#define MORPH_ROW_SEARCH 1    // rows searched each side
+#endif
 #ifndef MORPH_GRADIENT_SCALE
 #define MORPH_GRADIENT_SCALE 0.585  // measured: value noise sd 0.166, raw gradient noise sd 0.283
 #endif
@@ -59,6 +62,7 @@ uniform vec4 morph_mix;        // level 0 weight, level 1 weight, parent couplin
 uniform vec4 morph_nest;       // child concentration in level 0 (0..1), level 0 raw mean, cavity depth, unused
 uniform float morph_offset;    // calibrated mean of the raw total
 uniform int morph_raw;         // calibration only: 1 raw total, 2 raw level 0, 3 raw nested level 1
+uniform ivec2 morph_search[2]; // rows and cells searched each side, per level (0 = compile-time defaults)
 
 const float m_pi = 3.14159265;
 
@@ -89,17 +93,19 @@ float morph_layer(vec2 p, int level) {
     float tilt_max = max(abs(shape.z + shape.w), abs(shape.z - shape.w));
     float bound_cos = cos(min(tilt_max, 1.5));
     float bound_sin = sin(min(tilt_max, 1.5));
-    float reach_along = shape.y * exp(4.0 * life_p.w);  // at r = 10; |gauss| < 4 in practice
+    float reach_along = shape.y * exp(2.5 * life_p.w);  // at r = 10; draws truncated at 2.5 sigma
     float reach_across = reach_along * (abs(deform.x) + abs(deform.y))
-                       + 6.0 * shape.x * exp(4.0 * deform.w) * (1.0 + abs(detail.y));
+                       + 6.0 * shape.x * exp(2.5 * deform.w) * (1.0 + abs(detail.y));
     float total = 0.0;
-    for (int dj = -1; dj <= 1; ++dj) {
+    int row_search = morph_search[level].x > 0 ? morph_search[level].x : MORPH_ROW_SEARCH;
+    int cell_search = morph_search[level].y > 0 ? morph_search[level].y : MORPH_CELL_SEARCH;
+    for (int dj = -row_search; dj <= row_search; ++dj) {
         int j = row + dj;
         float rj = flow_radii.x * exp((float(j) + 0.5) * dl);
         float wj = flow_omega(rj);
         // Cells co-rotate with their row's reference rate.
         int k0 = int(floor((phi - wj * flow_time) / cell_angle));
-        for (int dk = -MORPH_CELL_SEARCH; dk <= MORPH_CELL_SEARCH; ++dk) {
+        for (int dk = -cell_search; dk <= cell_search; ++dk) {
             int k = k0 + dk;
             int canonical = k - int(cells) * int(floor(float(k) / cells));
             for (int s = 0; s < 4; ++s) {
@@ -131,12 +137,13 @@ float morph_layer(vec2 p, int level) {
                 float tilt = shape.z + shape.w * (2.0 * m_rand(hg, 7u) - 1.0);
                 float along = -dx * sin(tilt) + dy * cos(tilt);
                 float across = dx * cos(tilt) + dy * sin(tilt);
-                float half_length = shape.y * scale * exp(life_p.w * m_gauss(hg, 8u));
+                // Log-normal draws truncated at 2.5 sigma bound every filament's reach.
+                float half_length = shape.y * scale * exp(life_p.w * clamp(m_gauss(hg, 8u), -2.5, 2.5));
                 float sa = along / half_length;
                 if (abs(sa) >= 1.0) continue;
                 // Width and brightness vary along the filament (finite knots, not uniform strands).
                 float along_phase = flow_tau * m_rand(hg, 14u);
-                float width = shape.x * scale * exp(deform.w * m_gauss(hg, 9u))
+                float width = shape.x * scale * exp(deform.w * clamp(m_gauss(hg, 9u), -2.5, 2.5))
                             * (1.0 + detail.y * sin(m_pi * 1.3 * sa + along_phase));
                 across -= half_length * (deform.x * (2.0 * m_rand(hg, 10u) - 1.0) * sa * sa
                                          + deform.y * sin(m_pi * sa + flow_tau * m_rand(hg, 11u)));

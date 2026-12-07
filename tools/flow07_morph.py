@@ -33,9 +33,21 @@ PATCH_MAIN = """
 uniform vec2 patch_center;
 uniform float patch_size;
 uniform float patch_side;
+uniform float patch_angle;
+uniform float patch_t0;   // Lagrangian mode when >= 0: patch_center is (r, phi) at patch_t0
 void main() {
     vec2 uv = gl_FragCoord.xy / patch_side;
-    fragment_color = vec4(flow_value(patch_center + (uv - 0.5) * patch_size), 0.0, 0.0, 1.0);
+    vec2 local = (uv - 0.5) * patch_size;
+    if (patch_t0 >= 0.0) {
+        // Each radius follows its own Keplerian rate, so only intrinsic change remains.
+        float r = patch_center.x + local.x;
+        float phi = patch_center.y + local.y / patch_center.x + flow_omega(r) * (flow_time - patch_t0);
+        fragment_color = vec4(flow_value(r * vec2(cos(phi), sin(phi))), 0.0, 0.0, 1.0);
+        return;
+    }
+    float c = cos(patch_angle), s = sin(patch_angle);
+    fragment_color = vec4(flow_value(patch_center + vec2(c * local.x - s * local.y, s * local.x + c * local.y)),
+                          0.0, 0.0, 1.0);
 }
 """
 # Bands in wavelength (r_g): large, the brief's 0.2-0.067 and 0.067-0.03 ranges, and finer.
@@ -70,8 +82,10 @@ class Patches:
                 self.program[name].value = source_uniform.value
         self.program["patch_side"].value = float(side)
 
-    def sample(self, center, size, time):
+    def sample(self, center, size, time, angle=0.0, lagrangian_t0=-1.0):
         self.program["patch_center"].value = tuple(center)
+        self.program["patch_angle"].value = float(angle)
+        self.program["patch_t0"].value = float(lagrangian_t0)
         self.program["patch_size"].value = float(size)
         self.program["flow_time"].value = float(time)
         self.target.use()
@@ -122,7 +136,7 @@ def band_fractions(values, spacing):
         # Anisotropy within the band: radial-wavenumber power over azimuthal-wavenumber power.
         # Structures elongated along the orbit have most of their variation across it (large kx).
         radial = power[sel & (np.abs(kx) > np.abs(ky))].sum()
-        out[name] = {"variance_fraction": float(p / total),
+        out[name] = {"variance_fraction": float(p / total), "variance": float(p / values.size),
                      "radial_over_azimuthal_power": float(radial / max(p - radial, 1e-30))}
     return out
 
@@ -283,6 +297,42 @@ def morphology_metrics(patches, time, centers):
     return entry, images
 
 
+def averaged(cases, tag, times=(48.0, 120.0)):
+    """Ablation metrics averaged over three radii and two times (single patches vary a lot)."""
+    directory = OUT / "static" / tag
+    directory.mkdir(parents=True, exist_ok=True)
+    ctx = context()
+    centers = {"r7": (7.0, 0.0), "r10": (0.0, 10.0), "r14": (-14.0, 0.0)}
+    rows = {}
+    for name, settings in cases.items():
+        patches = Patches(ctx, settings, side=1024)
+        samples = []
+        for time in times:
+            entry, _ = morphology_metrics(patches, time, {k: v for k, v in centers.items() if k == "r7"} |
+                                          {"r10": (10.0, 0.0), "r14": (14.0, 0.0)})
+            samples += list(entry.values())
+        patches.release()
+        def mean(get):
+            return float(np.mean([get(e) for e in samples]))
+        rows[name] = {
+            "fine_sd_0.2-0.067_over_0.19": mean(lambda e: np.sqrt(e["bands_1rg"]["0.2-0.067"]["variance"])) / 0.19,
+            "fine_sd_0.067-0.03_over_0.19": mean(lambda e: np.sqrt(e["bands_1rg"]["0.067-0.03"]["variance"])) / 0.19,
+            "fine_sd_below_0.03_over_0.19": mean(lambda e: np.sqrt(e["bands_1rg"]["lambda<0.03"]["variance"])) / 0.19,
+            "fine_radial_over_azimuthal": mean(lambda e: e["bands_4rg"]["0.2-0.067"]["radial_over_azimuthal_power"]),
+            "coherence_0.1rg": mean(lambda e: e["anisotropy"]["0.1rg"]["coherence_weighted"]),
+            "coherence_0.5rg": mean(lambda e: e["anisotropy"]["0.5rg"]["coherence_weighted"]),
+            "trailing_tilt_0.1rg": mean(lambda e: e["anisotropy"]["0.1rg"]["trailing_tilt_deg_weighted_median"]),
+            "value_kurtosis": mean(lambda e: e["gradients_4rg"]["value_kurtosis"]),
+            "value_skewness": mean(lambda e: e["gradients_4rg"]["value_skewness"]),
+            "gradient_kurtosis_1rg": mean(lambda e: e["gradients_1rg"]["gradient_kurtosis"]),
+            "saturated_fraction": mean(lambda e: e["saturated_fraction"]),
+            "patch_sd": mean(lambda e: e["sd"]),
+        }
+    ctx.release()
+    (directory / "averaged.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+    return rows
+
+
 def static(cases, tag, time=48.0):
     """Static morphology of each case on exact patches, against unchanged F2."""
     from flow06_display import sheet
@@ -340,14 +390,52 @@ THIRD_PASS = {"F2": FlowSettings(field="F2"), "L2": FlowSettings(field="L2"),
                                                          ("detail", 0, 2, 0.45), ("detail", 0, 3, 3.0),
                                                          ("mix", 0, 2.0), ("mix", 2, 0.8),
                                                          ("shape", 0, 0, 0.018), ("shape", 0, 1, 0.15)))}
-PASSES = {"first-pass": FIRST_PASS, "second-pass": SECOND_PASS, "third-pass": THIRD_PASS}
+ABLATIONS = {
+    "O": (), "no-meso": (("mix", 0, 0.0),), "no-fine": (("mix", 1, 0.0),), "no-nesting": (("nest", 0, 0.0),),
+    "no-M": (("mix", 2, 0.0),), "no-cavities": (("nest", 2, 0.0),),
+    "no-N": (("mix", 3, 0.0), ("life", 0, 2, 0.0), ("life", 1, 2, 0.0)),
+    "spindle": (("detail", 0, 0, 1.0), ("detail", 0, 1, 0.0), ("detail", 0, 2, 0.0),
+                ("detail", 1, 0, 1.0), ("detail", 1, 1, 0.0), ("detail", 1, 2, 0.0)),
+    "no-offset-bands": (("define", "F2_REMOVE_OFFSET"),), "with-K-grad": (("define", "K_GRADIENT"),),
+    "N0.04": (("mix", 3, 0.04),), "N0.15": (("mix", 3, 0.15),),
+}
+ABLATION_PASS = {"F2": FlowSettings(field="F2")} | {name: FlowSettings(field="O", morph=items)
+                                                    for name, items in ABLATIONS.items()}
+PASSES = {"first-pass": FIRST_PASS, "second-pass": SECOND_PASS, "third-pass": THIRD_PASS, "ablation": ABLATION_PASS}
+
+
+def exact_sheet():
+    """Matched exact-tracer patches, F2 against O, for the review bundle."""
+    from flow06_display import sheet
+    directory = OUT / "static" / "exact"
+    directory.mkdir(parents=True, exist_ok=True)
+    (OUT / "review-bundle").mkdir(parents=True, exist_ok=True)
+    ctx = context()
+    entries = []
+    for name in ("F2", "O"):
+        patches = Patches(ctx, FlowSettings(field=name), side=1024)
+        for r, size in ((7, 4.0), (10, 4.0), (14, 4.0), (10, 1.0)):
+            path = directory / f"{name}-r{r}-{size:g}rg.png"
+            save_gray(path, patches.sample((float(r), 0.0), size, 48.0), 0, 1)
+            entries.append((f"{name} | exact tracer | r={r} | {size:g} r_g", Image.open(path)))
+        patches.release()
+    ctx.release()
+    sheet(OUT / "review-bundle" / "exact-patches.jpg", entries, columns=4, width=360)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("diagnose", "footprint", "static"))
+    parser.add_argument("stage", choices=("diagnose", "footprint", "static", "averaged", "exact"))
     parser.add_argument("--tag", default="first-pass")
     args = parser.parse_args()
+    if args.stage == "exact":
+        exact_sheet()
+        return
+    if args.stage == "averaged":
+        rows = averaged(PASSES[args.tag], args.tag)
+        for name, row in rows.items():
+            print(f"{name:16s} " + " ".join(f"{k.split('_over')[0]}={v:.3f}" for k, v in row.items()))
+        return
     if args.stage == "static":
         print(json.dumps(static(PASSES[args.tag], args.tag), indent=1))
         return

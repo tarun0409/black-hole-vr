@@ -71,6 +71,8 @@ The DISK-01/06 candidate adds `--disk-flow-palette amber --tone-curve wide-shoul
 
 See [DISK-01-06.md](docs/DISK-01-06.md).
 
+DISK-01/07 adds the experimental morphology field `--disk-flow O`. It keeps F2's large scales and adds nested, sheared, finite-length filaments. Use it with the V7 display flags above and `--disk-flow-size 4096` for native 4K detail. Generating it takes about 0.8 s per frame at 4096², so it is meant for offline rendering. The fields `K-grad`, `K-ridge`, `K-warp`, `K-gabor`, `L`, `L2`, `L3` and `L3-dense` are recorded experiments. See [DISK-01-07.md](docs/DISK-01-07.md).
+
 The default `--disk-preset legacy` preserves the accepted Phase 5 disk. The experimental `--disk-preset conservative` and `--disk-preset cinematic` use a finite-thickness disk with sheared procedural plasma. See the [DISK-01 review report](docs/DISK-01.md) for the controls, model assumptions and RTX comparison command.
 
 ## Falling observer preview

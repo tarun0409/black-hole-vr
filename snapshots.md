@@ -352,6 +352,16 @@ Legacy must stay pixel-identical. Quality takes precedence over iteration count 
 
 **Execution.** Work continues on branch `disk-01-iteration-07`, created from the iteration 06 tip (0788eba).
 
+**Progress note (in-flight, 2026-12-07).**
+- **Research.** Reference research is recorded in `docs/DISK-01-07.md` §1, the GRMHD feasibility study in §12.
+- **Root cause.** F2 has under 0.5% of its variance below 0.2 r_g and nearly isotropic fine scales (grain). Texture resolution is not yet limiting; the native 4K close-up footprint is about 0.011 r_g.
+- **Rejected.** K-ridge (cellular foam), K-warp (no change), K-grad (contrast without new morphology) and K-gabor (scratch pairs).
+- **Leading candidate O** (`--disk-flow O`):
+  - F2's two largest scales;
+  - nested ribbon filaments (meso and fine) in co-rotating polar cells, sheared exactly;
+  - parent coupling (M), cavities, and N curl displacement at 0.08 r_g.
+- **Status.** Committed at 4d8782f and f7a2c0c. Final ablations, five-minute validation, stills, stages, motion and timing are running or pending. Tools: `tools/flow07_{morph,render,validate,motion}.py`.
+
 ## How another agent can use this workspace
 
 Start at the project root in Windows PowerShell. The existing virtual environment can be used without activation. These commands open the accepted stationary look, preview variant C from the same starting view, play the five-minute fall with audio, and run the default test suite respectively.

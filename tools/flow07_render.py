@@ -50,6 +50,14 @@ CASES.update({"O1": morph("L3", LONG_FINE + M + C + N), "O2": morph("L3", LONG_F
 O_BASE = LONG_FINE + M + C + N + DENSE + MESO_DETAIL
 CASES.update({"O4": morph("L3", O_BASE + (("mix", 0, 1.2), ("mix", 1, 3.5))),
               "O5": morph("L3", O_BASE + (("mix", 0, 1.5), ("mix", 1, 5.0)))})
+from flow07_morph import ABLATIONS  # noqa: E402
+CASES.update({"O": case("O", 4096)} | {f"O-{name}": morph("O", items) for name, items in ABLATIONS.items() if name != "O"})
+CASES.update({"O-N0.08": morph("O", (("mix", 3, 0.08),)), "O-N0.15": morph("O", (("mix", 3, 0.15),))})
+CASES["O-2k"] = case("O", 2048)
+# Limited presentation comparison on the strongest morphology (later flags win).
+CASES["O-P2"] = case("O", 4096, "--disk-flow-palette", "warm")
+CASES["O-P4"] = case("O", 4096, "--disk-flow-palette", "blackbody")
+CASES["V7-4k"] = case("F2", 4096)
 VIEWS = ("close-disk", "cut-14rg", "face-on", "intermediate", "edge-on", "distant", "cut-photon")
 SIZES = {"720p": (1280, 720), "4k": (3840, 2160)}
 
@@ -90,6 +98,112 @@ def stills(names, views=VIEWS, sizes=("720p", "4k")):
         print("Captured", name, json.dumps(manifest.get("field_generation_s_single")), flush=True)
 
 
+def stages(names, views=("close-disk", "cut-14rg", "face-on", "intermediate")):
+    """Intrinsic-to-final diagnostics on matched native 4K crops, with per-band detail survival."""
+    from flow05_metrics import DetailAnalyzer
+    items = poses()
+    size = SIZES["4k"]
+    directory = OUT / "stages"
+    directory.mkdir(parents=True, exist_ok=True)
+    results = {}
+    for name in names:
+        view = open_view(items["close-disk"], CASES[name] + ["--disk-flow-diagnostics"], SIZES["720p"])
+        frame = view.ctx.simple_framebuffer(size, components=4)
+        results[name] = {}
+        for key in views:
+            set_pose(view, items[key], size, name)
+            frame.use()
+            view.render_frame(size)
+            code = read_rgb(frame)
+            hdr, first, _ = render_probes(view, size)
+            box = native_box(key, size)
+            def crop(a):
+                return a[box[1]:box[3], box[0]:box[2]]
+            tracer, emitted, covered = crop(first[..., 1]), crop(first[..., 2]), crop(first[..., 3] > 0)
+            hdr_y = luminance(crop(hdr)[..., :3])
+            display = luminance(srgb_to_linear(crop(code)))
+            def gray(values, low, high):
+                return Image.fromarray(np.uint8(255 * np.clip((values - low) / (high - low), 0, 1)))
+            panels = {"exact": gray(tracer, 0, 1), "emitted": gray(np.log2(np.maximum(emitted, 1e-6)), -4, 4),
+                      "hdr": gray(np.log2(np.maximum(hdr_y, 1e-6)), -6, 5),
+                      "display": Image.fromarray(encode(display)), "final": Image.fromarray(crop(code))}
+            for stage, image in panels.items():
+                image.save(directory / f"{name}-{key}-{stage}.png")
+            mask = covered & (tracer > 0)
+            analyzer = DetailAnalyzer(mask, {"tracer": tracer})
+            results[name][key] = {
+                "disk_fraction": float(mask.mean()),
+                "tracer": analyzer.spectrum(tracer, "tracer"),
+                "log_emitted": analyzer.spectrum(np.log(np.maximum(emitted, 1e-6)), "tracer"),
+                "log_hdr": analyzer.spectrum(np.log(np.maximum(hdr_y, 1e-6)), "tracer"),
+                "display_code": analyzer.spectrum(luminance(crop(code).astype("f4")), "tracer"),
+                "display_code_p10_p50_p90": np.percentile(luminance(crop(code).astype("f4"))[mask], [10, 50, 90]).tolist(),
+                "clipped_channel_fraction": float((crop(code)[mask] >= 255).any(axis=-1).mean()),
+            }
+        frame.release()
+        view.wnd.close()
+        print("stages", name, flush=True)
+    record(directory / "stages.json", results)
+    labels = ("exact", "emitted", "hdr", "display", "final")
+    for key in views:
+        entries = [(f"{name} | {key} | {stage}", Image.open(directory / f"{name}-{key}-{stage}.png"))
+                   for name in names for stage in labels]
+        sheet(OUT / f"stages-{key}.jpg", entries, columns=len(labels), width=360)
+    return results
+
+
+def timing(names=("V7", "V7-4k", "O-2k", "O"), sizes=("720p", "4k")):
+    """GPU timer medians with the iteration 06 methodology (1 s warm-up, 12 samples per phase)."""
+    import subprocess
+    from flow05_render import warm
+    from refinement import measure
+    pose = poses()["close-disk"]
+    folder = OUT / "timing"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        for tag in sizes:
+            size = SIZES[tag]
+            path = folder / f"{name}-{tag}.json"
+            if path.exists():
+                continue
+            view = open_view(pose, CASES[name], size)
+            frame = view.ctx.simple_framebuffer(size, components=4)
+            frame.use()
+            view.render_frame(size)
+            field = view.flow
+            scene = view.display.targets[0][0]
+            def scene_only():
+                scene.use()
+                field.bind(view.program)
+                view.triangle.render(vertices=3)
+            def total():
+                frame.use()
+                field.update(pose["shader_time"], force=True)
+                view.render_frame(size)
+            def generate():
+                field.framebuffer.use()
+                field.quad.render(vertices=3)
+            phases = {"field": generate, "mips": field.texture.build_mipmaps, "scene": scene_only,
+                      "display": lambda: view.display.present_scene(frame), "total": total}
+            stats = {"renderer": view.ctx.info["GL_RENDERER"], "pose": pose, "size": size, "args": CASES[name],
+                     "field_r16f_bytes": sum(2 * (field.settings.size >> i) ** 2
+                                             for i in range(field.settings.size.bit_length()))}
+            for phase, draw in phases.items():
+                warm(view.ctx, draw)
+                stats[phase] = measure(view, draw, frame, 12)
+            record(path, stats)
+            frame.release()
+            view.wnd.close()
+            print("timed", name, tag, {k: round(v["gpu_median_ms"], 2) for k, v in stats.items()
+                                       if isinstance(v, dict) and "gpu_median_ms" in v}, flush=True)
+
+
+def native_box(key, size):
+    cx, cy = CROPS.get(key, CROPS["close-disk"])
+    x, y = round(size[0] * cx), round(size[1] * cy)
+    return (x - 256, y - 180, x + 256, y + 180)
+
+
 def native_sheet(names, key, path):
     entries = [(f"{name} | {key} | native 4K", Image.open(OUT / "stills" / name / f"{key}-native.png")) for name in names]
     sheet(path, entries, columns=2, width=512)
@@ -97,7 +211,7 @@ def native_sheet(names, key, path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("quick", "stills"))
+    parser.add_argument("stage", choices=("quick", "stills", "stages", "timing"))
     parser.add_argument("--cases", nargs="*", default=list(CASES))
     parser.add_argument("--views", nargs="*", default=["close-disk", "face-on"])
     parser.add_argument("--tag", default="quick")
@@ -107,6 +221,10 @@ def main():
         entries = [(f"{name} | {key}", Image.open(OUT / "stills" / name / f"{key}-native.png"))
                    for key in args.views for name in args.cases]
         sheet(OUT / f"{args.tag}-native.jpg", entries, columns=len(args.cases), width=420)
+    elif args.stage == "timing":
+        timing()
+    elif args.stage == "stages":
+        stages(args.cases)
     else:
         stills(args.cases)
 
