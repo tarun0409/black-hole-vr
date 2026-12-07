@@ -50,6 +50,9 @@ class FlowSettings:
     detail_gain: float | None = None
     palette: str = "legacy"
     ablation: str | None = None
+    # P4 only: assumed effective temperature at the flux peak. The renderer's
+    # temperature is relative (peak 1); this sets the absolute scale for colour.
+    blackbody_peak_k: float = 1.0e7
 
     @property
     def lifetime(self) -> float:
@@ -79,6 +82,48 @@ def mapping_modulation(level0: np.ndarray, low: np.ndarray, mapping: str, parame
     z_low = (low - TRACER_MEAN) / TRACER_SD
     z_high = (level0 - low) / TRACER_SD
     return np.exp(sigma * (z_low + detail_gain * z_high))
+
+
+PALETTES = ("legacy", "neutral", "warm", "amber", "blackbody")
+BLACKBODY_LOG10_RANGE = (3.0, 8.0)  # lookup table covers 1e3 K to 1e8 K
+BLACKBODY_SAMPLES = 128
+
+
+def _cie_lobe(wavelength, centre, low_width, high_width):
+    width = np.where(wavelength < centre, low_width, high_width)
+    return np.exp(-0.5 * ((wavelength - centre) / width) ** 2)
+
+
+def cie_xyz_matching(wavelength_nm: np.ndarray) -> np.ndarray:
+    """CIE 1931 2-degree colour matching functions, multi-lobe analytic fit.
+
+    Wyman, Sloan & Shirley (2013), Simple Analytic Approximations to the CIE XYZ
+    Color Matching Functions, JCGT 2(2). Accuracy is checked against the Planckian
+    locus in tests/test_flow06.py."""
+    w = np.asarray(wavelength_nm, dtype=np.float64)
+    x = 1.056 * _cie_lobe(w, 599.8, 37.9, 31.0) + 0.362 * _cie_lobe(w, 442.0, 16.0, 26.7) \
+        - 0.065 * _cie_lobe(w, 501.1, 20.4, 26.2)
+    y = 0.821 * _cie_lobe(w, 568.8, 46.9, 40.5) + 0.286 * _cie_lobe(w, 530.9, 16.3, 31.1)
+    z = 1.217 * _cie_lobe(w, 437.0, 11.8, 36.0) + 0.681 * _cie_lobe(w, 459.0, 26.0, 13.8)
+    return np.stack([x, y, z], axis=-1)
+
+
+def blackbody_xyz(temperature_k) -> np.ndarray:
+    """Tristimulus XYZ of a blackbody, normalized to Y = 1, for each temperature."""
+    wavelength = np.arange(360.0, 831.0, 1.0)
+    metres = wavelength * 1e-9
+    t = np.atleast_1d(np.asarray(temperature_k, dtype=np.float64))[:, None]
+    # Planck's law; constant factors cancel in the normalization.
+    exponent = np.minimum(1.438776877e-2 / (metres[None, :] * t), 700.0)
+    radiance = 1.0 / (metres[None, :] ** 5 * np.expm1(exponent))
+    xyz = radiance @ cie_xyz_matching(wavelength)
+    return xyz / xyz[:, 1:2]
+
+
+def blackbody_rgb(temperature_k) -> np.ndarray:
+    """Linear sRGB (D65) chromaticity of a blackbody at Y = 1, out-of-gamut channels clipped at 0."""
+    to_rgb = np.array([[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.2040, 1.0570]])
+    return np.maximum(blackbody_xyz(temperature_k) @ to_rgb.T, 0.0)
 
 
 def flow_defines(settings: FlowSettings) -> tuple[str, ...]:
@@ -139,6 +184,13 @@ class FlowField:
             self.gain = TRACER_SD / self.annulus_sd()
             self.program["flow_f2_gain"].value = self.gain
         self.normalization = self.calibrate()
+        self.blackbody = None
+        if settings.palette == "blackbody":
+            temperatures = np.logspace(*BLACKBODY_LOG10_RANGE, BLACKBODY_SAMPLES)
+            table = blackbody_rgb(temperatures).astype("f4")
+            self.blackbody = context.texture((BLACKBODY_SAMPLES, 1), 3, table.tobytes(), dtype="f4")
+            self.blackbody.filter = (moderngl.LINEAR, moderngl.LINEAR)
+            self.blackbody.repeat_x = self.blackbody.repeat_y = False
 
     def update(self, time: float, *, force: bool = False) -> None:
         """Regenerate the field and its mip chain for a disk animation time."""
@@ -201,13 +253,19 @@ class FlowField:
             "flow_time": self.time if self.time is not None else 0.0,
             "flow_f2_lifetime": self.settings.lifetime, "flow_f2_intermittency": F2_INTERMITTENCY,
             "flow_f2_gain": self.gain,
-            "flow_palette": ("legacy", "neutral", "warm", "amber").index(self.settings.palette),
+            "flow_palette": PALETTES.index(self.settings.palette),
         }
+        if self.blackbody is not None:
+            self.blackbody.use(location=unit + 1)
+            uniforms.update({"flow_blackbody_lut": unit + 1, "flow_blackbody_peak": self.settings.blackbody_peak_k,
+                             "flow_blackbody_range": BLACKBODY_LOG10_RANGE,
+                             "flow_blackbody_samples": float(BLACKBODY_SAMPLES)})
         for name, value in uniforms.items():
             uniform = program.get(name, None)
             if uniform is not None:
                 uniform.value = value
 
     def release(self) -> None:
-        for resource in (self.framebuffer, self.texture, self.quad, self.program):
-            resource.release()
+        for resource in (self.framebuffer, self.texture, self.quad, self.program, self.blackbody):
+            if resource is not None:
+                resource.release()

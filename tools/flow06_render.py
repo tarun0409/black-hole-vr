@@ -35,6 +35,19 @@ FINE = flow("F2-fine", "C", temperature_exponent=.125) + ["--exposure", "-1"]
 CASES.update({"fine-only": FINE, "fine-warm-shoulder": FINE + WARM + T2,
               "warm-photo": F2 + WARM + T3, "amber-shoulder": F2 + ["--disk-flow-palette", "amber"] + T2})
 CASES["fine-amber-shoulder"] = FINE + ["--disk-flow-palette", "amber"] + T2
+# P4: blackbody chromaticity at an assumed peak effective temperature (default 1e7 K,
+# the X-ray binary regime of a Chandra-designated source), and a cool 1.5e4 K contrast case.
+BLACKBODY = ["--disk-flow-palette", "blackbody"]
+CASES.update({"P4-xray": F2 + BLACKBODY, "P4-cool": F2 + BLACKBODY + ["--disk-flow-blackbody-peak", "15000"],
+              "P4-xray-shoulder": F2 + BLACKBODY + T2,
+              # Labelled exposure alternatives for the shoulder candidate (later flag wins).
+              "amber-shoulder-ev-0.5": CASES["amber-shoulder"] + ["--exposure", "-0.5"],
+              "amber-shoulder-ev0": CASES["amber-shoulder"] + ["--exposure", "0"],
+              # Controlled integration at the candidate's exposure: legacy and the F2-fine increment.
+              "legacy-ev-0.5": ["--exposure", "-0.5"],
+              "fine-amber-shoulder-ev-0.5": CASES["fine-amber-shoulder"] + ["--exposure", "-0.5"]})
+CANDIDATE = "amber-shoulder-ev-0.5"
+EXTRA_SHEETS = ("P4-xray", "legacy-ev-0.5", CANDIDATE, "fine-amber-shoulder-ev-0.5")
 PRIMARY = ("legacy", "legacy-ev-1", "V5", "V6", "T2", "P2", "warm-shoulder", "fine-only",
            "fine-warm-shoulder", "amber-shoulder", "fine-amber-shoulder")
 FALL, TIMELINE = RadialInfall(60), InfallTimeline(300)
@@ -146,10 +159,10 @@ def captures(only=None):
         if not only and (directory / "manifest.json").exists():
             continue
         directory.mkdir(parents=True, exist_ok=True)
-        has_probe = name not in ("legacy", "legacy-ev-1")
+        has_probe = not name.startswith("legacy")
         view = open_view(views["close-disk"], extra + (["--disk-flow-diagnostics"] if has_probe else []), SIZES["720p"])
         manifest = {"renderer": view.ctx.info["GL_RENDERER"], "args": extra, "captures": {}}
-        expanded = name in (*PRIMARY, "T0", "T3", "T4", "P1", "P3")
+        expanded = name in (*PRIMARY, *EXTRA_SHEETS, "T0", "T3", "T4", "P1", "P3")
         names = list(PRESETS) + [k for k in views if k.startswith("cut-")] if expanded else ["close-disk"]
         for tag, size in SIZES.items():
             frame = view.ctx.simple_framebuffer(size, components=4)
@@ -183,15 +196,17 @@ def captures(only=None):
 
 def panels():
     root = OUT / "stills"
-    for key, names in (("close-disk", CASES), ("close-disk-native", CASES), ("cut-14rg", PRIMARY),
-                       ("intermediate", PRIMARY), ("face-on", PRIMARY), ("edge-on", PRIMARY),
-                       ("cut-photon", PRIMARY), ("cut-285-aft", PRIMARY)):
+    sheet_cases = PRIMARY + EXTRA_SHEETS
+    for key, names in (("close-disk", CASES), ("close-disk-native", CASES), ("cut-14rg", sheet_cases),
+                       ("intermediate", sheet_cases), ("face-on", sheet_cases), ("edge-on", sheet_cases),
+                       ("cut-photon", sheet_cases), ("cut-285-aft", sheet_cases)):
         entries = [(name, Image.open(root / name / (key + ".png"))) for name in names]
         sheet(BUNDLE / (key + ".jpg"), entries, width=512 if "native" in key else 420)
     stages = [("Exact first hit", "exact"), ("Emitted Y | log2 [-4,4]", "emitted"), ("HDR Y | log2 [-8,4]", "hdr"),
               ("Final luminance", "luminance"), ("Final colour", "close-disk")]
     for name in ("V6", "T2", "T3", "temp-zero", "P1", "P2", "P3", "warm-shoulder",
-                 "fine-warm-shoulder", "warm-photo", "amber-shoulder", "fine-amber-shoulder"):
+                 "fine-warm-shoulder", "warm-photo", "amber-shoulder", "fine-amber-shoulder",
+                 "P4-xray", "P4-cool", "P4-xray-shoulder", "amber-shoulder-ev-0.5", "amber-shoulder-ev0"):
         entries = [(label, Image.open(root / name / (key + ".png"))) for label, key in stages]
         entries.append(("Native 4K | 512 x 360", Image.open(root / name / "close-disk-native.png")))
         # Preserve native crop pixels in its own panel and keep the full frames in the same aspect.
@@ -199,7 +214,17 @@ def panels():
         sheet(BUNDLE / f"material-{name}.png", entries, width=512)
     keys = ("cut-start", "cut-150", "cut-14rg", "cut-photon", "cut-horizon", "cut-285-aft")
     sheet(BUNDLE / "film-timeline.jpg", [(f"{name} | {k}", Image.open(root / name / (k + ".png")))
-         for k in keys for name in ("legacy", "V5", "V6", "fine-amber-shoulder", "T4")], columns=5, width=300)
+         for k in keys for name in ("legacy", "V5", "V6", CANDIDATE, "T4")], columns=5, width=300)
+    # Controlled integration: separate the field change from the display and colour change.
+    integration = (("Legacy, accepted 0 EV", "legacy"), ("Legacy, matched -0.5 EV", "legacy-ev-0.5"),
+                   ("V5: F, Cr, -1 EV", "V5"), ("V6: F2, Cr, -1 EV", "V6"),
+                   ("Improved field, unchanged display (F2-fine)", "fine-only"),
+                   ("Original F2, improved display (candidate)", CANDIDATE),
+                   ("Improved field + improved display", "fine-amber-shoulder-ev-0.5"),
+                   ("P4 blackbody, 1e7 K", "P4-xray"))
+    for key in ("cut-14rg", "cut-14rg-native", "face-on", "intermediate"):
+        entries = [(label, Image.open(root / name / (key + ".png"))) for label, name in integration]
+        sheet(BUNDLE / f"integration-{key}.jpg", entries, width=512 if "native" in key else 420)
 
 
 def timing():
@@ -326,7 +351,7 @@ def main():
     from flow06_field import study
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("all", "display", "stills", "panels", "fields", "motion", "timing"))
-    parser.add_argument("--candidate", choices=CASES, default="fine-amber-shoulder")
+    parser.add_argument("--candidate", choices=CASES, default=CANDIDATE)
     args = parser.parse_args()
     BUNDLE.mkdir(parents=True, exist_ok=True)
     jobs = {"display": replay, "stills": captures, "panels": panels, "fields": study,

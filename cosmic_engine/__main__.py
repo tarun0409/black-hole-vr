@@ -77,6 +77,10 @@ def main() -> None:
                 flow_args += [f"--disk-flow-{name.replace('_', '-')}", str(value)]
         if args.disk_flow_palette != "legacy":
             flow_args += ["--disk-flow-palette", args.disk_flow_palette]
+        if args.disk_flow_palette == "blackbody":
+            if not 1e3 <= args.disk_flow_blackbody_peak <= 1e8:
+                parser.error("--disk-flow-blackbody-peak must be between 1e3 and 1e8 K")
+            flow_args += ["--disk-flow-blackbody-peak", str(args.disk_flow_blackbody_peak)]
 
     from .preview import run_preview
 

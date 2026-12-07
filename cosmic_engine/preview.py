@@ -54,7 +54,8 @@ class ShaderPreview(moderngl_window.WindowConfig):
                 seed=self.argv.disk_flow_seed, lod_bias=self.argv.disk_flow_lod_bias,
                 sigma=self.argv.disk_flow_sigma, flux_exponent=self.argv.disk_flow_flux_exponent,
                 temperature_exponent=self.argv.disk_flow_temperature_exponent,
-                detail_gain=self.argv.disk_flow_detail_gain, palette=self.argv.disk_flow_palette)
+                detail_gain=self.argv.disk_flow_detail_gain, palette=self.argv.disk_flow_palette,
+                blackbody_peak_k=self.argv.disk_flow_blackbody_peak)
         self.flow = None
         if self.has_camera:
             sources = ["universe.glsl", fragment]

@@ -34,7 +34,10 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     for name in ("sigma", "flux-exponent", "temperature-exponent", "detail-gain"):
         parser.add_argument(f"--disk-flow-{name}", type=float, help=argparse.SUPPRESS)
     parser.add_argument("--disk-flow-diagnostics", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--disk-flow-palette", choices=("legacy", "neutral", "warm", "amber"), default="legacy")
+    parser.add_argument("--disk-flow-palette", choices=("legacy", "neutral", "warm", "amber", "blackbody"),
+                        default="legacy", help="Emitted chromaticity at fixed emitted luminance (DISK-01/06).")
+    parser.add_argument("--disk-flow-blackbody-peak", type=float, default=1.0e7,
+                        help="Blackbody palette: assumed effective temperature at the flux peak, in kelvin.")
     for field, (flag, _, _, help_text) in PLASMA_OPTIONS.items():
         parser.add_argument(flag, dest=f"plasma_{field}", type=float, help=help_text)
     parser.add_argument("--lensing", choices=("off", "fast", "schwarzschild"), default="fast",

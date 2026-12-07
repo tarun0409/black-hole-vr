@@ -23,6 +23,10 @@ uniform float flow_texel;       // r_g per texel at mip level 0
 uniform float flow_lod_bias;
 uniform int flow_mapping;       // 0 A, 1 B, 2 C, 3 D
 uniform int flow_palette;       // experimental emitted chromaticity at fixed emitted Y
+uniform sampler2D flow_blackbody_lut;  // P4: linear sRGB blackbody chromaticity over log10 T
+uniform float flow_blackbody_peak;     // P4: assumed effective temperature at the flux peak (K)
+uniform vec2 flow_blackbody_range;     // P4: log10 T range of the lookup table
+uniform float flow_blackbody_samples;
 uniform vec4 flow_params;       // log-density width, flux exponent, temperature exponent, fine gain
 uniform float flow_norm;        // matches the legacy mean texture modulation
 uniform vec2 flow_tracer_stats; // tracer mean and standard deviation
@@ -81,6 +85,14 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
         vec3 tint = vec3(1.0);
         if (flow_palette == 2) tint = mix(vec3(1.0, 0.63, 0.36), vec3(1.0, 0.91, 0.78), t);
         if (flow_palette == 3) tint = mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.78, 0.48), t);
+        if (flow_palette == 4) {
+            // P4: blackbody chromaticity at an assumed absolute effective temperature.
+            // Luminance stays the emitted Y above; only chromaticity changes.
+            float log_t = log(flow_blackbody_peak * max(temperature, 1e-4)) / log(10.0);
+            float u = clamp((log_t - flow_blackbody_range.x) / (flow_blackbody_range.y - flow_blackbody_range.x), 0.0, 1.0);
+            float texel = 1.0 / flow_blackbody_samples;
+            tint = texture(flow_blackbody_lut, vec2(0.5 * texel + u * (1.0 - texel), 0.5)).rgb;
+        }
         spectrum = tint * (emitted_y / dot(tint, weights));
     }
     vec3 emission = spectrum * (disk_luminosity * 4.0 * flux * modulation);
