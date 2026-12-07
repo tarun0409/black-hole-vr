@@ -65,6 +65,12 @@ To preview the experimental DISK-01/05 disk field, add `--look cinematic --disk-
 
 `--disk-flow F2` selects the multi-scale experiment. Without these flags the accepted disk renders unchanged. See [DISK-01-05.md](docs/DISK-01-05.md).
 
+The DISK-01/06 candidate adds `--disk-flow-palette amber --tone-curve wide-shoulder --exposure -0.5` to F2 with mapping C and temperature exponent 0.125.
+- **Palettes.** `--disk-flow-palette` also accepts `neutral`, `warm` and `blackbody`. Every palette keeps the emitted luminance. For `blackbody`, set the assumed peak temperature in kelvin with `--disk-flow-blackbody-peak`.
+- **Tone curves.** `--tone-curve photographic` is the alternative highlight curve.
+
+See [DISK-01-06.md](docs/DISK-01-06.md).
+
 The default `--disk-preset legacy` preserves the accepted Phase 5 disk. The experimental `--disk-preset conservative` and `--disk-preset cinematic` use a finite-thickness disk with sheared procedural plasma. See the [DISK-01 review report](docs/DISK-01.md) for the controls, model assumptions and RTX comparison command.
 
 ## Falling observer preview

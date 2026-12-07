@@ -1,5 +1,22 @@
 # Project status
 
+## DISK-01 / 06 · F2 validation and highlight detail, 2026-12-07
+
+- **Source control.** Work is on `disk-01-iteration-06`. `main` and `phase5-baseline` are unchanged.
+- **F2 validated.** Five minutes on three seeds, plus 4096². Structure stays diverse (coherence 0.68–0.77, against F's 0.94–0.97) with a Keplerian pattern speed and no inner-disk temporal aliasing. Ablations show the multiple scales and scale-dependent lifetimes carry the benefit.
+- **Foam diagnosed.** The legacy palette turns small temperature changes into brown-to-white hue jumps. The Phase 5 shoulder leaves only about 13 code values for the brightest quarter of a close-up. Bloom and highlight desaturation are negligible.
+- **New options, all non-default:**
+  - luminance-preserving palettes, including a validated blackbody (P4);
+  - wide-shoulder (T2) and photographic (T3) tone curves;
+  - F2 ablation switches.
+- **Candidate V7.** F2 · Cr · amber · T2 · −0.5 EV. It keeps V6's scene brightness, gives 3.5 times its highlight detail with every star retained, and shows steady motion.
+- **Remaining limits.**
+  - Native 4K crops stay soft; intrinsic fine-scale morphology is the proposed next step.
+  - Face-on highlights are darker than V6's.
+  - The distant disk is paler than legacy.
+- **Tests.** 41 pass with OpenGL. Legacy renders are pixel-identical at all nine accepted presets.
+- **Next.** Independent review. Production replacement, I2 and Phase 6 remain unauthorized. [Report](DISK-01-06.md)
+
 ## DISK-01 / 05 · experimental renderer integration, 2026-12-07
 
 - **Source control.** Imported the bundle history into the main repository. `main` holds iteration 04 and the accepted baseline is tagged `phase5-baseline`. Iteration 05 is on `disk-01-iteration-05`.

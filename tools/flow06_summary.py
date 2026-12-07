@@ -149,21 +149,26 @@ def summary():
 
 def bundle():
     root = Path(__file__).resolve().parents[1]
-    selected = ["close-display.jpg", "measured-contrast.png", "measured-curves.png", "field-evolution.jpg",
-                "five-minute-variance.png", "five-minute-coherence.png", "inner-renewal.png", "film-timeline.jpg",
-                "material-V6.png", "material-fine-amber-shoulder.png", "material-control.jpg", "close-disk-native.jpg",
-                "material-trial.jpg", "field-summary.json", "scene-summary.json", "motion-summary.json", "timing-summary.json"]
+    selected = ["README.md",
+                "integration-cut-14rg.jpg", "integration-cut-14rg-native.jpg", "integration-face-on.jpg",
+                "integration-intermediate.jpg", "film-timeline.jpg",
+                "material-V6.png", "material-amber-shoulder-ev-0.5.png", "material-temp-zero.png",
+                "material-P4-xray.png", "material-control.jpg",
+                "close-display.jpg", "full-scene-display.jpg", "measured-curves.png", "measured-contrast.png",
+                "field-evolution.jpg", "five-minute-coherence.png", "five-minute-variance.png", "inner-renewal.png",
+                "close-disk-native.jpg",
+                "field-summary.json", "scene-summary.json", "motion-summary.json", "timing-summary.json"]
+    clips = ["close-disk-40-V6-30.mp4", "close-disk-40-amber-shoulder-ev-0.5-30.mp4",
+             "close-disk-40-amber-shoulder-ev-0.5-60.mp4", "face-on-290-amber-shoulder-ev-0.5-60.mp4",
+             "cut-150-150-V6-30.mp4", "cut-150-150-amber-shoulder-ev-0.5-30.mp4", "cut-150-150-T4-30.mp4"]
     with ZipFile(OUT / "independent-review.zip", "w", compression=ZIP_DEFLATED) as archive:
         archive.write(root / "docs/DISK-01-06.md", "DISK-01-06.md")
         for file in selected:
             archive.write(BUNDLE / file, file)
-        for name in ("V5", "V6", "fine-amber-shoulder"):
-            file = f"close-disk-40-{name}-30.mp4"
-            archive.write(OUT / "motion" / file, file)
-        for file in ("face-on-290-fine-amber-shoulder-60.mp4", "cut-150-150-fine-amber-shoulder-30.mp4"):
-            archive.write(OUT / "motion" / file, file)
-        for name in ("V6", "fine-only", "amber-shoulder", "fine-amber-shoulder"):
-            archive.write(OUT / "stills" / name / "cut-14rg-native.png", name + "-cut-14rg-native.png")
+        for file in clips:
+            archive.write(OUT / "motion" / file, "motion/" + file)
+        for name in ("legacy", "V6", "fine-only", "amber-shoulder-ev-0.5", "fine-amber-shoulder-ev-0.5", "P4-xray"):
+            archive.write(OUT / "stills" / name / "cut-14rg-native.png", f"native/{name}-cut-14rg-native.png")
 
 
 if __name__ == "__main__":

@@ -4,7 +4,16 @@
 
 **The accepted reference is the Phase 5 perspective renderer with the original thin, golden-white disk.** The owner approved the cinematic visuals and revised radio voice. Independent review rejected DISK-01 iteration 01 and accepted the diagnostic work from iteration 02. All experimental disk variants remain opt-in. The production default is `--disk-preset legacy --disk-experiment off`.
 
-**Current task (supersedes everything below).** DISK-01 iteration 06 is in progress on branch `disk-01-iteration-06`. The reviewer accepted iteration 05: V5 is the integrated reference and V6 the preferred developmental candidate. Iteration 06 covers display and colour first, then five-minute F2 validation, then intrinsic complexity only if justified. Most experiments ran in a previous session, with outputs in `renders/refinements/DISK-01/06`. Remaining work: the P4 physical-colour evaluation, tests, the report `docs/DISK-01-06.md`, the review bundle and the records. See the 06 authorization entry below. Production remains the legacy disk.
+**Current task (supersedes everything below).** DISK-01 iteration 06 is complete and awaits independent review. Work is on branch `disk-01-iteration-06`.
+- **Findings.** F2 is validated over five minutes. The foam came from the legacy palette's temperature-to-hue response and the Phase 5 shoulder, not from F2.
+- **Recommended candidate, V7:** F2 · Cr · amber palette · wide-shoulder curve (T2) · −0.5 EV. It keeps V6's scene brightness with 3.5 times its highlight detail.
+- **Owner choices:**
+  - colour intent: golden P3, near-white P2 or blackbody P4;
+  - exposure: V7's fixed −0.5 EV or a T4 radius-keyed schedule.
+- **Proposed next step:** intrinsic fine-scale morphology, since native 4K crops are still soft.
+- **Next action:** wait for the review decision. Send the reviewer `renders/refinements/DISK-01/06/independent-review.zip`.
+
+Production remains the legacy disk. No replacement, I2 or Phase 6 without approval. [Iteration 06 report](docs/DISK-01-06.md)
 
 **Previous status (iteration 05).** DISK-01 iteration 05 is complete and awaits independent review. F is integrated into the relativistic renderer as a non-default disk field. Its structure survives every stage except the cinematic tone curve.
 - **Recommended candidate, V5:** F with mapping Cr (log-normal density sets dissipation and, weakly, effective temperature) at −1 EV display exposure. It shows clearly more, and irregular, structure than the legacy disk.
@@ -257,6 +266,58 @@ Production replacement, I2 and Phase 6 remain unauthorized.
 - a separable `present_scene`.
 
 Its outputs are under `renders/refinements/DISK-01/06`. It left no handoff entry, report or commit. This session reconstructed that state. All nine accepted presets are still pixel-identical and 36 tests pass. The work is checkpointed on branch `disk-01-iteration-06` before the remaining work.
+
+### DISK-01 / 06 results and candidate V7 · 2026-12-07
+
+**F2 validation.** 300 disk seconds at 2048² on seeds 42, 137 and 917, plus 4096² on seed 42:
+- **Diversity and motion.** Coherence stays at 0.68–0.77 (F: 0.94–0.97). Pattern speed is Keplerian within 0.5%. Mean and variance are stationary, and random-access replay is bit-identical.
+- **Inner disk.** Interpolation error between 60 Hz frames is 0.0016 at p95, half of F's: no temporal aliasing.
+- **Ablations.** Multiple scales and ℓ^{2/3} lifetimes are essential. Band offsets show no benefit; intermittency and soft saturation are minor.
+- **F2-fine.** Finest weight 0.60: more fine variance, yet native crops are still soft. The smooth value-noise construction is the limit.
+- **Conditional turbulence.** Not triggered: F2 is not over-aligned, and the reviewer deferred complexity until after the display work.
+
+**Display audit.**
+- **Equations.** The GPU display matches its equations to 2×10⁻⁶. A CPU replay reproduces the finals within 0.05 code values on average.
+- **Phase 5 shoulder.** It compresses relative contrast to 0.10 at four times the knee, and the close-up spans about 4.5 stops above the knee.
+- **T2, wide shoulder.** Evens out compression and raises highlight detail about 3 times.
+- **T3, photographic.** Best transfer, but clips channels (7.7% of the close-up disk).
+- **T4, radius-keyed exposure.** Best whole-disk detail, but 16% of stars drop out at the close-up. It is in the tooling only.
+- **Local tone mapping.** Documented as a proposal only (halos, pumping, seams, poles, VR independence). Not implemented.
+
+**Foam diagnosis.**
+- **Ruled out.** Bloom and highlight desaturation are negligible.
+- **Blotches.** The legacy palette turns Cr's small temperature modulation into brown-to-white hue jumps; a temperature exponent of 0 removes them.
+- **Flat white patches.** The shoulder causes them.
+
+Palettes now change chromaticity at fixed emitted luminance (GPU-tested to 0.1%): neutral, warm, amber and P4.
+
+**P4 blackbody.**
+- **Model.** Planck's law × CIE 1931 fit, converted to sRGB and checked against the Planckian locus, with an assumed absolute peak temperature.
+- **Result.** For any disk hotter than about 10⁵ K, as in X-ray binaries near 10⁷ K, it is one blue-white hue. Golden palettes are therefore artistic.
+
+**Candidate V7 = F2 + Cr + amber + T2 + −0.5 EV.**
+- **Close-up.** Scene mean 99.5 (V6: 101.1). Highlight span 38 code values (V6: 13). Highlight detail 1.0/1.1/1.8 (V6: 0.3/0.3/0.5). Every star kept, no clipping.
+- **Fidelity.** Correlation with the tracer is 0.92 (V6: 0.85).
+- **Motion.** Steady at 30 and 60 FPS: tile maxima within 1.1 times the median, 25–30% calmer than V6.
+- **Cost.** 15.1 ms at 720p and 28.7 ms at 4K, the same as V6.
+- **Trade-offs.** Darker face-on highlight midtones (171 against 194), a paler distant disk, soft native crops.
+- **Controlled integration.** The display and colour change, not the field change, removes the foam. F2-fine adds a further 40% of highlight detail on top of V7's display.
+
+**Clock limitations recorded.** Disk time is proper time / 4, with no light-travel delay and an unconverted pattern speed.
+
+**Verification.**
+- Legacy renders are pixel-identical at nine presets.
+- 41 tests pass with OpenGL; the new `tests/test_flow06.py` covers blackbody colour, curves, palette luminance and ablations.
+- Every MP4 was decoded back.
+
+**Artifacts.**
+- [Report](docs/DISK-01-06.md)
+- [Review bundle](renders/refinements/DISK-01/06/review-bundle/): README names the five most useful artifacts
+- `renders/refinements/DISK-01/06/independent-review.zip`, 38 files, about 20 MiB
+
+**Open questions for review.** Colour intent; the face-on and distant brightness trade-off; streaks or ghosting in motion; whether to proceed to intrinsic fine-scale morphology (step D).
+
+**Next authorized action:** none. Await the independent review decision.
 
 ## How another agent can use this workspace
 

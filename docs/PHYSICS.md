@@ -83,3 +83,29 @@ The face-on test prescribes a circular Keplerian radial dependence and, for C an
 - **Gain** is calibrated so the tracer standard deviation matches F (0.19).
 
 These are motivated scalings for procedural structure, not results of a disk simulation. [Kolmogorov 1941, as reprinted in Proc. R. Soc. A](https://doi.org/10.1098/rspa.1991.0075) · [Study report](DISK-01-05.md)
+
+## DISK-01 / 06 colour, display and clocks
+
+**F2 over five minutes.** On three seeds at 2048² and one at 4096², F2's statistics stay stationary and its pattern speed matches the Keplerian law within 0.5%. Ablations show the multiple scales and the ℓ^{2/3} lifetimes carry its reduced alignment; the per-scale band offsets have no measured effect. The scalings remain motivated analogies, not a turbulence model.
+
+**Luminance and chromaticity are separate.** The optional palettes (`--disk-flow-palette`) keep the emitted luminance Y of the legacy spectrum exactly and replace only its chromaticity, interpolated with the relative temperature:
+- **Neutral, warm and amber.** Artistic.
+- **Blackbody (P4).** Physically motivated. Planck's law is integrated against analytic CIE 1931 colour-matching functions ([Wyman, Sloan & Shirley 2013](https://jcgt.org/published/0002/02/01/)), converted to linear sRGB (D65) and normalized to Y = 1. The result is a 128-entry lookup over log₁₀ T from 3 to 8. The renderer's temperature is relative, so P4 needs an assumed absolute peak effective temperature (`--disk-flow-blackbody-peak`, default 10⁷ K).
+
+**Blackbody regimes.**
+- **Stellar-mass X-ray binary.** The disk peaks near 10⁷ K.
+- **Massive, slowly accreting supermassive black hole.** The disk peaks near 10⁴ K.
+
+Above about 10⁵ K the visible chromaticity is within 0.005 of the infinite-temperature limit (x, y) = (0.240, 0.234), so a hot disk is a single blue-white hue and only its brightness varies. The golden palettes are therefore artistic for this object. P4 treats the disk as a pure blackbody, with no colour correction or atmosphere. The existing approximate RGB Doppler tint is still applied in infall views; it is not the shift of a blackbody spectrum, which in this limit would keep the same hue.
+
+**Display operators.** All operate on scene-linear values after the grade and are presentation choices:
+- **T2, wide shoulder.** On the peak channel: identity to 0.12, then 0.12 + 0.23 ln(1 + (x − 0.12)/0.23) up to 4.0, then a bounded tail with matching slope.
+- **T3, photographic.** Y/(1 + Y) on luminance, with chroma scaled to stay inside the gamut.
+- **T4, radius-keyed exposure.** EV(r) = −1.5 + 1.5 smoothstep(10, 55, r), implemented only in the review tooling. It is a cinematic exposure schedule, not a model of an observer's visual adaptation.
+
+**Clocks.** The disk animation time is the observer's proper time divided by 4, one shared clock for the whole disk.
+- **No light-travel delay.** Photon travel time is ignored, so far-side and higher-order images show the same animation time as the near side.
+- **Unconverted pattern speed.** It follows the legacy normalization Ω = 1.4 (6 r_g/r)^{3/2} per disk second, not converted between coordinate and proper time.
+- **Shifts.** Doppler and gravitational shifts change intensity and approximate colour, not the apparent rate of evolution.
+
+[Report](DISK-01-06.md)

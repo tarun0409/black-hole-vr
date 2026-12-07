@@ -1,5 +1,27 @@
 # Benchmarks
 
+## DISK-01 iteration 06
+
+These are RTX 3050 measurements at the close-up pose (`GL_RENDERER` checked for "RTX 3050"): warm GPU timer medians of 12 samples after a one-second sustained warm-up. *Total* includes field generation, mips, scene and display (bloom, grade, curve and encode); phases and totals are separate medians. Readback and encoding are excluded.
+
+| Variant | Field ms | Scene ms 720p / 4K | Display ms 720p / 4K | Total ms 720p / 4K |
+| --- | ---: | --- | --- | --- |
+| Legacy | — | 1.85 / 16.4 | 0.13 / 0.94 | 2.16 / 16.2 |
+| V5: F, Cr, −1 EV | 3.4–3.6 | 1.89 / 15.7 | 0.13 / 0.96 | 5.52 / 19.2 |
+| V6: F2, Cr, −1 EV | 13.2–13.7 | 1.88 / 15.1 | 0.13 / 0.95 | 15.2 / 28.9 |
+| V7: F2, Cr, amber, T2 | 12.9–13.0 | 1.94 / 15.4 | 0.13 / 0.92 | 15.1 / 28.7 |
+| F2-fine, amber, T2 | 12.9–13.3 | 1.98 / 15.2 | 0.13 / 0.96 | 15.1 / 29.2 |
+
+Mips take 0.17 ms. The palettes and tone curves cost nothing measurable. F2's field generation, a fixed 13 ms per frame, dominates the added cost. The field texture with mips uses 10.7 MiB.
+
+**Offline throughput.** The full pipeline (rendering, readback, analysis and H.264 encoding) ran at 21–48 FPS at 960×540.
+
+**Not measured.**
+- Board-level memory is not comparable across runs, because it includes other processes.
+- 4K end-to-end throughput.
+
+[Report](DISK-01-06.md#9-performance-rtx-3050-warm-gpu-timer-medians-close-up-pose)
+
 ## DISK-01 iteration 05
 
 These are RTX 3050 measurements of the integrated renderer: cinematic look, Schwarzschild lensing, the five review presets. They are warm GPU timer medians of 12 samples after a one-second sustained warm-up. *Frame* covers the scene and display passes, with the field already generated for that time. *Field* is one regeneration of the 2048² disk-plane texture including its mips. Readback and encoding are excluded.
