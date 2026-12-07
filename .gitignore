@@ -6,3 +6,8 @@ __pycache__/
 build/
 dist/
 renders/
+
+# Generated media and data written outside renders/
+*.mp4
+*.npy
+*.bundle

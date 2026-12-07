@@ -4,7 +4,9 @@
 
 **The accepted reference is the Phase 5 perspective renderer with the original thin, golden-white disk.** The owner approved the cinematic visuals and revised radio voice. Independent review rejected DISK-01 iteration 01 and accepted the diagnostic work from iteration 02. All experimental disk variants remain opt-in. The production default is `--disk-preset legacy --disk-experiment off`.
 
-**Current task.** DISK-01 iteration 04 is complete and awaits independent review. The RTX study ran 23 five-minute captures over eleven cases, three seeds and 2K/4K, with a precision ablation. It recommends **F**, finite-lived structure with a 0.64-local-period lifetime, as a standalone intrinsic field. F stays statistically stationary for five minutes with Keplerian pattern motion and no winding. Its review points are crossing-streak ghosts during renewal and a modest band-locked sharpness modulation. B's winding into aliasing grooves is confirmed. Grid-advected G and source-driven H are rejected. Production remains the legacy disk. Next concrete action: wait for the independent review decision on F. Do not integrate F, resume I2 or start Phase 6 without explicit authorization. This Claude Code environment can render on the RTX 3050 directly. [Iteration 04 completion report](docs/DISK-01-04.md)
+**Current task (supersedes the iteration 04 status below).** The reviewer accepted iteration 04 and authorized DISK-01 iteration 05: experimental renderer integration of the F family, stage-by-stage detail survival analysis, variants V0–V5, MP4 motion samples and a compact review bundle. Iteration 05 is in progress. Its first step is a source-control checkpoint, which needs the user's approval. Production remains the legacy disk.
+
+**Previous status.** DISK-01 iteration 04 is complete and awaits independent review. The RTX study ran 23 five-minute captures over eleven cases, three seeds and 2K/4K, with a precision ablation. It recommends **F**, finite-lived structure with a 0.64-local-period lifetime, as a standalone intrinsic field. F stays statistically stationary for five minutes with Keplerian pattern motion and no winding. Its review points are crossing-streak ghosts during renewal and a modest band-locked sharpness modulation. B's winding into aliasing grooves is confirmed. Grid-advected G and source-driven H are rejected. Production remains the legacy disk. Next concrete action: wait for the independent review decision on F. Do not integrate F, resume I2 or start Phase 6 without explicit authorization. This Claude Code environment can render on the RTX 3050 directly. [Iteration 04 completion report](docs/DISK-01-04.md)
 
 ## What we are building
 
@@ -137,7 +139,37 @@ The review ran 23 captures: eleven cases with seed 42 at 2048², the four main c
 
 **Alternatives considered.** F-short is mottled and F-long more streaky with stronger ghosting. Analytic curl deflection inside F's epochs remains untested; it would cost about as much as iteration 03 C.
 
+**Source.** At the owner's request the iteration's source was committed as `ea2fac5` on branch `disk-01-iteration-04` in a separate clone of the iteration 03 bundle (`renders/refinements/DISK-01/flow04-source`). It was exported as [disk-01-iteration-04.bundle](renders/refinements/DISK-01/disk-01-iteration-04.bundle). The commit also carries workspace edits made after 03's commit: 03's RTX evaluation records, AGENTS.md and two analysis tools. The main working tree still has no commits.
+
 **Status.** Nothing in the production renderer changed. Iteration 04 is ready for independent review. No integration, I2 or Phase 6 work is authorized. [Completion report](docs/DISK-01-04.md) · [Evolution sheet](renders/refinements/DISK-01/04/evolution.png) · [Detail and gold views](renders/refinements/DISK-01/04/late-detail.png) · [Tables](renders/refinements/DISK-01/04/summary.md)
+
+### DISK-01 / 04 review decision and / 05 authorization · 2026-12-07
+
+**Decision.** The independent reviewer accepted iteration 04 as a significant technical, structural and diagnostic success. F, with a 0.64-local-period lifetime, is the leading candidate. It is approved for experimental integration into the renderer, not as a production replacement. The visual evidence supports rejecting B, G and H as production candidates in their current forms. The legacy Phase 5 disk remains the accepted production implementation. Motion acceptance is pending, because the reviewer received only single frames of the GIFs.
+
+**Open concerns.**
+- Crossing streaks during overlapping renewals
+- The ±11% band-locked sharpness modulation
+- No validated weak turbulence
+- Possible detail loss in radiance accumulation and tone mapping
+- Limited intrinsic structural complexity: in places F resembles smoothly flowing hair, and 4K mostly samples the same smooth structures more densely
+
+**Iteration 05 authorization.**
+1. Establish source-control checkpoints, with user approval where necessary.
+2. Perceptually review the F family.
+3. Add a non-default experimental renderer mode sampling F-short, F and F-long, with intermediate lifetimes such as 0.40 and 0.48 if warranted.
+4. Separate the tracer from emissivity (variants A–D).
+5. Run a stage-by-stage structural detail survival analysis, the central requirement.
+6. Compare variants V0–V5 against the legacy disk and the rejected iteration 01.
+7. Investigate regeneration artefacts and weak analytic perturbations only once integration shows that structure survives the pipeline.
+8. Investigate resolution against genuine structure.
+9. Optionally test multi-scale lifetime hierarchies.
+10. Provide matched 720p/4K comparisons, native crops and labelled contact sheets.
+11. Provide MP4 motion at 30 or 60 FPS, with frame sheets as a fallback.
+12. Measure performance and check scientific regressions.
+13. Write `docs/DISK-01-05.md` and a compact review bundle that names its five most useful artifacts.
+
+There is no iteration limit, and quality takes precedence. Production replacement, I2 and Phase 6 remain unauthorized.
 
 ## How another agent can use this workspace
 
@@ -152,7 +184,7 @@ Start at the project root in Windows PowerShell. The existing virtual environmen
 
 Use drag or arrows to look, **B** to turn back in infall, **Space** to pause and **R** to reset. The interactive camera and the locked review presets serve different purposes. Use the saved comparison sheets for exact pose matching. For a new evidence run, use a fresh output directory and the RTX guard in the review tools. If the sandbox cannot select NVIDIA, the owner can run the same command in desktop PowerShell and a later session can inspect the local manifests. [Review runner](tools/review_disk02.py) · [Capture and comparison CLI](tools/refinement.py) · [Display-stage analysis](tools/analyze_disk02.py)
 
-**Source recovery.** At this handoff the main working tree has no commits. The earlier sandbox could not write its Git index. The authoritative frozen revisions live in local Git bundles under the ignored `renders/` directory. A new thread in this workspace can read them. When transferring to another machine, carry the workspace, bundles and review evidence together. Inspect or clone a bundle into a fresh directory to preserve working files. [Accepted renderer, tag `phase5-baseline`, 78c0657](renders/refinements/BASELINE/01/phase5-baseline.bundle) · [Baseline framework](renders/refinements/BASELINE/01/refinement-framework.bundle) · [Iteration 01, 70a9d57](renders/refinements/DISK-01/01/disk-01-iteration-01.bundle) · [Iteration 02, 3bc88ba](renders/refinements/DISK-01/disk-01-iteration-02.bundle) · [Iteration 03, d19b1a4](renders/refinements/DISK-01/disk-01-iteration-03.bundle) · [Iteration 04 source snapshot with SHA-256 list (no commit)](renders/refinements/DISK-01/04/source/)
+**Source recovery.** At this handoff the main working tree has no commits. The earlier sandbox could not write its Git index. The authoritative frozen revisions live in local Git bundles under the ignored `renders/` directory. A new thread in this workspace can read them. When transferring to another machine, carry the workspace, bundles and review evidence together. Inspect or clone a bundle into a fresh directory to preserve working files. [Accepted renderer, tag `phase5-baseline`, 78c0657](renders/refinements/BASELINE/01/phase5-baseline.bundle) · [Baseline framework](renders/refinements/BASELINE/01/refinement-framework.bundle) · [Iteration 01, 70a9d57](renders/refinements/DISK-01/01/disk-01-iteration-01.bundle) · [Iteration 02, 3bc88ba](renders/refinements/DISK-01/disk-01-iteration-02.bundle) · [Iteration 03, d19b1a4](renders/refinements/DISK-01/disk-01-iteration-03.bundle) · [Iteration 04, ea2fac5](renders/refinements/DISK-01/disk-01-iteration-04.bundle) (branch `disk-01-iteration-04` on top of 03, also as a [plain copy with SHA-256 list](renders/refinements/DISK-01/04/source/))
 
 ## Maintaining the handoff
 
