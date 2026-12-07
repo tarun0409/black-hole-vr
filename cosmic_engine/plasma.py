@@ -18,6 +18,12 @@ PLASMA_PRESETS = {
     "cinematic": PlasmaDisk(0.070, 1.0, 0.85, 8700.0, 0.70, 2.0),
 }
 
+DISK_EXPERIMENTS = (
+    "off", "density", "emissivity", "outer-edge", "rotation", "thermal-shift",
+    "volume-taper", "volume-sampling",
+)
+VOLUME_EXPERIMENTS = ("thermal-shift", "volume-taper", "volume-sampling")
+
 # CLI ranges bound the preview model, rather than describe physical priors.
 PLASMA_OPTIONS = {
     "aspect_ratio": ("--disk-aspect-ratio", 0.01, 0.12, "Pressure scale height H/R."),

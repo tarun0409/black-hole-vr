@@ -65,15 +65,44 @@ vec3 plasma_texture(vec2 point, float radius, float pixel_width, float time, flo
     return mix(previous, current, blend);
 }
 
-vec3 plasma_blackbody(float temperature) {
+vec3 plasma_bands(float temperature) {
     // Sample representative visible bands and normalize them to a neutral 6500 K source.
     // This is an RGB color proxy, not a spectrum integrated against sensor primaries.
     vec3 wavelength_nm = vec3(610.0, 545.0, 460.0);
     vec3 exponent_scale = 1.4387769e7 / wavelength_nm;
     vec3 white = exp(exponent_scale / 6500.0) - 1.0;
-    vec3 bands = white / (exp(min(exponent_scale / max(1600.0, temperature), vec3(24.0))) - 1.0);
-    return bands / dot(bands, vec3(0.2126, 0.7152, 0.0722));
+    return white / (exp(min(exponent_scale / max(1600.0, temperature), vec3(24.0))) - 1.0);
 }
+
+const vec3 plasma_luma = vec3(0.2126, 0.7152, 0.0722);
+
+#if DISK_EXPERIMENT == 5
+vec3 plasma_shifted_cell(vec3 rest_light, float temperature, float ratio) {
+    float flux = dot(rest_light, plasma_luma);
+    float rest_luminance = dot(plasma_bands(temperature), plasma_luma);
+    // Invariant specific intensity: g^3 B_(nu/g)(T) = B_nu(g T).
+    vec3 observed = flux * plasma_bands(min(ratio, 4.0) * temperature) / rest_luminance;
+#ifdef GOLD_DISK_COLOR
+    vec3 graded = observed * vec3(1.12, 0.99, 0.81);
+    return graded * (dot(observed, plasma_luma) / max(1e-12, dot(graded, plasma_luma)));
+#else
+    return observed;
+#endif
+}
+#endif
+
+#ifdef DISK_DIAGNOSTICS
+vec4 diagnostic_material = vec4(0.0);
+vec4 diagnostic_transfer = vec4(0.0);
+float diagnostic_weight = 0.0;
+vec4 diagnostic_midplane = vec4(0.0);
+bool diagnostic_slice = false;
+bool diagnostic_stopped = false;
+#endif
+
+#if DISK_EXPERIMENT == 5
+float cell_temperature = 0.0;
+#endif
 
 // One isothermal gray cell. Return its premultiplied emission and opacity.
 vec4 plasma_sample(vec2 point, float height, float path_length, float pixel_width,
@@ -90,6 +119,10 @@ vec4 plasma_sample(vec2 point, float height, float path_length, float pixel_widt
     float reference_radius = (49.0 / 36.0) * inner_edge;
     float inner_taper = smoothstep(inner_edge, inner_edge + 0.28, radius);
     float outer_taper = 1.0 - smoothstep(outer_edge - 1.3, outer_edge, radius);
+#if DISK_EXPERIMENT == 6
+    float taper_coordinate = max(0.0, (radius - inner_edge) / (outer_edge - inner_edge));
+    outer_taper *= exp(-3.0 * pow(taper_coordinate, 3.0));
+#endif
     float vertical = exp(-0.5 * z * z) * (1.0 - smoothstep(2.05, disk_support_heights, z));
 
     vec3 structure = vec3(0.5);
@@ -114,6 +147,22 @@ vec4 plasma_sample(vec2 point, float height, float path_length, float pixel_widt
         + 0.52 * (structure.z - 0.5) + 0.95 * (hotspot - 0.10);
     flux *= exp(plasma_turbulence * heat);
     float temperature = plasma_temperature * pow(max(1e-6, flux), 0.25);
-    vec3 source = plasma_blackbody(temperature) * (1.65 * flux * luminosity);
+    vec3 bands = plasma_bands(temperature);
+    vec3 source = bands / dot(bands, plasma_luma) * (1.65 * flux * luminosity);
+#if DISK_EXPERIMENT == 5
+    cell_temperature = temperature;
+#endif
+#ifdef DISK_DIAGNOSTICS
+    float density = column * vertical / (2.5066283 * scale_height);
+    vec4 material_state = vec4(density, temperature, dot(source, plasma_luma),
+                               plasma_optical_depth * density * dot(source, plasma_luma));
+    if (diagnostic_slice) {
+        diagnostic_midplane = material_state;
+    } else {
+        diagnostic_material += path_length * material_state;
+        diagnostic_weight += path_length;
+        diagnostic_transfer.x += depth;
+    }
+#endif
     return vec4(source * opacity, opacity);
 }

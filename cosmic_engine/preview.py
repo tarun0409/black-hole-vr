@@ -7,7 +7,7 @@ import moderngl_window
 
 from .camera import Camera
 from .infall import END_RADIUS, HORIZON_RADIUS, InfallTimeline, RadialInfall
-from .plasma import PLASMA_OPTIONS, resolve_plasma
+from .plasma import DISK_EXPERIMENTS, PLASMA_OPTIONS, resolve_plasma
 from .preview_options import add_scene_arguments, timing_label
 
 
@@ -50,8 +50,14 @@ class ShaderPreview(moderngl_window.WindowConfig):
             defines = ""
             if self.has_black_hole:
                 sources.insert(1, "schwarzschild.glsl")
+                if self.argv.disk_experiment != "off":
+                    defines += f"#define DISK_EXPERIMENT {DISK_EXPERIMENTS.index(self.argv.disk_experiment)}\n"
+                if self.argv.disk_color == "gold":
+                    defines += "#define GOLD_DISK_COLOR\n"
                 if self.plasma:
-                    defines = "#define PLASMA_DISK\n"
+                    defines += "#define PLASMA_DISK\n"
+                    if self.argv.disk_diagnostics:
+                        defines += "#define DISK_DIAGNOSTICS\n"
                     sources.insert(2, "plasma_disk.glsl")
             fragment_shader = "#version 330 core\n" + defines + "\n".join(
                 shaders.joinpath(name).read_text(encoding="utf-8")
@@ -258,6 +264,7 @@ def run_preview(
     narration: bool = False, narration_dir: Path | None = None,
     projection: str = "perspective", frame: Path | None = None, at: float = 0.0, benchmark: bool = False,
     disk_preset: str = "legacy", plasma_overrides: dict[str, float | None] | None = None,
+    disk_experiment: str = "off", disk_color: str = "neutral",
 ) -> None:
     args = [
         "--window", "pyglet", "--size", f"{size[0]}x{size[1]}", "--vsync", str(vsync),
@@ -269,6 +276,7 @@ def run_preview(
         "--look", look, "--bloom", str(bloom),
         "--projection", projection,
         "--disk-preset", disk_preset,
+        "--disk-experiment", disk_experiment, "--disk-color", disk_color,
     ]
     for field, value in (plasma_overrides or {}).items():
         if value is not None:

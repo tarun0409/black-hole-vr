@@ -22,7 +22,8 @@ LOCKED = (
 RENDER_OPTIONS = ("scene", "look", "lensing", "seed", "exposure", "bloom",
                   "disk_luminosity", "disk_outer_radius", "disk_inclination", "fov",
                   "disk_preset", "disk_aspect_ratio", "disk_turbulence", "disk_density_slope",
-                  "disk_temperature", "disk_temperature_slope", "disk_optical_depth")
+                  "disk_temperature", "disk_temperature_slope", "disk_optical_depth",
+                  "disk_experiment", "disk_color")
 
 
 def process_gpu_memory() -> dict:
@@ -136,6 +137,14 @@ def capture(args) -> None:
                 command += ["--require-renderer", args.require_renderer]
             if args.disk_preset:
                 command += ["--disk-preset", args.disk_preset]
+            if args.experiment:
+                command += ["--experiment", args.experiment]
+            if args.disk_color:
+                command += ["--disk-color", args.disk_color]
+            if args.aspect_ratio is not None:
+                command += ["--aspect-ratio", str(args.aspect_ratio)]
+            if args.diagnostics:
+                command.append("--diagnostics")
             if args.resolution:
                 command += ["--resolution", *map(str, args.resolution)]
             if args.motion_preset == name:
@@ -172,11 +181,21 @@ def capture(args) -> None:
     for name, pose in presets.items():
         if args.disk_preset:
             pose["disk_preset"] = args.disk_preset
+        if args.experiment:
+            pose["disk_experiment"] = args.experiment
+        if args.disk_color:
+            pose["disk_color"] = args.disk_color
+        if args.aspect_ratio is not None:
+            pose["disk_aspect_ratio"] = args.aspect_ratio
         if args.resolution:
             pose["resolution"] = args.resolution
         if args.motion_preset == name:
             pose["motion"] = {"start_shader_time": 2.8, "fps": 12, "frames": 30}
         window_args = ["--window", "pyglet", "--size", "64x64", "--hidden", "true", "--vsync", "false"]
+        if args.diagnostics:
+            if pose.get("disk_preset") not in ("conservative", "cinematic") or pose["look"] != "cinematic":
+                raise ValueError("Disk diagnostics require a volumetric disk and the cinematic display")
+            window_args.append("--disk-diagnostics")
         for option in RENDER_OPTIONS:
             if option in pose:
                 window_args.extend(("--" + option.replace("_", "-"), str(pose[option])))
@@ -209,7 +228,14 @@ def capture(args) -> None:
                 else:
                     view.triangle.render(vertices=3)
 
-            metrics = measure(view, draw, frame, args.samples)
+            if args.diagnostics:
+                from disk_diagnostics import diagnose
+
+                metrics = {"framebuffer_size": list(frame.size),
+                           "diagnostics": diagnose(view, frame, draw, args.out / f"{name}-diagnostics")}
+                draw()
+            else:
+                metrics = measure(view, draw, frame, args.samples)
             pixels = frame.read(components=3, alignment=1)
             draw()
             if pixels != frame.read(components=3, alignment=1):
@@ -238,7 +264,10 @@ def capture(args) -> None:
                 "png": f"{name}.png", **metrics,
             }
             (args.out / f"{name}.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-            print(f"{name}: {metrics['gpu_median_ms']} ms GPU, {metrics['offscreen_fps']:.1f} offscreen FPS", flush=True)
+            if args.diagnostics:
+                print(f"{name}: diagnostic passes saved", flush=True)
+            else:
+                print(f"{name}: {metrics['gpu_median_ms']} ms GPU, {metrics['offscreen_fps']:.1f} offscreen FPS", flush=True)
         finally:
             if frame is not None:
                 frame.release()
@@ -307,6 +336,10 @@ def main():
     shot.add_argument("--require-renderer", help="Abort unless the active OpenGL renderer contains this name.")
     shot.add_argument("--disk-preset", choices=("conservative", "cinematic"),
                       help="Use this experimental disk preset for every capture.")
+    shot.add_argument("--experiment")
+    shot.add_argument("--disk-color", choices=("neutral", "gold"))
+    shot.add_argument("--aspect-ratio", type=float)
+    shot.add_argument("--diagnostics", action="store_true")
     shot.add_argument("--resolution", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"))
     shot.add_argument("--motion-preset", help="Capture a 30-frame fixed-camera motion sample of this preset.")
     shot.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)

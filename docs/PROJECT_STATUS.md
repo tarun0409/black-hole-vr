@@ -1,9 +1,14 @@
 # Project status
 
+## DISK-01 / 02 diagnostic candidate
+
+- Iteration 01 was rejected. The original Phase 5 disk remains the accepted visual baseline. Added the five isolated experiments and a separate gold color test alongside the unchanged default.
+- [Iteration 02 report](DISK-01-02.md) records the measured output contrast loss from the earlier RTX captures and the new stage probes, exposure sweeps and outer-edge controls. The RTX desktop run via `tools/review_disk02.py` is needed to localize the loss, compare screenshots and measure performance. Phase 6 and I2 remain paused.
+
 ## DISK-01 / 01 candidate, 2026-12-07
 
 - Added opt-in conservative and cinematic plasma disks with finite vertical extent, separate density and thermal fields, gray transfer and orbiting multiscale structure. The accepted Phase 5 disk remains the default.
-- See [DISK-01 report](DISK-01.md) for the model, limitations, rollback and matched comparison command. The candidate compiled, but the RTX-only capture guard rejected this session's Intel renderer. Desktop RTX screenshots, motion and timings are the next step. Phase 6 remains paused.
+- The owner captured all nine matched views plus close-up motion and 4K detail on the RTX 3050. The candidate preserves lensing but loses close-up texture and adds blunt edge-on ends. It also costs roughly 4–5× the legacy GPU time in the 4K close-up. See the [DISK-01 review](DISK-01.md) for metrics, artifacts and limitations. Await independent review and owner direction. The legacy disk remains the default, and Phase 6 remains paused.
 
 ## Visual refinement baseline, 2026-12-07
 

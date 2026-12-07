@@ -2,6 +2,7 @@ from argparse import ArgumentTypeError
 import unittest
 
 from cosmic_engine.plasma import resolve_plasma
+from tools.disk_diagnostics import percentiles, srgb_linear
 
 
 class PlasmaPresetTests(unittest.TestCase):
@@ -21,3 +22,9 @@ class PlasmaPresetTests(unittest.TestCase):
         for height in (float("nan"), 0.5, 0.0):
             with self.subTest(height=height), self.assertRaises(ArgumentTypeError):
                 resolve_plasma("cinematic", {"aspect_ratio": height})
+
+    def test_diagnostics_preserve_raw_units_and_decode_srgb(self):
+        self.assertEqual(percentiles([]), {})
+        self.assertEqual(percentiles([4.0] * 6)["contrast_p05_p95"], 0.0)
+        self.assertLess(srgb_linear(128), 0.25)
+        self.assertEqual(srgb_linear(255), 1.0)

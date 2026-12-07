@@ -2,7 +2,7 @@ import argparse
 from pathlib import Path
 import re
 
-from .plasma import PLASMA_OPTIONS, PLASMA_PRESETS
+from .plasma import DISK_EXPERIMENTS, PLASMA_OPTIONS, PLASMA_PRESETS
 
 
 def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
@@ -16,6 +16,11 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--disk-inclination", type=float, default=68.0, help="Disk inclination in degrees (0 is face-on at reset).")
     parser.add_argument("--disk-preset", choices=("legacy", *PLASMA_PRESETS), default="legacy",
                         help="Keep the accepted disk or preview an experimental plasma disk.")
+    parser.add_argument("--disk-experiment", choices=DISK_EXPERIMENTS, default="off",
+                        help="Apply one isolated DISK-01 experiment.")
+    parser.add_argument("--disk-color", choices=("neutral", "gold"), default="neutral",
+                        help="Local color balance for the thermal-shift experiment.")
+    parser.add_argument("--disk-diagnostics", action="store_true", help=argparse.SUPPRESS)
     for field, (flag, _, _, help_text) in PLASMA_OPTIONS.items():
         parser.add_argument(flag, dest=f"plasma_{field}", type=float, help=help_text)
     parser.add_argument("--lensing", choices=("off", "fast", "schwarzschild"), default="fast",

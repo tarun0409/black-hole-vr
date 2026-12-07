@@ -1,6 +1,6 @@
 import argparse
 
-from .plasma import PLASMA_OPTIONS, resolve_plasma
+from .plasma import PLASMA_OPTIONS, VOLUME_EXPERIMENTS, resolve_plasma
 from .preview_options import add_scene_arguments, parse_resolution
 
 
@@ -47,6 +47,10 @@ def main() -> None:
     if args.look == "cinematic" and args.scene not in ("black-hole", "infall"):
         parser.error("--look cinematic requires --scene black-hole or infall")
     plasma_overrides = {field: getattr(args, f"plasma_{field}") for field in PLASMA_OPTIONS}
+    if args.disk_experiment != "off" and ((args.disk_experiment in VOLUME_EXPERIMENTS) != (args.disk_preset != "legacy")):
+        parser.error("Surface experiments require legacy; volume experiments require conservative or cinematic")
+    if args.disk_color != "neutral" and args.disk_experiment != "thermal-shift":
+        parser.error("--disk-color gold requires --disk-experiment thermal-shift")
     try:
         resolve_plasma(args.disk_preset, plasma_overrides)
     except argparse.ArgumentTypeError as error:
@@ -66,6 +70,7 @@ def main() -> None:
         audio_volume=args.audio_volume,
         narration=args.narration, narration_dir=args.narration_dir,
         disk_preset=args.disk_preset, plasma_overrides=plasma_overrides,
+        disk_experiment=args.disk_experiment, disk_color=args.disk_color,
     )
 
 

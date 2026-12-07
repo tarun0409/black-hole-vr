@@ -25,7 +25,45 @@ vec3 disk_emission(vec2 point, float radius, float pixel_width) {
     float shear_width = pixel_width * (1.3 + 7.5 * phase / radius);
     float broad = mix(noise(texture_point), 0.5, smoothstep(0.3, 1.2, shear_width));
     float fine = mix(noise(texture_point * 3.4 + 11.0), 0.5, smoothstep(0.12, 0.42, shear_width));
+#if DISK_EXPERIMENT == 4
+    // Keep the legacy field and local orbital law. Replace indefinite winding
+    // with two overlapping ages in a frame rotating at the reference rate.
+    const float lifetime = 4.0;
+    const float reference_omega = 0.65;
+    float age = mod(elapsed_time, lifetime);
+    float mean_phase = elapsed_time * reference_omega;
+    vec2 field = vec2(0.0);
+    for (int layer = 0; layer < 2; ++layer) {
+        float local_age = age + float(1 - layer) * lifetime;
+        float angle = mean_phase + (angular_speed - reference_omega) * local_age;
+        float cs = cos(angle);
+        float sn = sin(angle);
+        vec2 direction = mat2(cs, -sn, sn, cs) * (point / radius);
+        vec3 coordinate = vec3(direction * 5.0, texture_point.z);
+        float width = pixel_width * (1.3 + 7.5 * angular_speed * local_age / radius);
+        vec2 value = vec2(
+            mix(noise(coordinate), 0.5, smoothstep(0.3, 1.2, width)),
+            mix(noise(coordinate * 3.4 + 11.0), 0.5, smoothstep(0.12, 0.42, width)));
+        float blend = smoothstep(0.0, lifetime, age);
+        field += value * (layer == 0 ? 1.0 - blend : blend);
+    }
+    broad = field.x;
+    fine = field.y;
+#endif
     float plasma = 0.10 + 2.0 * pow(0.58 * broad + 0.42 * fine, 2.5);
+#if DISK_EXPERIMENT == 1
+    // Change the texture proxy for density only. Legacy coverage and color
+    // still use the original field and orbital phase.
+    float lr = log(radius / inner_radius);
+    float warp_angle = 2.4 * lr;
+    vec2 spiral = mat2(cos(warp_angle), sin(warp_angle),
+                       -sin(warp_angle), cos(warp_angle)) * advected;
+    float density = mix(noise(vec3(spiral * 3.1, lr * 12.0)), 0.5,
+                        smoothstep(0.38, 1.25, shear_width));
+    float ribbons = mix(noise(vec3(advected * 8.0, lr * 38.0 + 1.3 * density)), 0.5,
+                        smoothstep(0.20, 0.75, shear_width));
+    plasma = 0.10 + 2.0 * pow(0.62 * density + 0.38 * ribbons, 2.5);
+#endif
     float filament = 0.77 + 0.23 * cos(9.5 * radius + 6.0 * broad);
     filament = mix(filament, 0.77, smoothstep(0.12, 0.45, pixel_width));
 
@@ -39,8 +77,22 @@ vec3 disk_emission(vec2 point, float radius, float pixel_width) {
     vec3 hot = vec3(0.91, 0.94, 1.0);
     vec3 spectrum = mix(cool, warm, smoothstep(0.40, 0.81, temperature));
     spectrum = mix(spectrum, hot, smoothstep(0.76, 1.02, temperature) * (0.6 + 0.4 * broad));
+#if DISK_EXPERIMENT == 2
+    // Controlled emissivity remap at the existing opaque surface.
+    // The original proxy is 0.5 at the chosen normalization point.
+    plasma = 0.5 * (1.0 - exp(-plasma)) / (1.0 - exp(-0.5));
+#endif
     return spectrum * (disk_luminosity * 4.0 * flux * plasma * filament);
 }
+
+#if DISK_EXPERIMENT == 3
+float surface_edge(float radius, float width) {
+    float x = max(0.0, (radius - inner_radius) / (disk_outer_radius - inner_radius));
+    float column = exp(-2.2 * x * x * x);
+    return column * (1.0 - smoothstep(disk_outer_radius - 1.8 - width,
+                                     disk_outer_radius + width, radius));
+}
+#endif
 #endif
 
 #ifdef PLASMA_DISK
@@ -113,6 +165,14 @@ vec3 black_hole_scene(vec3 origin, vec3 direction, float footprint) {
         float distance = start + (float(i) + 0.5) * ds;
         vec4 cell = sample_disk_cell(local + direction * distance, disk_x, disk_y, ds,
                                     footprint * distance / max(0.45, sqrt(abs(slope))));
+#if DISK_EXPERIMENT == 5
+        if (cell.a > 0.0) {
+            cell.rgb = plasma_shifted_cell(cell.rgb, cell_temperature, 1.0);
+        }
+#endif
+#ifdef DISK_DIAGNOSTICS
+        diagnostic_transfer.yz += vec2(transmission * dot(cell.rgb, plasma_luma));
+#endif
         light += transmission * cell.rgb;
         transmission *= 1.0 - cell.a;
         if (transmission < 0.001) {
@@ -136,6 +196,9 @@ vec3 black_hole_scene(vec3 origin, vec3 direction, float footprint) {
     float inner_edge = smoothstep(inner_radius - pixel_width, inner_radius + pixel_width, radius);
     float outer_edge = 1.0 - smoothstep(disk_outer_radius - 1.8 - pixel_width,
                                         disk_outer_radius + pixel_width, radius);
+#if DISK_EXPERIMENT == 3
+    outer_edge = surface_edge(radius, pixel_width);
+#endif
     float disk_coverage = inner_edge * outer_edge;
     if (disk_coverage <= 0.0) {
         return background;
@@ -198,6 +261,12 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     float outer_u = sqrt(1.0 - slab_sine * slab_sine) / disk_outer_radius;
     float inner_u = 1.0 / inner_radius;
     float emitter_energy = infalling ? energy : sqrt(1.0 - 2.0 / radius);
+#ifdef DISK_DIAGNOSTICS
+    float midplane_probe_angle = coplanar ? 1e20 : mod(atan(-plane.x, plane.y), orbit_pi);
+    if (midplane_probe_angle < 1e-5) {
+        midplane_probe_angle += orbit_pi;
+    }
+#endif
 #else
     // All plane crossings in this orbital plane are separated by half a turn.
     float crossing = length(plane) > 1e-6 ? mod(atan(-plane.x, plane.y), orbit_pi) : 1e20;
@@ -216,10 +285,32 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
         float h = orbit_step_size(state, accurate);
         vec2 next = orbit_step(state, h, accurate);
 #ifdef PLASMA_DISK
+#ifdef DISK_DIAGNOSTICS
+        if (diagnostic_midplane.y == 0.0 && midplane_probe_angle <= angle + h) {
+            float probe_u = orbit_inverse_radius(state, next, h, (midplane_probe_angle - angle) / h, accurate);
+            if (probe_u >= outer_u && probe_u <= inner_u) {
+                vec3 point = orbit_direction(radial, tangent, midplane_probe_angle) / probe_u;
+                vec2 disk_point = vec2(dot(point, disk_x), dot(point, disk_y));
+                diagnostic_slice = true;
+                plasma_sample(disk_point, 0.0, 1.0, footprint * max(radius, 1.0 / probe_u),
+                              elapsed_time, inner_radius, disk_outer_radius, disk_luminosity);
+                diagnostic_slice = false;
+            }
+            midplane_probe_angle += orbit_pi;
+        }
+#endif
         if (!coplanar && angle >= crossing + half_band) {
             crossing += orbit_pi;
         }
-        if (max(state.x, next.x) >= outer_u && min(state.x, next.x) <= inner_u) {
+#ifdef DISK_DIAGNOSTICS
+        if (diagnostic_stopped && diagnostic_midplane.y > 0.0) {
+            return light;
+        }
+        bool integrate_volume = !diagnostic_stopped;
+#else
+        bool integrate_volume = true;
+#endif
+        if (integrate_volume && max(state.x, next.x) >= outer_u && min(state.x, next.x) <= inner_u) {
             float begin = coplanar ? angle : max(angle, crossing - half_band);
             float end = coplanar ? angle + h : min(angle + h, crossing + half_band);
             if (end > begin) {
@@ -232,7 +323,11 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                 float estimate_length = length(vec2(estimate_dr * inversesqrt(1.0 - 2.0 * estimate_u),
                                                     interval / estimate_u));
                 float target_length = max(0.14, 0.65 * plasma_aspect_ratio / estimate_u);
+#if DISK_EXPERIMENT == 7
+                int cells = int(clamp(ceil(estimate_length / (0.5 * target_length)), 1.0, 6.0));
+#else
                 int cells = int(clamp(ceil(estimate_length / target_length), 1.0, 3.0));
+#endif
                 float cell_angle = interval / float(cells);
                 for (int j = 0; j < cells; ++j) {
                     float mid = begin + (float(j) + 0.5) * cell_angle;
@@ -260,10 +355,28 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                         float emitted_frequency = gamma * (
                             emitter_energy * inversesqrt(1.0 - 2.0 * mid_u)
                             + speed * angular_momentum * mid_u * dot(ray_tangent, disk_velocity));
-                        light += transmission * shifted_light(cell.rgb, 1.0 / max(emitted_frequency, 1e-6));
+                        float ratio = 1.0 / max(emitted_frequency, 1e-6);
+#if DISK_EXPERIMENT == 5
+                        vec3 observed = plasma_shifted_cell(cell.rgb, cell_temperature, ratio);
+#else
+                        vec3 observed = shifted_light(cell.rgb, ratio);
+#endif
+#ifdef DISK_DIAGNOSTICS
+                        float observed_luma = transmission * dot(observed, plasma_luma);
+                        diagnostic_transfer.y += transmission * dot(cell.rgb, plasma_luma);
+                        diagnostic_transfer.z += observed_luma;
+                        diagnostic_transfer.w += observed_luma * float(ratio > 4.0);
+#endif
+                        light += transmission * observed;
                         transmission *= 1.0 - cell.a;
                         if (transmission < 0.001) {
+#ifdef DISK_DIAGNOSTICS
+                            diagnostic_stopped = true;
+                            transmission = 0.0;
+                            break;
+#else
                             return light;
+#endif
                         }
                     }
                 }
@@ -276,8 +389,12 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                 float disk_radius = 1.0 / u;
                 float width = clamp(footprint * radius / max(0.22, length(plane)), 0.001, 0.6);
                 float coverage = smoothstep(inner_radius - width, inner_radius + width, disk_radius);
+#if DISK_EXPERIMENT == 3
+                coverage *= surface_edge(disk_radius, width);
+#else
                 coverage *= 1.0 - smoothstep(disk_outer_radius - 1.8 - width,
                                              disk_outer_radius + width, disk_radius);
+#endif
                 if (coverage > 0.0) {
                     vec3 outward = orbit_direction(radial, tangent, crossing);
                     vec3 point = disk_radius * outward;
@@ -319,6 +436,13 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     return light;
 }
 
+#ifdef DISK_DIAGNOSTICS
+layout(location = 1) out vec4 material_probe;
+layout(location = 2) out vec4 transfer_probe;
+layout(location = 3) out vec4 hdr_probe;
+layout(location = 4) out vec4 midplane_probe;
+#endif
+
 void main() {
     vec3 direction = scene_ray();
     float footprint = max(length(dFdx(direction)), length(dFdy(direction)));
@@ -328,4 +452,11 @@ void main() {
         : lensed_scene(origin, direction, footprint);
     vec3 exposed = exposure * light;
     fragment_color = render_hdr ? vec4(min(exposed, vec3(60000.0)), 1.0) : display_color(exposed);
+#ifdef DISK_DIAGNOSTICS
+    material_probe = diagnostic_material / max(1e-9, diagnostic_weight);
+    transfer_probe = diagnostic_transfer;
+    hdr_probe = vec4(dot(exposed, plasma_luma), max(exposed.r, max(exposed.g, exposed.b)),
+                     diagnostic_weight, dot(light, plasma_luma));
+    midplane_probe = diagnostic_midplane;
+#endif
 }
