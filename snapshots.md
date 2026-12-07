@@ -4,16 +4,14 @@
 
 **The accepted reference is the Phase 5 perspective renderer with the original thin, golden-white disk.** The owner approved the cinematic visuals and revised radio voice. Independent review rejected DISK-01 iteration 01 and accepted the diagnostic work from iteration 02. All experimental disk variants remain opt-in. The production default is `--disk-preset legacy --disk-experiment off`.
 
-**Current task (supersedes everything below).** DISK-01 iteration 06 is complete and awaits independent review. Work is on branch `disk-01-iteration-06`.
-- **Findings.** F2 is validated over five minutes. The foam came from the legacy palette's temperature-to-hue response and the Phase 5 shoulder, not from F2.
-- **Recommended candidate, V7:** F2 · Cr · amber palette · wide-shoulder curve (T2) · −0.5 EV. It keeps V6's scene brightness with 3.5 times its highlight detail.
-- **Owner choices:**
-  - colour intent: golden P3, near-white P2 or blackbody P4;
-  - exposure: V7's fixed −0.5 EV or a T4 radius-keyed schedule.
-- **Proposed next step:** intrinsic fine-scale morphology, since native 4K crops are still soft.
-- **Next action:** wait for the review decision. Send the reviewer `renders/refinements/DISK-01/06/independent-review.zip`.
+**Current task (supersedes everything below).** DISK-01 iteration 07, intrinsic filament morphology, is in progress on branch `disk-01-iteration-07`. The reviewer accepted iteration 06, and V7 is the experimental reference. See the 07 authorization entry below.
 
-Production remains the legacy disk. No replacement, I2 or Phase 6 without approval. [Iteration 06 report](docs/DISK-01-06.md)
+Production remains the legacy disk. No replacement, I2 or Phase 6 without approval.
+
+**Previous status (iteration 06).** DISK-01 iteration 06 was completed on branch `disk-01-iteration-06`.
+- **Findings.** F2 is validated over five minutes. The foam came from the legacy palette's temperature-to-hue response and the Phase 5 shoulder, not from F2.
+- **Candidate, V7:** F2 · Cr · amber palette · wide-shoulder curve (T2) · −0.5 EV. It keeps V6's scene brightness with 3.5 times its highlight detail.
+- [Iteration 06 report](docs/DISK-01-06.md)
 
 **Previous status (iteration 05).** DISK-01 iteration 05 is complete and awaits independent review. F is integrated into the relativistic renderer as a non-default disk field. Its structure survives every stage except the cinematic tone curve.
 - **Recommended candidate, V5:** F with mapping Cr (log-normal density sets dissipation and, weakly, effective temperature) at −1 EV display exposure. It shows clearly more, and irregular, structure than the legacy disk.
@@ -318,6 +316,41 @@ Palettes now change chromaticity at fixed emitted luminance (GPU-tested to 0.1%)
 **Open questions for review.** Colour intent; the face-on and distant brightness trade-off; streaks or ghosting in motion; whether to proceed to intrinsic fine-scale morphology (step D).
 
 **Next authorized action:** none. Await the independent review decision.
+
+### DISK-01 / 06 review decision and / 07 authorization · 2026-12-07
+
+**Decision.** The independent reviewer accepted iteration 06.
+- V7 (F2 · Cr · P3 amber · T2 · −0.5 EV) is the new experimental reference.
+- It is not the production default.
+- V6, V7, F2-fine, every earlier experiment and the legacy production renderer must be preserved.
+
+**What the reviewer saw.** Iteration 06 removed most of V6's brown-to-white blotches and foam. F2's sustained diversity and differential rotation are validated. Remaining problems:
+- native 4K crops are too smooth;
+- the close-up lacks intricate fine filament morphology;
+- some regions resemble lit dust or sand rather than luminous plasma;
+- the face-on and distant views are muted;
+- F2-fine adds measured detail without a different structural appearance;
+- texture resolution alone does not fix the intrinsic limit.
+
+**Iteration 07 authorization: intrinsic morphology, not another display redesign.**
+- **Research first.** A scientific reference investigation of GRMHD density fields, magnetic turbulence and filaments, intermittency, correlation lengths, shear anisotropy, scale height, thin against thick disks, and synthetic images. Record the sources actually inspected, and do not claim the field simulates MHD.
+- **Root cause.** Find the cause of F2's softness at 0.03–0.2 r_g, separating intrinsic bandwidth from texture sampling and image resolution, with exact samples against 2K, 4K and 8K textures.
+- **Experiments**, each against unchanged F2 at matched mean and variance:
+  - K: coherent noise (gradient noise, ridged, domain warp, variable anisotropy and width, sharper interpolation);
+  - L: explicit finite-length filament primitives;
+  - M: hierarchical intermittent morphology;
+  - N: weak analytic disruption, with zero and multiple strength controls;
+  - O: a hybrid of only the demonstrated improvements, with ablations.
+- **F2 ablations.** Test removing the offset bands and the intermittency trade-off as independent ablations.
+- **Validation staging:** static morphology first, then short temporal checks, then full validation (multi-seed, 300 s, 2K/4K, 60 Hz inner disk) for promising candidates only. Keep a record of rejected experiments.
+- **Comparisons.** Integrated with the V7 display held fixed: matched views including the film's 14 r_g pose at about 48 disk seconds, native 4K crops, intrinsic-to-final stages, and 30/60 FPS motion.
+- **Presentation.** A limited final comparison of P3, P2, P4 and optionally a restrained warm palette.
+- **GRMHD datasets.** A feasibility study of public datasets, with no large downloads without approval and no production integration.
+- **Deliverables:** performance, tests, `docs/DISK-01-07.md`, and a review ZIP with a README.
+
+Legacy must stay pixel-identical. Quality takes precedence over iteration count and real-time speed (the deliverable is pre-rendered VR video). Stop for independent review before any production replacement, I2 or Phase 6.
+
+**Execution.** Work continues on branch `disk-01-iteration-07`, created from the iteration 06 tip (0788eba).
 
 ## How another agent can use this workspace
 
