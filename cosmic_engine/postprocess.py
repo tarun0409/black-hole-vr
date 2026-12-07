@@ -6,7 +6,8 @@ import moderngl
 class CinematicDisplay:
     """Render linear HDR, filter highlights at half resolution, then present SDR."""
 
-    def __init__(self, context: moderngl.Context, vertex_shader: str, bloom: float, *, panorama: bool = False):
+    def __init__(self, context: moderngl.Context, vertex_shader: str, bloom: float, *, panorama: bool = False,
+                 tone_curve: int = 0):
         self.context = context
         shaders = files("cosmic_engine").joinpath("shaders")
         self.blur = self.context.program(
@@ -22,6 +23,7 @@ class CinematicDisplay:
         self.present["scene_color"].value = 0
         self.present["bloom_color"].value = 1
         self.present["bloom_strength"].value = bloom
+        self.present["tone_curve"].value = tone_curve
         self.blur["panorama"].value = panorama
         self.panorama = panorama
         self.size = None

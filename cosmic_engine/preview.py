@@ -6,9 +6,10 @@ import moderngl
 import moderngl_window
 
 from .camera import Camera
+from .flow import FlowField, FlowSettings
 from .infall import END_RADIUS, HORIZON_RADIUS, InfallTimeline, RadialInfall
 from .plasma import DISK_EXPERIMENTS, PLASMA_OPTIONS, resolve_plasma
-from .preview_options import add_scene_arguments, timing_label
+from .preview_options import TONE_CURVES, add_scene_arguments, timing_label
 
 
 class ShaderPreview(moderngl_window.WindowConfig):
@@ -42,12 +43,27 @@ class ShaderPreview(moderngl_window.WindowConfig):
         )
         self.playback_time = 0.0
         self.fall_time = 0.0
+        self.animation_time = 0.0
         self.last_render_time = 0.0
         self.paused = False
         fragment = "black_hole.frag" if self.has_black_hole else "universe.frag"
+        self.flow_settings = None
+        if self.has_black_hole and getattr(self.argv, "disk_flow", "off") != "off":
+            self.flow_settings = FlowSettings(
+                field=self.argv.disk_flow, mapping=self.argv.disk_flow_mapping, size=self.argv.disk_flow_size,
+                seed=self.argv.disk_flow_seed, lod_bias=self.argv.disk_flow_lod_bias,
+                sigma=self.argv.disk_flow_sigma, flux_exponent=self.argv.disk_flow_flux_exponent,
+                temperature_exponent=self.argv.disk_flow_temperature_exponent,
+                detail_gain=self.argv.disk_flow_detail_gain)
+        self.flow = None
         if self.has_camera:
             sources = ["universe.glsl", fragment]
             defines = ""
+            if self.flow_settings:
+                defines += "#define FLOW_DISK\n"
+                if self.argv.disk_flow_diagnostics:
+                    defines += "#define FLOW_DIAGNOSTICS\n"
+                sources.insert(1, "flow_field.glsl")
             if self.has_black_hole:
                 sources.insert(1, "schwarzschild.glsl")
                 if self.argv.disk_experiment != "off":
@@ -68,11 +84,16 @@ class ShaderPreview(moderngl_window.WindowConfig):
         vertex_shader = shaders.joinpath("preview.vert").read_text(encoding="utf-8")
         self.program = self.ctx.program(vertex_shader=vertex_shader, fragment_shader=fragment_shader)
         self.triangle = self.ctx.vertex_array(self.program, [])
+        if self.flow_settings:
+            self.flow = FlowField(self.ctx, vertex_shader, self.flow_settings, 6.0, self.argv.disk_outer_radius)
+            print(f"Experimental disk field {self.flow_settings.field}, mapping {self.flow_settings.mapping}, "
+                  f"{self.flow_settings.size}² texture", flush=True)
         self.display = None
         if self.cinematic:
             from .postprocess import CinematicDisplay
 
-            self.display = CinematicDisplay(self.ctx, vertex_shader, self.argv.bloom, panorama=self.panorama)
+            self.display = CinematicDisplay(self.ctx, vertex_shader, self.argv.bloom, panorama=self.panorama,
+                                            tone_curve=TONE_CURVES.index(getattr(self.argv, "tone_curve", "phase5")))
         self.score = None
         if self.fall and self.argv.audio:
             from .ambient import AmbientScore
@@ -217,11 +238,26 @@ class ShaderPreview(moderngl_window.WindowConfig):
             self.update_camera(frametime)
         if self.scene != "universe":
             animation_time = self.fall_time / (4.0 if self.timeline else self.argv.fall_rate) if self.fall else time
-            self.program["elapsed_time"].value = animation_time
+            self.set_animation_time(animation_time)
+        self.render_frame(size)
+
+    def set_animation_time(self, time: float) -> None:
+        """Single disk clock for the legacy texture uniform and the experimental field."""
+        self.animation_time = time
+        uniform = self.program.get("elapsed_time", None)
+        if uniform is not None:
+            uniform.value = time
+
+    def render_frame(self, size: tuple[int, int]) -> None:
+        """Draw the current state into the bound framebuffer. Capture tools call this too."""
+        if self.flow:
+            self.flow.update(self.animation_time)
+            self.flow.bind(self.program)
         if self.display:
             self.display.draw(self.triangle, size)
         else:
             self.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+
     def update_title(self, width: int, height: int, frametime: float) -> None:
         if frametime > 0:
             self.elapsed += frametime
@@ -264,7 +300,8 @@ def run_preview(
     narration: bool = False, narration_dir: Path | None = None,
     projection: str = "perspective", frame: Path | None = None, at: float = 0.0, benchmark: bool = False,
     disk_preset: str = "legacy", plasma_overrides: dict[str, float | None] | None = None,
-    disk_experiment: str = "off", disk_color: str = "neutral",
+    disk_experiment: str = "off", disk_color: str = "neutral", flow_args: list[str] | None = None,
+    tone_curve: str = "phase5",
 ) -> None:
     args = [
         "--window", "pyglet", "--size", f"{size[0]}x{size[1]}", "--vsync", str(vsync),
@@ -281,6 +318,9 @@ def run_preview(
     for field, value in (plasma_overrides or {}).items():
         if value is not None:
             args.extend((PLASMA_OPTIONS[field][0], str(value)))
+    args.extend(flow_args or [])
+    if tone_curve != "phase5":
+        args += ["--tone-curve", tone_curve]
     if pan:
         args.append("--pan")
     if video_minutes is not None:

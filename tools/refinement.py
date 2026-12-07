@@ -23,7 +23,8 @@ RENDER_OPTIONS = ("scene", "look", "lensing", "seed", "exposure", "bloom",
                   "disk_luminosity", "disk_outer_radius", "disk_inclination", "fov",
                   "disk_preset", "disk_aspect_ratio", "disk_turbulence", "disk_density_slope",
                   "disk_temperature", "disk_temperature_slope", "disk_optical_depth",
-                  "disk_experiment", "disk_color")
+                  "disk_experiment", "disk_color", "disk_flow", "disk_flow_mapping", "disk_flow_size",
+                  "disk_flow_seed", "disk_flow_lod_bias", "tone_curve")
 
 
 def process_gpu_memory() -> dict:
@@ -89,6 +90,14 @@ def read_presets(config: Path, names: list[str]) -> dict:
             raise ValueError(f"{name}: invalid camera or render timestamp")
         resolved[name] = pose
     return resolved
+
+
+def set_time(view, time: float) -> None:
+    """Set the disk animation clock; earlier checkouts only have the shader uniform."""
+    if hasattr(view, "set_animation_time"):
+        view.set_animation_time(time)
+    else:
+        view.program["elapsed_time"].value = time
 
 
 def measure(view, draw, frame, samples: int) -> dict:
@@ -217,13 +226,17 @@ def capture(args) -> None:
                 from cosmic_engine.infall import RadialInfall
 
                 proper_time = RadialInfall(pose["fall_start"]).time_at_radius(radius)
-            view.program["elapsed_time"].value = pose["shader_time"]
+            set_time(view, pose["shader_time"])
             view.program["resolution"].value = pose["resolution"]
             frame = view.ctx.simple_framebuffer(tuple(pose["resolution"]), components=4)
             frame.use()
 
             def draw():
-                if view.display:
+                # Current checkouts render through render_frame, which also refreshes
+                # the experimental disk field. Earlier baselines lack it.
+                if hasattr(view, "render_frame"):
+                    view.render_frame(frame.size)
+                elif view.display:
                     view.display.draw(view.triangle, frame.size)
                 else:
                     view.triangle.render(vertices=3)
@@ -248,7 +261,7 @@ def capture(args) -> None:
                 motion = pose["motion"]
                 previews = []
                 for index in range(motion["frames"]):
-                    view.program["elapsed_time"].value = motion["start_shader_time"] + index / motion["fps"]
+                    set_time(view, motion["start_shader_time"] + index / motion["fps"])
                     draw()
                     sample = Image.frombytes("RGB", frame.size, frame.read(components=3, alignment=1))
                     sample = sample.transpose(Image.Transpose.FLIP_TOP_BOTTOM)

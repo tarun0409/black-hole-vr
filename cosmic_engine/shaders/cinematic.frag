@@ -4,6 +4,7 @@ uniform sampler2D scene_color;
 uniform sampler2D bloom_color;
 uniform vec2 resolution;
 uniform float bloom_strength;
+uniform int tone_curve;  // 0 accepted Phase 5 curve; 1 DISK-01/05 log-linear highlight experiment
 out vec4 fragment_color;
 
 vec3 to_srgb(vec3 linear_color) {
@@ -21,10 +22,30 @@ vec3 tone_map(vec3 color) {
     return mix(color, vec3(mapped), 0.20 * smoothstep(0.6, 0.98, mapped));
 }
 
+// Experimental display curve: identity below a lower knee, then a near-constant
+// slope in log luminance across the highlights, with a smooth roll to 1. The
+// same total highlight range is spread evenly instead of concentrated at the knee.
+vec3 tone_map_log_linear(vec3 color) {
+    float peak = max(color.r, max(color.g, color.b));
+    const float knee = 0.20;
+    const float slope = 0.42;      // d log(mapped) / d log(peak) above the knee
+    float mapped = peak;
+    if (peak > knee) {
+        float u = log(peak / knee);
+        float limit = log(1.0 / knee);
+        // Blend from slope 1 at the knee to the log-linear slope, then soft-clip at 1.
+        float v = slope * u + (1.0 - slope) * (1.0 - exp(-u / (1.0 - slope))) * (1.0 - slope);
+        mapped = knee * exp(limit * tanh(v / limit));
+    }
+    color *= mapped / max(peak, 1e-6);
+    return mix(color, vec3(mapped), 0.20 * smoothstep(0.6, 0.98, mapped));
+}
+
 void main() {
     vec2 uv = gl_FragCoord.xy / resolution;
     vec3 linear_color = texture(scene_color, uv).rgb + bloom_strength * texture(bloom_color, uv).rgb;
     float luminance = dot(linear_color, vec3(0.2126, 0.7152, 0.0722));
     vec3 grade = mix(vec3(0.88, 0.96, 1.08), vec3(1.035, 1.01, 0.96), smoothstep(0.015, 0.55, luminance));
-    fragment_color = vec4(to_srgb(tone_map(linear_color * grade * 0.82)), 1.0);
+    vec3 graded = linear_color * grade * 0.82;
+    fragment_color = vec4(to_srgb(tone_curve == 1 ? tone_map_log_linear(graded) : tone_map(graded)), 1.0);
 }

@@ -2,7 +2,10 @@ import argparse
 from pathlib import Path
 import re
 
+from .flow import FLOW_FIELDS, FLOW_MAPPINGS
 from .plasma import DISK_EXPERIMENTS, PLASMA_OPTIONS, PLASMA_PRESETS
+
+TONE_CURVES = ("phase5", "log-linear")
 
 
 def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
@@ -21,6 +24,16 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--disk-color", choices=("neutral", "gold"), default="neutral",
                         help="Local color balance for the thermal-shift experiment.")
     parser.add_argument("--disk-diagnostics", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--disk-flow", choices=("off", *FLOW_FIELDS), default="off",
+                        help="DISK-01/05 experiment: sample a finite-lifetime F field on the legacy disk surface.")
+    parser.add_argument("--disk-flow-mapping", choices=FLOW_MAPPINGS, default="A",
+                        help="How the experimental tracer becomes emitted light (see docs/DISK-01-05.md).")
+    parser.add_argument("--disk-flow-size", type=int, default=2048, help="Experimental field texture side.")
+    parser.add_argument("--disk-flow-seed", type=int, default=42, help="Experimental field seed.")
+    parser.add_argument("--disk-flow-lod-bias", type=float, default=0.0, help="Mip level offset for field sampling.")
+    for name in ("sigma", "flux-exponent", "temperature-exponent", "detail-gain"):
+        parser.add_argument(f"--disk-flow-{name}", type=float, help=argparse.SUPPRESS)
+    parser.add_argument("--disk-flow-diagnostics", action="store_true", help=argparse.SUPPRESS)
     for field, (flag, _, _, help_text) in PLASMA_OPTIONS.items():
         parser.add_argument(flag, dest=f"plasma_{field}", type=float, help=help_text)
     parser.add_argument("--lensing", choices=("off", "fast", "schwarzschild"), default="fast",
@@ -34,6 +47,8 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--look", choices=("auto", "baseline", "cinematic"), default="auto",
                         help="Display transform. Auto uses the cinematic look for timed infall.")
     parser.add_argument("--bloom", type=float, default=0.16, help="Cinematic bloom intensity (0 through 1).")
+    parser.add_argument("--tone-curve", choices=TONE_CURVES, default="phase5",
+                        help="Cinematic display curve. log-linear is a DISK-01/05 experiment.")
     parser.add_argument("--fall-start", type=float, help="Initial infall radius in gravitational radii.")
     parser.add_argument("--audio", action="store_true", help="Play the procedural infall score.")
     parser.add_argument("--audio-volume", type=float, default=0.8, help="Score volume from 0 to 1.")

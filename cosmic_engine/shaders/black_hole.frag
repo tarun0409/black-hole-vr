@@ -13,7 +13,84 @@ const float gravitational_radius = 0.8;
 const float shadow_radius = 5.1961524;
 const float inner_radius = 6.0;
 
+#ifdef FLOW_DISK
+// DISK-01/05 experimental field. The F tracer is generated per frame into a
+// mip-mapped disk-plane texture (cosmic_engine/flow.py) and sampled here in disk
+// coordinates, so every lensed image of a disk point reads the same structure.
+uniform sampler2D flow_field;
+uniform float flow_extent;      // texture width in r_g
+uniform float flow_texel;       // r_g per texel at mip level 0
+uniform float flow_lod_bias;
+uniform int flow_mapping;       // 0 A, 1 B, 2 C, 3 D
+uniform vec4 flow_params;       // log-density width, flux exponent, temperature exponent, fine gain
+uniform float flow_norm;        // matches the legacy mean texture modulation
+uniform vec2 flow_tracer_stats; // tracer mean and standard deviation
+uniform float flow_low_level;   // fixed mip level of mapping D's low-pass
+
+#ifdef FLOW_DIAGNOSTICS
+vec4 flow_first_probe = vec4(0.0);  // texture tracer, exact tracer, emitted luminance, radius
+vec4 flow_path_probe = vec4(0.0);   // accumulated rest luminance, observed luminance, crossings, lod
+bool flow_first_seen = false;
+const vec3 flow_luma = vec3(0.2126, 0.7152, 0.0722);
+#endif
+
+vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
+    vec2 uv = point / flow_extent + 0.5;
+    float lod = log2(max(footprint_rg, flow_texel) / flow_texel) + flow_lod_bias;
+    float tracer = textureLod(flow_field, uv, lod).r;
+    float z = (tracer - flow_tracer_stats.x) / flow_tracer_stats.y;
+    float sigma = flow_params.x;
+    float modulation;
+    float temperature_factor = 1.0;
+    if (flow_mapping == 0) {
+        // A: the tracer replaces the legacy texture as a linear brightness factor.
+        modulation = tracer / flow_tracer_stats.x;
+    } else if (flow_mapping == 3) {
+        // D: log-normal mapping with fine structure (relative to a fixed-scale
+        // disk-plane low-pass) weighted separately from broad structure.
+        float low = textureLod(flow_field, uv, max(flow_low_level, lod)).r;
+        float z_low = (low - flow_tracer_stats.x) / flow_tracer_stats.y;
+        modulation = exp(sigma * (z_low + flow_params.w * (z - z_low)));
+    } else {
+        // B and C: log-normal surface-density ratio; dissipation, and hence
+        // emitted flux, scales as density to the flux exponent. C also raises
+        // the effective temperature as flux to the 1/4, through its exponent.
+        modulation = exp(sigma * flow_params.y * z);
+        if (flow_mapping == 2) {
+            temperature_factor = exp(sigma * flow_params.z * z);
+        }
+    }
+    modulation *= flow_norm;
+
+    // Legacy radial flux profile and palette. The tracer does not tint the color
+    // in A, B or D: the legacy hot-tint weight uses its neutral mean value.
+    float x = radius / inner_radius;
+    float flux = pow(1.0 / x, 3.0) * max(0.0, 1.0 - inversesqrt(x));
+    flux /= 0.0566528;
+    float temperature = pow(flux, 0.25) * temperature_factor;
+    vec3 cool = vec3(0.95, 0.16, 0.025);
+    vec3 warm = vec3(1.0, 0.45, 0.10);
+    vec3 hot = vec3(0.91, 0.94, 1.0);
+    vec3 spectrum = mix(cool, warm, smoothstep(0.40, 0.81, temperature));
+    spectrum = mix(spectrum, hot, smoothstep(0.76, 1.02, temperature) * 0.8);
+    vec3 emission = spectrum * (disk_luminosity * 4.0 * flux * modulation);
+#ifdef FLOW_DIAGNOSTICS
+    if (!flow_first_seen) {
+        flow_first_seen = true;
+        flow_first_probe = vec4(tracer, flow_value(point), dot(emission, flow_luma), radius);
+        flow_path_probe.w = lod;
+    }
+#endif
+    return emission;
+}
+#endif
+
 #ifndef PLASMA_DISK
+#ifdef FLOW_DISK
+vec3 disk_emission(vec2 point, float radius, float pixel_width) {
+    return flow_emission(point, radius, pixel_width);
+}
+#else
 vec3 disk_emission(vec2 point, float radius, float pixel_width) {
     // Trace the texture backward through a radius-dependent angular velocity.
     float angular_speed = 1.4 * pow(inner_radius / radius, 1.5);
@@ -84,6 +161,7 @@ vec3 disk_emission(vec2 point, float radius, float pixel_width) {
 #endif
     return spectrum * (disk_luminosity * 4.0 * flux * plasma * filament);
 }
+#endif
 
 #if DISK_EXPERIMENT == 3
 float surface_edge(float radius, float width) {
@@ -400,6 +478,9 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                     vec3 point = disk_radius * outward;
                     vec3 emitted = disk_emission(
                         vec2(dot(point, disk_x), dot(point, disk_y)), disk_radius, width);
+#ifdef FLOW_DIAGNOSTICS
+                    vec3 rest_emitted = emitted;
+#endif
                     if (infalling) {
                         vec3 ray_tangent = orbit_direction(tangent, -radial, crossing);
                         vec3 disk_velocity = normalize(cross(disk_normal, outward));
@@ -410,6 +491,11 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                             + speed * angular_momentum / disk_radius * dot(ray_tangent, disk_velocity));
                         emitted = shifted_light(emitted, 1.0 / max(emitted_frequency, 1e-6));
                     }
+#ifdef FLOW_DIAGNOSTICS
+                    flow_path_probe.x += transmission * coverage * dot(rest_emitted, flow_luma);
+                    flow_path_probe.y += transmission * coverage * dot(emitted, flow_luma);
+                    flow_path_probe.z += 1.0;
+#endif
                     light += transmission * coverage * emitted;
                     transmission *= 1.0 - coverage;
                     if (transmission < 0.001) {
@@ -436,6 +522,11 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     return light;
 }
 
+#ifdef FLOW_DIAGNOSTICS
+layout(location = 1) out vec4 flow_first_output;
+layout(location = 2) out vec4 flow_path_output;
+#endif
+
 #ifdef DISK_DIAGNOSTICS
 layout(location = 1) out vec4 material_probe;
 layout(location = 2) out vec4 transfer_probe;
@@ -452,6 +543,10 @@ void main() {
         : lensed_scene(origin, direction, footprint);
     vec3 exposed = exposure * light;
     fragment_color = render_hdr ? vec4(min(exposed, vec3(60000.0)), 1.0) : display_color(exposed);
+#ifdef FLOW_DIAGNOSTICS
+    flow_first_output = flow_first_probe;
+    flow_path_output = flow_path_probe;
+#endif
 #ifdef DISK_DIAGNOSTICS
     material_probe = diagnostic_material / max(1e-9, diagnostic_weight);
     transfer_probe = diagnostic_transfer;
