@@ -1,6 +1,7 @@
 """Capture and compare fixed-pose perspective frames from a selected checkout."""
 
 import argparse
+from dataclasses import asdict
 from hashlib import sha256
 import json
 from math import isfinite, radians
@@ -16,9 +17,12 @@ ROOT = Path(__file__).resolve().parent.parent
 LOCKED = (
     "resolution", "scene", "position", "observer_radius", "fall_start",
     "yaw", "pitch", "fov", "shader_time", "seed", "exposure", "projection",
+    "motion",
 )
 RENDER_OPTIONS = ("scene", "look", "lensing", "seed", "exposure", "bloom",
-                  "disk_luminosity", "disk_outer_radius", "disk_inclination", "fov")
+                  "disk_luminosity", "disk_outer_radius", "disk_inclination", "fov",
+                  "disk_preset", "disk_aspect_ratio", "disk_turbulence", "disk_density_slope",
+                  "disk_temperature", "disk_temperature_slope", "disk_optical_depth")
 
 
 def process_gpu_memory() -> dict:
@@ -117,15 +121,26 @@ def measure(view, draw, frame, samples: int) -> dict:
 def capture(args) -> None:
     source = args.source.resolve()
     presets = read_presets(args.config, args.preset)
+    if args.motion_preset and args.motion_preset not in presets:
+        raise ValueError("--motion-preset must be one of the captured presets")
     if not args.worker:
         args.out.mkdir(parents=True, exist_ok=False)
         manifest = None
         for name in presets:
-            subprocess.run([
+            command = [
                 sys.executable, str(Path(__file__).resolve()), "capture", "--source", str(source),
                 "--config", str(args.config.resolve()), "--out", str(args.out.resolve()),
                 "--preset", name, "--samples", str(args.samples), "--worker",
-            ], check=True)
+            ]
+            if args.require_renderer:
+                command += ["--require-renderer", args.require_renderer]
+            if args.disk_preset:
+                command += ["--disk-preset", args.disk_preset]
+            if args.resolution:
+                command += ["--resolution", *map(str, args.resolution)]
+            if args.motion_preset == name:
+                command += ["--motion-preset", name]
+            subprocess.run(command, check=True)
             partial_path = args.out / f"{name}.json"
             partial = json.loads(partial_path.read_text(encoding="utf-8"))
             if manifest is None:
@@ -155,12 +170,23 @@ def capture(args) -> None:
         "measurement": "fixed-pose offscreen draw and postprocess in a fresh process per preset; no VSync, swaps, PNG or readback in timed batch",
     }
     for name, pose in presets.items():
+        if args.disk_preset:
+            pose["disk_preset"] = args.disk_preset
+        if args.resolution:
+            pose["resolution"] = args.resolution
+        if args.motion_preset == name:
+            pose["motion"] = {"start_shader_time": 2.8, "fps": 12, "frames": 30}
         window_args = ["--window", "pyglet", "--size", "64x64", "--hidden", "true", "--vsync", "false"]
         for option in RENDER_OPTIONS:
-            window_args.extend(("--" + option.replace("_", "-"), str(pose[option])))
+            if option in pose:
+                window_args.extend(("--" + option.replace("_", "-"), str(pose[option])))
         view = moderngl_window.create_window_config_instance(ShaderPreview, args=window_args)
         frame = None
         try:
+            renderer = {key: view.ctx.info[key] for key in ("GL_VENDOR", "GL_RENDERER", "GL_VERSION")}
+            if args.require_renderer and args.require_renderer.lower() not in renderer["GL_RENDERER"].lower():
+                raise ValueError(f"Requested {args.require_renderer}; active renderer is {renderer['GL_RENDERER']}. "
+                                 "No image or benchmark was captured.")
             view.camera = Camera(tuple(pose["position"]), radians(pose["yaw"]), radians(pose["pitch"]))
             view.update_camera(0.0)
             position = pose["position"]
@@ -190,9 +216,24 @@ def capture(args) -> None:
                 raise RuntimeError(f"{name}: repeated fixed-pose renders differed")
             image = Image.frombytes("RGB", frame.size, pixels).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
             image.save(args.out / f"{name}.png")
-            renderer = {key: view.ctx.info[key] for key in ("GL_VENDOR", "GL_RENDERER", "GL_VERSION")}
+            if "motion" in pose:
+                motion_dir = args.out / f"{name}-motion"
+                motion_dir.mkdir()
+                motion = pose["motion"]
+                previews = []
+                for index in range(motion["frames"]):
+                    view.program["elapsed_time"].value = motion["start_shader_time"] + index / motion["fps"]
+                    draw()
+                    sample = Image.frombytes("RGB", frame.size, frame.read(components=3, alignment=1))
+                    sample = sample.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+                    sample.save(motion_dir / f"{index:03d}.png")
+                    sample.thumbnail((640, 360))
+                    previews.append(sample)
+                previews[0].save(args.out / f"{name}-motion.gif", save_all=True, append_images=previews[1:],
+                                 loop=0, duration=round(1000 / motion["fps"]))
             manifest["captures"][name] = {
                 "configuration": pose, "world_position": position, "proper_time_tg": proper_time,
+                "resolved_plasma": asdict(view.plasma) if getattr(view, "plasma", None) else None,
                 "renderer": renderer, "rgb_sha256": sha256(image.tobytes()).hexdigest(),
                 "png": f"{name}.png", **metrics,
             }
@@ -213,7 +254,7 @@ def compare(args) -> None:
         raise ValueError("Baseline and candidate must contain the same presets")
     for name, first in before.items():
         second = after[name]
-        mismatch = [key for key in LOCKED if first["configuration"][key] != second["configuration"][key]]
+        mismatch = [key for key in LOCKED if first["configuration"].get(key) != second["configuration"].get(key)]
         if mismatch:
             raise ValueError(f"{name}: capture mismatch in {', '.join(mismatch)}")
 
@@ -263,6 +304,11 @@ def main():
     shot.add_argument("--out", type=Path, required=True)
     shot.add_argument("--preset", action="append", default=[])
     shot.add_argument("--samples", type=int, default=48)
+    shot.add_argument("--require-renderer", help="Abort unless the active OpenGL renderer contains this name.")
+    shot.add_argument("--disk-preset", choices=("conservative", "cinematic"),
+                      help="Use this experimental disk preset for every capture.")
+    shot.add_argument("--resolution", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"))
+    shot.add_argument("--motion-preset", help="Capture a 30-frame fixed-camera motion sample of this preset.")
     shot.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     pair = commands.add_parser("compare")
     pair.add_argument("before", type=Path)
@@ -273,6 +319,8 @@ def main():
         if args.command == "capture":
             if args.samples < 3:
                 parser.error("--samples must be at least three")
+            if args.resolution and not all(value > 0 for value in args.resolution):
+                parser.error("--resolution dimensions must be positive")
             capture(args)
         else:
             compare(args)

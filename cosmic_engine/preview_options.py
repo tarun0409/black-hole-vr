@@ -2,6 +2,8 @@ import argparse
 from pathlib import Path
 import re
 
+from .plasma import PLASMA_OPTIONS, PLASMA_PRESETS
+
 
 def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--scene", choices=("universe", "black-hole", "infall", "waves"), default="universe")
@@ -12,6 +14,10 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--disk-luminosity", type=float, default=1.0, help="Disk brightness multiplier.")
     parser.add_argument("--disk-outer-radius", type=float, default=18.0, help="Disk outer radius in gravitational radii.")
     parser.add_argument("--disk-inclination", type=float, default=68.0, help="Disk inclination in degrees (0 is face-on at reset).")
+    parser.add_argument("--disk-preset", choices=("legacy", *PLASMA_PRESETS), default="legacy",
+                        help="Keep the accepted disk or preview an experimental plasma disk.")
+    for field, (flag, _, _, help_text) in PLASMA_OPTIONS.items():
+        parser.add_argument(flag, dest=f"plasma_{field}", type=float, help=help_text)
     parser.add_argument("--lensing", choices=("off", "fast", "schwarzschild"), default="fast",
                         help="Ray tracing mode for the black hole scene.")
     parser.add_argument("--fall-rate", type=float, default=4.0,

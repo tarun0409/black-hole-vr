@@ -1,10 +1,15 @@
 # Project status
 
+## DISK-01 / 01 candidate, 2026-12-07
+
+- Added opt-in conservative and cinematic plasma disks with finite vertical extent, separate density and thermal fields, gray transfer and orbiting multiscale structure. The accepted Phase 5 disk remains the default.
+- See [DISK-01 report](DISK-01.md) for the model, limitations, rollback and matched comparison command. The candidate compiled, but the RTX-only capture guard rejected this session's Intel renderer. Desktop RTX screenshots, motion and timings are the next step. Phase 6 remains paused.
+
 ## Visual refinement baseline, 2026-12-07
 
 - Snapshotted the accepted Phase 5 workspace at `78c0657958ab16d755118ae90efb5cda6edcc154` in the local Git bundle under `renders/refinements/BASELINE/01`. The main Git index remained untouched because the sandbox denied its write lock.
 - Added fixed-pose capture and comparison tooling, nine camera presets and equivalent Intel Iris Xe measurements at 1280 × 720. The reference and repeat runs matched pixel for pixel. All 18 tests passed with OpenGL enabled.
-- Read [VISUAL_BASELINE.md](VISUAL_BASELINE.md) for the pipeline inventory, report, artifact locations, measurement limitations, and commands for the next improvement. RTX 3050 numbers are pending a capture with that OpenGL renderer.
+- The owner ran the same nine presets on the RTX 3050. Verified the renderer, configuration, source hashes and PNG hashes. The RTX artifacts are in `renders/refinements/BASELINE/01/rtx3050`. Read [VISUAL_BASELINE.md](VISUAL_BASELINE.md) for the pipeline inventory, both devices' measurements, limitations, and comparison commands.
 
 The baseline awaits independent review and owner acceptance. Phase 6 remains paused. Start no visual improvement until the owner supplies its scope.
 

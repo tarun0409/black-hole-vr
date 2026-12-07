@@ -13,6 +13,7 @@ const float gravitational_radius = 0.8;
 const float shadow_radius = 5.1961524;
 const float inner_radius = 6.0;
 
+#ifndef PLASMA_DISK
 vec3 disk_emission(vec2 point, float radius, float pixel_width) {
     // Trace the texture backward through a radius-dependent angular velocity.
     float angular_speed = 1.4 * pow(inner_radius / radius, 1.5);
@@ -40,6 +41,19 @@ vec3 disk_emission(vec2 point, float radius, float pixel_width) {
     spectrum = mix(spectrum, hot, smoothstep(0.76, 1.02, temperature) * (0.6 + 0.4 * broad));
     return spectrum * (disk_luminosity * 4.0 * flux * plasma * filament);
 }
+#endif
+
+#ifdef PLASMA_DISK
+float disk_slab_sine() {
+    float slope = disk_support_heights * plasma_aspect_ratio;
+    return slope * inversesqrt(1.0 + slope * slope);
+}
+
+vec4 sample_disk_cell(vec3 point, vec3 disk_x, vec3 disk_y, float length, float footprint) {
+    return plasma_sample(vec2(dot(point, disk_x), dot(point, disk_y)), dot(point, disk_normal),
+                         length, footprint, elapsed_time, inner_radius, disk_outer_radius, disk_luminosity);
+}
+#endif
 
 vec3 black_hole_scene(vec3 origin, vec3 direction, float footprint) {
     // Local coordinates are in units of GM/c^2, with an ordinary straight ray.
@@ -62,6 +76,51 @@ vec3 black_hole_scene(vec3 origin, vec3 direction, float footprint) {
         background = sample_universe(origin, direction, footprint) * (1.0 - shadow);
     }
 
+#ifdef PLASMA_DISK
+    float outer_sphere = disk_outer_radius * inversesqrt(1.0 - pow(disk_slab_sine(), 2.0));
+    if (impact >= outer_sphere) {
+        return background;
+    }
+    float half_path = sqrt(outer_sphere * outer_sphere - impact * impact);
+    float start = max(0.0, along - half_path);
+    float stop = min(along + half_path, shadow > 0.5 ? shadow_hit : 1e20);
+    if (stop <= start) {
+        return background;
+    }
+    // Intersect the finite vertical support before sampling. The height bound
+    // uses the outer radius and is tightened by the Gaussian at each cell.
+    float camera_height = dot(local, disk_normal);
+    float slope = dot(direction, disk_normal);
+    float max_height = disk_support_heights * plasma_aspect_ratio * disk_outer_radius;
+    if (abs(slope) > 1e-6) {
+        float a = (-max_height - camera_height) / slope;
+        float b = (max_height - camera_height) / slope;
+        start = max(start, min(a, b));
+        stop = min(stop, max(a, b));
+    } else if (abs(camera_height) >= max_height) {
+        return background;
+    }
+    if (stop <= start) {
+        return background;
+    }
+    vec3 disk_x = normalize(cross(disk_normal, vec3(0.0, 1.0, 0.0)));
+    vec3 disk_y = cross(disk_normal, disk_x);
+    int steps = int(clamp(ceil((stop - start) / 0.27), 1.0, 192.0));
+    float ds = (stop - start) / float(steps);
+    vec3 light = vec3(0.0);
+    float transmission = 1.0;
+    for (int i = 0; i < steps; ++i) {
+        float distance = start + (float(i) + 0.5) * ds;
+        vec4 cell = sample_disk_cell(local + direction * distance, disk_x, disk_y, ds,
+                                    footprint * distance / max(0.45, sqrt(abs(slope))));
+        light += transmission * cell.rgb;
+        transmission *= 1.0 - cell.a;
+        if (transmission < 0.001) {
+            break;
+        }
+    }
+    return light + transmission * background;
+#else
     float incidence = dot(direction, disk_normal);
     if (abs(incidence) < 1e-5) {
         return background;
@@ -87,6 +146,7 @@ vec3 black_hole_scene(vec3 origin, vec3 direction, float footprint) {
     vec2 point = vec2(dot(intersection, disk_x), dot(intersection, disk_y));
     vec3 emission = disk_emission(point, radius, pixel_width);
     return mix(background, emission * visibility, disk_coverage);
+#endif
 }
 
 vec3 shifted_light(vec3 light, float frequency_ratio) {
@@ -126,11 +186,25 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     float angular_momentum = radius * sine;
     float angle = 0.0;
     vec2 plane = vec2(dot(disk_normal, radial), dot(disk_normal, tangent));
+#ifdef PLASMA_DISK
+    float plane_length = length(plane);
+    float slab_sine = disk_slab_sine();
+    bool coplanar = plane_length <= slab_sine;
+    float half_band = coplanar ? 0.0 : asin(slab_sine / plane_length);
+    float crossing = coplanar ? 0.0 : mod(atan(-plane.x, plane.y), orbit_pi);
+    if (crossing + half_band >= orbit_pi) {
+        crossing -= orbit_pi;
+    }
+    float outer_u = sqrt(1.0 - slab_sine * slab_sine) / disk_outer_radius;
+    float inner_u = 1.0 / inner_radius;
+    float emitter_energy = infalling ? energy : sqrt(1.0 - 2.0 / radius);
+#else
     // All plane crossings in this orbital plane are separated by half a turn.
     float crossing = length(plane) > 1e-6 ? mod(atan(-plane.x, plane.y), orbit_pi) : 1e20;
     if (crossing < 1e-5) {
         crossing += orbit_pi;
     }
+#endif
     bool accurate = lensing_mode == 2;
     int step_limit = accurate ? 1152 : 224;
     vec3 light = vec3(0.0);
@@ -141,6 +215,61 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     for (int i = 0; i < step_limit; ++i) {
         float h = orbit_step_size(state, accurate);
         vec2 next = orbit_step(state, h, accurate);
+#ifdef PLASMA_DISK
+        if (!coplanar && angle >= crossing + half_band) {
+            crossing += orbit_pi;
+        }
+        if (max(state.x, next.x) >= outer_u && min(state.x, next.x) <= inner_u) {
+            float begin = coplanar ? angle : max(angle, crossing - half_band);
+            float end = coplanar ? angle + h : min(angle + h, crossing + half_band);
+            if (end > begin) {
+                float interval = end - begin;
+                float first_u = orbit_inverse_radius(state, next, h, (begin - angle) / h, accurate);
+                float last_u = orbit_inverse_radius(state, next, h, (end - angle) / h, accurate);
+                float estimate_u = clamp((first_u + last_u) * 0.5, outer_u, inner_u);
+                float estimate_dr = 1.0 / clamp(last_u, outer_u, inner_u)
+                                  - 1.0 / clamp(first_u, outer_u, inner_u);
+                float estimate_length = length(vec2(estimate_dr * inversesqrt(1.0 - 2.0 * estimate_u),
+                                                    interval / estimate_u));
+                float target_length = max(0.14, 0.65 * plasma_aspect_ratio / estimate_u);
+                int cells = int(clamp(ceil(estimate_length / target_length), 1.0, 3.0));
+                float cell_angle = interval / float(cells);
+                for (int j = 0; j < cells; ++j) {
+                    float mid = begin + (float(j) + 0.5) * cell_angle;
+                    float mid_u = orbit_inverse_radius(state, next, h, (mid - angle) / h, accurate);
+                    if (mid_u < outer_u || mid_u > inner_u) {
+                        continue;
+                    }
+                    float spherical_radius = 1.0 / mid_u;
+                    vec3 outward = orbit_direction(radial, tangent, mid);
+                    vec3 point = spherical_radius * outward;
+                    float cell_begin_u = orbit_inverse_radius(state, next, h, (mid - 0.5 * cell_angle - angle) / h, accurate);
+                    float cell_end_u = orbit_inverse_radius(state, next, h, (mid + 0.5 * cell_angle - angle) / h, accurate);
+                    float dr = 1.0 / clamp(cell_end_u, outer_u, inner_u) - 1.0 / clamp(cell_begin_u, outer_u, inner_u);
+                    float ds = length(vec2(dr * inversesqrt(1.0 - 2.0 * mid_u), spherical_radius * cell_angle));
+                    vec3 ray_tangent = orbit_direction(tangent, -radial, mid);
+                    vec3 travel = normalize(dr * outward + spherical_radius * cell_angle * ray_tangent);
+                    float view_width = footprint * max(radius, spherical_radius)
+                        / max(0.45, sqrt(abs(dot(travel, disk_normal))));
+                    vec4 cell = sample_disk_cell(point, disk_x, disk_y, ds, view_width);
+                    if (cell.a > 0.0) {
+                        float cylindrical_radius = length(vec2(dot(point, disk_x), dot(point, disk_y)));
+                        vec3 disk_velocity = normalize(cross(disk_normal, outward));
+                        float speed = inversesqrt(cylindrical_radius - 2.0);
+                        float gamma = inversesqrt(1.0 - speed * speed);
+                        float emitted_frequency = gamma * (
+                            emitter_energy * inversesqrt(1.0 - 2.0 * mid_u)
+                            + speed * angular_momentum * mid_u * dot(ray_tangent, disk_velocity));
+                        light += transmission * shifted_light(cell.rgb, 1.0 / max(emitted_frequency, 1e-6));
+                        transmission *= 1.0 - cell.a;
+                        if (transmission < 0.001) {
+                            return light;
+                        }
+                    }
+                }
+            }
+        }
+#else
         if (crossing <= angle + h) {
             float u = orbit_inverse_radius(state, next, h, (crossing - angle) / h, accurate);
             if (u > 0.0 && u < 0.2) {
@@ -173,6 +302,7 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
             }
             crossing += orbit_pi;
         }
+#endif
         if (next.x <= 0.0) {
             float escape_angle = angle + h * state.x / (state.x - next.x);
             vec3 sky = normalize(orbit_direction(radial, tangent, escape_angle));

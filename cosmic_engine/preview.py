@@ -7,6 +7,7 @@ import moderngl_window
 
 from .camera import Camera
 from .infall import END_RADIUS, HORIZON_RADIUS, InfallTimeline, RadialInfall
+from .plasma import PLASMA_OPTIONS, resolve_plasma
 from .preview_options import add_scene_arguments, timing_label
 
 
@@ -28,6 +29,9 @@ class ShaderPreview(moderngl_window.WindowConfig):
         self.panorama = self.argv.projection == "equirectangular"
         self.has_camera = self.scene != "waves"
         self.has_black_hole = self.scene in ("black-hole", "infall")
+        self.plasma = resolve_plasma(self.argv.disk_preset, {
+            field: getattr(self.argv, f"plasma_{field}") for field in PLASMA_OPTIONS
+        })
         self.cinematic = self.argv.look == "cinematic" or (
             self.argv.look == "auto" and self.scene == "infall" and self.argv.video_minutes is not None
         )
@@ -43,9 +47,13 @@ class ShaderPreview(moderngl_window.WindowConfig):
         fragment = "black_hole.frag" if self.has_black_hole else "universe.frag"
         if self.has_camera:
             sources = ["universe.glsl", fragment]
+            defines = ""
             if self.has_black_hole:
                 sources.insert(1, "schwarzschild.glsl")
-            fragment_shader = "#version 330 core\n" + "\n".join(
+                if self.plasma:
+                    defines = "#define PLASMA_DISK\n"
+                    sources.insert(2, "plasma_disk.glsl")
+            fragment_shader = "#version 330 core\n" + defines + "\n".join(
                 shaders.joinpath(name).read_text(encoding="utf-8")
                 for name in sources
             )
@@ -102,6 +110,9 @@ class ShaderPreview(moderngl_window.WindowConfig):
             self.program["disk_luminosity"].value = self.argv.disk_luminosity
             self.program["exposure"].value = 2 ** self.argv.exposure
             self.program["render_hdr"].value = self.cinematic
+            if self.plasma:
+                for field in PLASMA_OPTIONS:
+                    self.program[f"plasma_{field}"].value = getattr(self.plasma, field)
 
     def update_camera(self, frametime: float) -> None:
         keys = self.wnd.keys
@@ -246,6 +257,7 @@ def run_preview(
     audio_volume: float = 0.8,
     narration: bool = False, narration_dir: Path | None = None,
     projection: str = "perspective", frame: Path | None = None, at: float = 0.0, benchmark: bool = False,
+    disk_preset: str = "legacy", plasma_overrides: dict[str, float | None] | None = None,
 ) -> None:
     args = [
         "--window", "pyglet", "--size", f"{size[0]}x{size[1]}", "--vsync", str(vsync),
@@ -256,7 +268,11 @@ def run_preview(
         "--fall-rate", str(fall_rate),
         "--look", look, "--bloom", str(bloom),
         "--projection", projection,
+        "--disk-preset", disk_preset,
     ]
+    for field, value in (plasma_overrides or {}).items():
+        if value is not None:
+            args.extend((PLASMA_OPTIONS[field][0], str(value)))
     if pan:
         args.append("--pan")
     if video_minutes is not None:

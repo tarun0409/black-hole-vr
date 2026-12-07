@@ -1,5 +1,6 @@
 import argparse
 
+from .plasma import PLASMA_OPTIONS, resolve_plasma
 from .preview_options import add_scene_arguments, parse_resolution
 
 
@@ -45,6 +46,13 @@ def main() -> None:
         parser.error("--audio requires --scene infall")
     if args.look == "cinematic" and args.scene not in ("black-hole", "infall"):
         parser.error("--look cinematic requires --scene black-hole or infall")
+    plasma_overrides = {field: getattr(args, f"plasma_{field}") for field in PLASMA_OPTIONS}
+    try:
+        resolve_plasma(args.disk_preset, plasma_overrides)
+    except argparse.ArgumentTypeError as error:
+        parser.error(str(error))
+    if args.disk_preset != "legacy" and args.scene not in ("black-hole", "infall"):
+        parser.error("--disk-preset requires --scene black-hole or infall")
 
     from .preview import run_preview
 
@@ -57,6 +65,7 @@ def main() -> None:
         look=args.look, bloom=args.bloom, fall_start=args.fall_start, audio=args.audio,
         audio_volume=args.audio_volume,
         narration=args.narration, narration_dir=args.narration_dir,
+        disk_preset=args.disk_preset, plasma_overrides=plasma_overrides,
     )
 
 
