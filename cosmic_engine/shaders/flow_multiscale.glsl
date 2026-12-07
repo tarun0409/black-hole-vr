@@ -87,7 +87,9 @@ float f2_value(vec2 p) {
     // Envelope: a coarse, long-lived component, standardized (value noise sd ~ 0.12).
     float envelope = exp(flow_f2_intermittency * f2_component(p, r, 2.0 * flow_f2_lifetime, 0.30, 9.0) / 0.12
                          - 0.5 * flow_f2_intermittency * flow_f2_intermittency);
+#ifdef FLOW_MORPH
     float coarse = 0.0;
+#endif
     for (int i = 0; i < 4; ++i) {
 #ifdef F2_REMOVE_SINGLE
         if (i > 0) break;
@@ -114,7 +116,9 @@ float f2_value(vec2 p) {
 #endif
         float component = weight * f2_component(p, r, lifetime, f2_frequency[i], float(i + 1));
         total += i >= 2 ? envelope * component : component;
+#ifdef FLOW_MORPH
         if (i < 2) coarse += component;
+#endif
     }
 #ifdef MORPH_FINE
     if (morph_raw >= 2) return morph_raw_value(p, r);
