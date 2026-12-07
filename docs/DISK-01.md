@@ -39,7 +39,31 @@ Select `--disk-preset legacy` for the previously accepted look. The untouched re
 
 ## Validation and before-and-after performance
 
-The non-OpenGL suite passed 17 tests with four opt-in graphics tests skipped. The candidate shader compiled during the context probe. The probe then identified Intel Iris Xe and rejected it before rendering or timing. The current Codex session therefore has no acceptable candidate screenshot, motion sample, or performance metrics. The [earlier RTX 3050 baseline](../renders/refinements/BASELINE/01/rtx3050/manifest.json) measures 1.37–3.78 ms median GPU time per preset at 1280 × 720. A new same-session baseline is required for the candidate comparison. Cost and appearance acceptance remain open.
+The non-OpenGL suite passed 17 tests, with four opt-in graphics tests skipped. The owner completed the captures on the RTX 3050, driver 576.28. Verified every image hash, the paired settings and sampling protocol, and nine pixel-identical legacy stills against the earlier RTX reference. Both candidate modes retain the main lensed arc and a thin secondary image in the matched views. The conservative outward-facing interior frame matched the baseline; the thicker cinematic volume became visible near the lower edge of that frame.
+
+All three 30-frame sequences were delivered. Across the 3.8-second texture turnover, the whole-frame mean absolute RGB delta was 0.737 for conservative and 1.320 for cinematic on an 8-bit scale. Both fall within their respective sequence's adjacent-frame ranges. This is evidence against a full-frame pop in the sampled transition. Fine-scale tracking and obvious visible shear still require qualitative review.
+
+| RTX 3050 sample | Legacy GPU ms | Conservative GPU ms | Cinematic GPU ms |
+| --- | ---: | ---: | ---: |
+| 720p, median across nine preset medians | 2.759 | 5.335 | 6.991 |
+| 720p, close disk | 2.723 | 9.604 | 12.105 |
+| 720p, edge-on | 3.786 | 6.599 | 8.279 |
+| 4K, close disk | 20.339 | 80.402 | 103.504 |
+
+The 4K close-up ran at 52.65, 12.33 and 9.69 offscreen FPS respectively, with median CPU submission of 0.055, 0.071 and 0.063 ms. WDDM reported the same dedicated allocation for all three modes at each size: 31.42 MiB at 720p and 189.18 MiB at 4K. These are brief render-only tests with no presentation, readback or encoding. They do not establish sustained video throughput.
+
+### Visual assessment
+
+The face-on candidate views show more irregular structure. The matched close-up is less convincing: a broad blue-white patch loses visible detail even at 4K, and the edge-on disk has blunt, slab-like outer ends. The horizon and interior-limb views are also softer. Layer integration and highlight compression are plausible contributors to the washout, but neither was isolated in this run. On this evidence, iteration 01 falls short of the high-resolution detail criterion and is not ready to replace the accepted disk.
+
+## Review artifacts
+
+- [Nine-preset overview](../renders/refinements/DISK-01/01/overview.png) and [native-pixel 4K detail crops](../renders/refinements/DISK-01/01/4k-detail-crops.png).
+- [Legacy motion](../renders/refinements/DISK-01/01/suite-720p/before/close-disk-motion.gif), [conservative motion](../renders/refinements/DISK-01/01/suite-720p/conservative/close-disk-motion.gif), and [cinematic motion](../renders/refinements/DISK-01/01/suite-720p/cinematic/close-disk-motion.gif). The PNG sequences adjacent to the GIFs retain the original pixels.
+- [720p paired metrics, conservative](../renders/refinements/DISK-01/01/suite-720p/paired-conservative/comparison.json) and [cinematic](../renders/refinements/DISK-01/01/suite-720p/paired-cinematic/comparison.json). [4K paired metrics, conservative](../renders/refinements/DISK-01/01/detail-4k/paired-conservative/comparison.json) and [cinematic](../renders/refinements/DISK-01/01/detail-4k/paired-cinematic/comparison.json). Side-by-side stills sit next to these JSON files.
+- [Iteration 01 Git bundle](../renders/refinements/DISK-01/01/disk-01-iteration-01.bundle), candidate commit `70a9d57`. The renderer remained unchanged during this evidence review.
+
+## Reproduction
 
 From regular desktop PowerShell run:
 
@@ -57,4 +81,4 @@ For a quick side-by-side interactive inspection without capture:
 
 ## Known limitations and potential regressions
 
-The bounded transfer loop can increase GPU cost, particularly through long grazing paths. Thin edges and narrow relativistic images may still undersample the medium. The fixed-angle footprint is only an estimate in strongly lensed regions. The exactly radial ray shortcut used by the existing integrator bypasses disk transfer. Maximum shear, apparent brightness, and local motion after patch turnover still require independent visual review. The prior look remains the default until the owner accepts an improvement.
+The transfer loop increased GPU time, particularly in the close view. Thin edges and narrow relativistic images may undersample the medium. The fixed-angle footprint is only an estimate in strongly lensed regions. The exactly radial ray shortcut used by the existing integrator bypasses disk transfer. Any next iteration should isolate the material and tone response before adding texture contrast, and test the radial edge taper independently. The prior look remains the default pending explicit acceptance or further refinement instructions.

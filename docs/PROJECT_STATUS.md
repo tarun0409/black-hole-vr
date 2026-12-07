@@ -1,9 +1,19 @@
 # Project status
 
+## DISK-01 / 04 · sustained multi-scale flow, 2026-12-07
+
+- Completed and ran the standalone five-minute study on the RTX 3050 from this session: 23 captures, eleven cases, three seeds, 2048² and 4096². Every capture verified the renderer and replayed deterministically. A separate run compares R16F and R32F state.
+- Recommended F, finite-lived structure with a 0.64-local-period lifetime, for independent review. It is statistically stationary for five minutes, moves at the Keplerian pattern speed and is converged at 2K. Review points are crossing-streak ghosts during renewal and a modest band-locked sharpness modulation. B's winding into aliased grooves is confirmed. G, grid advection with curl, and H, MacCormack with a relaxation source, are rejected. The bounded MacCormack update loses tracer with R16F state.
+- Added 7 synthetic diagnostic tests. The production renderer is unchanged and the legacy disk remains the default. Next: the independent review decision. Integration, I2 and Phase 6 are not authorized. [Completion report](DISK-01-04.md)
+
+## DISK-01 / 03 · standalone accretion flow experiment
+
+The owner accepted the iteration 02 diagnosis and retained the legacy disk as production baseline. The desktop RTX capture and iteration 03 evaluation are complete. B is recommended for independent review of its radius-dependent shear. C and D show oversized vortices, and D smooths their finer filaments. No hybrid was warranted. The outstanding decision is the owner's assessment of the native crops and short clips. [Experiment report](DISK-01-03.md) · [Comparison sheet](../renders/refinements/DISK-01/03/contact-sheet.png)
+
 ## DISK-01 / 02 diagnostic candidate
 
 - Iteration 01 was rejected. The original Phase 5 disk remains the accepted visual baseline. Added the five isolated experiments and a separate gold color test alongside the unchanged default.
-- [Iteration 02 report](DISK-01-02.md) records the measured output contrast loss from the earlier RTX captures and the new stage probes, exposure sweeps and outer-edge controls. The RTX desktop run via `tools/review_disk02.py` is needed to localize the loss, compare screenshots and measure performance. Phase 6 and I2 remain paused.
+- The RTX desktop run is complete. All four 720p legacy controls reproduce the accepted baseline. In the cinematic close-up, the tone curve compresses relative contrast from 0.345 to 0.027 after volume integration has already smoothed emissivity detail. Variant C improves the outer taper at a 54% GPU cost increase in the 4K close-up. E still exhibits washout. Keep legacy for independent review. The next action is the owner's assessment of the matched stills. Phase 6 and I2 are paused. [Report, measurements and comparison sheets](DISK-01-02.md)
 
 ## DISK-01 / 01 candidate, 2026-12-07
 

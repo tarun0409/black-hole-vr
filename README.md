@@ -2,6 +2,10 @@
 
 Cosmic Engine is a code-driven graphics project for immersive astronomical videos. The interactive preview opens a procedural universe with stars, distant galaxies and nearby dust.
 
+For a new session, start with the [project handoff and decision history](snapshots.md). It identifies the accepted renderer, the latest experiment and the next review decision.
+
+For the standalone face-on accretion experiments, see the [DISK-01 / 03 preview and RTX capture commands](docs/DISK-01-03.md#reproduce-on-the-rtx-3050) and the [DISK-01 / 04 five-minute study](docs/DISK-01-04.md#reproduce-on-the-rtx-3050).
+
 ## Windows setup
 
 From the repository root in PowerShell, with Python 3.12 and a desktop driver supporting OpenGL 3.3 or newer:

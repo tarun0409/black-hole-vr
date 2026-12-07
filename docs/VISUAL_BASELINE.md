@@ -61,7 +61,25 @@ Intel Iris Xe, OpenGL 3.3 build 32.0.101.5768, 1280 × 720. Each preset used a f
 | Interior limb | 5.221 / 5.221 | 0.026 / 0.008 | 181.3 / 187.5 |
 | Interior aft | 3.917 / 3.918 | 0.021 / 0.028 | 239.0 / 235.5 |
 
-Windows WDDM counters reported 0 MiB dedicated and 89.1 MiB shared process GPU allocation in every sample. These are point-in-time process allocations across adapters, including the context and driver resources, with per-adapter counter rows in the manifest. They do not establish peak use or RTX 3050 memory usage. The NVIDIA GPU was present but the capture context selected Intel. [Microsoft WDDM GPU accounting](https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/)
+Windows WDDM counters for the Intel runs reported 0 MiB dedicated and 89.1 MiB shared process GPU allocation in every sample. These are point-in-time process allocations across adapters, including the context and driver resources, with per-adapter counter rows in each manifest. They do not establish peak use. [Microsoft WDDM GPU accounting](https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/)
+
+### RTX 3050 desktop baseline
+
+The owner's run selected the NVIDIA GeForce RTX 3050 4GB Laptop GPU with OpenGL 3.3 driver 576.28 for all nine presets. The renderer file hashes and resolved capture settings matched the Intel reference. Each PNG matched its manifest hash. The RTX manifest did not record a Git commit, so the renderer file hashes establish the source match. The sampling protocol was the same: 1280 × 720, five warm-up frames and 48 timed frames per preset.
+
+| Preset | Median GPU time (ms) | Median CPU submission (ms) | Offscreen FPS |
+| --- | ---: | ---: | ---: |
+| Distant | 3.340 | 0.033 | 300.1 |
+| Intermediate | 3.521 | 0.031 | 281.8 |
+| Close disk | 2.725 | 0.032 | 364.0 |
+| Edge-on | 3.783 | 0.033 | 263.2 |
+| Face-on | 2.991 | 0.033 | 332.0 |
+| Near photon sphere | 2.764 | 0.031 | 359.4 |
+| Near horizon | 2.613 | 0.032 | 379.5 |
+| Interior limb | 2.591 | 0.032 | 382.2 |
+| Interior aft | 1.370 | 0.033 | 721.3 |
+
+WDDM reported 31.4 MiB dedicated and 11.6–11.9 MiB shared process allocation across adapters. Use the [RTX manifest](../renders/refinements/BASELINE/01/rtx3050/manifest.json) and adjacent PNGs as the reference for future visual and performance reviews. The Intel data above is historical. Future review captures and benchmarks use the RTX 3050 exclusively.
 
 ## Known limitations and potential regressions
 

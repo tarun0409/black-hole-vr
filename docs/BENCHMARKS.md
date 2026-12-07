@@ -1,8 +1,31 @@
 # Benchmarks
 
+## DISK-01 iteration 04
+
+These are RTX 3050 standalone face-on fields, run from a Claude Code session whose standalone context reported `NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2`, OpenGL 3.3.0, driver 576.28. The figures are GPU timer medians of 30 samples after a one-second sustained warm-up. Update means one new state and display samples the cached state. Readback, PNG encoding and Python statistics are excluded.
+
+| Case | 2048² update ms | 2048² display ms | 4096² update ms | 4096² display ms |
+| --- | ---: | ---: | ---: | ---: |
+| B | 0.745 | 0.130 | 3.03 | 0.519 |
+| F | 2.98 | 0.108 | 11.7 | 0.452 |
+| G | 0.504 | 0.102 | 2.04 | 0.424 |
+| H | 1.02 | 0.106 | 4.16 | 0.428 |
+
+Offline capture throughput, which includes per-second R16F readback and statistics, was 82–114 s per five-minute case at 2048² and 139–157 s at 4096². nvidia-smi showed P0, 56–67 °C and about 14.5 W after the advected cases, with the power limit reported as N/A.
+
+Before the warm-up was added, a smoke test of the same B display measured 3.24 ms instead of about 0.1 ms. That suggests iteration 03's cold timings overstate cost. [Report and per-case timings](DISK-01-04.md#performance)
+
+## DISK-01 iteration 03
+
+RTX 3050 standalone face-on fields at 2048², t = 3 s. Median GPU update time was 0.526 ms for the legacy material control, 1.002 ms for A, 0.955 ms for B, 8.488 ms for C and 0.379 ms per fixed simulation tick for D. B took a further 1.105 ms to display from its cached texture. These are separate render-only measurements, with five warm-ups and twelve samples per stage. [Evidence and interpretation](DISK-01-03.md) · [Timing table](../renders/refinements/DISK-01/03/measurements.md)
+
+## DISK-01 iteration 02
+
+On the RTX 3050, median GPU time at the 3840 × 2160 close-up was 16.285 ms for legacy, 25.117 ms for the isolated outer taper, 104.244 ms for iteration 01 cinematic and 105.074 ms for the neutral thermal-shift experiment. Each used 12 measured frames. The review table also includes offscreen throughput and the four-pose 720p aggregate. [Measurements and per-pose manifests](DISK-01-02.md#validation-performance-and-limitations)
+
 ## Phase 5 visual baseline
 
-The fixed-pose reference and repeat measurements report GPU query time, CPU submission time, offscreen FPS and WDDM process memory per preset. See [the baseline report](VISUAL_BASELINE.md#validation-and-performance) and the two manifests for raw measurements.
+The fixed-pose Intel reference and repeat measurements report GPU query time, CPU submission time, offscreen FPS and WDDM process memory per preset. The RTX 3050 desktop baseline used the same source hashes and settings for all nine captures. At 1280 × 720 it measured 1.37–3.78 ms median GPU time per preset and 263.2–721.3 offscreen FPS. See [the baseline report](VISUAL_BASELINE.md#validation-and-performance) and the linked manifests for raw measurements.
 
 ## Phase 5 preview smoke test
 

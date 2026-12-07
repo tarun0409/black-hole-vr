@@ -1,0 +1,159 @@
+# Cosmic Engine — project handoff
+
+## Where to resume · 2026-12-07
+
+**The accepted reference is the Phase 5 perspective renderer with the original thin, golden-white disk.** The owner approved the cinematic visuals and revised radio voice. Independent review rejected DISK-01 iteration 01 and accepted the diagnostic work from iteration 02. All experimental disk variants remain opt-in. The production default is `--disk-preset legacy --disk-experiment off`.
+
+**Current task.** DISK-01 iteration 04 is complete and awaits independent review. The RTX study ran 23 five-minute captures over eleven cases, three seeds and 2K/4K, with a precision ablation. It recommends **F**, finite-lived structure with a 0.64-local-period lifetime, as a standalone intrinsic field. F stays statistically stationary for five minutes with Keplerian pattern motion and no winding. Its review points are crossing-streak ghosts during renewal and a modest band-locked sharpness modulation. B's winding into aliasing grooves is confirmed. Grid-advected G and source-driven H are rejected. Production remains the legacy disk. Next concrete action: wait for the independent review decision on F. Do not integrate F, resume I2 or start Phase 6 without explicit authorization. This Claude Code environment can render on the RTX 3050 directly. [Iteration 04 completion report](docs/DISK-01-04.md)
+
+## What we are building
+
+Cosmic Engine is a reusable, deterministic, GPU-driven engine for immersive astronomical videos on YouTube VR. In the first experience, *Falling Into a Black Hole*, the viewer discovers the object from interstellar space, sees its disk and increasingly strong lensing during approach, crosses the horizon and can look back at the exterior sky from inside. The desired feeling is isolation, beauty and dread. The disk should read as luminous flowing plasma, the starfield should be subtle, and camera movement should be comfortable in VR.
+
+The owner is an experienced software engineer learning graphics. Explain unfamiliar rendering concepts as they arise. Generate primary visuals procedurally in code. Generative images, generated video and manually authored 3D assets are outside this production approach. Keep the camera, rendering, physics and environment reusable for interstellar travel, Saturn's rings, Jupiter, nebulae, supernovae and relativistic travel. Build independently testable milestones. Add infrastructure when concrete needs or measured costs justify it. [Vision](docs/PROJECT_VISION.md) · [Engineering decisions](docs/DECISIONS.md)
+
+The chosen cut is **5 minutes**, with 4 minutes approaching and 1 minute inside. The first delivery target is monoscopic 360° equirectangular video. The 4K minimum target, 8K preference, initial 30 FPS and preferred 60 FPS depend on local benchmarks. Stereoscopy is a later consideration. At 30 FPS the cut requires 9,000 frames. The handover's 18,000-frame, 400-ms/frame example described a hypothetical ten-minute render in two hours. End-to-end production throughput is still open. [Roadmap](docs/ROADMAP.md) · [Benchmarks](docs/BENCHMARKS.md)
+
+## Decisions and progress in order
+
+### Foundation and Phase 0 · GPU pipeline proved
+
+- Considered Blender, Unity, Unreal and a custom renderer. Mathematical scenes and constrained laptop resources favored a shader-first Python application with ModernGL, GLSL 3.30 and moderngl-window/Pyglet. Revisit the choice if benchmarks justify it. Keep Python logic separate from shader code. NumPy is available through the stack. Explicit SciPy integration and YAML configuration were deferred, and the review harness later adopted TOML. FFmpeg was absent from PATH at setup and installation was deferred to production. No CUDA toolkit or full game engine is required.
+- Local setup was Windows 11 on an ASUS Vivobook K3605VC with i5-13500H, 16 GB RAM and a 4 GB RTX 3050 Laptop GPU. Handover power limit was 55 W, while one idle device snapshot reported a 47 W cap. Record actual operating conditions for sustained comparisons. Python 3.12.1, Git 2.52.0.windows.1, Node 24.16.0, npm 11.13.0, NVIDIA driver 576.28 and reported CUDA compatibility 12.9 were verified at setup. Node is incidental to this Python renderer.
+- Initialized Git and a local virtual environment. A full-screen triangle and an animated fragment shader proved the pipeline. Window dimensions are configurable. The title shows actual framebuffer resolution, wall-clock FPS and frame interval. Three non-graphics tests passed. The first desktop log identified Intel Iris Xe. A subsequent desktop run identified the RTX 3050, OpenGL 3.3 and ModernGL 5.12.0, reporting 1495.59 interactive FPS over 5.13 seconds for the trivial shader. The OpenGL renderer string establishes which GPU actually drew the scene. [Setup and commands](README.md) · [Historical measurements](docs/BENCHMARKS.md)
+
+### Phase 1 · Procedural universe and camera
+
+- Seeded directional stars have variations in brightness and colour. Distant spiral galaxies share the world-space sky, and nearer procedural dust responds to translation. A pixel generates a perspective ray independently of the environment sampler, allowing other projections to reuse it. The artistic sky has no star catalogue, calibrated photometry or volumetric scattering.
+- The starting camera was still and the owner saw no pan. Added mouse-drag look, visible yaw/pitch and optional automatic yaw at 12°/s via `--pan`. The owner confirmed the pan works. Tests checked fixed-seed repeatability, changed output with a changed seed or pose, and restoration on reset. The RTX desktop preview reported 1092.74 FPS over 21.84 seconds. [Camera controls](README.md#universe-controls) · [Phase checkpoints](docs/PROJECT_STATUS.md)
+
+### Phase 2 · The disk look the owner chose
+
+- Added an inclined emitting plane and a straight-ray shadow proxy. Distances use gravitational radii, r_g = GM/c². The horizon lies at 2 r_g, the proxy shadow radius is 3√3 r_g, and the disk starts at the nonrotating innermost stable circular orbit of 6 r_g. The radial flux uses a Newtonian zero-torque thin-disk profile. Differential rotation scales with radius as r⁻³ᐟ². The animation time scale, outer taper, texture and warm palette are artistic. Exposure, luminosity, outer radius and inclination are configurable.
+- The owner first saw pixelation, then blur. Successive passes revised filtering and texture motion, strengthened fine filaments and increased local contrast. The darker strands created conspicuous black gaps. An additive emissive base reduced those gaps, then a more even radial glow reduced dim patches. The owner compared the results and explicitly requested the **first rendition** back. Restoring the original sheared texture, banding and filtering established the visual preference inherited by Phase 5. Stronger objective contrast in intermediate passes had failed to capture that preference. [Phase 2 review history](docs/PROJECT_STATUS.md) · [Disk model](docs/PHYSICS.md)
+
+### Phase 3 · Schwarzschild lensing
+
+- Kept three stationary modes. `off` reproduces the Phase 2 straight-ray image. `fast` traces Schwarzschild rays by midpoint integration. `schwarzschild` uses smaller fourth-order Runge–Kutta steps and interpolates disk crossings. Lensing reveals the far side of the disk and narrow higher-order images. The owner confirmed the viewing controls worked. Kerr spin is deferred.
+- GPU validation checked capture versus escape at the critical impact parameter, the photon orbit at 3 r_g, ray deflection against independent quadrature and conservation of the orbit first integral. Finite precision, the step budget and approximate pixel footprints can lose narrow arcs or alias distorted stars near the critical curve. The stationary observer mode has a limited domain outside the horizon. [Ray solver](cosmic_engine/shaders/schwarzschild.glsl) · [Validation and approximations](docs/PHYSICS.md)
+
+### Phase 4 · Infall, looking back and pacing
+
+- Added analytic radial free fall from rest at infinity in Schwarzschild spacetime. Python advances observer proper time. GLSL initializes past-directed rays in the falling observer's local Painlevé–Gullstrand frame. This gives aberration and frequency ratios through the horizon. The simulation traces exterior sky and disk light and stops at 0.75 r_g. The RGB shift and capped intensity gain approximate spectral transfer. Interior matter, tidal deformation, retarded emission time and a second exterior region are omitted.
+- The owner asked what looking back should show and why stars could appear to approach while redshifted. Stars are sampled at effectively infinite distance. Their apparent angles change as the falling frame and ray paths change. Redshift concerns the frequency of their light. The exterior stays visible after crossing. At radii 2, 1 and 0.75 r_g, tests checked exterior sky half-angles of 137.90°, 126.73° and 122.54° and outward-axis frequency ratios of 0.5000, 0.4142 and 0.3798. These checks establish the sky boundary and axial shift. Detailed stellar images and colours retain the sky model's limitations. [Rear-view validation and sources](docs/PHYSICS.md#exterior-sky-seen-from-inside)
+- The initial handover allowed 5–10 minutes. The owner considered 8–10 minutes and then chose five, retaining the 80/20 exterior/interior split. A cubic approach clock joins a linear interior clock with continuous positive proper-time rate at the horizon. Playback pacing is editorial. At normal speed crossing occurs at 4:00. At 30× it occurs at eight seconds of a ten-second preview. The standalone physics preview also supports constant proper-time playback. [Trajectory](cosmic_engine/infall.py) · [Playback decisions](docs/DECISIONS.md)
+
+### Phase 5 · Cinematic display, score and radio
+
+- The timed cut starts at 60 r_g for a clearer change in apparent scale during approach. The renderer accumulates linear HDR light, filters highlights at half resolution for bloom, grades shadows and highlights, tone maps and encodes SDR with sRGB. The previous display mode remains selectable for matched comparisons. Phase 5 cinematic visuals received owner approval.
+- The first optional ambient score was hard to hear. Raised preview gain, added upper harmonics, shortened the fade-in and exposed volume. The deterministic drone and quieter camera-relative cue are a score. Pause, fade, loop and playback behavior were tested.
+- The owner wanted a sparse, distant astronaut on comms describing specific observations. The fictional Chandra-style designation is **CXOU J184732.9−312845**, mission call sign **Vesper**. Rao at Waypoint Station calls at 0:25, 1:40 and 3:40. The two interior cues at 4:08 and 4:45 are onboard recordings. The crossing itself is silent. Speech ducks the score. A human-recording audition was explored. The owner chose locally synthesized speech, a monotone radio delivery, stronger static and brief partial signal fades, then approved the revised narration. Timed captions cover accelerated playback or speech failure. The final offline audio mix and spatial delivery are pending. [Cue script](cosmic_engine/narration.py) · [Audio and playback commands](README.md#waypoint-station-narration)
+
+### Phase 6 start and review pause
+
+After Phase 5 the owner initially authorized proceeding, then asked to refine Phases 4 and 5 first. The tree already contains partial equirectangular ray generation, a projection switch and panorama-aware bloom. Its presence predates the frozen reference. The accepted review images are perspective. Phase 6 still needs an approved restart, matched perspective/panoramic checks, seam and pole inspection, temporal and VR comfort evaluation, and RTX benchmarks at 1920×960, 3840×1920, 5760×2880 and 7680×3840. Phase 7 covers resumable offline frames, FFmpeg encoding, audio integration, spherical metadata and YouTube VR playback tests. [Projection implementation](cosmic_engine/shaders/universe.glsl) · [Roadmap](docs/ROADMAP.md)
+
+### BASELINE / 01 · Evidence and rollback
+
+The owner required one independently reviewable improvement at a time. Freeze the accepted source, preserve user changes, compare identical cameras, timestamps, seed, framebuffer, exposure and display settings, save UI-free originals and paired images, and add angles and motion evidence as appropriate. Keep a separate directory per improvement and iteration. Report objective, approach, files, scientific assumptions, validation, performance, limitations, regressions, artifacts and rollback. Wait for explicit acceptance or further refinement instructions. RTX 3050 is the sole review device. The early Intel results are historical. [Persistent instructions](AGENTS.md)
+
+The baseline harness locks nine poses: distant, intermediate, close disk, edge-on, face-on, near photon sphere, near horizon, interior limb and interior aft. Defaults include seed 42, exposure 0 and 1280×720. Pose proper time and disk animation time are recorded separately. GPU queries measure scene and display execution. CPU submission, batch offscreen FPS and WDDM process allocation are separate measurements. The batch includes GPU completion and excludes presentation, readback and PNG writing. The RTX baseline used five warm-up frames and 48 measured frames per pose. GPU medians ranged from 1.370 to 3.783 ms. WDDM reported about 31.4 MiB dedicated allocation at capture time. Offline video throughput, sustained thermals and peak memory remain open. [Fixed presets](configs/phase5-baseline.toml) · [Accepted RTX manifest](renders/refinements/BASELINE/01/rtx3050/manifest.json) · [Measurement and restoration procedure](docs/VISUAL_BASELINE.md)
+
+### DISK-01 / 01 · Rejected by independent review
+
+The brief was coherent, differentially shearing plasma with large density variations, medium filaments and fine emission detail. Two opt-in presets tested finite thickness, Gaussian vertical density, separate heating and temperature, gray absorption/emission and three sampled thermal colour bands. Advected procedural fields crossfade at turnover. The motivated scale heights and density profiles approximate a disk. The turbulence is procedural and no MHD equations are solved.
+
+Nine RTX viewpoints, native 4K detail and a 30-frame motion test showed irregular face-on structure and no full-frame jump at the sampled turnover. Close-up highlights washed into blue-white patches, golden variation disappeared, outer ends looked blunt and smoky, regular bands persisted and the fine shear was hard to see. Within this run the 4K close-up GPU medians were 20.339 ms legacy, 80.402 ms conservative and 103.504 ms cinematic. The reviewer rejected both as replacements. Preserve both presets and their evidence. [Report, motion samples and rollback](docs/DISK-01.md)
+
+### DISK-01 / 02 · Diagnosis complete, owner decision pending
+
+The owner requested controlled experiments from legacy and iteration 01 before any changes were combined. Four views (intermediate, close, edge-on and face-on) were captured at 720p and 3840×2160 on the RTX 3050, with full-size pairs, labelled contact sheets and native-resolution crops. All four legacy 720p images reproduced the accepted RTX hashes. Additional runs measured material fields, optical depth, radiance, linear HDR and display output and swept exposure from −2 to +2 EV.
+
+| Experiment | Decision-relevant outcome | 4K close-up GPU median |
+| --- | --- | ---: |
+| Legacy control | Accepted golden-white plane with some regular bands | 16.285 ms |
+| Iteration 01 conservative / cinematic controls | Both lose close-up detail | 80.206 / 104.244 ms |
+| A · legacy density warp | Redistributed bands, smooth close-up | 16.776 ms |
+| B · legacy emissivity mapping | Little visible gain in filament detail | 16.507 ms |
+| C · legacy radial outer taper | More gradual edge, some background stars show through, interior banding persists | 25.117 ms |
+| D · legacy bounded shear age | Softer stills, motion benefit unvalidated | 17.080 ms |
+| E · iteration 01 revised thermal shift, neutral / gold | Warm balance changes hue, both retain the broad bright patch | 105.074 / 102.208 ms |
+
+The cinematic crop's relative luminance contrast went from 0.345 in linear HDR to 0.345 after grading, 0.027 after tone mapping and 0.027 in the rendered display. The highlight shoulder explains the largest loss. Volume averaging and optical depth had already suppressed fine local variation before display. At −2 EV some structure returned, while the slab persisted. Reducing H/R from 0.070 to 0.020 narrowed the edge-on slab and exposed more arc. Tapering dimmed the ends. Finer integration alone left the outline largely intact.
+
+The recommendation was to retain legacy. C merits isolated edge review and costs 54% more in the 4K close-up. None of the tested stills met the combined visual criteria, so iteration 02 stopped at static review. A successful washout correction and clear validation of visible differential shear remain open. No combination was promoted. Latest default test run recorded 18 passes and four optional graphics tests skipped. The owner subsequently asked how to view the result. A preview request carries no acceptance decision. [Full diagnostic report and stage measurements](docs/DISK-01-02.md) · [RTX evidence directory](renders/refinements/DISK-01/02/)
+
+### DISK-01 / 02 review decision and / 03 implementation · 2026-12-07
+
+The owner accepted the washout and edge diagnoses from iteration 02 and declined to promote any disk variant. They authorized testing intrinsic structure independently of lighting, lensing, volume accumulation and post-processing. The structural reference is the equatorial density structure in astrophysical accretion simulations.
+
+The standalone GL 3.3 experiment compares the original texture proxy to A (intrinsically anisotropic warped filaments), B (orbital shear of an irregular tracer), C (orbital velocity plus a seeded curl perturbation with numerical backtracing) and D (the same tracer and velocity with semi-Lagrangian R16F ping-pong). The field can be inspected as density, emissivity, false-colour density or warm emission. A common display, matched camera and fixed integer simulation clock isolate the structural differences. E is contingent on evidence for a hybrid. GPU timer queries separate initial generation, updates, display and an estimate of one texture fetch. The renderer guard identified Intel in the agent session. Desktop RTX review and candidate selection are outstanding. [Standalone implementation](tools/flow03.py) · [Technical report](docs/DISK-01-03.md)
+
+### DISK-01 / 03 RTX evaluation · 2026-12-07
+
+Verified the completed RTX 3050 run, including five repeatable 2048² still sets and 23-frame motion clips. B gives the clearest transition from irregular outer patches to stretched inner streaks. Its short clip follows the Keplerian radial law, with 3.04 grayscale levels of next-frame prediction error versus 10.54 for rigid rotation at the middle radius. B costs 0.955 ms per field update and 1.105 ms for cached display in this run. A is too smooth. C and D have strong large vortices, while D retains only 45% of C's horizontal neighbour contrast in the inspected crop. The standalone recommendation is B, pending independent review. The evidence comes from one seed and a 1.47-second motion interval. Long-term winding and the response to the production display remain open. [Evidence and timings](docs/DISK-01-03.md) · [Review artifacts](renders/refinements/DISK-01/03/)
+
+### DISK-01 / 04 authorized; preliminary diagnostic · 2026-12-07
+
+The independent reviewer accepted iteration 03 as an architecture study, retained the production baseline and authorized a new standalone study of finite-lived structures, weak turbulent perturbations and sustained advection. They identified B's most promising feature as differential shear and its main flaw as progressively regular parallel streaks. A smooths into brushed ribbons, C has vortices that dominate, and D diffuses detail. They require literature-grounded structure, a parameter sweep, ablations, multiple seeds, several orbital periods, five-minute statistical validation and 2K/4K checks. No production integration is authorized.
+
+Read the primary source [Beckwith, Armitage & Simon on global MRI turbulence in thin disks](https://arxiv.org/pdf/1105.1789) and inspected the [EHT simulations gallery](https://eventhorizontelescope.org/simulations-gallery). The study distinguishes localized magnetic and kinetic-energy correlations from the longer-lived, larger density correlations associated by the authors with spiral density waves. MRI requires magnetized fluid equations. The planned procedural perturbation cannot claim to reproduce it.
+
+A preliminary 3-seed assessment of the exact B tracer sampled circular annuli at 7.5, 12 and 16.5 r_g. At 7.5 r_g the first radial 1/e correlation length goes from 0.555 r_g at zero time to 0.009 r_g at 60 s. At 12 r_g it goes from 0.929 to 0.021 r_g. At 16.5 r_g it goes from 0.828 to 0.029 r_g. The corresponding azimuthal lengths are nearly time-invariant. Radial distance is sampled uniformly in this diagnostic. The strong radial loss and stable angular structure match the exact mapping in B, which rotates each location by its local angular speed while retaining its angular tracer pattern. This identifies accumulated winding as the main cause of B's groove-like pattern. A measured dependence on noise, texture footprint and radial resolution still needs the GPU captures.
+
+The work state at this checkpoint has the 60-second Python B-field measurements, an experimental lifetime/curl/transport shader, a multi-case RTX runner and syntax and shader-link checks. The GPU run has not occurred. [Iteration 04 implementation and validation status](docs/DISK-01-04.md) · [Preliminary measurements](renders/refinements/DISK-01/04/B-continuum.json) · [Analysis tools](tools/flow04.py)
+
+### DISK-01 / 04 RTX evaluation and recommendation · 2026-12-07
+
+**Environment.** The Claude Code session's standalone OpenGL context selects the RTX 3050 (`GL_RENDERER` NVIDIA GeForce RTX 3050 4GB Laptop GPU, driver 576.28). The earlier Intel-only blocker does not apply in this environment, so the agent ran the RTX captures directly. All 22 existing tests passed with OpenGL on the RTX. The main `.git` directory belongs to the former sandbox account, so `git status` needs a `safe.directory` exception. The global configuration was left unchanged.
+
+**Runner completion.** The rough runner was reviewed and extended before any capture:
+- All cases run for five simulated minutes on the 30 Hz clock: 9,000 ticks for the grid cases.
+- Statistics come from the raw R16F field.
+- New measurements, all unit-tested on synthetic data:
+  - pattern speed against Ω(r) at eight radii,
+  - comoving structure memory,
+  - a band-ring fold with a null-period noise floor,
+  - local and global contrast pulsing,
+  - one-frame motion prediction on matched 23-frame clips at 3, 60 and 296 s.
+- An F-long lifetime of 1.28 local periods was added.
+- Timings now follow a one-second sustained warm-up, because the first B smoke test showed laptop clock ramp-up inflating display time from about 0.1 to 3.2 ms.
+
+The review ran 23 captures: eleven cases with seed 42 at 2048², the four main cases with seeds 137 and 917, and the main cases at 4096². Every capture verified the RTX renderer and replayed deterministically to 12 s.
+
+**Findings.**
+- **B winds without limit.** At 12 r_g its radial length reaches 0.015 r_g at 2K and 0.0097 r_g at 4K by 300 s, each about one texel. By 296 s its frame-to-frame motion is unpredictable aliasing shimmer, 17.4 grayscale levels under every motion model.
+- **F (0.64 local-period lifetime) is the recommended candidate.**
+  - Statistically stationary across three seeds: contrast about 0.19, detail about 2.1 per r_g, and radial length 0.3–0.37 r_g at 12 r_g.
+  - Pattern speed of 1.000 × Keplerian at every radius.
+  - Structure memory of 3.5 s at 12 r_g.
+  - Whole-disk contrast varies by 2%, so there is no global pulsing.
+  - The 4K statistics reproduce 2K.
+  - Two review points: crossing-streak ghosts while renewals overlap, and a band-locked radial sharpness modulation of about ±11%, at 1.22–1.29 times the null maximum.
+  - F's update costs 2.98 ms at 2K, four times B's, with direct random access in time.
+- **G fails because grid transport smooths the field.** Contrast falls to about 25% within a minute whatever the curl amplitude, which measured 1–5% of orbital speed.
+- **H fails because its source rotates nearly rigidly.** Pattern speed is 0.45–1.28 × Keplerian, contrast stays low, and repeated hook features ring the corotation radius.
+- **Bounded MacCormack loses tracer with R16F state.** Its mean falls from 0.516 to 0.234 over five minutes. Probes show the loss persists without the clamp and on a rigidly rotating field, and disappears with R32F state. In the five-minute precision ablation, R32F conserves the mean and retains about twice semi-Lagrangian contrast. It still decays to 0.034 contrast, against F's 0.19. Any future grid transport needs R32F state.
+
+**Alternatives considered.** F-short is mottled and F-long more streaky with stronger ghosting. Analytic curl deflection inside F's epochs remains untested; it would cost about as much as iteration 03 C.
+
+**Status.** Nothing in the production renderer changed. Iteration 04 is ready for independent review. No integration, I2 or Phase 6 work is authorized. [Completion report](docs/DISK-01-04.md) · [Evolution sheet](renders/refinements/DISK-01/04/evolution.png) · [Detail and gold views](renders/refinements/DISK-01/04/late-detail.png) · [Tables](renders/refinements/DISK-01/04/summary.md)
+
+## How another agent can use this workspace
+
+Start at the project root in Windows PowerShell. The existing virtual environment can be used without activation. These commands open the accepted stationary look, preview variant C from the same starting view, play the five-minute fall with audio, and run the default test suite respectively.
+
+```powershell
+.\.venv\Scripts\python.exe -m cosmic_engine --scene black-hole --lensing schwarzschild --look cinematic
+.\.venv\Scripts\python.exe -m cosmic_engine --scene black-hole --lensing schwarzschild --look cinematic --disk-experiment outer-edge
+.\.venv\Scripts\python.exe -m cosmic_engine --scene infall --video-minutes 5 --audio --narration
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Use drag or arrows to look, **B** to turn back in infall, **Space** to pause and **R** to reset. The interactive camera and the locked review presets serve different purposes. Use the saved comparison sheets for exact pose matching. For a new evidence run, use a fresh output directory and the RTX guard in the review tools. If the sandbox cannot select NVIDIA, the owner can run the same command in desktop PowerShell and a later session can inspect the local manifests. [Review runner](tools/review_disk02.py) · [Capture and comparison CLI](tools/refinement.py) · [Display-stage analysis](tools/analyze_disk02.py)
+
+**Source recovery.** At this handoff the main working tree has no commits. The earlier sandbox could not write its Git index. The authoritative frozen revisions live in local Git bundles under the ignored `renders/` directory. A new thread in this workspace can read them. When transferring to another machine, carry the workspace, bundles and review evidence together. Inspect or clone a bundle into a fresh directory to preserve working files. [Accepted renderer, tag `phase5-baseline`, 78c0657](renders/refinements/BASELINE/01/phase5-baseline.bundle) · [Baseline framework](renders/refinements/BASELINE/01/refinement-framework.bundle) · [Iteration 01, 70a9d57](renders/refinements/DISK-01/01/disk-01-iteration-01.bundle) · [Iteration 02, 3bc88ba](renders/refinements/DISK-01/disk-01-iteration-02.bundle) · [Iteration 03, d19b1a4](renders/refinements/DISK-01/disk-01-iteration-03.bundle) · [Iteration 04 source snapshot with SHA-256 list (no commit)](renders/refinements/DISK-01/04/source/)
+
+## Maintaining the handoff
+
+After **each iteration**, append a dated entry to the history and refresh **Where to resume**. Do the same when the owner issues a review decision or changes scope, pacing, scientific assumptions or production constraints between iterations. Preserve superseded decisions and identify which later decision replaced them. Record the objective, alternatives and rationale, implementation or rollback, owner feedback, validation and device, evidence paths, known issues, open questions and next authorized action. If a run finishes before its independent review, record those as separate events. Keep long numerical tables and raw artifacts in the linked reports. Update the relevant project status, physics and benchmark records alongside this handoff.
