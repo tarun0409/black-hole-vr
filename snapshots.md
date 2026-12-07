@@ -4,7 +4,9 @@
 
 **The accepted reference is the Phase 5 perspective renderer with the original thin, golden-white disk.** The owner approved the cinematic visuals and revised radio voice. Independent review rejected DISK-01 iteration 01 and accepted the diagnostic work from iteration 02. All experimental disk variants remain opt-in. The production default is `--disk-preset legacy --disk-experiment off`.
 
-**Current task (supersedes everything below).** DISK-01 iteration 05 is complete and awaits independent review. F is integrated into the relativistic renderer as a non-default disk field. Its structure survives every stage except the cinematic tone curve.
+**Current task (supersedes everything below).** DISK-01 iteration 06 is in progress on branch `disk-01-iteration-06`. The reviewer accepted iteration 05: V5 is the integrated reference and V6 the preferred developmental candidate. Iteration 06 covers display and colour first, then five-minute F2 validation, then intrinsic complexity only if justified. Most experiments ran in a previous session, with outputs in `renders/refinements/DISK-01/06`. Remaining work: the P4 physical-colour evaluation, tests, the report `docs/DISK-01-06.md`, the review bundle and the records. See the 06 authorization entry below. Production remains the legacy disk.
+
+**Previous status (iteration 05).** DISK-01 iteration 05 is complete and awaits independent review. F is integrated into the relativistic renderer as a non-default disk field. Its structure survives every stage except the cinematic tone curve.
 - **Recommended candidate, V5:** F with mapping Cr (log-normal density sets dissipation and, weakly, effective temperature) at −1 EV display exposure. It shows clearly more, and irregular, structure than the legacy disk.
 - **Next direction, F2:** a multi-scale experiment that is the most plasma-like field so far but still needs five-minute validation.
 - **Legacy at cut times:** the legacy disk degrades into concentric rings at the film's real disk times.
@@ -214,6 +216,47 @@ There is no iteration limit, and quality takes precedence. Production replacemen
 - 36 tests pass with OpenGL, including new integration tests.
 
 **Status.** Iteration 05 is complete and awaits independent review. Recommendation: accept V5 for refinement (the −1 EV display change is the owner's call) and give F2 the iteration 04 validation next. [Report](docs/DISK-01-05.md) · [Review bundle](renders/refinements/DISK-01/05/review-bundle/)
+
+### DISK-01 / 05 review decision and / 06 authorization · 2026-12-07
+
+**Decision.** The independent reviewer accepted iteration 05 as a significant technical and architectural success.
+- V5 (F, Cr, −1 EV) is the integrated experimental reference for later comparisons.
+- V6 (F2, Cr, −1 EV) is the preferred developmental candidate.
+- Neither is approved as the production replacement. The legacy Phase 5 renderer and all iteration 05 implementations must be preserved.
+
+**What the reviewer saw.** After the full-frame comparisons, native crops, film-time comparisons, pipeline diagnostics, spectra and decoded MP4 frames, the reviewer found that F2 improves on both legacy and F. Remaining problems:
+- broad blue-white regions without internal detail;
+- foam, whitewater or cloud-like regions;
+- exaggerated brown-to-white transitions;
+- some smooth native crops.
+
+The grayscale pipeline stages look more convincing than the final colour, so the colour and display pipeline comes first. The reviewer's independent decoded-frame measurements roughly match ours, for example close-up F2 about 6.48 and late face-on legacy about 0.001.
+
+**Iteration 06 authorization.** The order of work is:
+1. Global tone-curve improvement.
+2. Emissivity and colour-response refinement, including the foam diagnosis, separating luminance from chromaticity, an emission-parameter sweep and palettes P0–P4.
+3. Five-minute F2 statistical and motion validation, with multiple seeds, component ablations and inner-disk renewal checks.
+4. Added intrinsic complexity, only where steps 1–3 justify it.
+
+Also required:
+- the display-curve audit and operators T0–T4, evaluated on the full scene;
+- local tone mapping analysed only as a separate proposal;
+- detail survival measurements;
+- the real film timeline;
+- 30/60 FPS motion with local temporal measures;
+- controlled integration with ablations;
+- performance;
+- `docs/DISK-01-06.md` and a compact review bundle.
+
+Production replacement, I2 and Phase 6 remain unauthorized.
+
+**Execution note.** A previous session ran most of the experiments, using `tools/flow06_*.py` and uncommitted renderer options:
+- a palette option at fixed emitted Y,
+- tone curves `wide-shoulder` (T2) and `photographic` (T3),
+- F2 ablation switches and `F2-fine`,
+- a separable `present_scene`.
+
+Its outputs are under `renders/refinements/DISK-01/06`. It left no handoff entry, report or commit. This session reconstructed that state. All nine accepted presets are still pixel-identical and 36 tests pass. The work is checkpointed on branch `disk-01-iteration-06` before the remaining work.
 
 ## How another agent can use this workspace
 

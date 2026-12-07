@@ -50,6 +50,9 @@ float f2_band(vec2 p, float r, float band, float offset, float lifetime, float f
 
 float f2_component(vec2 p, float r, float lifetime, float frequency, float salt) {
     float offset = fract(0.618034 * salt);
+#ifdef F2_REMOVE_OFFSET
+    offset = 0.0;
+#endif
     float radial = log(r / flow_radii.x) / f2_band_width + offset;
     float band = floor(radial);
     float s = smoothstep(0.0, 1.0, radial - band);
@@ -64,11 +67,31 @@ float f2_value(vec2 p) {
     float envelope = exp(flow_f2_intermittency * f2_component(p, r, 2.0 * flow_f2_lifetime, 0.30, 9.0) / 0.12
                          - 0.5 * flow_f2_intermittency * flow_f2_intermittency);
     for (int i = 0; i < 4; ++i) {
+#ifdef F2_REMOVE_SINGLE
+        if (i > 0) break;
+#endif
         float lifetime = flow_f2_lifetime * pow(f2_frequency[0] / f2_frequency[i], 2.0 / 3.0);
-        float component = f2_weight[i] * f2_component(p, r, lifetime, f2_frequency[i], float(i + 1));
+#ifdef F2_REMOVE_LIFETIME
+        lifetime = flow_f2_lifetime;
+#endif
+        float weight = f2_weight[i];
+#ifdef F2_FINE_WEIGHT
+        if (i == 3) weight = 0.60;
+#endif
+#ifdef F2_REMOVE_AMPLITUDE
+        weight = 1.0;
+#endif
+#ifdef F2_REMOVE_INTERMITTENCY
+        envelope = 1.0;
+#endif
+        float component = weight * f2_component(p, r, lifetime, f2_frequency[i], float(i + 1));
         total += i >= 2 ? envelope * component : component;
     }
     // Soft saturation instead of a hard clamp: amplified fine structure in active
     // regions approaches the [0, 1] limits smoothly instead of forming flat patches.
+#ifdef F2_REMOVE_SATURATION
+    return clamp(0.5 + flow_f2_gain * total, 0.005, 0.995);
+#else
     return 0.5 + 0.495 * tanh(flow_f2_gain * total / 0.495);
+#endif
 }

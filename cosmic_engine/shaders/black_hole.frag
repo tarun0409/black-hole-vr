@@ -22,6 +22,7 @@ uniform float flow_extent;      // texture width in r_g
 uniform float flow_texel;       // r_g per texel at mip level 0
 uniform float flow_lod_bias;
 uniform int flow_mapping;       // 0 A, 1 B, 2 C, 3 D
+uniform int flow_palette;       // experimental emitted chromaticity at fixed emitted Y
 uniform vec4 flow_params;       // log-density width, flux exponent, temperature exponent, fine gain
 uniform float flow_norm;        // matches the legacy mean texture modulation
 uniform vec2 flow_tracer_stats; // tracer mean and standard deviation
@@ -73,6 +74,15 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
     vec3 hot = vec3(0.91, 0.94, 1.0);
     vec3 spectrum = mix(cool, warm, smoothstep(0.40, 0.81, temperature));
     spectrum = mix(spectrum, hot, smoothstep(0.76, 1.02, temperature) * 0.8);
+    if (flow_palette != 0) {
+        const vec3 weights = vec3(0.2126, 0.7152, 0.0722);
+        float emitted_y = dot(spectrum, weights);
+        float t = smoothstep(0.4, 1.12, temperature);
+        vec3 tint = vec3(1.0);
+        if (flow_palette == 2) tint = mix(vec3(1.0, 0.63, 0.36), vec3(1.0, 0.91, 0.78), t);
+        if (flow_palette == 3) tint = mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.78, 0.48), t);
+        spectrum = tint * (emitted_y / dot(tint, weights));
+    }
     vec3 emission = spectrum * (disk_luminosity * 4.0 * flux * modulation);
 #ifdef FLOW_DIAGNOSTICS
     if (!flow_first_seen) {

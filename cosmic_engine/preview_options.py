@@ -5,7 +5,7 @@ import re
 from .flow import FLOW_FIELDS, FLOW_MAPPINGS
 from .plasma import DISK_EXPERIMENTS, PLASMA_OPTIONS, PLASMA_PRESETS
 
-TONE_CURVES = ("phase5", "log-linear")
+TONE_CURVES = ("phase5", "log-linear", "wide-shoulder", "photographic")
 
 
 def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
@@ -34,6 +34,7 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     for name in ("sigma", "flux-exponent", "temperature-exponent", "detail-gain"):
         parser.add_argument(f"--disk-flow-{name}", type=float, help=argparse.SUPPRESS)
     parser.add_argument("--disk-flow-diagnostics", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--disk-flow-palette", choices=("legacy", "neutral", "warm", "amber"), default="legacy")
     for field, (flag, _, _, help_text) in PLASMA_OPTIONS.items():
         parser.add_argument(flag, dest=f"plasma_{field}", type=float, help=help_text)
     parser.add_argument("--lensing", choices=("off", "fast", "schwarzschild"), default="fast",

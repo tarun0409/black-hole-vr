@@ -75,6 +75,8 @@ def main() -> None:
             value = getattr(args, f"disk_flow_{name}")
             if value is not None:
                 flow_args += [f"--disk-flow-{name.replace('_', '-')}", str(value)]
+        if args.disk_flow_palette != "legacy":
+            flow_args += ["--disk-flow-palette", args.disk_flow_palette]
 
     from .preview import run_preview
 

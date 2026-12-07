@@ -17,7 +17,7 @@ import numpy as np
 
 # Lifetime of each structure epoch in local orbital periods. 0 is exact rotation (B).
 FLOW_FIELDS = {"B": 0.0, "F-short": 0.32, "F-0.40": 0.40, "F-0.48": 0.48, "F": 0.64, "F-long": 1.28,
-               "F2": 1.0}
+               "F2": 1.0, "F2-fine": 1.0}
 # F2 (flow_multiscale.glsl): the lifetime above is that of its largest scale.
 F2_INTERMITTENCY = 0.45
 FLOW_MAPPINGS = ("A", "B", "C", "D")
@@ -48,6 +48,8 @@ class FlowSettings:
     flux_exponent: float | None = None
     temperature_exponent: float | None = None
     detail_gain: float | None = None
+    palette: str = "legacy"
+    ablation: str | None = None
 
     @property
     def lifetime(self) -> float:
@@ -80,12 +82,20 @@ def mapping_modulation(level0: np.ndarray, low: np.ndarray, mapping: str, parame
 
 
 def flow_defines(settings: FlowSettings) -> tuple[str, ...]:
-    return ("FLOW_F2",) if settings.field == "F2" else ()
+    if settings.field == "F2-fine":
+        return ("FLOW_F2", "F2_FINE_WEIGHT")
+    if settings.field != "F2":
+        return ()
+    if settings.ablation is None:
+        return ("FLOW_F2",)
+    if settings.ablation not in ("single", "lifetime", "amplitude", "offset", "intermittency", "saturation"):
+        raise ValueError(f"Unknown F2 ablation {settings.ablation}")
+    return ("FLOW_F2", "F2_REMOVE_" + settings.ablation.upper())
 
 
 def flow_sources(settings: FlowSettings, main: str | None = None) -> tuple[str, ...]:
     """Shader files for the field, in dependency order (universe.glsl supplies noise)."""
-    names = ("universe.glsl", "flow_field.glsl") + (("flow_multiscale.glsl",) if settings.field == "F2" else ())
+    names = ("universe.glsl", "flow_field.glsl") + (("flow_multiscale.glsl",) if "FLOW_F2" in flow_defines(settings) else ())
     return names + ((main,) if main else ())
 
 
@@ -120,9 +130,11 @@ class FlowField:
                 uniform.value = value
         self.time = None
         self.gain = 1.0
-        if settings.field == "F2":
+        if "FLOW_F2" in flow_defines(settings):
             self.program["flow_f2_lifetime"].value = settings.lifetime
-            self.program["flow_f2_intermittency"].value = F2_INTERMITTENCY
+            intermittency = self.program.get("flow_f2_intermittency", None)
+            if intermittency is not None:
+                intermittency.value = F2_INTERMITTENCY
             self.program["flow_f2_gain"].value = 1.0
             self.gain = TRACER_SD / self.annulus_sd()
             self.program["flow_f2_gain"].value = self.gain
@@ -189,6 +201,7 @@ class FlowField:
             "flow_time": self.time if self.time is not None else 0.0,
             "flow_f2_lifetime": self.settings.lifetime, "flow_f2_intermittency": F2_INTERMITTENCY,
             "flow_f2_gain": self.gain,
+            "flow_palette": ("legacy", "neutral", "warm", "amber").index(self.settings.palette),
         }
         for name, value in uniforms.items():
             uniform = program.get(name, None)

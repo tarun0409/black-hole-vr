@@ -46,10 +46,14 @@ class CinematicDisplay:
             self.present["resolution"].value = size
             self.blur["target_size"].value = half_size
 
-        (scene, scene_texture), (horizontal, horizontal_texture), (vertical, vertical_texture) = self.targets
+        scene = self.targets[0][0]
         scene.use()
         triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+        self.present_scene(destination)
 
+    def present_scene(self, destination: moderngl.Framebuffer) -> None:
+        """Apply both bloom passes and the display transform to the current HDR scene."""
+        (_, scene_texture), (horizontal, horizontal_texture), (vertical, vertical_texture) = self.targets
         horizontal.use()
         scene_texture.use(location=0)
         self.blur["prefilter"].value = True

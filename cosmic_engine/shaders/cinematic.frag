@@ -41,11 +41,40 @@ vec3 tone_map_log_linear(vec3 color) {
     return mix(color, vec3(mapped), 0.20 * smoothstep(0.6, 0.98, mapped));
 }
 
+// DISK-01/06. Keep a linear toe, reserve display range over the measured
+// range of disk radiances, then join a bounded tail with the same derivative.
+float wide_shoulder(float x) {
+    const float knee = 0.12, width = 0.23, join_x = 4.0;
+    float shoulder = knee + width * log(1.0 + max(0.0, min(x, join_x) - knee) / width);
+    if (x <= join_x) return min(x, shoulder);
+    float slope = width / (width + join_x - knee);
+    float tail = (x - join_x) * slope;
+    return shoulder + tail / (1.0 + tail / (1.0 - shoulder));
+}
+
+vec3 photographic(vec3 color) {
+    float y = dot(color, vec3(0.2126, 0.7152, 0.0722));
+    float mapped = y / (1.0 + y);
+    vec3 chroma = color / (1.0 + y) - mapped;
+    float high = max(chroma.r, max(chroma.g, chroma.b));
+    return mapped + chroma * min(1.0, (1.0 - mapped) / max(high, 1e-8));
+}
+
 void main() {
     vec2 uv = gl_FragCoord.xy / resolution;
     vec3 linear_color = texture(scene_color, uv).rgb + bloom_strength * texture(bloom_color, uv).rgb;
     float luminance = dot(linear_color, vec3(0.2126, 0.7152, 0.0722));
     vec3 grade = mix(vec3(0.88, 0.96, 1.08), vec3(1.035, 1.01, 0.96), smoothstep(0.015, 0.55, luminance));
     vec3 graded = linear_color * grade * 0.82;
-    fragment_color = vec4(to_srgb(tone_curve == 1 ? tone_map_log_linear(graded) : tone_map(graded)), 1.0);
+    vec3 output_color;
+    if (tone_curve == 2) {
+        float peak = max(graded.r, max(graded.g, graded.b));
+        float m = wide_shoulder(peak);
+        output_color = mix(graded * (m / max(peak, 1e-6)), vec3(m), 0.20 * smoothstep(0.6, 0.98, m));
+    } else if (tone_curve == 3) {
+        output_color = photographic(graded);
+    } else {
+        output_color = tone_curve == 1 ? tone_map_log_linear(graded) : tone_map(graded);
+    }
+    fragment_color = vec4(to_srgb(output_color), 1.0);
 }
