@@ -1,5 +1,9 @@
 # Benchmarks
 
+## Phase 5 visual baseline
+
+The fixed-pose reference and repeat measurements report GPU query time, CPU submission time, offscreen FPS and WDDM process memory per preset. See [the baseline report](VISUAL_BASELINE.md#validation-and-performance) and the two manifests for raw measurements.
+
 ## Phase 5 preview smoke test
 
 On 2026-12-07, Intel Iris Xe at 1280 × 720 with VSync requested off averaged 141.66 FPS for the baseline view and 122.66 FPS for the cinematic display. Each measurement used the opening of the five-minute infall preview, approximately 0.4 seconds of warm-up and just over two seconds of wall-clock sampling with audio off. RTX 3050, sustained and offline measurements remain open.

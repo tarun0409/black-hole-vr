@@ -17,3 +17,6 @@ include = ["cosmic_engine"]
 
 [tool.setuptools.package-data]
 cosmic_engine = ["shaders/*.vert", "shaders/*.frag", "shaders/*.glsl", "*.ps1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

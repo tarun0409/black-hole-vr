@@ -1,5 +1,13 @@
 # Project status
 
+## Visual refinement baseline, 2026-12-07
+
+- Snapshotted the accepted Phase 5 workspace at `78c0657958ab16d755118ae90efb5cda6edcc154` in the local Git bundle under `renders/refinements/BASELINE/01`. The main Git index remained untouched because the sandbox denied its write lock.
+- Added fixed-pose capture and comparison tooling, nine camera presets and equivalent Intel Iris Xe measurements at 1280 × 720. The reference and repeat runs matched pixel for pixel. All 18 tests passed with OpenGL enabled.
+- Read [VISUAL_BASELINE.md](VISUAL_BASELINE.md) for the pipeline inventory, report, artifact locations, measurement limitations, and commands for the next improvement. RTX 3050 numbers are pending a capture with that OpenGL renderer.
+
+The baseline awaits independent review and owner acceptance. Phase 6 remains paused. Start no visual improvement until the owner supplies its scope.
+
 ## Phase 5 checkpoint, 2026-12-07
 
 - The owner set the finished runtime to five minutes with the horizon at 80%. The cinematic timeline crosses at 4:00 and ends after one minute inside. The timeline maintains a positive, continuous proper-time rate through the crossing. A separate preview-speed multiplier enables quick review.

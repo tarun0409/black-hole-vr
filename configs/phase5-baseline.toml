@@ -1,0 +1,67 @@
+# Positions are OpenGL world units. The black hole is centered at (0, 0, -24)
+# and 1 gravitational radius is 0.8 world units. Infall stays on the +Z axis.
+[defaults]
+resolution = [1280, 720]
+scene = "infall"
+look = "cinematic"
+lensing = "schwarzschild"
+seed = 42
+exposure = 0.0
+bloom = 0.16
+disk_luminosity = 1.0
+disk_outer_radius = 18.0
+disk_inclination = 68.0
+fov = 65.0
+position = [0.0, 0.0, 0.0]
+yaw = 0.0
+pitch = 0.0
+shader_time = 0.0
+fall_start = 60.0
+
+[presets.distant]
+observer_radius = 60.0
+
+[presets.intermediate]
+observer_radius = 30.0
+shader_time = 5.0
+
+[presets.close-disk]
+observer_radius = 14.0
+shader_time = 9.0
+
+[presets.edge-on]
+scene = "black-hole"
+position = [-1.032164480556, -7.344231893472, -1.174643608916]
+yaw = 2.5891559744
+pitch = 17.8189179115
+shader_time = 5.0
+
+[presets.face-on]
+scene = "black-hole"
+position = [3.096937252804, 22.035853560725, -15.009441758018]
+yaw = -19.0070632766
+pitch = -66.6586334451
+shader_time = 5.0
+
+[presets.near-photon-sphere]
+observer_radius = 3.1
+yaw = 48.0
+pitch = 4.0
+shader_time = 12.0
+
+[presets.near-horizon]
+observer_radius = 2.05
+yaw = 48.0
+pitch = 4.0
+shader_time = 13.0
+
+[presets.interior-limb]
+observer_radius = 1.75
+yaw = 66.0
+pitch = 5.0
+shader_time = 13.1
+
+[presets.interior-aft]
+observer_radius = 1.0
+yaw = 180.0
+shader_time = 13.4

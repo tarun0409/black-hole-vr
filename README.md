@@ -102,6 +102,8 @@ For the first take, read: “Descent, Waypoint. Rao here. You’re lined up on V
 
 ## Tests
 
+For fixed-pose screenshot capture, GPU timing and side-by-side comparisons, see the [visual regression baseline](docs/VISUAL_BASELINE.md).
+
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
 ```
