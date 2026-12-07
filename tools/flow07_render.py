@@ -75,6 +75,10 @@ def stills(names, views=VIEWS, sizes=("720p", "4k")):
         directory.mkdir(parents=True, exist_ok=True)
         view = open_view(items["close-disk"], CASES[name], SIZES["720p"])
         manifest = {"renderer": view.ctx.info["GL_RENDERER"], "args": CASES[name], "captures": {}}
+        if (directory / "manifest.json").exists():  # keep earlier captures of the same case
+            previous = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+            if previous.get("args") == CASES[name]:
+                manifest["captures"] = previous.get("captures", {})
         if view.flow is not None:
             began = perf_counter()
             view.flow.update(1234.5, force=True)
@@ -154,9 +158,20 @@ def stages(names, views=("close-disk", "cut-14rg", "face-on", "intermediate")):
 
 def timing(names=("V7", "V7-4k", "O-2k", "O"), sizes=("720p", "4k")):
     """GPU timer medians with the iteration 06 methodology (1 s warm-up, 12 samples per phase)."""
-    import subprocess
     from flow05_render import warm
-    from refinement import measure
+    from statistics import median
+
+    def measure(view, draw, frame, samples):
+        """GL_TIME_ELAPSED median like refinement.measure, but synchronized after every sample:
+        queuing several one-second O generations would exceed the Windows GPU watchdog."""
+        queries = [view.ctx.query(time=True) for _ in range(samples)]
+        for query in queries:
+            with query:
+                draw()
+            view.ctx.finish()
+        gpu_ns = [query.elapsed for query in queries]
+        return {"samples": samples, "gpu_median_ms": median(gpu_ns) / 1e6, "gpu_query_ns": gpu_ns,
+                "synchronized_per_sample": True, "framebuffer_size": list(frame.size)}
     pose = poses()["close-disk"]
     folder = OUT / "timing"
     folder.mkdir(parents=True, exist_ok=True)

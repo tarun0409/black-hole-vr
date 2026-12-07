@@ -1,5 +1,23 @@
 # Benchmarks
 
+## DISK-01 iteration 07
+
+These are RTX 3050 measurements at the close-up pose (`GL_RENDERER` checked for "RTX 3050"): GL_TIME_ELAPSED medians of 12 samples after a one-second warm-up, synchronizing after every sample. Queuing several one-second O generations, as the earlier routine did, triggered a Windows GPU watchdog reset, so every case below was re-timed this way. Phases are separate medians. Readback and encoding are excluded.
+
+| Variant | Field ms | Mips ms | Scene ms 720p / 4K | Display ms 720p / 4K | Total ms 720p / 4K | Field MiB with mips |
+| --- | ---: | ---: | --- | --- | --- | ---: |
+| V7 (F2, 2048²) | 13.2–13.6 | 0.17 | 1.95 / 15.0 | 0.13 / 0.92 | 15.4 / 29.1 | 10.7 |
+| V7 at 4096² | 53.1 | 0.57 | 1.95 / 15.1 | 0.13 / 0.93 | 55.7 / 68.3 | 42.7 |
+| O at 2048² | 277–280 | 0.17 | 2.0 / 15.1 | 0.13 / 0.93 | 280 / 289 | 10.7 |
+| O at 4096² | 1040 | 0.57 | 1.95 / 15.0 | 0.13 / 0.93 | 1043 / 1059 | 42.7 |
+
+**Readings:**
+- **Generation is the whole increase.** In O, the fine filament level is 62% of it and the displacement 17%.
+- **Offline throughput.** End to end, rendering plus readback, analysis and H.264 encoding ran at 0.9 FPS with O at 4096², against 15–40 FPS for V7.
+- **Not measured:** 8K output and board-level memory.
+
+[Report](DISK-01-07.md#10-performance-rtx-3050)
+
 ## DISK-01 iteration 06
 
 These are RTX 3050 measurements at the close-up pose (`GL_RENDERER` checked for "RTX 3050"): warm GPU timer medians of 12 samples after a one-second sustained warm-up. *Total* includes field generation, mips, scene and display (bloom, grade, curve and encode); phases and totals are separate medians. Readback and encoding are excluded.

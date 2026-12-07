@@ -4,7 +4,13 @@
 
 **The accepted reference is the Phase 5 perspective renderer with the original thin, golden-white disk.** The owner approved the cinematic visuals and revised radio voice. Independent review rejected DISK-01 iteration 01 and accepted the diagnostic work from iteration 02. All experimental disk variants remain opt-in. The production default is `--disk-preset legacy --disk-experiment off`.
 
-**Current task (supersedes everything below).** DISK-01 iteration 07, intrinsic filament morphology, is in progress on branch `disk-01-iteration-07`. The reviewer accepted iteration 06, and V7 is the experimental reference. See the 07 authorization entry below.
+**Current task (supersedes everything below).** DISK-01 iteration 07 is complete and awaits independent review. Work is on branch `disk-01-iteration-07`.
+- **Recommended morphology reference, candidate O** (`--disk-flow O --disk-flow-size 4096` with the V7 display flags). It keeps F2's large scales and adds nested, sheared, finite-length filaments with parent coupling, cavities and weak disruption. It gives 2.6–2.9 times V7's finest displayed detail in native 4K close-ups, at unchanged brightness.
+- **Key review question:** O is more aligned than F2. Does it read as plasma or as combed hair?
+- **Cost.** 1.04 s per frame at 4096². A faster filament evaluation is recommended before any production use.
+- **Next action:** wait for the review decision. Send the reviewer `renders/refinements/DISK-01/07/independent-review.zip`.
+
+[Iteration 07 report](docs/DISK-01-07.md)
 
 Production remains the legacy disk. No replacement, I2 or Phase 6 without approval.
 
@@ -380,3 +386,68 @@ Use drag or arrows to look, **B** to turn back in infall, **Space** to pause and
 ## Maintaining the handoff
 
 After **each iteration**, append a dated entry to the history and refresh **Where to resume**. Do the same when the owner issues a review decision or changes scope, pacing, scientific assumptions or production constraints between iterations. Preserve superseded decisions and identify which later decision replaced them. Record the objective, alternatives and rationale, implementation or rollback, owner feedback, validation and device, evidence paths, known issues, open questions and next authorized action. If a run finishes before its independent review, record those as separate events. Keep long numerical tables and raw artifacts in the linked reports. Update the relevant project status, physics and benchmark records alongside this handoff.
+
+### DISK-01 / 07 results and candidate O · 2026-12-08
+
+**Research.** The shearing-box sources inspected (Guan et al. 2009, Ross & Latter 2018 including its J² figure, Zhdankin et al. 2017) give dissipation in thin, finite, trailing ribbons:
+- about 0.7H long and 0.1H wide;
+- tilted 7–17°;
+- with half the dissipation in 7.5–10% of the volume;
+- living under one orbit.
+
+For a thin disk (H/R ≈ 0.03) that is 0.1–0.4 r_g by 0.02–0.05 r_g. EHT thick-torus GRMHD shows r_g-scale curls, the wrong reference for this disk.
+
+**Root cause.** On exact patches, F2 has 99.6% of its variance above 0.2 r_g, with value-noise grains that are nearly isotropic (radial to azimuthal fine-band power 1.6–2.3). The native 4K close-up footprint is about 0.011 r_g; a 2K texture would have limited finer structure, but F2 had none.
+
+**Experiments:**
+- **K, coherent noise: all rejected.**
+  - K-ridge: foam-like cells.
+  - K-warp: no change.
+  - K-grad: contrast without new morphology.
+  - K-gabor: scratch pairs.
+- **L, explicit filaments** in co-rotating polar cells, born tilted, advected and sheared exactly, each fading in and out on its own schedule. The sequence ran L (rain), L2 (spindles), L3 (first clear gain) and L4/O.
+- **M and N.** Hierarchy: parent coupling, nesting and cavities. Disruption: an 0.08 r_g renewed curl displacement (0.15 r_g gave curly marbling).
+- **Ablations.** Every retained component matters.
+- **Rejected:** gradient noise, an irregular variant (small effect) and stronger disruption.
+
+**Defect found and fixed.** A ±1-row filament search cut long tilted filaments: 0.13% of texels showed hard edges, and one arc was visible. Per-level search (meso 1 row × 4 cells, fine 3 × 5) is exact to 0.0026; a test enforces it. Earlier outputs are archived in `superseded-row-search-1/`.
+
+**Validation.**
+- **Five minutes, three seeds plus 4096².**
+  - Kept: stationary mean and variance, Keplerian pattern speed, comoving times like F2's, and band modulation 0.08–0.11 (F2: 0.11–0.21).
+  - Regressed: coherence 0.84–0.86 against F2's 0.68–0.77 (shear-aligned); 0.8–2.5% of texels softly saturated.
+- **Lagrangian 60 Hz.** Changes are smooth, with no spikes. Larger intrinsic change comes from the displacement moving sharp filaments.
+- **Motion.** Local frame differences in all clips are lower than V7's, and brightness is stable.
+
+**Integrated.**
+- **Stage survival.** New detail survives every stage (correlation with the tracer 0.82–0.96).
+- **Close-ups.** Finest display bands carry 2.6–2.9 times V7's detail, with no clipping and the same median brightness.
+- **Presentation.** P2 and P4 preserve the morphology.
+
+**Performance.** O generation takes 277–280 ms at 2048² and 1040 ms at 4096² (F2: 13 and 53 ms). End to end, offline throughput is 0.9 FPS. The fine level costs 62% and N 17%.
+
+The iteration 06 GPU timing routine queued 1 s draws and triggered a GPU watchdog reset, so it was replaced by synchronized sampling.
+
+**GRMHD feasibility.**
+- **The Well post-merger:** CC-BY-4.0, 110 GB, axisymmetrized, so it contains no azimuthal structure.
+- **Dhruv et al. library:** a subset is public, but at 288 × 128 × 128 it is about 0.5 r_g per cell at 10 r_g, too coarse.
+- **High-resolution runs:** available on request only.
+- **Credible path:** our own shearing-box runs (Athena++), if procedural morphology is judged limiting.
+
+**Verification.**
+- Legacy renders are pixel-identical at nine presets.
+- V7's shader output matches the iteration 06 shader exactly; one archived 720p pixel differs by one code value as a capture-level effect.
+- 46 tests pass with OpenGL.
+
+**Artifacts.**
+- [Report](docs/DISK-01-07.md)
+- [Review bundle](renders/refinements/DISK-01/07/review-bundle/): README names five artifacts.
+- `renders/refinements/DISK-01/07/independent-review.zip`: 43 files, 31 MiB.
+
+**Open questions for review:**
+- whether O's alignment reads as plasma or hair;
+- whether the close-up wisps are too sparse or pale under T2;
+- motion artefacts;
+- whether to optimize filament evaluation or refine morphology further next.
+
+**Next authorized action:** none. Await the independent review decision.

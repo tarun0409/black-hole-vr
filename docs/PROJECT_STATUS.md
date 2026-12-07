@@ -1,5 +1,22 @@
 # Project status
 
+## DISK-01 / 07 · intrinsic filament morphology, 2026-12-08
+
+- **Source control.** Work is on `disk-01-iteration-07`. `main` and `phase5-baseline` are unchanged.
+- **Research.** MRI shearing-box studies (Guan et al. 2009, Ross & Latter 2018, Zhdankin et al. 2017) give thin, trailing (7–17°), finite, intermittent ribbons at and below the disk thickness H. That is 0.02–0.4 r_g for a thin disk.
+- **Root cause.** F2 has under 0.5% of its variance below 0.2 r_g, and its fine scales are near-isotropic grains. Texture resolution was not the limit.
+- **Experiments.**
+  - Coherent-noise changes (K) were all rejected.
+  - Explicit sheared filaments (L), hierarchy (M) and disruption (N) led to candidate O (`--disk-flow O`).
+- **Candidate O.** It has 2.6–2.9 times V7's displayed detail in the finest bands of native 4K close-ups, at unchanged brightness and with no clipping. It keeps F2's five-minute stationarity, Keplerian motion and comoving times, with lower band modulation. Its motion is smooth.
+- **Trade-offs.**
+  - O is more aligned than F2 (coherence 0.84–0.86 against 0.68–0.77).
+  - About 1–2.5% of texels are softly saturated.
+  - Field generation takes 1.04 s per frame at 4096².
+- **GRMHD data.** No public dataset resolves a thin disk at these scales; our own shearing-box runs are the credible data path.
+- **Tests.** 46 pass with OpenGL. Legacy renders are pixel-identical at all nine presets.
+- **Next.** Independent review. Production replacement, I2 and Phase 6 remain unauthorized. [Report](DISK-01-07.md)
+
 ## DISK-01 / 06 · F2 validation and highlight detail, 2026-12-07
 
 - **Source control.** Work is on `disk-01-iteration-06`. `main` and `phase5-baseline` are unchanged.
