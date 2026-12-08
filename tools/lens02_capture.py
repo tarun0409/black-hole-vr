@@ -1,6 +1,15 @@
 """Resumable isolated 8K review captures. One state/method per invocation.
 Full production frames for F0/point/finite; dense controls use the identical full-size
 framebuffer and projection, rendering only disjoint tiles around each measured crop.
+
+LENS-01/03 fix. The dense controls drew only their tiles into a scene target that still held the
+renderer's initial frame (drawn at construction with no camera set: zero in production, the 60000 HDR
+clamp in the lens modes). The panorama bloom reads up to ~7 pixels across the seam and across each pole
+(at the opposite longitude), so the lens controls showed a white band in the frame's outermost 7 rows
+and columns, and the production controls lost the bloom from across the seam and poles. The target is
+now cleared before the tiles are drawn, and each window's halo wraps across the seam and is mirrored
+across the poles, so every pixel the bloom reads is rendered. tools/lens03_capture_check.py compares
+tiled against full-frame controls.
 """
 from dataclasses import replace
 import json
@@ -41,16 +50,33 @@ def select_windows(name, radius):
     return lo
 
 
-def tiles(boxes):
+HALO = 64   # the bloom reads up to ~44 pixels across a row near the poles (1 / cos latitude) and ~8 down a column
+
+
+def tiles(boxes, wrap=True):
     # Sum each pixel only once even where several crops overlap. 64 pixels of
-    # halo surround each requested window for the display filters.
+    # halo surround each requested window for the display filters. With wrap (the default since
+    # LENS-01/03) the halo continues across the panorama seam, and past a pole at the opposite
+    # longitude, as the bloom's panorama sampling does.
     groups = set()
+
+    def cover(xa, xb, ya, yb):
+        # Tiles covering columns [xa, xb) (any integers: wrapped modulo W) and rows [ya, yb), top-down.
+        for j in range(max(0,ya)//128, (min(H,yb)+127)//128):
+            for i in range(xa//256, (xb+255)//256):
+                groups.add((j, i % (W//256)))
+
     for x,y in boxes.values():
         x0=int(np.clip(x-CROP[0]//2,0,W-CROP[0]))
         y0=int(np.clip(y-CROP[1]//2,0,H-CROP[1]))
-        for j in range(max(0,y0-64)//128, (min(H,y0+CROP[1]+64)+127)//128):
-            for i in range(max(0,x0-64)//256, (min(W,x0+CROP[0]+64)+255)//256):
-                groups.add((j,i))
+        xa, xb, ya, yb = x0-HALO, x0+CROP[0]+HALO, y0-HALO, y0+CROP[1]+HALO
+        if not wrap:
+            xa, xb = max(0, xa), min(W, xb)
+        cover(xa, xb, ya, yb)
+        if wrap and ya < 0:
+            cover(xa+W//2, xb+W//2, 0, -ya)
+        if wrap and yb > H:
+            cover(xa+W//2, xb+W//2, 2*H-yb, H)
     # Merge adjacent tiles in a row to bound the number of submissions.
     result=[]
     for j in sorted({j for j,i in groups}):
@@ -77,6 +103,8 @@ def capture(name, key):
             boxes=select_windows(name,renderer.state(t)["observer_radius"])
             rects=tiles(boxes)
             def draw_region():
+                renderer.scene.scissor=None
+                renderer.scene.clear()
                 for rect in rects:
                     renderer.scene.scissor=rect
                     renderer.view.triangle.render(vertices=3)
