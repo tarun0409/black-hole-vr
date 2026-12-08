@@ -4,7 +4,13 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · LENS-01/01 delivered, awaiting independent review (2026-12-08).**
+**Current status · LENS-01/02 in progress (2026-12-08).**
+- **Review decision:** independent review accepted LENS-01/01.
+- **Solver:** retain the production RK4 solver unchanged: 0.025 rad maximum step, the adaptive step restriction, a 1,152-step budget, the PG observer frame, disk crossings and classifications. The centred-variable solver is rejected, and no further general solver redesign is planned.
+- **Current work:** lens-aware pixel footprints and finite-beam sampling, on branch `lens-01-iteration-02` from `263d7e2`. The brief is in requirements.md. Experimental modes stay non-default.
+- **Constraints:** stop for review before promoting the new sampling mode, I3 or Phase 6.
+
+**Previous status · LENS-01/01 delivered (2026-12-08), since accepted.**
 - **Branch:** `lens-01-iteration-01`, from `9d819d2`. No production code changed.
 - **Finding:** the accepted RK4 geodesic solver meets the proposed accuracy requirements everywhere except a band about 10⁻³ rad wide (one 8K pixel) along the critical curve. There, pixel-footprint sampling dominates geodesic error.
 - **Recommendation:** accept the solver. The next focused experiment is a lensed pixel footprint (LENS-01/02).

@@ -47,3 +47,7 @@ Use local desktop speech for a scratch performance or provide five WAV takes. At
 
 Independent review accepted `D09-S1-R3` as the production disk configuration for comparisons and authorized I2. The offline CLI takes an explicit preset. Changing the interactive default requires explicit owner approval. Preserve the legacy regressions, D09 exact, D09-S1 and the iteration 10 checkpoint.
 
+## 2026-12-08 · Schwarzschild solver retained
+
+Independent review accepted LENS-01/01. The production solver stays as it is: RK4 with a maximum angular step of 0.025 rad, the existing adaptive step restriction and the 1,152-step budget, together with the existing PG observer frame, disk intersection method and capture/escape classification. Its validation is sufficient for the current film. The centred-variable solver is rejected. Do not redesign the solver without new evidence. Preserve the independent quadrature reference, the Taylor integrator and the LENS-01/01 tools and outputs. Next: lens-aware pixel footprints (LENS-01/02). [Audit](LENS-01-01.md)
+

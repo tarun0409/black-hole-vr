@@ -2,7 +2,7 @@
 
 Each phase ends with a checkpoint and owner review.
 
-Refinement checkpoint, 2026-12-08. I1 is accepted. I2 is active for LENS-01/01. I3 and Phase 6 await separate authorization.
+Refinement checkpoint, 2026-12-08. I1 is accepted. LENS-01/01 is accepted. I2 continues with LENS-01/02, lens-aware pixel footprints. I3 and Phase 6 await separate authorization.
 
 | Phase | Scope |
 | --- | --- |

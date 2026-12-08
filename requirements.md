@@ -1005,3 +1005,444 @@ Do not proceed to I3 or resume Phase 6 without explicit approval.
 
 Stop for independent review.
 ```
+
+## 2026-12-08 · LENS-01 / 02 — Lens-aware pixel footprints and finite-beam sampling
+
+- **Received:** 2026-12-08 18:07 IST, pasted into the Claude Code session; work on branch `lens-01-iteration-02` from `263d7e2`.
+- **Status:** in progress.
+
+```text
+LENS-01 / Iteration 02 — Lens-aware pixel footprints and finite-beam sampling
+1. Independent review decision
+LENS-01 iteration 01 is accepted.
+Retain the existing production Schwarzschild geodesic solver:
+
+* RK4.
+* Maximum angular step 0.025 radians.
+* Existing adaptive step restriction.
+* Existing 1152-step budget.
+* Existing Painlevé–Gullstrand observer frame.
+* Existing disk intersection method.
+* Existing capture and escape classifications.
+
+The ordinary-ray, shadow-boundary, observer-frame and disk-intersection validation results are sufficient for the current film.
+The centred-variable experimental solver is rejected.
+Preserve the independent quadrature reference, Taylor integrator, validation tools, diagnostic outputs and all accepted source checkpoints.
+Do not initiate another general geodesic-solver redesign.
+2. Primary objective
+Correct the dominant remaining gravitational-lensing rendering limitation:
+The pixel footprint is currently estimated in the observer frame but is not transported through the gravitational lens map.
+Iteration 01 established that near-critical spatial sampling errors greatly exceed geodesic integration errors.
+Develop and validate a lens-aware sampling or filtering approach that improves:
+
+* Stellar image stability.
+* Energy retention of unresolved stellar images.
+* Sampling of highly distorted background regions.
+* Thin lensed arcs.
+* Disk texture sampling where relevant.
+* Temporal consistency during the actual observer trajectory.
+* Native 8K spherical rendering quality.
+
+Do not merely blur the region surrounding the black hole.
+The objective is more accurate integration of the observed pixel, not suppression of physically correct optical effects.
+3. Research references
+Inspect the following references, particularly their relevant mathematical and implementation sections:
+
+1. Oliver James, Eugénie von Tunzelmann, Paul Franklin and Kip Thorne, Gravitational Lensing by Spinning Black Holes in Astrophysics, and in the Movie Interstellar (2015).
+
+https://arxiv.org/abs/1502.03808
+Investigate DNGR's:
+
+* Elliptical ray bundles.
+* Beam propagation.
+* Extended-source filtering.
+* Point-star rendering.
+* Critical curves and caustics.
+* Spatial and temporal image stability.
+
+2. Homan Igehy, Tracing Ray Differentials, SIGGRAPH 1999.
+
+https://graphics.stanford.edu/papers/trd/
+Investigate the mathematical basis for estimating source-plane footprints using ray differentials.
+
+3. The relevant Schwarzschild references already recorded in PHYSICS.md.
+
+Identify which methods can be simplified using spherical symmetry.
+Do not introduce Kerr spin merely to reproduce DNGR's methods.
+Record actual sources inspected and distinguish the implemented mathematics from proposed extensions.
+4. Diagnose the existing footprint calculation
+Inspect:
+
+* scene_ray().
+* dFdx and dFdy usage.
+* footprint_scale.
+* sample_universe().
+* stars().
+* Disk footprint and edge coverage.
+* Mipmap selection.
+* Existing anisotropic filtering experiments.
+* S1 spatial supersampling.
+* OfflineRenderer.
+
+Determine how the observer-frame pixel dimensions currently influence filtering.
+Establish the difference between:
+
+* Observer angular footprint.
+* Source-sky angular footprint.
+* Disk-plane footprint.
+* Physical stellar angular size.
+* Artificial rendering filter width.
+* Output-pixel integration.
+
+Determine whether shader derivatives are evaluated within valid, uniform control flow.
+Do not assume GPU screen-space derivatives remain reliable across divergent ray termination or unrelated intersections.
+5. Establish converged sampling references
+Extend iteration 01's diagnostic patch experiments.
+Use the independent CPU reference and sufficiently dense observer-plane integration.
+Investigate 4×4, 8×8, 16×16 and higher sample counts where necessary.
+Do not assume 16×16 is converged near the critical curve.
+Where uniform supersampling converges slowly, use independently validated adaptive subdivision or numerical quadrature.
+Evaluate patches at:
+
+* Ordinary sky regions.
+* Distant black hole.
+* Intermediate approach.
+* 14 r_g.
+* Photon sphere.
+* Immediately outside the critical curve.
+* Pixels intersecting the critical curve.
+* Horizon crossing.
+* Interior views.
+* Einstein-ring caustics.
+* Disk boundaries and lensed disk arcs.
+
+Include source fields with known analytical or numerical integrals wherever practical.
+Separate reference-solver uncertainty from spatial integration uncertainty.
+6. Experiment F0 — Existing sampling control
+Preserve D09-S1-R3 exactly.
+Use its existing observer-frame footprint and 2×2 spatial integration as the primary production reference.
+Retain higher uniform supersampling as an independent numerical control.
+Do not change the accretion disk, palette, tone mapping or frequency-shift approximation during the primary comparisons.
+7. Experiment F1 — Neighbouring-ray footprint
+Investigate tracing neighbouring observer rays to estimate the mapped source footprint.
+Evaluate neighbouring rays along both independent pixel axes.
+Calculate the resulting source-space displacement using appropriate spherical tangent-plane coordinates.
+Where relevant, calculate disk-plane displacement for corresponding intersections.
+Compare forward and centred finite differences.
+Investigate sensitivity to the angular separation between probe rays.
+Requirements:
+
+* Correct angular wrapping.
+* Correct behaviour near spherical poles.
+* No differentiation across unrelated ray branches.
+* No mixing of captured and escaped rays.
+* No mixing of unrelated disk crossing orders.
+* No artificial filtering across the shadow boundary.
+
+Use this experiment as a straightforward reference for more efficient differential methods.
+8. Experiment F2 — Integrated ray differentials
+Investigate propagating sensitivities alongside the accepted geodesic integration.
+For the existing orbit equation:
+u'' = 3u² − u
+a launch-parameter sensitivity w = ∂u/∂p satisfies:
+w'' = (6u − 1)w
+Derive the appropriate launch conditions and propagation equations.
+Account for:
+
+* Observer direction.
+* Orbital plane orientation.
+* Observer-frame basis.
+* Escape-event timing.
+* Asymptotic source direction.
+* Disk crossing angles.
+* Disk-plane intersection coordinates.
+
+The derivative of the ray state at a fixed integration parameter is not necessarily the derivative of the final escape direction or disk intersection. Include the relevant event-dependent corrections.
+Validate against finite differences and the independent CPU solver.
+Investigate precision loss near critical trajectories.
+Do not adopt the method if differential instability outweighs its computational benefit.
+9. Experiment F3 — Schwarzschild-specific lens Jacobian
+Investigate exploiting spherical symmetry to calculate the local mapping between observer and source directions.
+Derive the appropriate radial and tangential mapping derivatives.
+Pay attention to the direction of the Jacobian:
+
+* Observer-to-source derivatives describe the source footprint.
+* Source-to-observer derivatives describe image magnification.
+
+Do not interchange these quantities.
+Evaluate the two-dimensional footprint, including orientation and anisotropy.
+Use tangent-space vectors rather than subtracting wrapped longitude coordinates.
+Investigate analytic expressions, integrated sensitivities or validated interpolation of a one-dimensional lens map.
+If lookup tables are considered, account for observer radius, observer state, branch boundaries and extreme near-critical gradients.
+Do not interpolate across capture/escape discontinuities.
+10. Experiment F4 — Anisotropic source filtering
+Using the best validated footprint estimate, investigate anisotropic integration of extended source radiance.
+Possible approaches:
+
+* Elliptical weighted-average filtering.
+* Explicit samples over the mapped footprint.
+* Anisotropic texture filtering where applicable.
+* Multi-scale procedural source integration.
+* Analytically integrated source kernels.
+
+Preserve the actual observer-plane integration measure.
+A source-plane ellipse is only a local linear approximation to the lens map.
+Where the mapping is nonlinear, an unweighted average over the mapped source ellipse may not equal the desired observer-pixel integral.
+Document the weighting and normalization used.
+Do not multiply extended-source surface brightness by a magnification determinant.
+Gravitational lensing changes the apparent area and total received flux of resolved sources, not their specific intensity along an individual ray independently of frequency shifts.
+11. Experiment F5 — Stellar flux and unresolved sources
+Investigate point-like stellar sources separately from extended diffuse emission.
+The existing finite procedural stars combine source appearance and numerical filtering.
+Determine whether their effective widths or brightnesses become inconsistent under extreme lensing.
+Construct controlled scenes with individually identifiable stars having known source flux.
+Measure:
+
+* Integrated image flux.
+* Image centroid.
+* Image elongation.
+* Radial width.
+* Tangential width.
+* Flux distribution across neighbouring pixels.
+* Multiple-image positions.
+* Variation with subpixel phase.
+* Variation with observer motion.
+
+Test isolated stars, dense star fields and stars near caustics.
+Distinguish physical magnification from artificial brightness introduced by filtering.
+Investigate finite-beam collection or flux-preserving kernels inspired by DNGR where appropriate.
+Do not redesign the entire procedural background catalogue.
+That belongs to I4.
+12. Handle nonlinear and discontinuous footprints
+A single Jacobian or ellipse cannot adequately represent every pixel.
+Investigate cases where the footprint:
+
+* Straddles the critical curve.
+* Contains both captured and escaping rays.
+* Wraps around the source sphere.
+* Crosses a caustic.
+* Contains rapidly changing magnification.
+* Intersects multiple disk branches.
+* Crosses a disk edge.
+* Contains a change in image order.
+
+Develop an explicit validity criterion for the local linear approximation.
+Where a single footprint is invalid, investigate conservative fallback methods:
+
+* Observer-plane subdivision.
+* Additional deterministic samples.
+* Multiple local footprints.
+* Separate integration of distinct visibility regions.
+
+Do not regularize a divergent Jacobian by choosing an arbitrary clamp without measuring the resulting image error.
+Any finite cap or fallback must have a documented numerical purpose.
+13. Disk footprint experiment
+The primary problem concerns the sky and stars, but the same architecture may improve disk-plane sampling.
+Evaluate this independently.
+Investigate:
+
+* Projected disk-space footprint.
+* Grazing angles.
+* Strongly lensed intersections.
+* Thin disk arcs.
+* Anisotropic filament sampling.
+* Disk boundary coverage.
+
+Preserve D09's intrinsic structure, material, emissivity and palette.
+The earlier DISK-01 anisotropic footprint experiment was rejected because geometry dominated the remaining error.
+Do not repeat that experiment unchanged.
+Use the new lens-aware footprint only where it demonstrates a benefit.
+Do not reopen accretion disk morphology refinement.
+14. Validate radiance and energy behaviour
+Use controlled source scenes:
+A. Uniform radiance sky.
+B. Smooth angular gradients.
+C. Known angular-frequency patterns.
+D. Isolated stars with known flux.
+E. Multiple stars near caustics.
+F. Extended narrow emitting structures.
+G. Diagnostic disk rings.
+H. Production sky and D09-S1-R3.
+The uniform sky must remain uniform under geometry-only lensing in visible directions.
+Shadow-boundary pixels should contain the appropriate integrated contribution from visible and captured regions.
+Measure resolved-source radiance and unresolved-source integrated flux separately.
+Keep frequency shifts disabled during geometry-only conservation tests.
+Restore them in separate production tests.
+15. Evaluate actual native 8K image quality
+Produce matched comparisons at 7680×3840 equirectangular resolution.
+Include:
+
+* Distant observation.
+* Intermediate approach.
+* 14 r_g.
+* Strong field.
+* Photon sphere.
+* Horizon crossing.
+* Interior.
+* Representative directions away from the black hole.
+
+Provide native-resolution crops around:
+
+* Stretched stars.
+* Thin lensed arcs.
+* Critical curve.
+* Bright background band.
+* Disk boundaries.
+* Ordinary, weakly distorted sky.
+
+Compare against converged reference patches.
+Do not rely exclusively on full-frame mean or percentile errors, because the most difficult regions occupy very little image area.
+Include worst-case patches and local error distributions.
+16. Temporal stability
+Use the actual film clock and accepted observer trajectory.
+Evaluate the best filtering candidates in deterministic 60 FPS sequences.
+Retain the accepted shutter integration initially.
+Repeat the reference-based sampling-flicker measurement established in DISK-01 iteration 10:
+E_t = I_t − R_t
+Flicker_t = |E_t − E_(t−1)|
+Use a sufficiently converged reference.
+Investigate:
+
+* Stellar popping.
+* Apparent star disappearance.
+* Brightness instability.
+* Moving caustic images.
+* Fine-arc shimmer.
+* Temporal changes in footprint size.
+* Switching between normal filtering and nonlinear fallbacks.
+
+Do not mistake legitimate physical changes in magnification for flicker.
+Evaluate whether the new spatial method changes temporal sampling requirements.
+17. VR compatibility
+Preserve:
+
+* Equirectangular wrapping.
+* Pole behaviour.
+* Camera independence.
+* Deterministic frame replay.
+* Scene-linear accumulation.
+* Offline rendering compatibility.
+* Resumability.
+
+Ensure that neighbouring-ray and differential calculations use the correct projected pixel directions.
+Do not assume an equirectangular pixel subtends a constant solid angle over the sphere.
+Avoid camera-facing or screen-space effects that cause discontinuities when the viewer looks around.
+18. Performance
+Benchmark the independent candidates on the RTX 3050.
+Measure:
+
+* Additional ray integration.
+* Differential propagation.
+* Footprint computation.
+* Source filtering.
+* Nonlinear fallback cost.
+* Scene pass time.
+* Total frame time.
+* Memory requirements.
+* Worst-case GPU workloads.
+
+Compare at 1080p and native 8K spherical resolution.
+The current production reference is approximately:
+
+* 46 ms per 8K scene pass at 14 r_g.
+* 48 ms per 8K scene pass near the photon sphere.
+
+Do not optimise prematurely.
+However, investigate whether spherical symmetry can substantially reduce the cost of footprint calculation.
+A computationally expensive reference implementation is acceptable if it establishes a trustworthy basis for a later efficient implementation.
+Maintain bounded GPU workloads.
+19. Controlled integration
+Keep experimental methods non-default.
+Compare:
+
+* F0: existing D09-S1-R3.
+* High-sampling reference.
+* Neighbouring-ray footprint.
+* Integrated differential footprint.
+* Schwarzschild Jacobian footprint.
+* Best extended-source filter.
+* Best unresolved-star integration.
+* Best justified combined candidate.
+
+Use ablations to establish the contribution of each retained method.
+Do not adopt a more complicated architecture if a simpler method achieves equivalent accuracy and visual quality.
+20. Scientific limitations and scope
+Preserve and document:
+
+* Schwarzschild spacetime.
+* Existing radial free fall.
+* Current shared disk clock.
+* No retarded emission time.
+* Procedural RGB source sky.
+* Existing g³ specific-intensity approximation.
+* Approximate RGB hue shift.
+* Existing frequency cap.
+
+The physical invariant intensity transformation is frequency-dependent. Applying g³ to an arbitrary RGB image remains an approximation.
+Do not claim the reported interior cap effect is a global bound across all directions and observer radii.
+Full spectral treatment belongs to I5.
+Higher-order photon-ring integration belongs to I3.
+Do not introduce decorative photon-ring emission or arbitrary glowing outlines.
+21. Acceptance criteria
+A successful candidate should demonstrate:
+
+* More accurate source-footprint estimation.
+* Significant reduction in near-critical spatial integration errors.
+* Reduced sampling flicker.
+* Better preservation of stellar flux.
+* Correct extended-source radiance.
+* Preservation of legitimate stellar elongation.
+* No arbitrary global blur.
+* No artificial light leaking into captured regions.
+* Correct handling of nonlinear and discontinuous footprints.
+* Stable behaviour during camera and observer motion.
+* Preserved ordinary-sky and disk quality.
+* Correct spherical wrapping.
+* Reproducible output.
+* Documented performance.
+
+Do not judge success solely by producing smoother imagery.
+The result must converge toward a trustworthy reference.
+22. Regression and preservation
+Run the complete CPU and GPU regression suites.
+Preserve:
+
+* Legacy renderer.
+* D09-S1-R3.
+* Accepted RK4 implementation.
+* Independent reference solver.
+* All iteration 01 scientific findings.
+
+The new sampling mode must be optional until accepted.
+Confirm that disabling the experimental mode reproduces the accepted baseline.
+23. Deliverables
+Create docs/LENS-01-02.md.
+Provide:
+
+1. Research summary.
+2. Mathematical footprint derivation.
+3. Existing filtering audit.
+4. Independent converged references.
+5. Footprint validation.
+6. Differential and Jacobian comparisons.
+7. Extended-source radiance tests.
+8. Stellar-flux tests.
+9. Nonlinear and discontinuous footprint handling.
+10. Native 8K comparison crops.
+11. Reference-based flicker analysis.
+12. Motion samples.
+13. Performance measurements.
+14. Scientific limitations.
+15. Recommended candidate and rationale.
+
+Create a compact independent-review ZIP.
+Include the most informative native-resolution crops, error maps, matched production images and motion samples.
+Explicitly identify whether the remaining limitations should be addressed in another I2 iteration or deferred to I3, I4 or I5.
+24. Project philosophy
+Quality takes precedence over iteration count.
+There is no predetermined iteration limit.
+However, the existing geodesic solver has been validated sufficiently for the current production scope.
+Do not revisit resolved numerical questions without new evidence.
+Focus on finite-pixel integration and lens-aware source filtering.
+Stop for independent review before promoting the new sampling mode, proceeding to I3 or resuming Phase 6.
+```

@@ -1,5 +1,9 @@
 # Project status
 
+## LENS-01 / 02 · 2026-12-08
+
+Independent review accepted LENS-01/01. The production RK4 geodesic solver is retained unchanged, and the centred-variable solver is rejected. Iteration 02 is in progress on `lens-01-iteration-02`: lens-aware pixel footprints and finite-beam sampling for the sky, stars and, where justified, the disk. Experimental modes stay non-default.
+
 ## LENS-01 / 01 · 2026-12-08
 
 I1 is accepted and complete. The production comparison configuration is explicit offline preset `D09-S1-R3`. The exact D09, S1, legacy and prior experimental configurations remain available at checkpoint `9d819d2`. I2 is active for the Schwarzschild audit. Headset release validation is pending. [Iteration report](LENS-01-01.md)
