@@ -1,5 +1,11 @@
 # Project status
 
+## DISK-01 / 10 · production integration and acceptance, in progress 2026-12-08
+
+- **Review.** Iteration 09 was accepted and D09 approved as the release candidate (not the default).
+- **Work.** Offline production renderer with a D09 preset, production shutter, spatial sampling fix, field reuse experiments, production-path segments, 8K and VR clips, throughput, reproducibility.
+- **Next.** In progress. [Report](DISK-01-10.md)
+
 ## DISK-01 / 09 · material selection, temporal convergence and candidate D09, 2026-12-08
 
 - **Source control.** Work is on `disk-01-iteration-09`, from the accepted iteration 08 tip. `main` and `phase5-baseline` are unchanged.
@@ -13,7 +19,7 @@
   - shutter convergence on the film clock.
 - **Blockers:** the shutter is not yet in the renderer; distant glitter needs spatial supersampling or anisotropic filtering; strong-field sampling costs about 3 s per 8K frame.
 - **Tests.** 59 pass with OpenGL. Legacy renders are pixel-identical at nine presets.
-- **Next.** Independent review for I1 production acceptance. I2 and Phase 6 remain unauthorized. [Report](DISK-01-09.md)
+- **Review.** Accepted 2026-12-08; D09 approved as the release candidate. [Report](DISK-01-09.md)
 
 ## DISK-01 / 08 · efficient filaments, local morphology and radiative material, 2026-12-08
 

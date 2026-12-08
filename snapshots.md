@@ -2,17 +2,15 @@
 
 ## Where to resume · 2026-12-08
 
-**Current task (supersedes everything below).** DISK-01 iteration 09 is complete and awaits independent review. Work is on branch `disk-01-iteration-09`.
-- **Recommended configuration, D09:** `O-BE-wide` at 4096², E with f = 0.30 and T ∝ F^1/4, `amber35`, T2, −0.5 EV, and a 60 FPS 180° shutter (4 samples; 16 inside 5 r_g, ramped). It is recommended for I1 production acceptance review.
-- **Blockers:**
-  - the shutter is still in review tooling, not the film renderer;
-  - distant glitter is a spatial-sampling issue (2×2 supersampling or anisotropic filtering, not adopted);
-  - strong-field 16-sample frames cost about 3 s each at 8K.
-- **Next action:** wait for the review decision. Send the reviewer `renders/refinements/DISK-01/09/independent-review.zip`.
+**Current task (supersedes everything below).** DISK-01 iteration 10 is in progress on branch `disk-01-iteration-10`. Iteration 09 was accepted: D09 is the approved accretion-disk release candidate, not yet the production default.
+- **Scope:** production integration and acceptance. D09 must move into a real offline renderer with a named preset, the production shutter (4 → 16 samples), a spatial sampling fix for distant glitter (S0–S4), field reuse experiments (R0–R3), representative production-path segments, 8K output and tagged VR clips, end-to-end throughput, reproducibility and final documentation.
+- **Not in scope:** another morphology, emissivity or colour investigation, or a full five-minute 8K render.
 
 [Iteration 09 report](docs/DISK-01-09.md)
 
-Production remains the legacy disk. No replacement, I2 or Phase 6 without approval.
+Production remains the legacy disk. No D09 default, I2 or Phase 6 without approval.
+
+**Previous status (iteration 09).** Iteration 09 was completed on branch `disk-01-iteration-09` and accepted on 2026-12-08. Its D09 configuration is recorded in the iteration 09 results entry at the end of this file.
 
 **Iteration 09 task checkpoints, earlier in the day:**
 
@@ -632,3 +630,35 @@ A shutter is a camera model compatible with 360°. It is recommended at 30 FPS a
 - the glitter fix.
 
 **Next authorized action:** none. Await the independent review decision.
+
+
+### DISK-01 / 09 review decision and / 10 authorization · 2026-12-08
+
+**Decision.** The independent reviewer accepted iteration 09 and approved D09 as the accretion-disk release candidate:
+- `O-BE-wide` at 4096²;
+- mapping E with f = 0.30 and temperature exponent 0.25;
+- `amber35`, the T2 wide shoulder, −0.5 EV;
+- 60 FPS with a 180° shutter, 4 temporal samples in ordinary passages and 16 in the strongly lensed passage, with the gradual transition.
+
+The reviewer agrees with the morphology, emission-share and palette decisions and saw the full frames, native crops, sweeps, palette and supersampling comparisons and selected motion. **D09 is not yet the production default.**
+
+**Iteration 10 authorization: production integration, sampling correctness, final acceptance.**
+1. **Production renderer.** Integrate D09 into an offline rendering pipeline as a named, overridable preset covering field, emission, palette, display, spatial and temporal sampling, shutter and frame rate. No duplicated logic, no silent default change.
+2. **Production shutter.** Deterministic centred stratified sub-frames with camera and disk time evaluated per sub-frame. Scene-linear float accumulation with display applied once. Configurable angle, count and adaptive schedule, for perspective and equirectangular. Explicit handling of film boundaries and cuts. Equivalence with the review tool. Trajectory and clock unchanged.
+3. **Spatial sampling.**
+   - S0: point-sampled control.
+   - S1: 2×2 stratified supersampling with the field reused across sub-pixels, no 16K buffer, correct wrapping.
+   - S2: a higher-sample reference.
+   - S3: anisotropic footprint filtering as an alternative, rejected if complex or erroneous.
+   - S4: adaptive sampling only if justified.
+   - Acceptance: less glitter, coherent filaments kept, no global blur or radiance loss, stable under motion, correct wrapping, no visible transitions, acceptable memory, with stars, thin lensed structure and the disk all evaluated.
+4. **Field reuse.** R0 exact control, R1 midpoint reuse, R2 endpoint interpolation, R3 adaptive if warranted. Validate both channels, worst errors, renewal, strong field, both clocks and several seeds. Adopt only if acceptable; exact regeneration stays a reference mode.
+5. **Combined.** Spatial inside temporal, the field reused across spatial rays, correct weights, post-processing once, deterministic order, adequate precision, bounded 8K memory on 4 GB, watchdog untouched.
+6. **Segments and VR.** Production-path film-clock segments: distant, intermediate, close, 14 r_g, strong field, photon sphere, late trajectory, interior-aft. 8K equirectangular outputs, before and after the spatial fix. Tagged monoscopic 360° clips at high resolution plus a compatibility preview, validated with ffprobe and spherical metadata inspection, without claiming a headset test.
+7. **Performance.** End-to-end throughput by phase, with real encoder capability tests, board and system memory, a sustained run, and five- and ten-minute estimates.
+8. **Reproducibility.** Single frames, resume, segments, identical replays, exact timestamps, stable schedules, stored metadata.
+9. **Documentation, tests and deliverables.** Scientific status of every component. Full regression, legacy pixel identity, production/tool agreement. `docs/DISK-01-10.md`, a review ZIP and an acceptance checklist. No full five-minute 8K film.
+
+Stop for independent review before promoting D09 to the production default, I2 or Phase 6.
+
+**Execution.** Work continues on branch `disk-01-iteration-10`, created from the iteration 09 tip (c37f402).
