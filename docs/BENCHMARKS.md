@@ -1,5 +1,20 @@
 # Benchmarks
 
+## LENS-01 iteration 02
+
+RTX 3050 laptop GPU (`GL_RENDERER` checked), driver 576.28. Per-pass GPU time is the sum of `GL_TIME_ELAPSED` over the scene draws of one pass. D09-S1-R3 at one sample time with the shutter at 0; S1 makes 4 passes per temporal sample. Field generation, accumulation, display and readback are the same in every mode and not included. [Report](LENS-01-02.md), section 13.
+
+**8K equirectangular (7680 × 3840), per scene pass.** The lens modes draw each pass in 16 bands; the last column is the longest single band in the point mode.
+
+| Shot | Production | Lens linear (ablation) | Lens point (candidate) | Lens finite | Longest draw, point |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Distant | 47.4 ms | 83.0 ms | 85.4 ms | 86.6 ms | 6.9 ms |
+| 14 r_g | 43.4 ms | 73.5 ms | 78.7 ms | 80.8 ms | 9.1 ms |
+| Photon sphere | 47.1 ms | 81.9 ms | 100.0 ms | 100.2 ms | 12.2 ms |
+| Late (1.75 r_g) | 46.6 ms | 81.6 ms | 104.5 ms | 103.0 ms | 12.6 ms |
+
+**Superseded first implementation.** The near-critical branch was inlined inside the orbit loop at 209–1,369 ms per 8K pass. One single draw stopped the GPU (nvlddmkm event 153). Evaluating the sky once after the loop brought it to the figures above.
+
 ## LENS-01 iteration 01
 
 RTX 3050 laptop GPU (`GL_RENDERER` checked by every run), driver 576.28. No production code changed, so the DISK-01/10 production timings stand. [Report](LENS-01-01.md), section 15.

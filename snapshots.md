@@ -831,3 +831,15 @@ Owner accepted iteration 10 and authorized I2. Source checkpoint 9d819d2; RTX 30
 - **Disk.** The production disk footprint estimate is 20–200× too small for second-order images.
 
 **Next.** Star flux tests, the disk decision, native 8K frames, reference-based flicker, motion, performance, regression, report and bundle.
+
+**LENS-01/02 checkpoint (later the same day).**
+- **Accuracy fixes.**
+  - The critical angle uses atan2: the RTX 3050's acos errs by up to 6.7×10⁻⁵ rad.
+  - Near-critical strata integrate the diffuse sky along the log map: the map is self-similar, so linear strata never converged.
+  - The linear-footprint limit is now a 3% slope change, after a galaxy core 3.5 px from the curve showed a 5% error at 10%.
+  - Caustics use only a floor on the tangential factor.
+- **Performance fix.** The sky is evaluated once, after the orbit loop. Per 8K pass this went from 209–1,369 ms (one draw stopped the GPU, nvlddmkm 153) to 79–105 ms, against 43–47 ms in production. Lens-mode passes are drawn in 16 bands, each under 13 ms.
+- **Final patch study (diffuse sky).** Critical rows: lens point S1 p95 0.09–0.40% and max 0.23–4.3%, against production S1 at 17–70% and 43–429%, and production 32×32 at up to 99%. Energy bias ≤ 0.04%. The uniform sky is exact: 1 visible, 0 captured, 0.5 straddling.
+- **Stars (pre-final run).** At Einstein-ring caustics the point stars keep flux within 2–4% of μF, sub-pixel phase spread at most 0.7%, and PSF size. Production S1 swings 82–220% (median) and draws 2-pixel arcs.
+- **Commits.** `592683b`, `e608e1b`, `1acb903`, `946991e`.
+- **Still running.** Final stars, 8K frames, flicker and motion; then regression, report and bundle.
