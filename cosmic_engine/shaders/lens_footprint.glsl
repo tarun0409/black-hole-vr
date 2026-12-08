@@ -13,9 +13,14 @@
 //                observer-plane PSF mapped to the source (images keep their size, flux scales with
 //                magnification); 2 finite stars of the production width, resolved and stretched.
 // LENS_DIFFUSE   1: box integration of the band, galaxies and dust over the mapped pixel footprint.
-// LENS_NONLINEAR 1: where the footprint is not locally linear (near the critical curve, across an
-//                Einstein-ring caustic, or straddling the capture boundary), K x K observer-plane
-//                strata through a log-linear radial map anchored on the exact critical direction.
+// LENS_NONLINEAR 1: where the radial slope changes by more than 3% across the half-pixel (near the
+//                critical curve) or the sample is captured but its footprint reaches the escaping side,
+//                the pixel is integrated through a log-linear radial map anchored on the exact critical
+//                direction: the diffuse sky along that map at points uniform in the observer measure, the
+//                stars in strata. Einstein-ring caustics need no strata: only the star kernel's tangential
+//                width collapses there, and lens_tangential bounds it by the factor's spread.
+// The sky is evaluated once, after the orbit loop (lens_background), for escaped and captured samples
+// alike: inlining the heavy branch inside the loop cost up to 15x more GPU time (LENS-01/02 section 13).
 
 uniform vec3 lens_star_mean1;        // mean radiance of the first star layer
 uniform vec3 lens_star_mean2;        // the same for the second layer, before its band factor
@@ -33,17 +38,23 @@ vec4 lens_probe = vec4(0.0);         // dPhi/dalpha, linearity measure, strata u
 #define LENS_DIFFUSE_STEP 0.003
 #endif
 #ifndef LENS_RADIAL_SUB
-#define LENS_RADIAL_SUB 32
+#define LENS_RADIAL_SUB 128
 #endif
 #ifndef LENS_PHI_STEP
 #define LENS_PHI_STEP 0.003
 #endif
 const int lens_radial_sub = LENS_RADIAL_SUB;   // most diffuse points along one stratum's radial extent
 const float lens_phi_step = LENS_PHI_STEP;     // radians of sky between them, before that cap
-const float lens_linear_limit = 0.1;     // relative change of the radial map across the half-pixel
+#ifndef LENS_LINEAR_LIMIT
+#define LENS_LINEAR_LIMIT 0.03
+#endif
+const float lens_linear_limit = LENS_LINEAR_LIMIT;   // relative change of the radial slope across the half-pixel
 const int lens_strata = LENS_STRATA;     // K: observer-plane strata per axis in the nonlinear branch
 const int lens_walk = 12;                // star-walk half-cell steps each side of the sample
-const int lens_diffuse_max = 16;
+#ifndef LENS_DIFFUSE_MAX
+#define LENS_DIFFUSE_MAX 64
+#endif
+const int lens_diffuse_max = LENS_DIFFUSE_MAX;   // most diffuse samples along a linear footprint
 const float lens_diffuse_step = LENS_DIFFUSE_STEP;   // radians between diffuse samples along a footprint
 
 vec2 lens_sensitivity_step(vec2 state, vec2 w, float h, bool accurate) {
@@ -221,6 +232,16 @@ vec3 lens_diffuse_box(vec3 origin, vec3 source, vec3 axis_e, vec3 axis_n, vec2 e
 #endif
 }
 
+float lens_tangential(float phi, float dphi, float reach, float sine) {
+    // The tangential factor sin(Phi) / sin(alpha), kept from collapsing where sin(Phi) changes sign within
+    // the footprint (an Einstein-ring caustic): the factor's RMS spread over a radial reach of +-reach,
+    // |cos Phi dPhi/dalpha| reach / (sqrt(3) sin alpha), is its smallest meaningful value. Its only use is
+    // the tangential width of star kernels; without it a star on a caustic gets an unbounded peak.
+    float tf = sin(phi) / sine;
+    float spread = abs(cos(phi) * dphi) * reach * 0.57735 / sine;
+    return (tf < 0.0 ? -1.0 : 1.0) * max(abs(tf), spread);
+}
+
 vec3 lens_source(vec3 origin, vec3 radial, vec3 tangent, vec3 normal, float phi, float dphi, float tf,
                  vec2 a, vec2 b, float pixel) {
     // Filtered sky radiance for a sample whose source direction is cos(phi) r + sin(phi) t; a and b
@@ -243,127 +264,133 @@ vec3 lens_strata_sky(vec3 origin, vec3 radial, vec3 tangent, vec3 normal, float 
     // two radians of sky whatever its width. Each stratum's diffuse sky is therefore integrated along
     // the map itself, at points uniform in d (the observer measure), not along its tangent. Points
     // beyond the critical direction are captured and add nothing. For a captured sample (delta < 0),
-    // lens_captured passes the asymptote: amplitude 1 and phi = C - ln(-delta).
+    // lens_background passes the asymptote: amplitude 1 and phi = C - ln(-delta).
+    // Strata: lens_strata along the pixel axis with the larger radial change; along the other axis only
+    // as many as its share of the radial change needs (1 for a pixel aligned with the radial direction).
     vec3 sum = vec3(0.0);
+    bool along_x = abs(a.x) >= abs(a.y);
+    float major_change = abs(along_x ? a.x : a.y);
+    float minor_change = abs(along_x ? a.y : a.x);
+    int minor_strata = int(clamp(ceil(float(lens_strata) * minor_change / max(major_change, 1e-30)), 1.0,
+                                 float(lens_strata)));
     float inverse = 1.0 / float(lens_strata);
-    bool along_x = abs(a.x) >= abs(a.y);     // pixel axis with the larger radial change
-    float half_width = 0.5 * inverse * abs(along_x ? a.x : a.y);
+    float minor_inverse = 1.0 / float(minor_strata);
+    float stratum_reach = 0.5 * inverse * major_change + 0.5 * minor_inverse * minor_change;
     float scale = abs(delta);
+#if LENS_DIFFUSE
+    // Diffuse sky: one line along the major axis through each minor stratum, at points uniform in d
+    // (the observer measure) mapped through the log-linear map: their density along the sky falls as the
+    // weight of the far windings does. As many points as the line's sky arc needs at lens_phi_step, at most
+    // lens_radial_sub (all of them when the line reaches the critical direction).
+    for (int j = 0; j < lens_strata; ++j) {
+        if (j >= minor_strata) {
+            break;
+        }
+        float m = (float(j) + 0.5) * minor_inverse - 0.5;
+        vec2 base = along_x ? vec2(0.0, m) : vec2(m, 0.0);
+        float d0 = dot(base, a);
+        float near = delta - (d0 + 0.5 * major_change);
+        float arc = near > 0.0 ? abs(amplitude) * log((delta - d0 + 0.5 * major_change) / near) : 1e9;
+        int count = int(clamp(ceil(arc / lens_phi_step), 1.0, float(lens_radial_sub)));
+        float sub = 1.0 / float(count);
+        vec3 diffuse = vec3(0.0);
+        for (int k = 0; k < lens_radial_sub; ++k) {
+            if (k >= count) {
+                break;
+            }
+            float o = (float(k) + 0.5) * sub - 0.5;
+            vec2 point = base + (along_x ? vec2(o, 0.0) : vec2(0.0, o));
+            float dk = dot(point, a);
+            if (dk >= delta) {
+                continue;
+            }
+            float az = dot(point, b) / sin(alpha);
+            vec3 tk = cos(az) * tangent + sin(az) * normal;
+            diffuse += lens_diffuse(origin, orbit_direction(radial, tk, phi - amplitude * log((delta - dk) / scale)));
+        }
+        sum += diffuse * sub * minor_inverse;
+    }
+#endif
+    // Stars (and, without LENS_DIFFUSE, the diffuse sky at stratum centres): lens_strata x minor strata,
+    // each with its own local slope.
+    vec3 strata = vec3(0.0);
     for (int i = 0; i < lens_strata; ++i) {
         for (int j = 0; j < lens_strata; ++j) {
-            vec2 uv = (vec2(float(i), float(j)) + 0.5) * inverse - 0.5;
+            if (j >= minor_strata) {
+                break;
+            }
+            vec2 cell = vec2((float(i) + 0.5) * inverse - 0.5, (float(j) + 0.5) * minor_inverse - 0.5);
+            vec2 uv = along_x ? cell : cell.yx;
             float d = dot(uv, a);
             float azimuth = dot(uv, b) / sin(alpha);
             vec3 t2 = cos(azimuth) * tangent + sin(azimuth) * normal;
             vec3 n2 = cross(radial, t2);
-#if LENS_DIFFUSE
-            // Points in proportion to the sky arc this stratum covers (all it can take if it reaches
-            // the critical direction, where the arc is unbounded).
-            float near = delta - (d + half_width);
-            float arc = near > 0.0 ? abs(amplitude) * log((delta - d + half_width) / near) : 1e9;
-            int count = int(clamp(ceil(arc / lens_phi_step), 1.0, float(lens_radial_sub)));
-            float sub = 1.0 / float(count);
-            vec3 diffuse = vec3(0.0);
-            for (int k = 0; k < lens_radial_sub; ++k) {
-                if (k >= count) {
-                    break;
-                }
-                float o = ((float(k) + 0.5) * sub - 0.5) * inverse;
-                vec2 point = uv + (along_x ? vec2(o, 0.0) : vec2(0.0, o));
-                float dk = dot(point, a);
-                if (dk >= delta) {
-                    continue;
-                }
-                float az = dot(point, b) / sin(alpha);
-                vec3 tk = cos(az) * tangent + sin(az) * normal;
-                diffuse += lens_diffuse(origin, orbit_direction(radial, tk, phi - amplitude * log((delta - dk) / scale)));
-            }
-            sum += diffuse * sub;
-#endif
             if (d >= delta) {
                 continue;
             }
             float phi2 = phi - amplitude * log((delta - d) / scale);
             float slope = amplitude / (delta - d);
-            float tf = sin(phi2) / sin(alpha + d);
-            // Second-order term of the map across the stratum: its tangential width cannot fall
-            // below the spread of sin(Phi) over the stratum (keeps Einstein-ring strata finite).
-            float spread = abs(cos(phi2) * slope * 0.5 * (abs(a.x) + abs(a.y)) * inverse) * 0.57735;
-            tf = sign(tf) * max(abs(tf), spread);
+            float tf = lens_tangential(phi2, slope, stratum_reach, sin(alpha + d));
             vec3 source = orbit_direction(radial, t2, phi2);
             vec3 axis_e = orbit_direction(t2, -radial, phi2);
 #if !LENS_DIFFUSE
-            sum += lens_diffuse(origin, source);
+            strata += lens_diffuse(origin, source);
 #endif
-            sum += lens_stars(origin, source, axis_e, n2, vec2(abs(slope), abs(tf)), pixel);
+            strata += lens_stars(origin, source, axis_e, n2, vec2(abs(slope), abs(tf)), pixel);
         }
     }
 #ifdef LENS_PROBE
-    lens_probe.z = float(lens_strata * lens_strata);
+    lens_probe.z = float(lens_strata * minor_strata);
 #endif
-    return sum * inverse * inverse;
+    return sum + strata * inverse * minor_inverse;
 }
 
-vec3 lens_sky(vec3 origin, vec3 radial, vec3 tangent, float cosine, float sine, float radius, bool falling,
-              float phi, float dphi, float pixel) {
+vec3 lens_background(vec3 origin, vec3 radial, vec3 tangent, float cosine, float sine, float radius, bool falling,
+                     vec3 exit, float pixel) {
+    // The sky seen by one sample: exit = (escaped, escape angle Phi, dPhi/dalpha) from the integration.
+    // Escaped samples whose footprint is locally linear use the mapped footprint directly. Escaped
+    // samples within the nonlinear zone, and captured samples whose footprint reaches the escaping side,
+    // are integrated in strata on the log-linear map. One call site keeps the strata code inlined once.
     vec3 normal = cross(radial, tangent);
     vec3 e_alpha = cosine * tangent - sine * radial;
     vec2 a = vec2(dot(lens_pixel_x, e_alpha), dot(lens_pixel_y, e_alpha));
     vec2 b = vec2(dot(lens_pixel_x, normal), dot(lens_pixel_y, normal));
     float alpha = atan(sine, cosine);
-    float tf = sin(phi) / sine;
+    float reach = 0.5 * (abs(a.x) + abs(a.y));
+    bool escaped = exit.x > 0.5;
+    float phi = exit.y;
+    float dphi = exit.z;
 #if LENS_NONLINEAR
     float delta = lens_critical_angle(radius, falling) - alpha;
-    float reach = 0.5 * (abs(a.x) + abs(a.y));
+    float scale = max(abs(delta), 1e-30);
+    // Relative change of the radial slope across the half-pixel: dPhi/dalpha(d) / dPhi/dalpha(0) =
+    // 1 / (1 - d / delta) on the log-linear map. Above lens_linear_limit the pixel is integrated in strata.
     float radial_change = reach / max(delta, 1e-12);
-    // Relative change of the tangential factor sin(Phi) / sin(alpha) across the half-pixel; large
-    // where sin(Phi) changes sign (an Einstein-ring caustic), regular on the radial axis.
-    float caustic_change = abs(cos(phi) * dphi / sin(phi) - cosine / sine) * reach;
 #ifdef LENS_PROBE
-    lens_probe.xy = vec2(dphi, max(radial_change, caustic_change));
+    lens_probe.xy = vec2(dphi, radial_change);
 #endif
-    if (max(radial_change, caustic_change) > lens_linear_limit) {
-        // Within 1e-4 rad of the critical direction the strong-deflection asymptote
-        // Phi = C - ln(delta) (slope 1 / delta) is more accurate than the float32 ray (its escape angle
-        // and integrated slope lose precision there; LENS-01/01, LENS-01/02 section 5): blend to it.
-        // A ray that escaped although the exact critical angle puts it at or beyond the curve (float32
-        // integration within ~1e-7 rad of it) uses the asymptote alone.
-        float scale = max(abs(delta), 1e-30);
-        float ray_weight = delta > 0.0 ? smoothstep(-11.5129, -8.1117, log(scale)) : 0.0;   // ln 1e-5 .. ln 3e-4
-        float anchor = mix(lens_critical_offset - log(scale), phi, ray_weight);
-        float amplitude = mix(1.0, dphi * delta, ray_weight);
-        return lens_strata_sky(origin, radial, tangent, normal, alpha, delta, anchor, amplitude, a, b, pixel);
+    if (escaped && radial_change <= lens_linear_limit) {
+        return lens_source(origin, radial, tangent, normal, phi, dphi, lens_tangential(phi, dphi, reach, sine),
+                           a, b, pixel);
     }
+    if (!escaped && reach <= -delta) {
+        return vec3(0.0);   // captured, and the whole footprint lies beyond the critical direction
+    }
+    // Within 1e-4 rad of the critical direction the strong-deflection asymptote Phi = C - ln(delta)
+    // (slope 1 / delta) is more accurate than the float32 ray, whose escape angle and integrated slope
+    // lose precision there (LENS-01/01; LENS-01/02 section 5): blend to it. Captured samples, and escaped
+    // ones that the exact critical angle puts at or beyond the curve, use the asymptote alone.
+    float ray_weight = (escaped && delta > 0.0) ? smoothstep(-11.5129, -8.1117, log(scale)) : 0.0;  // ln 1e-5..3e-4
+    float anchor = mix(lens_critical_offset - log(scale), phi, ray_weight);
+    float amplitude = mix(1.0, dphi * delta, ray_weight);
+    return lens_strata_sky(origin, radial, tangent, normal, alpha, delta, anchor, amplitude, a, b, pixel);
 #else
 #ifdef LENS_PROBE
     lens_probe.x = dphi;
 #endif
-#endif
-    return lens_source(origin, radial, tangent, normal, phi, dphi, tf, a, b, pixel);
-}
-
-vec3 lens_captured(vec3 origin, vec3 radial, vec3 tangent, float cosine, float sine, float radius, bool falling,
-                   float pixel) {
-    // A captured sample whose footprint reaches the escaping side: integrate the visible strata on the
-    // asymptotic map Phi = C - ln(alpha_c - alpha) (amplitude 1), with C supplied per observer state.
-    // This includes a sample the float32 integration captured although the exact critical angle
-    // leaves it just on the escaping side (delta >= 0): there the whole footprint up to the curve counts.
-#if LENS_NONLINEAR
-    vec3 normal = cross(radial, tangent);
-    vec3 e_alpha = cosine * tangent - sine * radial;
-    vec2 a = vec2(dot(lens_pixel_x, e_alpha), dot(lens_pixel_y, e_alpha));
-    vec2 b = vec2(dot(lens_pixel_x, normal), dot(lens_pixel_y, normal));
-    float alpha = atan(sine, cosine);
-    float delta = lens_critical_angle(radius, falling) - alpha;
-    float reach = 0.5 * (abs(a.x) + abs(a.y));
-    if (reach <= -delta) {
+    if (!escaped) {
         return vec3(0.0);
     }
-    // C - ln(alpha_c - alpha - d) written about this sample.
-    float scale = max(abs(delta), 1e-30);
-    return lens_strata_sky(origin, radial, tangent, normal, alpha, delta, lens_critical_offset - log(scale), 1.0,
-                           a, b, pixel);
-#else
-    return vec3(0.0);
+    return lens_source(origin, radial, tangent, normal, phi, dphi, lens_tangential(phi, dphi, reach, sine), a, b, pixel);
 #endif
 }

@@ -392,6 +392,7 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     // LENS-01/02: launch sensitivity w = du/dalpha (w(0) = 0, w'(0) = q / (r sin^2 alpha)).
     vec2 lens_w = vec2(0.0, (infalling ? energy : sqrt(1.0 - 2.0 / radius)) / (radius * sine * sine));
     vec2 lens_w_next = lens_w;
+    vec3 lens_exit = vec3(0.0);   // escaped (1 or 0), escape angle, dPhi/dalpha
 #endif
     float angular_momentum = radius * sine;
     float angle = 0.0;
@@ -603,12 +604,12 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
 #ifdef LENS_FOOTPRINT
             float lens_f = state.x / (state.x - next.x);
             float lens_dphi = -mix(lens_w.x, lens_w_next.x, lens_f) / mix(state.y, next.y, lens_f);
-            vec3 background = lens_sky(origin, radial, tangent, cosine, sine, radius, infalling,
-                                         escape_angle, lens_dphi, footprint);
+            lens_exit = vec3(1.0, escape_angle, lens_dphi);
+            break;   // the sky is added once, after the loop, for escaped and captured samples alike
 #else
             vec3 background = sample_universe(origin, sky, footprint);
-#endif
             return light + transmission * (infalling ? shifted_light(background, 1.0 / energy) : background);
+#endif
         }
         // An outward past-directed ray from the interior can cross into the exterior.
         if (next.x >= 0.5 && next.y >= 0.0) {
@@ -621,8 +622,8 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
 #endif
     }
 #ifdef LENS_FOOTPRINT
-    vec3 lens_edge = lens_captured(origin, radial, tangent, cosine, sine, radius, infalling, footprint);
-    light += transmission * (infalling ? shifted_light(lens_edge, 1.0 / energy) : lens_edge);
+    vec3 lens_light = lens_background(origin, radial, tangent, cosine, sine, radius, infalling, lens_exit, footprint);
+    light += transmission * (infalling ? shifted_light(lens_light, 1.0 / energy) : lens_light);
 #endif
     return light;
 }

@@ -169,6 +169,7 @@ PRESETS = {
     "D09-S1-R3": replace(D09, name="D09-S1-R3", spatial_samples=2, field_reuse="adaptive", field_texel_bound=1.0),
 }
 FIELD_REUSE = ("exact", "adaptive", "midpoint", "endpoints")
+LENS_BANDS = 16   # scene-pass bands for the experimental lens-footprint modes
 
 
 @dataclass(frozen=True)
@@ -440,7 +441,7 @@ void main() {
                 began = clock.perf_counter()
                 program["pixel_offset"].value = offset
                 self.scene.use()
-                self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+                self._scene_pass()
                 sync()
                 timing["scene_s"] += clock.perf_counter() - began
                 began = clock.perf_counter()
@@ -475,6 +476,19 @@ void main() {
                 "field_times": getattr(self, "adaptive_times", None) if self.config.field_reuse == "adaptive" else None,
                 "renderer": self.renderer, "timing": timing}
         return rgb, meta
+
+    def _scene_pass(self):
+        if self.config.lens_footprint == "off":
+            self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+            return
+        # LENS-01/02: the experimental mode can take over a second per 8K pass; draw it in bands of
+        # even height (2 x 2 derivative quads stay whole) so no single draw nears the GPU watchdog.
+        width, height = self.size
+        band = max(2, (height // LENS_BANDS + 1) // 2 * 2)
+        for y in range(0, height, band):
+            self.scene.scissor = (0, y, width, min(band, height - y))
+            self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+        self.scene.scissor = None
 
     def scene_linear(self, t: float, shot: Shot) -> np.ndarray:
         """The accumulated scene-linear radiance of the last render (float32, top-down RGB)."""
