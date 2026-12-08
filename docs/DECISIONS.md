@@ -54,3 +54,26 @@ Independent review accepted LENS-01/01. The production solver stays as it is: RK
 ## 2026-12-08 · Lens-aware point mode for development comparisons
 
 Independent review accepted LENS-01/02. The accepted development comparison configuration is now D09-S1-R3 with `lens_footprint="point"`: the existing Schwarzschild RK4 solver, the integrated radial sensitivity, the Schwarzschild tangential Jacobian, the near-critical log-linear map, lens-aware diffuse sky integration, unresolved point stars and the existing spatial and temporal schedule. The reviewer inspected the spherical comparisons, the native 8K crops and all five decoded motion clips. The finite-star variant is not selected; keep it as an experimental reference. The interactive default and the preset definitions are unchanged unless the owner authorizes otherwise. Mode off stays the pixel-identical regression reference. Do not reopen the D09 disk morphology, emission share, palette or structure generation. Next: lensed disk footprints, boundary integration and efficiency (LENS-01/03). [Report](LENS-01-02.md)
+
+## 2026-12-09 · Lensed disk footprints (recommendation, awaiting review)
+
+LENS-01/03 recommends, for independent review, D09-S1-R3 with `lens_footprint="point"` and `lens_disk="line-emission-x"`:
+- the disk-plane footprint from the analytic crossing Jacobian;
+- box-averaged edges;
+- emission evaluated along the footprint;
+- nonlinear and inner-edge samples re-rendered as 4 x 4 sub-samples.
+
+`lens_disk="line-emission"` is the one-pass alternative. `point-strip` corrects the point-star remainder where kernels widen in both directions.
+
+These are recommendations, not decisions. Defaults, presets and the accepted lens-point configuration are unchanged and stay pixel-identical when the new modes are off.
+
+Not adopted:
+- hardware filtering alone;
+- production's edge-ramp form;
+- more taps;
+- prefiltered radiance (a baked texture per field update for a small gain);
+- a per-tap frequency factor;
+- a looser second-pass threshold.
+
+[Report](LENS-01-03.md)
+

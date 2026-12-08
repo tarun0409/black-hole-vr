@@ -26,7 +26,7 @@ RTX 3050 laptop GPU (`GL_RENDERER` checked), driver 576.28. Per-pass GPU time is
 
 **Two-pass modes.** They flag only 0.5–1.7% of samples at 1080p (0.16% at 8K distant). Their second pass nonetheless costs 0.6–4× a whole first pass, and their first pass is about 36% slower than line-emission's (MRT output and the sub-sample loop). The second pass is limited by divergence: one flagged sample makes its whole warp run all 16 sub-samples while its neighbours discard, and flagged samples cluster beside the critical curve, where the lens sky is costliest.
 
-**Watchdog.** The two-pass modes therefore synchronise after every band. Without it, one 8K frame reset the driver (nvlddmkm event 153) although no draw took more than 90 ms. With it, the longest 8K draw is 24 ms and a 4-sample 8K frame of the candidate takes 3.4 s (distant).
+**Stability.** The driver reset three times (nvlddmkm event 153) during long 8K comparison runs that created a dozen 8K renderers in one process. The resets came with lens-sky and disk-mode configurations, VRAM near the 4 GB limit (3.0–3.7 GB), and no draw taking more than 90 ms. The likely cause is VRAM oversubscription and paging, not a long draw. The lens modes now wait for each band (output is unchanged), and the 8K comparison tool renders each configuration in its own process, as the LENS-01/02 capture tool did. With per-band waits, the longest 8K draw of the candidate is 24 ms and a 4-sample 8K frame takes 3.4 s (distant).
 
 ## LENS-01 iteration 02
 

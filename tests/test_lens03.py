@@ -132,7 +132,8 @@ class LensDiskGL(unittest.TestCase):
                 self.assertTrue(np.isfinite(linear).all())
                 self.assertGreater(linear.mean(), 0.0)
                 if disk.endswith("-x"):
-                    share = renderer.render(t, shot)[1]["timing"]["two_pass_flagged_share"]
-                    self.assertTrue(0.0 < share < 0.25, share)
+                    import numpy as np_
+                    flags = np_.frombuffer(renderer.flags.read(), np_.float16).reshape(256, 512, 4)[..., 0]
+                    self.assertTrue(0.0 < float((flags > 0.5).mean()) < 0.25)
             finally:
                 renderer.close()

@@ -1450,7 +1450,7 @@ Stop for independent review before promoting the new sampling mode, proceeding t
 ## 2026-12-08 · LENS-01 / 03 — Lensed disk footprints, boundary integration and production efficiency
 
 - **Received:** 2026-12-08 22:45 IST, pasted into the Claude Code session; work on branch `lens-01-iteration-03` from `f842962`.
-- **Status:** in progress.
+- **Status:** delivered on 2026-12-09; awaiting independent review. See [LENS-01-03.md](docs/LENS-01-03.md).
 
 ```text
 LENS-01 / Iteration 03 — Lensed disk footprints, boundary integration and production efficiency

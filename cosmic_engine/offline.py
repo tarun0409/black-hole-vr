@@ -269,6 +269,9 @@ void main() { color = weight * texelFetch(source, ivec2(gl_FragCoord.xy), 0); }
             self.flags = self.ctx.texture(self.size, 4, dtype="f2")
             self.flags.filter = (moderngl.NEAREST, moderngl.NEAREST)
             self.scene_flags = self.ctx.framebuffer(color_attachments=[self.scene_texture, self.flags])
+            # Bound at the flags' unit whenever the flags are a render target, so the texture is never
+            # attached and bound for sampling at once.
+            self.no_flags = self.ctx.texture((1, 1), 4, dtype="f2")
         self.flow = self.view.flow
         self.ends = None
         self._shot_start = 0.0
@@ -417,7 +420,6 @@ void main() {
         sync = self.ctx.finish if self.profile else (lambda: None)
         timing = {"synchronized": self.profile, "field_s": 0.0, "field_updates": 0, "scene_s": 0.0,
                   "accumulate_s": 0.0}
-        self._flagged = []
         began = clock.perf_counter()
         before = self.flow.time if self.flow is not None else None
         self._prepare_frame_field(times)
@@ -480,8 +482,6 @@ void main() {
         self.view.display.present_scene(self.frame)
         sync()
         timing["display_s"] = clock.perf_counter() - began
-        if self._flagged:
-            timing["two_pass_flagged_share"] = float(np.mean(self._flagged))
         began = clock.perf_counter()
         data = self.frame.read(components=3, alignment=1)
         rgb = np.frombuffer(data, np.uint8).reshape(self.size[1], self.size[0], 3)[::-1].copy()
@@ -504,33 +504,30 @@ void main() {
         # LENS-01/03 two-pass disk modes: every sample, writing the flags, then the flagged samples again,
         # subdivided, over their first-pass values (the others discard).
         program = self.view.program
+        self.no_flags.use(location=FLAG_UNIT)
         self.scene_flags.use()
         program["lens_pass"].value = 0
         self._bands(self.scene_flags)
-        if self.profile:
-            # Profiling only: the share of flagged samples, from the flags' 1 x 1 mip level.
-            self.flags.build_mipmaps()
-            top = int(np.floor(np.log2(max(self.size))))
-            self._flagged.append(float(np.frombuffer(self.flags.read(level=top), np.float16)[0]))
         self.scene.use()
         self.flags.use(location=FLAG_UNIT)
         program["lens_flags"].value = FLAG_UNIT
         program["lens_pass"].value = 1
         self._bands(self.scene)
         program["lens_pass"].value = 0
+        self.no_flags.use(location=FLAG_UNIT)
 
     def _bands(self, framebuffer):
         # LENS-01/02: the experimental modes can take over a second per 8K pass; draw them in bands of
         # even height (2 x 2 derivative quads stay whole) so no single draw nears the GPU watchdog.
-        # LENS-01/03: the two-pass disk modes also wait for each band. Without that, an 8K two-pass frame
-        # reset the driver once (nvlddmkm event 153) although no single draw took more than 90 ms.
+        # LENS-01/03: and wait for each band. During long 8K runs with several renderers per process
+        # (VRAM near its 4 GB limit) the driver reset three times (nvlddmkm event 153) although no single
+        # draw took more than 90 ms; waiting bounds the queued work. Output is unaffected.
         width, height = self.size
         band = max(2, (height // LENS_BANDS + 1) // 2 * 2)
         for y in range(0, height, band):
             framebuffer.scissor = (0, y, width, min(band, height - y))
             self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
-            if self.flags is not None:
-                self.ctx.finish()
+            self.ctx.finish()
         framebuffer.scissor = None
 
     def scene_linear(self, t: float, shot: Shot) -> np.ndarray:
@@ -544,6 +541,7 @@ void main() {
         if self.flags is not None:
             self.scene_flags.release()
             self.flags.release()
+            self.no_flags.release()
         if self.ends:
             for texture, framebuffer in self.ends:
                 framebuffer.release()

@@ -136,6 +136,8 @@ For the first take, read: “Descent, Waypoint. Rao here. You’re lined up on V
 
 Experimental and off by default: `--set lens_footprint=point` carries each pixel's footprint through the lens map. It integrates the sky correctly next to the black hole's shadow and renders stars as point sources whose lensed images keep their size and carry the magnified flux. It costs about twice production per scene pass. Independent review accepted it as the development comparison configuration (D09-S1-R3 with `lens_footprint=point`); the presets and the interactive default are unchanged. [Report](docs/LENS-01-02.md)
 
+Experimental and off by default (LENS-01/03): `--set lens_disk=line-emission-x` maps each pixel's footprint onto the accretion disk through the same lens map, so strongly lensed and higher-order disk images are filtered over their real (often hundreds of times longer) footprint. The emission is evaluated along the footprint, the edges are averaged over it, and samples whose footprint is not linear are rendered again, subdivided. `lens_disk=line-emission` is the one-pass version, at nearly the cost of `lens_footprint=point`. `lens_footprint=point-strip` corrects the point-star mean where lensing compresses the sky in both directions. Awaiting review. [Report](docs/LENS-01-03.md)
+
 ```powershell
 .\.venv\Scripts\python.exe -m cosmic_engine.offline --preset D09-S1-R3 --shot cut-14rg --out renders\film\cut-14rg --require-renderer "RTX 3050"
 ```

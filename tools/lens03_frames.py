@@ -7,7 +7,8 @@ Configurations (section 13):
   candidate    the corrected disk with the lens-aware sky
   candidate-strip  the same with the strip-corrected star remainder (sky mode point-strip)
 and dense 8 x 8 controls (64 rays per pixel, tiled on the windows with the fixed capture tiling) of
-F0, lens-point and candidate. Errors are 8-bit display codes (luma) against each model's own control;
+F0, lens-point and candidate (the candidate's model in one pass, line-emission: at 1/8-pixel footprints
+the second pass would flag almost nothing). Errors are 8-bit display codes (luma) against each model's own control;
 the disk configuration is compared with the candidate's control in the disk windows.
 Windows (512 x 256 native): the critical curve on the equator, the sky 40 px outside it, the Einstein
 ring, ordinary sky 100 degrees away, the pole and the seam (geometric); the brightest disk edge and the
@@ -20,7 +21,10 @@ Run from the project venv: python tools/lens03_frames.py [state ...]   (one rend
 """
 from dataclasses import replace
 import json
+from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import time
 
 import moderngl
@@ -49,7 +53,39 @@ CONTROLS = {"F0": "F0-8x8", "lens-point": "lens-point-8x8", "candidate": "candid
 SHEET = ("F0", "F0-8x8", "lens-point", "lens-point-8x8", "disk", "candidate", "candidate-8x8")
 
 
-def render(cfg, t, shot, rects=None, size=(W, H)):
+def config(key, dense=False):
+    cfg = CONFIGS[key]
+    if dense:
+        cfg = replace(cfg, spatial_samples=8)
+        if key == "candidate":
+            # The dense control of the candidate's model: 64 single-pass samples per pixel. At 1/8-pixel
+            # footprints the second pass would flag almost nothing.
+            cfg = replace(cfg, lens_disk="line-emission")
+    return cfg
+
+
+def render(key, t, shot, rects=None, size=(W, H), dense=False):
+    """Render in a fresh process (VRAM released between renders; three driver resets occurred when one
+    process created a dozen 8K renderers in turn). Returns (rgb, scene-linear luminance, timing)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        spec = Path(tmp) / "spec.json"
+        out = Path(tmp) / "out.npz"
+        spec.write_text(json.dumps(dict(key=key, t=t, shot=[shot.name, shot.start, shot.end], rects=rects,
+                                        size=list(size), dense=dense)))
+        subprocess.run([sys.executable, "-u", __file__, "--one", str(spec), str(out)], check=True,
+                       cwd=Path(__file__).parent, stdout=subprocess.DEVNULL)
+        data = np.load(out)
+        return data["rgb"], data["linear"].astype(np.float32), json.loads(str(data["timing"]))
+
+
+def render_here(spec_path, out_path):
+    s = json.loads(Path(spec_path).read_text())
+    shot = Shot(s["shot"][0], s["shot"][1], s["shot"][2], 0.0, 0.0)
+    rgb, linear, timing = _render(config(s["key"], s["dense"]), s["t"], shot, s["rects"], tuple(s["size"]))
+    np.savez(out_path, rgb=rgb, linear=linear.astype(np.float16), timing=json.dumps(timing))
+
+
+def _render(cfg, t, shot, rects=None, size=(W, H)):
     r = OfflineRenderer(replace(cfg, width=size[0], height=size[1], projection="equirectangular"), "RTX 3050", profile=True)
     try:
         if rects is not None:
@@ -66,11 +102,12 @@ def render(cfg, t, shot, rects=None, size=(W, H)):
                         if number == 1:
                             r.flags.use(location=FLAG_UNIT)
                             program["lens_flags"].value = FLAG_UNIT
+                        else:
+                            r.no_flags.use(location=FLAG_UNIT)
                     for rect in rects:
-                        target.scissor = rect
+                        target.scissor = tuple(rect)
                         r.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
-                        if r.flags is not None:
-                            r.ctx.finish()
+                        r.ctx.finish()
                     target.scissor = None
                 if r.flags is not None:
                     program["lens_pass"].value = 0
@@ -100,8 +137,8 @@ def run(names):
         t = states()[name]
         shot = Shot(name, t - 1.0, t + 1.0, 0.0, 0.0)
         images, linear, timing = {}, {}, {}
-        for key, cfg in CONFIGS.items():
-            images[key], linear[key], timing[key] = render(cfg, t, shot)
+        for key in CONFIGS:
+            images[key], linear[key], timing[key] = render(key, t, shot)
             print(name, key, f"{timing[key]['frame_s']:.1f} s", flush=True)
         radius = timing["F0"]["radius"]
         boxes = windows(radius)
@@ -119,7 +156,7 @@ def run(names):
         rects = tiles(boxes)
         for key in ("F0", "lens-point", "candidate"):
             control = f"{key}-8x8"
-            images[control], linear[control], timing[control] = render(replace(CONFIGS[key], spatial_samples=8), t, shot, rects)
+            images[control], linear[control], timing[control] = render(key, t, shot, rects, dense=True)
             print(name, control, f"{timing[control]['frame_s']:.1f} s", flush=True)
         entry = dict(t=t, radius=radius, windows=boxes, timing=timing, errors={}, retained={}, detail={},
                      changed_fraction_candidate_vs_lens_point=float((change > 0.5).mean()))
@@ -153,7 +190,7 @@ def run(names):
         # 4K: full frames, windows at half scale.
         k4 = {}
         for key in ("F0", "lens-point", "candidate"):
-            k4[key], _, info = render(CONFIGS[key], t, shot, size=(W // 2, H // 2))
+            k4[key], _, info = render(key, t, shot, size=(W // 2, H // 2))
             entry.setdefault("timing_4k", {})[key] = info
         sheet = Image.new("RGB", (3 * 256, len(boxes) * (128 + 16)), (18, 20, 23))
         pen = ImageDraw.Draw(sheet)
@@ -171,4 +208,7 @@ def run(names):
 
 
 if __name__ == "__main__":
-    run(sys.argv[1:] or list(states()))
+    if sys.argv[1:2] == ["--one"]:
+        render_here(sys.argv[2], sys.argv[3])
+    else:
+        run(sys.argv[1:] or list(states()))

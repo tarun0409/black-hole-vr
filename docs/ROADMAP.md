@@ -2,7 +2,7 @@
 
 Each phase ends with a checkpoint and owner review.
 
-Refinement checkpoint, 2026-12-08. I1 is accepted. LENS-01/01 and LENS-01/02 are accepted; D09-S1-R3 with `lens_footprint=point` is the development comparison configuration. I2 continues with LENS-01/03, lensed disk footprints and boundary integration. I3 and Phase 6 await separate authorization.
+Refinement checkpoint, 2026-12-08. I1 is accepted. LENS-01/01 and LENS-01/02 are accepted; D09-S1-R3 with `lens_footprint=point` is the development comparison configuration. LENS-01/03 (lensed disk footprints, boundary integration and efficiency) is delivered and awaits review. I3 and Phase 6 await separate authorization.
 
 | Phase | Scope |
 | --- | --- |

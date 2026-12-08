@@ -6,6 +6,8 @@ Each model against its own 6 x 6 supersampled control (36 rays per pixel):
   lens-point       the accepted LENS-01/02 configuration       control lens-point 6 x 6
   line-emission    the corrected disk, one pass                 control candidate 6 x 6
   candidate        the corrected disk with two-pass (line-emission-x)   control candidate 6 x 6
+The candidate's control is its model in one pass (line-emission) at 6 x 6: at 1/6-pixel footprints the
+second pass would flag almost nothing.
 Disk and background are separated with a mask from a render whose disk emission is off (the disk then
 occludes but adds nothing; single-pass line-emission coverage): a pixel is disk where the candidate's
 control exceeds that render by more than 2 codes on average.
@@ -33,7 +35,7 @@ CONFIGS = {
     "line-emission": replace(BASE, lens_footprint="point", lens_disk="line-emission"),
     "candidate": replace(BASE, lens_footprint="point", lens_disk=CANDIDATE),
     "lens-point-6x6": replace(BASE, lens_footprint="point", spatial_samples=6),
-    "candidate-6x6": replace(BASE, lens_footprint="point", lens_disk=CANDIDATE, spatial_samples=6),
+    "candidate-6x6": replace(BASE, lens_footprint="point", lens_disk="line-emission", spatial_samples=6),
     "sky-only": replace(BASE, lens_footprint="point", lens_disk="line-emission", disk_luminosity=0.0),
 }
 CONTROL = {"lens-point": "lens-point-6x6", "line-emission": "candidate-6x6", "candidate": "candidate-6x6"}

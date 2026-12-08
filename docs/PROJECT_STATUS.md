@@ -1,8 +1,20 @@
 # Project status
 
-## LENS-01 / 03 · 2026-12-08
+## LENS-01 / 03 · 2026-12-09
 
-Independent review accepted LENS-01/02. The accepted development comparison configuration is D09-S1-R3 with `lens_footprint="point"`. The finite-star variant stays experimental, the interactive default is unchanged and mode off remains the pixel-identical regression reference. Iteration 03 is in progress on `lens-01-iteration-03` from `f842962`: lensed disk footprints (the disk-plane Jacobian, converged disk references, anisotropic filtering, nonlinear emission, edges and branch discontinuities), sky–disk compositing, the regional capture artefact, an unresolved-star audit and the lens shader's cost. The brief is in [requirements.md](../requirements.md).
+Independent review accepted LENS-01/02. The accepted development comparison configuration is D09-S1-R3 with `lens_footprint="point"`; the finite-star variant stays experimental, the interactive default is unchanged and mode off remains the pixel-identical regression reference. Iteration 03 is delivered and awaits independent review on `lens-01-iteration-03`. All new modes are experimental and off by default. With `lens_disk` off, the renderer is pixel-identical to the accepted lens-point configuration and to production.
+
+- **Disk footprint.** The thin-disk crossing angle depends only on the orbital plane, so the crossing point's Jacobian follows from the LENS-01/02 sensitivity w, the crossing's orbit slope and the plane's rotation. A second variation measures the footprint's linearity (kappa).
+  - Against float64 quadrature the analytic Jacobian is accurate to 3e-5 (first order) and 1e-3 (third order).
+  - Float32 neighbouring rays are 10-1000 times worse.
+- **Disk filtering.** The emission is evaluated along the footprint's major axis (`line-emission`). The edges are box-averaged over the footprint. Nonlinear and inner-edge samples are rendered again as 4 x 4 sub-samples (`line-emission-x`, the candidate).
+  - Against converged references (sources A-H, seven states), second-order p95 errors fall from 74-640% (production) to 2-49%, and third order from 480-3900% to 28-320%.
+  - Filtering raw channels before the exponential mapping biases means by up to -19%; per-tap emission by about -1%.
+- **Compositing.** Corrected coverage fixes disk edges against the sky (uniform-sky p99 47% -> 1.6%). Stars near occluding edges keep pixel-scale leakage (production does the same; flux is conserved).
+- **Capture tool.** The white band in tiled controls is fixed. Tiled windows are now pixel-identical to full frames.
+- **Stars.** The point-star remainder is 10-59% low where lensing widens kernels in both directions. `point-strip` corrects it, with a +1% to +4% residual. Star seeds 0-63 are calibrated; other seeds are refused.
+- **Cost (8K, per pass).** `line-emission` adds 1-6% to lens-point; `line-emission-x` costs 1.9-5.3x lens-point, mostly from second-pass divergence. Two driver resets occurred with the two-pass mode before per-band syncs and the flag-binding fix.
+- **Next.** Independent review. I3 and Phase 6 await approval. [Report](LENS-01-03.md)
 
 ## LENS-01 / 02 · 2026-12-08
 
