@@ -1,5 +1,7 @@
 # Physics and approximations
 
+Iteration 09 separates the artistic intermittent share from the intended radial flux law. The component means are estimated once per seed. Annular and time-averaged flux can differ from the intended profile. Mean matching supplies a brightness convention. Radiative equilibrium, vertical transport and retarded emission times are outside this model. The shutter integrates scene-linear radiance over an observer exposure in film time. [Measurements](DISK-01-09.md)
+
 Phase 0 waves are a procedural graphics demonstration. Their center, radius and color are artistic functions of pixel position and elapsed time. They carry no physical units or astronomical interpretation.
 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.

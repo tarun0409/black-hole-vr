@@ -2,6 +2,16 @@
 
 ## Where to resume · 2026-12-08
 
+Flux and shutter checkpoints completed. A fixed annular correction trained on two seeds worsened the third seed in two of three folds. Retain static calibration. Four midpoint samples at 60 FPS/180° work well near 14 r_g on the film clock. At 3.1 r_g four leave visible integration risk, with p99 error up to 17.1% of mean crop radiance in a sampled frame. Inspect 16-sample strong-field motion before production acceptance. [Task report](docs/DISK-01-09.md)
+
+Palette task completed on the matched 4096² field. P35 (35% ember tint before luminance matching) keeps golden cores and a warm body at f=0.30. P45 and especially P5 make the dark side more copper-coloured. Carry P35 into motion review. [Native comparison](renders/refinements/DISK-01/09/warm-cut-14rg-native.jpg)
+
+Iteration 09 intermittent-share sweep captured. At the actual 14 r_g pose, f=0 washes out the thin cores, f=0.20 reveals the strongest filaments, and f=0.30 preserves multiple scales with a gentler transition than f=0.40. Carry 0.30 to independent palette and shutter comparisons. [Matched crops](renders/refinements/DISK-01/09/shares.jpg)
+
+Iteration 09 coverage checkpoint. Compared narrow, ±5 rows/±9 cells and ±10/±15 at 2048², across O-fast, O-B and both O-BE channels, seeds 42/137/917 and seven times. Worst split-channel error fell from 0.437 to 0.000049. Material experiments use ±5/±9 explicitly. [Evidence](renders/refinements/DISK-01/09/coverage/)
+
+**Iteration 09 supersedes the checkpoints below.** Independent review accepted iteration 08. O-fast is the preferred O evaluator, O-B the developmental morphology, and BE40-T4 the experimental radiative reference. E is an artistic split. P5 remains an alternative grading. Wider search is authorized for validation. Production acceptance awaits independent review. [Iteration 09 working report](docs/DISK-01-09.md)
+
 **The accepted reference is the Phase 5 perspective renderer with the original thin, golden-white disk.** The owner approved the cinematic visuals and revised radio voice. Independent review rejected DISK-01 iteration 01 and accepted the diagnostic work from iteration 02. All experimental disk variants remain opt-in. The production default is `--disk-preset legacy --disk-experiment off`.
 
 **Current task (supersedes everything below).** DISK-01 iteration 08 is complete and awaits independent review. Work is on branch `disk-01-iteration-08`.

@@ -106,6 +106,11 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
             float te = smoothstep(0.75, 1.45, temperature);
             tint = mix(vec3(1.0, 0.34, 0.07), vec3(1.0, 0.86, 0.62), te);
         }
+        if (flow_palette >= 6) {
+            vec3 amber = mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.78, 0.48), t);
+            vec3 ember = mix(vec3(1.0, 0.34, 0.07), vec3(1.0, 0.86, 0.62), smoothstep(0.75, 1.45, temperature));
+            tint = mix(amber, ember, flow_palette == 6 ? 0.35 : 0.65);
+        }
         if (flow_palette == 4) {
             // P4: blackbody chromaticity at an assumed absolute effective temperature.
             // Luminance stays the emitted Y above; only chromaticity changes.

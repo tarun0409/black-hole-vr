@@ -1,5 +1,7 @@
 # Cosmic Engine
 
+- Update snapshots.md and the relevant project records after each completed task within an iteration. Record partial progress when interrupted.
+
 - Start with the root [snapshots.md](snapshots.md) for the current review state and decision history. Read README.md, docs/PROJECT_STATUS.md, docs/ROADMAP.md and the relevant decisions before resuming.
 - After every iteration, including rejected or incomplete experiments, append a dated snapshot to snapshots.md and refresh its “Where to resume” section. Record decisions, alternatives, rationale, owner feedback, verification, artifacts, open issues and the next authorized action. Record later review outcomes and changes in direction when they arrive. Preserve earlier entries and keep the linked project records consistent.
 - Stop at each milestone for owner review. Update the checkpoint with work completed, artifacts, decisions, known issues, open questions and the next concrete action.

@@ -101,6 +101,10 @@ INDEX_BINS = (4, 2)           # index bins per co-rotating cell (azimuthal) and 
 INDEX_RADII = (4.5, 20.5)     # texel radii indexed; outside, the full reference window is searched
 RECORD_RADII = (2.5, 36.0)    # filament rows recorded (beyond the search of any indexed texel)
 SUPPORT_WIDTHS = 14.0         # index support across a filament, in widths: exp(-q^2/2) underflows to 0 beyond 13.2
+WIDE_SEARCH = (("search", 0, 0, 5), ("search", 0, 1, 9), ("search", 1, 0, 5), ("search", 1, 1, 9))
+for narrow in ("O-fast", "O-B", "O-BE"):
+    switches, parameters, overrides = MORPH_FIELDS[narrow]
+    MORPH_FIELDS[narrow + "-wide"] = switches, parameters, overrides + WIDE_SEARCH
 FLOW_FIELDS.update({name: 1.0 for name in MORPH_FIELDS})
 VALUE_NOISE_SD = 0.166  # measured standard deviation of noise() - 0.5
 FLOW_MAPPINGS = ("A", "B", "C", "D", "E")
@@ -192,7 +196,7 @@ def mapping_modulation(level0: np.ndarray, low: np.ndarray, mapping: str, parame
     return np.exp(sigma * (z_low + detail_gain * z_high))
 
 
-PALETTES = ("legacy", "neutral", "warm", "amber", "blackbody", "ember")  # ember: DISK-01/08, artistic
+PALETTES = ("legacy", "neutral", "warm", "amber", "blackbody", "ember", "amber35", "amber45")
 BLACKBODY_LOG10_RANGE = (3.0, 8.0)  # lookup table covers 1e3 K to 1e8 K
 BLACKBODY_SAMPLES = 128
 

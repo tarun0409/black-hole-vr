@@ -1,5 +1,9 @@
 # Project status
 
+## DISK-01 / 09 · in progress
+
+Iteration 08 accepted. BE40-T4 is the experimental reference. Follow the task checkpoints in [the iteration report](DISK-01-09.md).
+
 ## DISK-01 / 08 · efficient filaments, local morphology and radiative material, 2026-12-08
 
 - **Source control.** Work is on `disk-01-iteration-08`, from the accepted iteration 07 tip. `main` and `phase5-baseline` are unchanged.
