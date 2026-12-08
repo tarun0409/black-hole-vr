@@ -15,9 +15,12 @@ Renders film frames through the same scene code as the interactive preview
 * Spatial supersampling: s x s stratified sub-pixel rays per output pixel, each with
   the sub-pixel footprint, accumulated with the temporal samples. The disk field is
   generated once per temporal sample and reused by every spatial sample.
-* Field reuse modes for experiments: "exact" (regenerate at every temporal sample),
-  "midpoint" (one field per exposure) and "endpoints" (fields at the exposure ends,
-  channels interpolated linearly before emission mapping).
+* Field reuse: "exact" (regenerate at every temporal sample, the reference), "adaptive"
+  (R3: the exposure is split into m equal strata, m = ceil(d / field_texel_bound) where d
+  is the inner disk edge's predicted displacement over the exposure in field texels,
+  capped at the sample count; every sample uses its stratum's field) and, for
+  experiments, "midpoint" (one field per exposure) and "endpoints" (fields at the
+  exposure ends, channels interpolated linearly before emission mapping).
 * Shots: a camera orientation over a film interval. Exposures never leave the shot or
   the film: a window that would cross a boundary is shifted inside it, and the shift
   is recorded in the frame metadata.
@@ -85,8 +88,11 @@ class RenderConfig:
     ramp_seconds: float = 2.0
     # Spatial sampling: sub-pixel samples per axis (1 point, 2 for 2x2).
     spatial_samples: int = 1
-    # Field: exact | midpoint | endpoints.
+    # Field: exact | midpoint | endpoints | adaptive. "adaptive" (R3) regenerates the field
+    # ceil(d / field_texel_bound) times per exposure, where d is the inner disk edge's predicted
+    # displacement over the exposure in field texels (capped at the temporal sample count).
     field_reuse: str = "exact"
+    field_texel_bound: float = 1.0
     # Clock: "film" (disk time = observer proper time / 4) or "diagnostic" (observer held at the
     # shot's start, disk time = film seconds), the accelerated stress clock of iterations 07-09.
     clock: str = "film"
@@ -146,9 +152,12 @@ PRESETS = {
     "D09": D09,
     # The same with 2x2 stratified spatial supersampling (S1).
     "D09-S1": replace(D09, name="D09-S1", spatial_samples=2),
-    # S3 alternative: anisotropic disk-footprint filtering instead of supersampling.
+    # S3 alternative: anisotropic disk-footprint filtering instead of supersampling (rejected).
     "D09-S3": replace(D09, name="D09-S3", anisotropic=True),
+    # Recommended for acceptance: D09 with S1 and R3 adaptive field reuse (one-texel bound).
+    "D09-S1-R3": replace(D09, name="D09-S1-R3", spatial_samples=2, field_reuse="adaptive", field_texel_bound=1.0),
 }
+FIELD_REUSE = ("exact", "adaptive", "midpoint", "endpoints")
 
 
 @dataclass(frozen=True)
@@ -197,6 +206,10 @@ class OfflineRenderer:
     def __init__(self, config: RenderConfig, require_renderer: str | None = None):
         from .preview import ShaderPreview
 
+        if config.field_reuse not in FIELD_REUSE:
+            raise ValueError(f"field_reuse must be one of {FIELD_REUSE}")
+        if config.spatial_samples < 1 or config.temporal_samples < 1 or config.strong_samples < 1:
+            raise ValueError("Sample counts must be at least 1")
         self.config = config
         window = ["--window", "pyglet", "--size", "64x64", "--hidden", "true", "--vsync", "false"]
         self.view = moderngl_window.create_window_config_instance(ShaderPreview, args=window + config.scene_args())
@@ -312,12 +325,29 @@ void main() {
         self.flow.time = None
         previous.use()
 
+    def field_updates(self, times: list[float]) -> list[float]:
+        """R3: field times for an exposure (one per stratum); each sample uses its stratum's field."""
+        c = self.config
+        duration = c.shutter_degrees / 360.0 / c.fps
+        centre = 0.5 * (times[0] + times[-1])
+        if duration <= 0 or self.flow is None:
+            return [centre]
+        shot = Shot("", -1e9, 1e9)
+        advance = abs(self.state(centre + 0.5 * duration, shot)["disk_time"] - self.state(centre - 0.5 * duration, shot)["disk_time"])
+        inner = self.flow.radii[0]
+        texels = 1.4 * advance * inner / self.flow.texel      # inner-edge angular speed 1.4 rad per disk second
+        m = min(len(times), max(1, int(np.ceil(texels / c.field_texel_bound - 1e-9))))
+        return [centre + ((i + 0.5) / m - 0.5) * duration for i in range(m)]
+
     def _prepare_frame_field(self, times: list[float]):
         """Field work done once per frame for the reuse modes."""
         if self.flow is None:
             return
         mode = self.config.field_reuse
-        if mode == "midpoint":
+        if mode == "adaptive":
+            self.adaptive_times = self.field_updates(times)
+            self.adaptive_current = None
+        elif mode == "midpoint":
             self._field(self.state(0.5 * (times[0] + times[-1]))["disk_time"])
         elif mode == "endpoints":
             duration = self.config.shutter_degrees / 360.0 / self.config.fps
@@ -362,6 +392,14 @@ void main() {
                 mode = self.config.field_reuse
                 if mode == "exact":
                     self._field(state["disk_time"])
+                elif mode == "adaptive":
+                    m = len(self.adaptive_times)
+                    duration = self.config.shutter_degrees / 360.0 / self.config.fps
+                    start = 0.5 * (self.adaptive_times[0] + self.adaptive_times[-1]) - 0.5 * duration
+                    stratum = min(m - 1, max(0, int((sample_time - start) / duration * m))) if duration > 0 else 0
+                    if stratum != self.adaptive_current:
+                        self._field(self.state(self.adaptive_times[stratum], shot)["disk_time"])
+                        self.adaptive_current = stratum
                 elif mode == "endpoints":
                     a, b = self.edges
                     self._field_interpolated((sample_time - a) / (b - a) if b > a else 0.5)
@@ -397,6 +435,7 @@ void main() {
                 "film_seconds": t, "exposure_shift_s": shift, "temporal_samples": len(times),
                 "sample_film_seconds": times, "sample_states": [self.state(x) for x in times],
                 "spatial_offsets": offsets, "field_reuse": self.config.field_reuse,
+                "field_times": getattr(self, "adaptive_times", None) if self.config.field_reuse == "adaptive" else None,
                 "renderer": self.renderer, "timing": timing}
         return rgb, meta
 
@@ -461,7 +500,8 @@ def frame_range(shot: Shot, fps: float) -> range:
 
 def main():
     parser = argparse.ArgumentParser(description="Offline production renderer (DISK-01/10).")
-    parser.add_argument("--preset", choices=tuple(PRESETS), default="D09-S1")
+    parser.add_argument("--preset", choices=tuple(PRESETS), required=True,
+                        help="Named configuration; there is deliberately no default.")
     parser.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE", help="Override any RenderConfig field.")
     parser.add_argument("--shot", required=True)
     parser.add_argument("--frames", type=int, nargs=2, metavar=("FIRST", "STOP"),
