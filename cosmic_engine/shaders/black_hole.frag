@@ -21,7 +21,9 @@ uniform sampler2D flow_field;
 uniform float flow_extent;      // texture width in r_g
 uniform float flow_texel;       // r_g per texel at mip level 0
 uniform float flow_lod_bias;
-uniform int flow_mapping;       // 0 A, 1 B, 2 C, 3 D
+uniform int flow_mapping;       // 0 A, 1 B, 2 C, 3 D, 4 E (split fields)
+uniform vec2 flow_split_norm;   // E: annulus means of exp(sigma z_broad) and of the intermittent channel
+uniform int flow_split_part;    // E diagnostics: 0 both, 1 thermal part only, 2 intermittent part only
 uniform int flow_palette;       // experimental emitted chromaticity at fixed emitted Y
 uniform sampler2D flow_blackbody_lut;  // P4: linear sRGB blackbody chromaticity over log10 T
 uniform float flow_blackbody_peak;     // P4: assumed effective temperature at the flux peak (K)
@@ -50,6 +52,19 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
     if (flow_mapping == 0) {
         // A: the tracer replaces the legacy texture as a linear brightness factor.
         modulation = tracer / flow_tracer_stats.x;
+    } else if (flow_mapping == 4) {
+        // E (DISK-01/08): a split field. The local flux is shared between a broad thermal
+        // modulation (log-normal surface density, as B and C) and an intermittent emissivity
+        // (dissipation-like ribbons), each normalized to mean one, so the mean emitted flux
+        // is that of every other mapping: (1 - f) exp(sigma z) / <.> + f D / <D>, f = params.w.
+        // The effective temperature follows the total local flux with C's exponent.
+        float intermittent = max(textureLod(flow_field, uv, lod).g, 0.0) / flow_split_norm.y;
+        float thermal = exp(sigma * flow_params.y * z) / flow_split_norm.x;
+        float f = flow_params.w;
+        modulation = (1.0 - f) * thermal + f * intermittent;
+        temperature_factor = pow(max(modulation, 1e-6), flow_params.z);
+        if (flow_split_part == 1) modulation = (1.0 - f) * thermal;
+        if (flow_split_part == 2) modulation = f * intermittent;
     } else if (flow_mapping == 3) {
         // D: log-normal mapping with fine structure (relative to a fixed-scale
         // disk-plane low-pass) weighted separately from broad structure.
@@ -85,6 +100,12 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
         vec3 tint = vec3(1.0);
         if (flow_palette == 2) tint = mix(vec3(1.0, 0.63, 0.36), vec3(1.0, 0.91, 0.78), t);
         if (flow_palette == 3) tint = mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.78, 0.48), t);
+        if (flow_palette == 5) {
+            // P5 ember (DISK-01/08, artistic grading): a deeper amber body whose pale end is
+            // reached only above the inner-disk temperature, i.e. by locally hotter (brighter) gas.
+            float te = smoothstep(0.75, 1.45, temperature);
+            tint = mix(vec3(1.0, 0.34, 0.07), vec3(1.0, 0.86, 0.62), te);
+        }
         if (flow_palette == 4) {
             // P4: blackbody chromaticity at an assumed absolute effective temperature.
             // Luminance stays the emitted Y above; only chromaticity changes.

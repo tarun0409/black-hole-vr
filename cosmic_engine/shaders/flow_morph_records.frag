@@ -7,6 +7,9 @@ uniform float morph_support_widths;  // 14: beyond it the reference profile is e
 layout(location = 1) out vec4 morph_out_b;
 layout(location = 2) out vec4 morph_out_c;
 layout(location = 3) out vec4 morph_out_d;
+#ifdef MORPH_POPULATIONS
+layout(location = 4) out vec4 morph_out_e;
+#endif
 
 void main() {
     ivec2 xy = ivec2(gl_FragCoord.xy);
@@ -17,13 +20,18 @@ void main() {
     vec4 shape = level == 0 ? morph_shape[0] : morph_shape[1];
     vec4 deform = level == 0 ? morph_deform[0] : morph_deform[1];
     vec4 detail = level == 0 ? morph_detail[0] : morph_detail[1];
-    int slots = m_slots(rows);
+    int slots = m_slot_count(level, rows);
     int canonical = xy.x / slots;
     int s = xy.x - canonical * slots;
     fragment_color = vec4(0.0);
     morph_out_b = vec4(0.0);
     morph_out_c = vec4(0.0);
     morph_out_d = vec4(-1.0, 0.0, 0.0, 0.0);
+#ifdef MORPH_POPULATIONS
+    vec4 pop = level == 0 ? morph_pop[0] : morph_pop[1];
+    bool extra = s >= m_slots(rows);
+    morph_out_e = vec4(1.0, 0.0, 0.0, 0.0);
+#endif
     if (canonical >= int(rows.y)) return;
     float dl = rows.x;
     uint seed = m_seed() ^ (uint(level) * 0xb5297a4du);
@@ -31,16 +39,35 @@ void main() {
     float wj = flow_omega(rj);
     uint h = hash(seed ^ hash(uint(j + 8192) * 0x9e3779b9u ^ hash(uint(canonical) * 0x85ebca6bu
                                                                  ^ uint(s) * 0xc2b2ae35u)));
+#ifdef MORPH_POPULATIONS
+    // B1: a slot-level share lives shorter (a property of the slot, so renewal stays exact);
+    // B3: extra slots are all short-lived.
+    float life_factor = (extra || m_rand(h, 21u) < pop.x) ? pop.y : 1.0;
+    morph_out_e = vec4(life_factor, 0.0, 0.0, 0.0);
+    float life = life_p.x * flow_tau / wj * (1.0 + life_p.y * (2.0 * m_rand(h, 1u) - 1.0)) * life_factor;
+#else
     float life = life_p.x * flow_tau / wj * (1.0 + life_p.y * (2.0 * m_rand(h, 1u) - 1.0));
+#endif
     float generation = flow_time / life + m_rand(h, 2u);
     float g = floor(generation);
     float a = generation - g;
     uint hg = hash(h ^ (uint(int(g) + 65536) * 0x632be5abu));
-    if (m_rand(hg, 3u) > rows.w) return;
     float rc = flow_radii.x * exp((float(j) + m_rand(hg, 4u)) * dl);
     float wc = flow_omega(rc);
+#ifdef MORPH_POPULATIONS
+    // Domain value at the filament's birth place and time (B2 tilt, B3 activity).
+    float birth_time = flow_time - a * life;
+    float domain = m_domain(rc, (float(canonical) + m_rand(hg, 5u)) * flow_tau / rows.y + wj * birth_time, birth_time);
+    float activity = smoothstep(morph_domain.z, morph_domain.z + 0.6, domain);
+    if (m_rand(hg, 3u) > (extra ? morph_domain.w * activity : rows.w)) return;
+#else
+    if (m_rand(hg, 3u) > rows.w) return;
+#endif
     float scale = rc / 10.0;
     float tilt = shape.z + shape.w * (2.0 * m_rand(hg, 7u) - 1.0);
+#ifdef MORPH_POPULATIONS
+    tilt += pop.z * domain;   // B2: neighbours born together share an orientation offset
+#endif
     float half_length = shape.y * scale * exp(life_p.w * clamp(m_gauss(hg, 8u), -2.5, 2.5));
     float along_phase = flow_tau * m_rand(hg, 14u);
     float width = shape.x * scale * exp(deform.w * clamp(m_gauss(hg, 9u), -2.5, 2.5));

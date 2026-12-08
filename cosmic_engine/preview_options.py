@@ -2,7 +2,7 @@ import argparse
 from pathlib import Path
 import re
 
-from .flow import FLOW_FIELDS, FLOW_MAPPINGS
+from .flow import FLOW_FIELDS, FLOW_MAPPINGS, PALETTES
 from .plasma import DISK_EXPERIMENTS, PLASMA_OPTIONS, PLASMA_PRESETS
 
 TONE_CURVES = ("phase5", "log-linear", "wide-shoulder", "photographic")
@@ -34,7 +34,7 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     for name in ("sigma", "flux-exponent", "temperature-exponent", "detail-gain"):
         parser.add_argument(f"--disk-flow-{name}", type=float, help=argparse.SUPPRESS)
     parser.add_argument("--disk-flow-diagnostics", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--disk-flow-palette", choices=("legacy", "neutral", "warm", "amber", "blackbody"),
+    parser.add_argument("--disk-flow-palette", choices=PALETTES,
                         default="legacy", help="Emitted chromaticity at fixed emitted luminance (DISK-01/06).")
     # DISK-01/07 review tooling: JSON list of morphology parameter overrides.
     parser.add_argument("--disk-flow-morph", default="[]", help=argparse.SUPPRESS)

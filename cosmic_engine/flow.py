@@ -75,19 +75,44 @@ MORPH_FIELDS = {
 FAST = ("MORPH_INDEXED", "MORPH_SKIP_ENVELOPE", "MORPH_DISPLACEMENT_LOOP", "MORPH_NO_RAW")
 MORPH_FIELDS["O-fast"] = (MORPH_FIELDS["O"][0] + FAST, O_PARAMS, ())
 MORPH_FIELDS["O-records"] = (MORPH_FIELDS["O"][0] + FAST + ("MORPH_INDEX_OFF",), O_PARAMS, ())
+# DISK-01/08 C2: O-fast split into a broad tracer and an intermittent emissivity (flow_split.glsl),
+# for emission mapping E. The broad and fine parts are O's, with O's calibration.
+MORPH_FIELDS["O-E"] = (MORPH_FIELDS["O"][0] + FAST + ("MORPH_SPLIT",), O_PARAMS, ())
+# DISK-01/08 track B: filament populations on O-fast (flow_morphology_indexed.glsl).
+# pop, per level: share of slots with a short lifetime, that lifetime factor, orientation
+# domain tilt amplitude (rad), extra short-lived slots per cell spawning in active domains.
+# domain: scale (r_g at r = 10), lifetime (local orbital periods), activity threshold,
+# extra-slot spawn probability at full activity.
+POP_DEFAULTS = {"pop": ((0.0, 1.0, 0.0, 0.0), (0.0, 1.0, 0.0, 0.0)), "domain": (1.2, 1.0, 0.2, 0.0)}
+POPULATIONS = MORPH_FIELDS["O"][0] + FAST + ("MORPH_POPULATIONS",)
+MORPH_FIELDS["O-B1"] = (POPULATIONS, O_PARAMS, (("pop", 1, 0, 0.4), ("pop", 1, 1, 0.35)))
+MORPH_FIELDS["O-B2"] = (POPULATIONS, O_PARAMS, (("pop", 0, 2, 0.15), ("pop", 1, 2, 0.30)))
+MORPH_FIELDS["O-B3"] = (POPULATIONS, O_PARAMS, (("pop", 0, 2, 0.15), ("pop", 1, 2, 0.30), ("pop", 1, 1, 0.35),
+                                                ("pop", 1, 3, 2.0), ("domain", 3, 0.7)))
+MORPH_FIELDS["O-B12"] = (POPULATIONS, O_PARAMS, (("pop", 1, 0, 0.4), ("pop", 1, 1, 0.35),
+                                                 ("pop", 0, 2, 0.15), ("pop", 1, 2, 0.30)))
+# Track B candidate: B1 and B2 with shorter, younger meso filaments (the main cause of the
+# combed look: sheared meso strands reach 1.9 r_g median length at r = 10), and the fine
+# level's weight raised from 3.5 to 5.0 to keep O's fine-band detail. O-BE adds the split.
+MESO_YOUNG = (("shape", 0, 1, 0.30), ("life", 0, 0, 0.35))
+MORPH_FIELDS["O-B"] = (POPULATIONS, O_PARAMS, MORPH_FIELDS["O-B12"][2] + MESO_YOUNG + (("mix", 1, 5.0),))
+MORPH_FIELDS["O-BE"] = (POPULATIONS + ("MORPH_SPLIT",), O_PARAMS, MORPH_FIELDS["O-B"][2])
 INDEX_BINS = (4, 2)           # index bins per co-rotating cell (azimuthal) and per filament row (radial)
 INDEX_RADII = (4.5, 20.5)     # texel radii indexed; outside, the full reference window is searched
 RECORD_RADII = (2.5, 36.0)    # filament rows recorded (beyond the search of any indexed texel)
 SUPPORT_WIDTHS = 14.0         # index support across a filament, in widths: exp(-q^2/2) underflows to 0 beyond 13.2
 FLOW_FIELDS.update({name: 1.0 for name in MORPH_FIELDS})
 VALUE_NOISE_SD = 0.166  # measured standard deviation of noise() - 0.5
-FLOW_MAPPINGS = ("A", "B", "C", "D")
+FLOW_MAPPINGS = ("A", "B", "C", "D", "E")
 # Parameters per mapping: log-density width, flux exponent, temperature exponent, fine-scale gain.
 MAPPING_DEFAULTS = {
     "A": (0.0, 1.0, 0.0, 0.0),
     "B": (0.6, 1.0, 0.0, 0.0),
     "C": (0.6, 1.0, 0.25, 0.0),
     "D": (0.45, 1.0, 0.0, 1.2),
+    # E (split fields only): log-density width of the broad part, flux exponent, temperature
+    # exponent (C's restrained 1/8), and the share f of the local flux in the intermittent part.
+    "E": (0.6, 1.0, 0.125, 0.35),
 }
 # Mean of the legacy texture modulation plasma * filament over the annulus,
 # measured from the legacy formula (see docs/DISK-01-05.md). Mean-matching keeps
@@ -121,12 +146,15 @@ class FlowSettings:
     @property
     def filaments(self) -> dict:
         _, base, preset = MORPH_FIELDS[self.field]
-        groups = {name: [list(level) for level in values] if name not in ("mix", "nest") else list(values)
-                  for name, values in (base or FILAMENTS).items()}
+        source = dict(base or FILAMENTS)
+        if base is not None and "MORPH_POPULATIONS" in MORPH_FIELDS[self.field][0]:
+            source.update(POP_DEFAULTS)
+        groups = {name: [list(level) for level in values] if name not in ("mix", "nest", "domain") else list(values)
+                  for name, values in source.items()}
         for item in preset + tuple(self.morph):
             if item[0] == "define":
                 continue
-            if item[0] in ("mix", "nest"):
+            if item[0] in ("mix", "nest", "domain"):
                 groups[item[0]][item[1]] = item[2]
             elif item[0] == "search":
                 groups.setdefault("search", [[0, 0], [0, 0]])[item[1]][item[2]] = item[3]
@@ -164,7 +192,7 @@ def mapping_modulation(level0: np.ndarray, low: np.ndarray, mapping: str, parame
     return np.exp(sigma * (z_low + detail_gain * z_high))
 
 
-PALETTES = ("legacy", "neutral", "warm", "amber", "blackbody")
+PALETTES = ("legacy", "neutral", "warm", "amber", "blackbody", "ember")  # ember: DISK-01/08, artistic
 BLACKBODY_LOG10_RANGE = (3.0, 8.0)  # lookup table covers 1e3 K to 1e8 K
 BLACKBODY_SAMPLES = 128
 
@@ -227,7 +255,8 @@ def flow_sources(settings: FlowSettings, main: str | None = None) -> tuple[str, 
     defines = flow_defines(settings)
     names = ("universe.glsl", "flow_field.glsl") + (("flow_morphology.glsl",) if "FLOW_MORPH" in defines else ()) \
         + (("flow_multiscale.glsl",) if "FLOW_F2" in defines else ()) \
-        + (("flow_morphology_indexed.glsl",) if "MORPH_INDEXED" in defines else ())
+        + (("flow_morphology_indexed.glsl",) if "MORPH_INDEXED" in defines else ()) \
+        + (("flow_split.glsl",) if "MORPH_SPLIT" in defines else ())
     return names + ((main,) if main else ())
 
 
@@ -238,6 +267,9 @@ class FlowField:
             raise ValueError("Unknown flow field or mapping")
         if not 256 <= settings.size <= 8192 or settings.size & (settings.size - 1):
             raise ValueError("Flow texture side must be a power of two between 256 and 8192")
+        self.split = "MORPH_SPLIT" in flow_defines(settings)
+        if settings.mapping == "E" and not self.split:
+            raise ValueError("Mapping E needs a split field such as O-E")
         shaders = files("cosmic_engine").joinpath("shaders")
         names = flow_defines(settings)
 
@@ -245,7 +277,7 @@ class FlowField:
             defines = "".join(f"#define {name}\n" for name in names if name not in skip)
             return "#version 330 core\n" + defines + "\n".join(
                 shaders.joinpath(name).read_text(encoding="utf-8") for name in flow_sources(settings, main))
-        source = build("flow_generate.frag")
+        source = build("flow_generate_split.frag" if self.split else "flow_generate.frag")
         self.context, self.settings = context, settings
         self.extent = 2.08 * outer_radius
         self.texel = self.extent / settings.size
@@ -263,7 +295,8 @@ class FlowField:
         self.index = None
         if "MORPH_INDEXED" in names:
             self._setup_index(vertex_shader, build)
-        self.texture = context.texture((settings.size, settings.size), 1, dtype="f2")
+        self.components = 2 if self.split else 1
+        self.texture = context.texture((settings.size, settings.size), self.components, dtype="f2")
         self.texture.repeat_x = self.texture.repeat_y = False
         self.texture.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
         self.framebuffer = context.framebuffer(color_attachments=[self.texture])
@@ -287,6 +320,8 @@ class FlowField:
                     _, sd = self.raw_statistics(0)
                     self.gain *= TRACER_SD / sd
                     self._set("flow_f2_gain", self.gain)
+                if self.split:
+                    self.calibrate_split()
             else:
                 self.gain = TRACER_SD / self.annulus_sd()
                 self.program["flow_f2_gain"].value = self.gain
@@ -323,6 +358,8 @@ class FlowField:
         geometry = []
         for level in range(2):
             dl, cells, slot_count = rows[level][0], int(rows[level][1]), sum(1 for s in range(4) if s < rows[level][2])
+            if "pop" in params:
+                slot_count += int(params["pop"][level][3])
             row_search = int(search[level][0]) or defaults["MORPH_ROW_SEARCH"]
             cell_search = int(search[level][1]) or defaults["MORPH_CELL_SEARCH"]
             first = int(np.floor(np.log(INDEX_RADII[0] / inner) / dl))
@@ -336,7 +373,9 @@ class FlowField:
         self.index_geometry = geometry
         width = max(level["cells"] * level["slots"] for level in geometry)
         height = geometry[0]["records"][1] + geometry[1]["records"][1]
-        self.records = [self.context.texture((width, height), 4, dtype="f4") for _ in range(4)]
+        self.populations = "MORPH_POPULATIONS" in flow_defines(self.settings)
+        self.records = [self.context.texture((width, height), 4, dtype="f4")
+                        for _ in range(5 if self.populations else 4)]
         self.records_framebuffer = self.context.framebuffer(color_attachments=self.records)
         self.records_program = self.context.program(vertex_shader=vertex_shader,
                                                     fragment_shader=build("flow_morph_records.frag"))
@@ -365,10 +404,17 @@ class FlowField:
         }
         self.records_program["morph_support_widths"].value = SUPPORT_WIDTHS
 
+    def _index_textures(self):
+        names = ["morph_record_a", "morph_record_b", "morph_record_c", "morph_record_d", "morph_index0", "morph_index1"]
+        textures = self.records[:4] + (self.index_textures or [self.records[0], self.records[0]])
+        if self.populations:
+            names.append("morph_record_e")
+            textures.append(self.records[4])
+        return names, textures
+
     def _bind_index(self, unit: int = 4) -> None:
         """Bind records and index textures to units unit.. and point every program's samplers at them."""
-        names = ("morph_record_a", "morph_record_b", "morph_record_c", "morph_record_d", "morph_index0", "morph_index1")
-        textures = self.records + (self.index_textures or [self.records[0], self.records[0]])
+        names, textures = self._index_textures()
         for offset, texture in enumerate(textures):
             texture.use(location=unit + offset)
         for offset, name in enumerate(names):
@@ -428,10 +474,16 @@ class FlowField:
         self.time = time
 
     def read(self, level: int = 0) -> np.ndarray:
-        """Read a mip level bottom-up (row 0 is the most negative disk y)."""
+        """Read a mip level bottom-up (row 0 is the most negative disk y).
+
+        Split fields return the broad tracer; read_split returns both channels."""
+        data = self.read_split(level)
+        return data[..., 0] if self.split else data
+
+    def read_split(self, level: int = 0) -> np.ndarray:
         side = max(1, self.settings.size >> level)
-        data = self.texture.read(level=level, alignment=1)
-        return np.frombuffer(data, np.float16).reshape(side, side).astype(np.float32)
+        data = np.frombuffer(self.texture.read(level=level, alignment=1), np.float16).astype(np.float32)
+        return data.reshape(side, side, self.components) if self.split else data.reshape(side, side)
 
     def annulus_mask(self) -> np.ndarray:
         centres = (np.arange(self.settings.size) + 0.5) / self.settings.size - 0.5
@@ -478,8 +530,13 @@ class FlowField:
             search = [tuple(int(v) for v in level) for level in params.get("search", ((0, 0), (0, 0)))]
             self._set("morph_search", search)
             self.morph["search"] = search
-        for group in ("rows", "life", "shape", "deform", "detail"):
-            self._set("morph_" + group, [tuple(level) for level in params[group]])
+        for group in ("rows", "life", "shape", "deform", "detail", "pop"):
+            if group in params:
+                self._set("morph_" + group, [tuple(level) for level in params[group]])
+        if "domain" in params:
+            self._set("morph_domain", tuple(params["domain"]))
+            self.morph["domain"] = tuple(params["domain"])
+            self.morph["pop"] = [tuple(level) for level in params["pop"]]
         self._set("morph_offset", 0.0)
         mix, nest = list(params["mix"]), list(params["nest"])
         if "MORPH_FINE" in defines:
@@ -507,6 +564,37 @@ class FlowField:
                            **{g: [tuple(level) for level in params[g]]
                               for g in ("rows", "life", "shape", "deform", "detail")}})
 
+    def calibrate_split(self, side: int = 1024, times=(0.0, 60.0, 180.0)) -> None:
+        """C2: centre the broad total, as O's offset centres O's total (point samples)."""
+        target_texture = self.context.texture((side, side), 2, dtype="f4")
+        target = self.context.framebuffer(color_attachments=[target_texture])
+        previous = self.context.fbo
+        self._set("morph_split_offset", 0.0)
+        self.program["morph_split_raw"].value = 1
+        self.program["flow_side"].value = float(side)
+        centres = (np.arange(side) + 0.5) / side - 0.5
+        radius = np.hypot(centres[None, :], centres[:, None]) * self.extent
+        annulus = (radius > self.radii[0]) & (radius < self.radii[1])
+        broad = []
+        for time in times:
+            self.prepare(time)
+            self._bind_index()
+            target.use()
+            self.program["flow_time"].value = time
+            self.quad.render(mode=moderngl.TRIANGLES, vertices=3)
+            values = np.frombuffer(target_texture.read(alignment=1), np.float32).reshape(side, side, 2)
+            broad.append(values[..., 0][annulus])
+        self.program["morph_split_raw"].value = 0
+        self.program["flow_side"].value = float(self.settings.size)
+        try:
+            previous.use()
+        except AttributeError:
+            pass
+        target.release()
+        target_texture.release()
+        self.morph["split_offset"] = float(np.concatenate(broad).mean())
+        self._set("morph_split_offset", self.morph["split_offset"])
+
     def annulus_sd(self) -> float:
         """Standard deviation of the tracer over the annulus at time zero."""
         self.update(0.0, force=True)
@@ -524,7 +612,27 @@ class FlowField:
         centres = (np.arange(self.settings.size) + 0.5) / self.settings.size - 0.5
         radius = np.hypot(centres[None, :], centres[:, None]) * self.extent
         annulus = (radius > self.radii[0]) & (radius < self.radii[1])
-        modulation = mapping_modulation(level0, low, self.settings.mapping, self.settings.parameters)
+        self.split_norm = (1.0, 1.0)
+        if self.split:
+            # E: means of the thermal factor and of the intermittent channel, over three times.
+            sigma, flux_exponent = self.settings.parameters[:2]
+            thermal, intermittent = [], []
+            for time in (0.0, 60.0, 180.0):
+                self.update(time, force=True)
+                both = self.read_split(0)
+                z = (both[..., 0] - TRACER_MEAN) / TRACER_SD
+                thermal.append(np.exp(sigma * flux_exponent * z)[annulus])
+                intermittent.append(np.maximum(both[..., 1], 0.0)[annulus])
+            self.split_norm = (float(np.concatenate(thermal).mean()), float(np.concatenate(intermittent).mean()))
+            self.update(0.0, force=True)
+        if self.settings.mapping == "E":
+            both = self.read_split(0)
+            sigma, flux_exponent, _, share = self.settings.parameters
+            z = (both[..., 0] - TRACER_MEAN) / TRACER_SD
+            modulation = (1 - share) * np.exp(sigma * flux_exponent * z) / self.split_norm[0] \
+                + share * np.maximum(both[..., 1], 0.0) / self.split_norm[1]
+        else:
+            modulation = mapping_modulation(level0, low, self.settings.mapping, self.settings.parameters)
         self.time = None
         return float(modulation[annulus].mean())
 
@@ -541,14 +649,13 @@ class FlowField:
             "flow_f2_lifetime": self.settings.lifetime, "flow_f2_intermittency": F2_INTERMITTENCY,
             "flow_f2_gain": self.gain,
             "flow_palette": PALETTES.index(self.settings.palette),
+            "flow_split_norm": self.split_norm, "flow_split_part": getattr(self, "split_part", 0),
         }
         uniforms.update({"morph_" + name: value for name, value in self.morph.items() if "_mean_sd" not in name})
         if self.index is not None:
             # Scene diagnostics evaluate the exact field: records and index for this time.
             self.prepare(self.time if self.time is not None else 0.0)
-            names = ("morph_record_a", "morph_record_b", "morph_record_c", "morph_record_d",
-                     "morph_index0", "morph_index1")
-            textures = self.records + (self.index_textures or [self.records[0], self.records[0]])
+            names, textures = self._index_textures()
             for offset, texture in enumerate(textures):
                 texture.use(location=unit + 4 + offset)
             uniforms.update({name: unit + 4 + offset for offset, name in enumerate(names)})

@@ -22,6 +22,16 @@ uniform usampler2D morph_index1;    // candidate masks, level 1
 uniform ivec4 morph_rec_rows;       // level 0: first record row j, row count; level 1: same
 uniform ivec4 morph_index_rows;     // level 0: first indexed texel row, row count; level 1: same
 uniform ivec2 morph_index_bins;     // bins per cell (azimuthal), per row (radial)
+#ifdef MORPH_POPULATIONS
+// DISK-01/08 track B (non-default): filament populations, per level: share of slots with
+// a short lifetime, that lifetime factor, orientation-domain tilt amplitude (rad), extra
+// short-lived slots per cell that spawn only in active domains (B3).
+uniform vec4 morph_pop[2];
+// Domain field: scale (r_g at r = 10), lifetime (local orbital periods), activity
+// threshold, extra-slot spawn probability at full activity.
+uniform vec4 morph_domain;
+uniform sampler2D morph_record_e;   // lifetime factor
+#endif
 
 const int m_debruijn[32] = int[32](0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8,
                                    31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9);
@@ -36,6 +46,39 @@ int m_slots(vec4 rows) {
     }
     return slots;
 }
+
+int m_slot_count(int level, vec4 rows) {
+#ifdef MORPH_POPULATIONS
+    return m_slots(rows) + int(level == 0 ? morph_pop[0].w : morph_pop[1].w);
+#else
+    return m_slots(rows);
+#endif
+}
+
+#ifdef MORPH_POPULATIONS
+// A smooth domain field in material coordinates, renewed in epochs like F: continuous in
+// radius, angle and time, advected and sheared by the flow within an epoch, never wound up.
+// Evaluated once per filament at its birth place and time. Roughly in [-1, 1].
+float m_domain(float r, float phi, float t) {
+    float omega = flow_omega(r);
+    float period = morph_domain.y * flow_tau / omega;
+    float offset = 2.3 * log(r);
+    float phase = t / period + offset;
+    float k = floor(phase);
+    float s = smoothstep(0.0, 1.0, phase - k);
+    float scale = morph_domain.x * r / 10.0;
+    float total = 0.0;
+    for (int e = 0; e < 2; ++e) {
+        float epoch = k - 1.0 + float(e);
+        float start = (epoch - offset) * period;
+        float angle = phi - omega * (t - start);   // material angle at the epoch's start
+        vec2 x = r * vec2(cos(angle), sin(angle)) / scale;
+        float n = (noise(vec3(x, 1.618 * epoch + 5.0) + flow_key) - 0.5) / 0.166;
+        total += (e == 0 ? cos(0.25 * flow_tau * s) : sin(0.25 * flow_tau * s)) * n;
+    }
+    return clamp(0.5 * total, -1.0, 1.0);
+}
+#endif
 
 int m_record_row(int level, int j) {
     return level == 0 ? j - morph_rec_rows.x : morph_rec_rows.y + j - morph_rec_rows.z;
@@ -67,9 +110,15 @@ float morph_layer(vec2 p, int level) {
     float total = 0.0;
     int row_search = morph_search[level].x > 0 ? morph_search[level].x : MORPH_ROW_SEARCH;
     int cell_search = morph_search[level].y > 0 ? morph_search[level].y : MORPH_CELL_SEARCH;
-    int slots = m_slots(rows);
+    int slots = m_slot_count(level, rows);
     int nbits = (2 * cell_search + 1) * slots;
     int first = level == 0 ? morph_index_rows.x : morph_index_rows.z;
+#ifdef MORPH_POPULATIONS
+    // Domain tilts widen the conservative early rejection.
+    float tilt_wide = tilt_max + (level == 0 ? morph_pop[0].z : morph_pop[1].z);
+    bound_cos = cos(min(tilt_wide, 1.5));
+    bound_sin = sin(min(tilt_wide, 1.5));
+#endif
     int count = level == 0 ? morph_index_rows.y : morph_index_rows.w;
     bool indexed = row >= first && row < first + count;
 #ifdef MORPH_INDEX_OFF
@@ -108,7 +157,12 @@ float morph_layer(vec2 p, int level) {
                 vec4 ra = texelFetch(morph_record_a, at, 0);
                 vec4 rb = texelFetch(morph_record_b, at, 0);
                 // Renewal, with the reference expressions (wj is this texel's, as there).
+#ifdef MORPH_POPULATIONS
+                float life = life_p.x * flow_tau / wj * (1.0 + life_p.y * (2.0 * ra.y - 1.0))
+                           * texelFetch(morph_record_e, at, 0).x;
+#else
                 float life = life_p.x * flow_tau / wj * (1.0 + life_p.y * (2.0 * ra.y - 1.0));
+#endif
                 float generation = flow_time / life + ra.z;
                 float g = floor(generation);
                 // A record from another generation can only differ at a renewal instant,

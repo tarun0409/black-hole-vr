@@ -17,6 +17,25 @@ class IndexedConfigTest(unittest.TestCase):
             self.assertNotIn(name, defines)
         self.assertNotIn("flow_morphology_indexed.glsl", flow_sources(FlowSettings(field="O")))
 
+    def test_new_switches_stay_out_of_o_fast(self):
+        defines = flow_defines(FlowSettings(field="O-fast"))
+        for name in ("MORPH_POPULATIONS", "MORPH_SPLIT", "MORPH_INDEX_OFF"):
+            self.assertNotIn(name, defines)
+
+    def test_mapping_e_needs_a_split_field(self):
+        from cosmic_engine.flow import FLOW_MAPPINGS, MAPPING_DEFAULTS
+        self.assertIn("E", FLOW_MAPPINGS)
+        self.assertEqual(len(MAPPING_DEFAULTS["E"]), 4)
+        self.assertIn("flow_split.glsl", flow_sources(FlowSettings(field="O-E")))
+        self.assertIn("flow_split.glsl", flow_sources(FlowSettings(field="O-BE")))
+
+    def test_population_overrides(self):
+        groups = FlowSettings(field="O-B").filaments
+        self.assertEqual(groups["pop"][1][:3], [0.4, 0.35, 0.30])
+        self.assertEqual(groups["shape"][0][1], 0.30)    # shorter meso filaments
+        self.assertEqual(groups["life"][0][0], 0.35)     # younger meso filaments
+        self.assertEqual(FlowSettings(field="O-fast").filaments.get("pop"), None)
+
     def test_fast_fields_share_o_parameters(self):
         for name in ("O-fast", "O-records"):
             self.assertIs(MORPH_FIELDS[name][1], MORPH_FIELDS["O"][1])
@@ -60,6 +79,33 @@ class IndexedEquivalenceTest(unittest.TestCase):
                 field = self.fields[name]
                 field.update(time, force=True)
                 self.assertEqual(field.texture.read(alignment=1), expected, f"{name} differs at t = {time}")
+
+    def test_split_mean_flux_conserved(self):
+        import moderngl
+        from cosmic_engine.flow import FlowField
+        vertex = files("cosmic_engine").joinpath("shaders/preview.vert").read_text(encoding="utf-8")
+        for field in ("O-E", "O-BE"):
+            flow = FlowField(self.ctx, vertex, FlowSettings(field=field, mapping="E", size=512, seed=42), 6.0, 18.0)
+            # Both parts are normalized to mean one, so the mean modulation is one (the scene's
+            # flow_norm then matches every mapping to the legacy mean).
+            self.assertAlmostEqual(flow.normalization, 1.0, delta=0.05)
+            flow.update(48.0, force=True)
+            both = flow.read_split(0)
+            self.assertTrue(np.isfinite(both).all())
+            self.assertGreaterEqual(float(both[..., 1].min()), 0.0)
+            flow.release()
+
+    def test_populations_deterministic(self):
+        from cosmic_engine.flow import FlowField
+        vertex = files("cosmic_engine").joinpath("shaders/preview.vert").read_text(encoding="utf-8")
+        textures = []
+        for _ in range(2):
+            flow = FlowField(self.ctx, vertex, FlowSettings(field="O-B", size=512, seed=917), 6.0, 18.0)
+            flow.update(120.0, force=True)
+            flow.update(48.0, force=True)
+            textures.append(flow.texture.read(alignment=1))
+            flow.release()
+        self.assertEqual(textures[0], textures[1])
 
     def test_tiled_update_identical(self):
         field = self.fields["O"]

@@ -31,7 +31,7 @@ void main() {
     ivec2 search = level == 0 ? morph_search[0] : morph_search[1];
     int row_search = search.x > 0 ? search.x : MORPH_ROW_SEARCH;
     int cell_search = search.y > 0 ? search.y : MORPH_CELL_SEARCH;
-    int slots = m_slots(rows);
+    int slots = m_slot_count(level, rows);
     int first = level == 0 ? morph_index_rows.x : morph_index_rows.z;
     ivec2 bins = morph_index_bins;
     ivec2 xy = ivec2(gl_FragCoord.xy);
@@ -76,6 +76,9 @@ void main() {
             vec4 rb4 = texelFetch(morph_record_b, at, 0);
             vec4 life_p = level == 0 ? morph_life[0] : morph_life[1];
             float life = life_p.x * flow_tau / wj * (1.0 + life_p.y * (2.0 * ra4.y - 1.0));
+#ifdef MORPH_POPULATIONS
+            life *= texelFetch(morph_record_e, at, 0).x;
+#endif
             float generation = flow_time / life + ra4.z;
             float r5 = ra4.x, age = (generation - rd.y) * life, wc = rd.w, rc = ra4.w;
             age = clamp(age, 0.0, life);
