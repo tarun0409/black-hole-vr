@@ -18,7 +18,9 @@ MODES = {
     "linear": (1, 1, 0),    # ablation: no nonlinear strata
     "stars": (1, 0, 1),     # ablation: lens-aware stars only
     "diffuse": (0, 1, 1),   # ablation: lens-aware diffuse sky only, production stars
+    "point-strip": (1, 1, 1),   # LENS-01/03: point, counting the stars beside the walked strip in the remainder
 }
+STRIP = {"point-strip"}
 
 
 # LENS-01/03 experimental lensed disk footprints (shaders/lens_disk.glsl), independent of the sky mode:
@@ -48,6 +50,8 @@ def defines(mode: str, disk: str = "off") -> str:
         stars, diffuse, nonlinear = MODES[mode]
         text += (f"#define LENS_FOOTPRINT\n#define LENS_STARS {stars}\n#define LENS_DIFFUSE {diffuse}\n"
                  f"#define LENS_NONLINEAR {nonlinear}\n")
+        if mode in STRIP:
+            text += "#define LENS_STAR_STRIP\n"
     if DISK_MODES[disk] is not None:
         method, _, edge, subdivision = DISK_MODES[disk]
         text += f"#define LENS_DISK {method}\n#define LENS_DISK_EDGE {edge}\n"
@@ -78,11 +82,27 @@ def critical_offset(radius: float, falling: bool = True) -> float:
     return float(np.interp(log(radius), np.log(table[:, 0]), table[:, 1]))
 
 
-def set_uniforms(program, radius: float, falling: bool = True) -> None:
+def star_means(seed: int = 42) -> dict:
+    """The point-star layers' mean radiance for a star seed. Seed 42 has the LENS-01/02 constants; other
+    seeds are calibrated in LENS-01/03 (tools/lens03_star_means.py). Uncalibrated seeds are refused:
+    the layers' means differ by up to a few percent between seeds."""
+    data = tables()
+    if seed == 42:
+        return data["star_mean"]
+    by_seed = data.get("star_mean_by_seed", {})
+    if str(seed) not in by_seed:
+        raise ValueError(f"Star seed {seed} has no point-star constants; calibrated seeds are 42 and "
+                         f"{', '.join(sorted(by_seed, key=int)) or 'none'}. Run tools/lens03_star_means.py {seed} {seed}.")
+    return by_seed[str(seed)]
+
+
+def set_uniforms(program, radius: float, falling: bool = True, seed: int = 42) -> None:
     """Per-observer and per-catalogue constants; no effect on a program without the mode."""
     if "lens_critical_offset" in program:
         program["lens_critical_offset"].value = critical_offset(radius, falling)
-    means = tables()["star_mean"]
+    if "lens_star_mean1" not in program and "lens_star_mean2" not in program:
+        return
+    means = star_means(seed)
     for name in ("lens_star_mean1", "lens_star_mean2"):
         if name in program:
             program[name].value = tuple(means[name])

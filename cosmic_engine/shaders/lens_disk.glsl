@@ -42,15 +42,20 @@
 #define LENS_DISK_EDGE 0
 #endif
 // LENS_DISK_EXCEPTIONAL  two-pass integration (black_hole.frag main): samples with a contributing
-//                        crossing whose kappa exceeds lens_disk_limit are re-rendered as
-//                        LENS_DISK_SUBDIVISION^2 sub-samples in a second pass.
+//                        crossing whose kappa exceeds lens_disk_limit, or whose footprint straddles
+//                        the sharp inner edge (more than lens_disk_edge_limit on each side), are
+//                        re-rendered as LENS_DISK_SUBDIVISION^2 sub-samples in a second pass.
 #ifndef LENS_DISK_SUBDIVISION
 #define LENS_DISK_SUBDIVISION 4
 #endif
 #ifndef LENS_DISK_LIMIT
-#define LENS_DISK_LIMIT 0.1
+#define LENS_DISK_LIMIT 0.03
 #endif
 const float lens_disk_limit = LENS_DISK_LIMIT;
+#ifndef LENS_DISK_EDGE_LIMIT
+#define LENS_DISK_EDGE_LIMIT 0.02
+#endif
+const float lens_disk_edge_limit = LENS_DISK_EDGE_LIMIT;
 #ifndef LENS_DISK_WIDTH_MAX
 #define LENS_DISK_WIDTH_MAX 8.0
 #endif
@@ -62,6 +67,7 @@ vec2 lens_disk_y = vec2(0.0);       // per screen axis (lens_pixel_x, lens_pixel
 vec2 lens_disk_kappa = vec2(0.0);       // (kappa_alpha, kappa_psi) of the current crossing
 vec4 lens_disk_partials = vec4(0.0);    // its dP/dalpha and dP/dpsi in disk coordinates (r_g per radian)
 vec2 lens_disk_linearity = vec2(0.0);   // max of lens_disk_kappa over the crossings that contribute
+float lens_disk_edge = 0.0;             // max over them of min(f, 1 - f), f the inner-edge covered fraction
 #ifdef LENS_DISK_PROBE
 vec4 lens_disk_probe = vec4(0.0);   // first contributing crossing: dP/dalpha, dP/dpsi
 vec4 lens_disk_probe2 = vec4(0.0);  // its kappa_alpha, kappa_psi, crossing order, radius
@@ -153,9 +159,13 @@ float lens_disk_footprint(vec3 disk_axis, vec3 radial, vec3 tangent, float cosin
     return abs(dot(vx, e)) + abs(dot(vy, e));
 }
 
-void lens_disk_accept(float crossing, float radius) {
-    // The current crossing contributes (non-zero coverage).
+void lens_disk_accept(float crossing, float radius, float extent, float inner_edge) {
+    // The current crossing contributes (non-zero coverage). A footprint straddling the sharp inner
+    // edge is recorded too: there the sky behind is composited with the centre ray's transmission,
+    // so the second pass also takes such samples (per-sub-sample compositing).
     lens_disk_linearity = max(lens_disk_linearity, lens_disk_kappa);
+    float inner = clamp((radius - inner_edge) / extent + 0.5, 0.0, 1.0);
+    lens_disk_edge = max(lens_disk_edge, min(inner, 1.0 - inner));
 #ifdef LENS_DISK_PROBE
     if (lens_disk_probe2.w == 0.0) {
         lens_disk_probe = lens_disk_partials;

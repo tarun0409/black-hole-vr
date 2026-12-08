@@ -62,7 +62,14 @@ vec4 flow_fetch(vec2 uv, float lod) {
 vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
     vec2 uv = point / flow_extent + 0.5;
     float lod = log2(max(footprint_rg, flow_texel) / flow_texel) + flow_lod_bias;
+#ifdef LENS_DISK
+    // LENS-01/03 (P2): one footprint integration serves both channels (each costs up to
+    // LENS_DISK_TAPS hardware-filtered taps here).
+    vec4 flow_sample = flow_fetch(uv, lod);
+    float tracer = flow_sample.r;
+#else
     float tracer = flow_fetch(uv, lod).r;
+#endif
     float z = (tracer - flow_tracer_stats.x) / flow_tracer_stats.y;
     float sigma = flow_params.x;
     float modulation;
@@ -76,7 +83,11 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
         // (dissipation-like ribbons), each normalized to mean one, so the mean emitted flux
         // is that of every other mapping: (1 - f) exp(sigma z) / <.> + f D / <D>, f = params.w.
         // The effective temperature follows the total local flux with C's exponent.
+#ifdef LENS_DISK
+        float intermittent = max(flow_sample.g, 0.0) / flow_split_norm.y;
+#else
         float intermittent = max(flow_fetch(uv, lod).g, 0.0) / flow_split_norm.y;
+#endif
         float thermal = exp(sigma * flow_params.y * z) / flow_split_norm.x;
         float f = flow_params.w;
         modulation = (1.0 - f) * thermal + f * intermittent;
@@ -591,7 +602,7 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                     }
 #endif
 #ifdef LENS_DISK
-                    lens_disk_accept(crossing, disk_radius);
+                    lens_disk_accept(crossing, disk_radius, width, inner_radius);
 #endif
 #if defined(LENS_DISK) && LENS_DISK == 3
                     // LENS-01/03 mode 3: the emission evaluated at parts of the footprint along its major
@@ -718,17 +729,21 @@ void main() {
     vec3 base_y = lens_pixel_y;
     vec3 light = vec3(0.0);
     float nonlinear = 0.0;
+    float edge = 0.0;
     for (int k = 0; k < parts * parts; ++k) {
         vec2 s = (vec2(float(k % parts), float(k / parts)) + 0.5) / float(parts) - 0.5;
         vec3 ray = normalize(direction + s.x * base_x + s.y * base_y);
         lens_pixel_x = base_x / float(parts);
         lens_pixel_y = base_y / float(parts);
         lens_disk_linearity = vec2(0.0);
+        lens_disk_edge = 0.0;
         light += lensed_scene(origin, ray, footprint / float(parts));
         nonlinear = max(nonlinear, max(lens_disk_linearity.x, lens_disk_linearity.y));
+        edge = max(edge, lens_disk_edge);
     }
     light /= float(parts * parts);
-    lens_flag_output = vec4(nonlinear > lens_disk_limit ? 1.0 : 0.0, nonlinear, 0.0, 1.0);
+    bool exceptional = nonlinear > lens_disk_limit || edge > lens_disk_edge_limit;
+    lens_flag_output = vec4(exceptional ? 1.0 : 0.0, nonlinear, edge, 1.0);
 #else
     vec3 light = lensing_mode == 0
         ? black_hole_scene(camera_position, direction, footprint)

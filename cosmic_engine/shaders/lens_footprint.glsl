@@ -195,6 +195,15 @@ vec3 lens_star_layer(vec3 source, vec3 axis_e, vec3 axis_n, vec2 stretch, float 
 #endif
         }
         float seen = lens_erf((0.5 * float(steps) + 0.5) / (1.41421356 * major));
+#ifdef LENS_STAR_STRIP
+        // LENS-01/03: the walk visits the cells along the major axis, a strip about one cell wide. A
+        // kernel wider than that across the axis also reaches stars beside the strip, which the walk
+        // misses (10% of the mean at 0.5 cells, 40% at 1 cell); count them in the remainder too. The
+        // kernels' width across the strip is taken at the flux-weighted mean star width, 0.050 cells
+        // (widths 0.018-0.065 with brightness; the brighter, wider stars carry most of the flux).
+        vec2 across = max(0.050, 0.62 * pixel_cells) * stretch;
+        seen *= lens_erf(0.5 / (1.41421356 * min(across.x, across.y)));
+#endif
         total += mean * (1.0 - seen);
     }
     return walk_weight * total + (1.0 - walk_weight) * mean;

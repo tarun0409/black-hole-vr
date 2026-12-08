@@ -188,7 +188,7 @@ class ShaderPreview(moderngl_window.WindowConfig):
             self.program["observer_radius"].value = radius
             if "lens_critical_offset" in self.program:
                 from .lens import set_uniforms
-                set_uniforms(self.program, radius)
+                set_uniforms(self.program, radius, seed=self.argv.seed)
             if self.narration:
                 self.caption_label.text = self.narration.update(self.playback_time, self.timeline.duration, self.paused)
             if self.score:

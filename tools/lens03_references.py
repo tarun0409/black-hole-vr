@@ -11,7 +11,7 @@ Reference: the production shader point-sampling the source at level 0 (footprint
 difference its uncertainty. Methods use the S1 layout (2 x 2 centred strata, half-pixel footprints):
 production, production 8 x 8 (dense supersampling), the lens_disk modes, hardware anisotropy levels,
 more taps, prefiltered radiance, and an emulation of two-pass exceptional integration (line, with flagged
-pixels replaced by line at 8 x 8). Frequency factors are first removed (geometry only), then restored.
+pixels replaced by the same method at 8 x 8, for line and line-emission). Frequency factors are first removed (geometry only), then restored.
 Errors: luminance, relative to the patch's reference mean; per pixel p50/p95/p99/max, patch-mean bias,
 and fine detail (high-pass energy relative to the reference; > 1 aliasing or noise, < 1 blur).
 Run from the project venv: python tools/lens03_references.py [state ...]
@@ -48,6 +48,7 @@ METHODS = {
     "prefiltered-grad": dict(disk="grad", extra="#define PREFILTERED\n"),
     "prefiltered-line": dict(disk="line", extra="#define PREFILTERED\n"),
     "line-8x8": dict(disk="line", n=(8, 8)),
+    "line-emission-8x8": dict(disk="line-emission", n=(8, 8)),
 }
 TAUS = (0.03, 0.1, 0.3)
 SHEET = ("production", "grad", "line", "line-emission", "prefiltered-line", "production-8x8")
@@ -158,10 +159,12 @@ def main(names):
                             images[method], _ = scene.patch(*args, geometry_only=geometry_only, **kw)
                             res[method] = metrics(images[method], ref, mask)
                         flag = probe[..., :2].max(-1)
-                        for tau in TAUS:
-                            sel = flag > tau
-                            combined = np.where(sel[..., None], images["line-8x8"], images["line"])
-                            res[f"two-pass tau {tau:g}"] = metrics(combined, ref, mask) | {"flagged": float(sel.mean())}
+                        for base in ("line", "line-emission"):
+                            for tau in TAUS:
+                                sel = flag > tau
+                                combined = np.where(sel[..., None], images[f"{base}-8x8"], images[base])
+                                key = f"two-pass tau {tau:g}" if base == "line" else f"two-pass emission tau {tau:g}"
+                                res[key] = metrics(combined, ref, mask) | {"flagged": float(sel.mean())}
                         entry.setdefault("results", {}).setdefault(label, {})[tag] = res
                         if tag == "H-freq":
                             sheets[label] = (ref, {m: images[m] for m in SHEET})

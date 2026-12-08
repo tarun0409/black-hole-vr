@@ -45,7 +45,7 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     for field, (flag, _, _, help_text) in PLASMA_OPTIONS.items():
         parser.add_argument(flag, dest=f"plasma_{field}", type=float, help=help_text)
     parser.add_argument("--lens-footprint", default="off",
-                        choices=("off", "point", "finite", "linear", "stars", "diffuse"),
+                        choices=("off", "point", "finite", "linear", "stars", "diffuse", "point-strip"),
                         help="LENS-01/02: lens-aware pixel footprints (experimental).")
     parser.add_argument("--lens-disk", default="off",
                         choices=("off", "grad", "grad-iso", "line", "line-emission", "grad-smooth", "line-x", "line-emission-x"),

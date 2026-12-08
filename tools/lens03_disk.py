@@ -27,7 +27,8 @@ import sys
 import moderngl
 import numpy as np
 
-from lens02_gpu import ROOT, insert, read
+from lens02_gpu import ROOT, insert, lens_module, read
+from lens02_gpu import universe as lens_universe
 
 sys.path.insert(0, str(ROOT))
 from cosmic_engine.flow import flow_defines, flow_sources  # noqa: E402
@@ -77,7 +78,7 @@ void main() {
     vec3 light = lensed_scene(origin, d, footprint);
     fragment_color = vec4(light, 1.0);
 #ifdef LENS_DISK_PROBE
-    out_probe = vec4(lens_disk_linearity, lens_disk_probe2.zw);
+    out_probe = vec4(lens_disk_linearity, lens_disk_probe2.z, lens_disk_edge);
 #else
     out_probe = vec4(0.0);
 #endif
@@ -122,8 +123,13 @@ class DiskScene:
     def source_text(self, disk, sky, geometry_only, probe, extra, main=MAIN):
         settings = self.flow.settings
         head = "#version 330 core\n#define FLOW_DISK\n" + "".join(f"#define {d}\n" for d in flow_defines(settings))
-        head += defines("off", disk) + ("#define LENS_DISK_PROBE\n" if probe and disk != "off" else "") + extra
-        universe = insert(read("universe.glsl"), UNIFORM, UNIFORM + f"    return vec3({float(sky)});\n")
+        lens_sky = isinstance(sky, str)   # "lens:<name>": the LENS-01/02 point sky with a lens02_gpu sky
+        head += defines("point" if lens_sky else "off", disk) + extra
+        head += "#define LENS_DISK_PROBE\n" if probe and disk != "off" else ""
+        if lens_sky:
+            universe = lens_universe(sky.split(":")[1])
+        else:
+            universe = insert(read("universe.glsl"), UNIFORM, UNIFORM + f"    return vec3({float(sky)});\n")
         body = read("black_hole.frag").rsplit("void main()", 1)[0]
         if geometry_only:
             body = insert(body, "vec3 shifted_light(vec3 light, float frequency_ratio) {",
@@ -135,7 +141,9 @@ class DiskScene:
                           "    return lens_disk_fetch(lens_radiance, point / flow_extent + 0.5, lens_disk_x / flow_extent,"
                           " lens_disk_y / flow_extent).rgb;\n")
         parts = [universe] + [read(n) for n in flow_sources(settings)[1:]] + [read("schwarzschild.glsl")]
-        if disk != "off":
+        if lens_sky:
+            parts += [lens_module(sky.split(":")[1])] + ([read("lens_disk.glsl")] if disk != "off" else [])
+        elif disk != "off":
             parts += [read("lens_footprint.glsl"), read("lens_disk.glsl")]
         return head + "\n".join(parts) + "\n" + body + main
 
@@ -200,8 +208,12 @@ void main() {
         self.radiance.build_mipmaps()
         self.baked = (self.field, source)
 
-    def bind(self, program, state, source, disk, anisotropy=None):
+    def bind(self, program, state, source, disk, anisotropy=None, luminosity=None):
+        from cosmic_engine.lens import set_uniforms
         self.flow.bind(program)
+        set_uniforms(program, state["observer_radius"], seed=self.config.star_seed)
+        if "star_seed" in program:
+            program["star_seed"].value = self.config.star_seed
         if source in "ABCDE":
             for name, value in (("flow_mapping", 0), ("flow_norm", 1.0), ("flow_tracer_stats", (1.0, 1.0))):
                 if name in program:
@@ -214,21 +226,22 @@ void main() {
         inc, roll = np.radians([c.disk_inclination, 8.0])
         normal = (np.sin(roll) * np.sin(inc), np.cos(roll) * np.sin(inc), np.cos(inc))
         values = dict(observer_radius=state["observer_radius"], infalling=True, lensing_mode=2, disk_normal=normal,
-                      disk_outer_radius=c.disk_outer_radius, disk_luminosity=c.disk_luminosity,
+                      disk_outer_radius=c.disk_outer_radius, disk_luminosity=c.disk_luminosity if luminosity is None else luminosity,
                       elapsed_time=state["disk_time"], exposure=1.0, render_hdr=True)
         for name, value in values.items():
             if name in program:
                 program[name].value = value
 
     def patch(self, state, source, centre, ax, ay, n=(2, 2), pixels=32, disk="off", jitter=0.0, scale=None,
-              geometry_only=False, probe=False, sky=0.0, anisotropy=None, extra="", band_rays=1 << 22):
+              geometry_only=False, probe=False, sky=0.0, anisotropy=None, extra="", band_rays=1 << 22,
+              luminosity=None):
         """Per-pixel mean radiance (pixels, pixels, 3) of a patch, and the per-pixel probe mean.
         centre, ax, ay: observer-frame direction and pixel-step vectors (+z outward radial)."""
         self.set_field(source, state["disk_time"])
         program, vao = self.program(disk, sky, geometry_only, probe, extra)
         if "PREFILTERED" in extra:
             self.bake(state, source)
-        self.bind(program, state, source, disk, anisotropy)
+        self.bind(program, state, source, disk, anisotropy, luminosity)
         if "PREFILTERED" in extra:
             self.radiance.anisotropy = self.flow.texture.anisotropy
             self.radiance.use(location=12)

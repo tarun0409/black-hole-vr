@@ -65,7 +65,7 @@ def test_modes_and_defines():
     assert "#define LENS_STARS 1" in defines("point")
     assert "#define LENS_STARS 2" in defines("finite")
     assert "#define LENS_NONLINEAR 0" in defines("linear")
-    assert set(MODES) == {"off", "point", "finite", "linear", "stars", "diffuse"}
+    assert {"off", "point", "finite", "linear", "stars", "diffuse"} <= set(MODES)   # LENS-01/03 adds point-strip
     with pytest.raises(ValueError):
         defines("other")
 

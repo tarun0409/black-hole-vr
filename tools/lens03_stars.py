@@ -57,8 +57,10 @@ void main() {
 """
 
 
-def source(walk_only=False):
+def source(walk_only=False, strip=False):
     head = "#version 330 core\n#define LENS_SENSITIVITY\n#define LENS_FOOTPRINT\n#define LENS_STARS 1\n#define LENS_DIFFUSE 1\n#define LENS_NONLINEAR 1\n"
+    if strip:
+        head += "#define LENS_STAR_STRIP" + chr(10)
     text = read("lens_footprint.glsl")
     if walk_only:
         # The walk alone: no blend to the mean, whatever the kernel size.
@@ -66,10 +68,11 @@ def source(walk_only=False):
     return head + "\n".join([read("universe.glsl"), read("schwarzschild.glsl"), text]) + MAIN
 
 
-def evaluate(gpu, dirs, pixel, stretch, layer, seed, mode, mean=(0.0, 0.0, 0.0), walk_only=False):
+def evaluate(gpu, dirs, pixel, stretch, layer, seed, mode, mean=(0.0, 0.0, 0.0), walk_only=False, strip=False):
     uniforms = dict(pixel=pixel, kernel_stretch=stretch, layer_scale=SCALES[layer], layer_seed=seed if layer == 0 else seed ^ SEED2,
                     layer_mean=tuple(mean), audit_mode=mode)
-    (value,), _ = gpu.draw(("stars", walk_only), source(walk_only), dict(dirs=dirs), uniforms, 1)
+    padded = np.concatenate([dirs, np.zeros(dirs.shape[:2] + (1,))], -1)
+    (value,), _ = gpu.draw(("stars", walk_only, strip), source(walk_only, strip), dict(dirs=padded), uniforms, 1)
     return value[..., :3]
 
 
@@ -133,5 +136,35 @@ def main():
     (OUT / "stars.json").write_text(json.dumps(result, indent=1))
 
 
+def strip_bias():
+    """The rendered layer's mean over random directions, accepted remainder against LENS_STAR_STRIP,
+    including kernels wide in both directions (stretch 4 x 4, 8 x 8)."""
+    path = OUT / "stars.json"
+    result = json.loads(path.read_text())
+    means = tables()["star_mean"]
+    constant = [np.array(means["lens_star_mean1"]), np.array(means["lens_star_mean2"])]
+    luma = np.array([0.2126, 0.7152, 0.0722])
+    gpu = Context()
+    batches = [sphere(1024, 100 + b) for b in range(2)]
+    out = {}
+    try:
+        for stretch in ((1.0, 1.0), (4.0, 4.0), (8.0, 8.0), (8.0, 1.0)):
+            for cells in (0.05, 0.2, 0.5, 1.0, 2.0, 4.0, 8.0):
+                row = {}
+                for strip in (False, True):
+                    for layer in (0, 1):
+                        pixel = cells / SCALES[layer]
+                        m = np.array([(evaluate(gpu, dirs, pixel, stretch, layer, 42, 0, constant[layer], strip=strip).reshape(-1, 3) @ luma).mean()
+                                      for dirs in batches])
+                        row[f"{'strip' if strip else 'accepted'} layer {layer + 1}"] = [float(m.mean() / (constant[layer] @ luma) - 1),
+                                                                                       float(abs(m[0] - m[1]) / 2 / (constant[layer] @ luma))]
+                out[f"stretch {stretch[0]:g}x{stretch[1]:g} cells {cells:g}"] = row
+                print("strip", stretch, cells, {k: round(v[0] * 100, 2) for k, v in row.items()}, flush=True)
+    finally:
+        gpu.close()
+    result["bias_accepted_vs_strip"] = out
+    path.write_text(json.dumps(result, indent=1))
+
+
 if __name__ == "__main__":
-    main()
+    strip_bias() if sys.argv[1:] == ["strip"] else main()

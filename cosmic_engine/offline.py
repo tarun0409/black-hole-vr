@@ -398,7 +398,7 @@ void main() {
         program["observer_radius"].value = state["observer_radius"]
         if self.config.lens_footprint != "off":
             from .lens import set_uniforms
-            set_uniforms(program, state["observer_radius"])
+            set_uniforms(program, state["observer_radius"], seed=self.config.star_seed)
         program["exposure"].value = 2 ** self.config.exposure
         program["resolution"].value = self.size
         self.view.set_animation_time(state["disk_time"])
@@ -417,6 +417,7 @@ void main() {
         sync = self.ctx.finish if self.profile else (lambda: None)
         timing = {"synchronized": self.profile, "field_s": 0.0, "field_updates": 0, "scene_s": 0.0,
                   "accumulate_s": 0.0}
+        self._flagged = []
         began = clock.perf_counter()
         before = self.flow.time if self.flow is not None else None
         self._prepare_frame_field(times)
@@ -479,6 +480,8 @@ void main() {
         self.view.display.present_scene(self.frame)
         sync()
         timing["display_s"] = clock.perf_counter() - began
+        if self._flagged:
+            timing["two_pass_flagged_share"] = float(np.mean(self._flagged))
         began = clock.perf_counter()
         data = self.frame.read(components=3, alignment=1)
         rgb = np.frombuffer(data, np.uint8).reshape(self.size[1], self.size[0], 3)[::-1].copy()
@@ -504,6 +507,11 @@ void main() {
         self.scene_flags.use()
         program["lens_pass"].value = 0
         self._bands(self.scene_flags)
+        if self.profile:
+            # Profiling only: the share of flagged samples, from the flags' 1 x 1 mip level.
+            self.flags.build_mipmaps()
+            top = int(np.floor(np.log2(max(self.size))))
+            self._flagged.append(float(np.frombuffer(self.flags.read(level=top), np.float16)[0]))
         self.scene.use()
         self.flags.use(location=FLAG_UNIT)
         program["lens_flags"].value = FLAG_UNIT

@@ -893,3 +893,28 @@ Owner accepted iteration 10 and authorized I2. Source checkpoint 9d819d2; RTX 30
 **Owner feedback (independent review).** LENS-01/02 accepted. The reviewer inspected the spherical comparisons, the native 8K crops and all five decoded motion clips; the visual results support the point-star model. Adopted as the development comparison configuration: D09-S1-R3, `lens_footprint="point"`, the existing RK4 solver, integrated radial sensitivity, Schwarzschild tangential Jacobian, near-critical log-linear map, lens-aware diffuse sky and unresolved point stars, with the existing sampling schedule. The finite-star variant stays an experimental reference. Keep the interactive default; keep mode off pixel-identical; do not reopen D09.
 
 **Next authorized action.** LENS-01/03 (brief in requirements.md), on branch `lens-01-iteration-03` from `f842962`. The handover files DECISION_LOG.md and CURRENT_STATE.md that the brief names are in the parent folder (`vr_vids/`), next to the repository, and PROJECT_CONTEXT.md is untracked at the repository root.
+
+## 2026-12-09 · LENS-01/03 in progress (checkpoint)
+
+**Done (branch `lens-01-iteration-03`).**
+- `727c30e` 02 acceptance recorded, brief logged.
+- `d17fa04` Capture artefact fixed. Undrawn pixels kept the constructor frame: 60000 in lens modes, since there is no camera at r = 0. The panorama bloom reads across the seam and poles. Now the target is cleared and halos wrap. Tiled windows equal full-frame controls (0 px differ; the old tiling was off by up to 255 codes).
+- `db6739b` Disk footprint implementation, `lens_disk` modes, off by default. Mode off and lens-point are pixel-identical to the DISK-01/10 and LENS-01/02 archives (frame 10888).
+  - Analytic Jacobian, checked against float64 quadrature differences:
+    - first order: max 2.7e-5;
+    - second order: p95 ≤ 6e-4;
+    - third order: max 1.3e-3.
+  - float32 neighbouring rays are noisier: 1e-2 at 0.01 px, and up to 44% at 1 px on second order.
+  - kappa_alpha matches the measured curvature (median ratio 1.0, log correlation 1.00 for second order).
+- References A–H at 7 states (`tools/lens03_references.py`).
+  - Second-order p95 error on full D09: production 78–640%. With line-emission: 2–160%; 6–16% where linear.
+  - Raw-channel filtering biases second-order means by −3 to −9%; per-tap emission by about −1%; prefiltered radiance by about 0%.
+  - Edge ramps must be box-averaged over the footprint's radial extent. Widening production's smoothstep by the corrected width was wrong for large footprints; that ablation is `grad-smooth`.
+
+**Next.**
+1. Rerun the references with the two-pass emulation on the line-emission base.
+2. Compositing (`tools/lens03_compositing.py`), star audit (`tools/lens03_stars.py`).
+3. 8K frames (`tools/lens03_frames.py`), cost (`tools/lens03_cost.py`), flicker and motion (`tools/lens03_flicker.py`, `tools/lens03_motion.py`).
+4. Regression (`tools/lens03_checks.py`), the report and the ZIP.
+
+**Uncommitted.** P2 single fetch in `flow_emission` (LENS_DISK only), lens-sky support in `tools/lens03_disk.py`, and the new tools.
