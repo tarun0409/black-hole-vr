@@ -5,6 +5,7 @@ Configurations (section 13):
   lens-point   the accepted LENS-01/02 development configuration (lens-aware sky, original disk)
   disk         the corrected disk with the production sky (lens_disk = CANDIDATE)
   candidate    the corrected disk with the lens-aware sky
+  candidate-strip  the same with the strip-corrected star remainder (sky mode point-strip)
 and dense 8 x 8 controls (64 rays per pixel, tiled on the windows with the fixed capture tiling) of
 F0, lens-point and candidate. Errors are 8-bit display codes (luma) against each model's own control;
 the disk configuration is compared with the candidate's control in the disk windows.
@@ -41,8 +42,10 @@ CONFIGS = {
     "lens-point": replace(BASE, lens_footprint="point"),
     "disk": replace(BASE, lens_disk=CANDIDATE),
     "candidate": replace(BASE, lens_footprint="point", lens_disk=CANDIDATE),
+    "candidate-strip": replace(BASE, lens_footprint="point-strip", lens_disk=CANDIDATE),
 }
-CONTROLS = {"F0": "F0-8x8", "lens-point": "lens-point-8x8", "candidate": "candidate-8x8", "disk": "candidate-8x8"}
+CONTROLS = {"F0": "F0-8x8", "lens-point": "lens-point-8x8", "candidate": "candidate-8x8", "disk": "candidate-8x8",
+            "candidate-strip": "candidate-8x8"}
 SHEET = ("F0", "F0-8x8", "lens-point", "lens-point-8x8", "disk", "candidate", "candidate-8x8")
 
 
@@ -66,6 +69,8 @@ def render(cfg, t, shot, rects=None, size=(W, H)):
                     for rect in rects:
                         target.scissor = rect
                         r.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+                        if r.flags is not None:
+                            r.ctx.finish()
                     target.scissor = None
                 if r.flags is not None:
                     program["lens_pass"].value = 0
@@ -118,6 +123,10 @@ def run(names):
             print(name, control, f"{timing[control]['frame_s']:.1f} s", flush=True)
         entry = dict(t=t, radius=radius, windows=boxes, timing=timing, errors={}, retained={}, detail={},
                      changed_fraction_candidate_vs_lens_point=float((change > 0.5).mean()))
+        strip = np.abs(images["candidate-strip"].astype(np.int16) - images["candidate"]) @ LUMA
+        entry["strip_vs_candidate"] = dict(changed_fraction=float((strip > 0.5).mean()),
+                                           codes_p99_max=[float(np.percentile(strip, 99)), float(strip.max())],
+                                           linear_mean_ratio=float(linear["candidate-strip"].mean() / linear["candidate"].mean()))
         for key, control in CONTROLS.items():
             for label, centre in boxes.items():
                 a, _ = crop(images[key], centre)

@@ -1,13 +1,14 @@
 """LENS-01/03 reference-based sampling flicker on the film clock (DISK-01/10 metric), section 14.
 
-E_t = I_t - R_t and flicker_t = |E_t - E_(t-1)|, in 8-bit display luminance, for 60 consecutive
+E_t = I_t - R_t and flicker_t = |E_t - E_(t-1)|, in 8-bit display luminance, for 30 consecutive
 60 FPS frames at 1920 x 1080 perspective with the production shutter (4 -> 8 -> 16 samples) and S1.
 Each model against its own 6 x 6 supersampled control (36 rays per pixel):
   lens-point       the accepted LENS-01/02 configuration       control lens-point 6 x 6
   line-emission    the corrected disk, one pass                 control candidate 6 x 6
   candidate        the corrected disk with two-pass (line-emission-x)   control candidate 6 x 6
 Disk and background are separated with a mask from a render whose disk emission is off (the disk then
-occludes but adds nothing): a pixel is disk where the control exceeds that render by more than 2 codes.
+occludes but adds nothing; single-pass line-emission coverage): a pixel is disk where the candidate's
+control exceeds that render by more than 2 codes on average.
 Linear/nonlinear switching: the candidate's flicker against line-emission's, overall and on the disk.
 Views: 14 r_g, strong field, photon sphere, horizon crossing, interior (late).
 Run from the project venv: python tools/lens03_flicker.py [view ...]
@@ -19,10 +20,13 @@ import sys
 import numpy as np
 from PIL import Image
 
-from lens02_flicker import BASE, SIZE, luminance, sequence, shots, stats
+import lens02_flicker
+from lens02_flicker import BASE, sequence, shots, stats
 from lens02_gpu import ROOT
 
 OUT = ROOT / "renders/refinements/LENS-01/03/flicker"
+FRAMES = 30   # LENS-01/02 used 60; the two-pass candidate and its 6 x 6 control cost several times more
+lens02_flicker.FRAMES = FRAMES
 CANDIDATE = "line-emission-x"
 CONFIGS = {
     "lens-point": replace(BASE, lens_footprint="point"),
@@ -30,7 +34,7 @@ CONFIGS = {
     "candidate": replace(BASE, lens_footprint="point", lens_disk=CANDIDATE),
     "lens-point-6x6": replace(BASE, lens_footprint="point", spatial_samples=6),
     "candidate-6x6": replace(BASE, lens_footprint="point", lens_disk=CANDIDATE, spatial_samples=6),
-    "sky-only": replace(BASE, lens_footprint="point", lens_disk=CANDIDATE, disk_luminosity=0.0),
+    "sky-only": replace(BASE, lens_footprint="point", lens_disk="line-emission", disk_luminosity=0.0),
 }
 CONTROL = {"lens-point": "lens-point-6x6", "line-emission": "candidate-6x6", "candidate": "candidate-6x6"}
 
@@ -48,7 +52,7 @@ def run(names):
             data[key], middle[key] = sequence(cfg, shot, start)
             print(view, key, "rendered", flush=True)
         disk = (data["candidate-6x6"].astype(np.float32) - data["sky-only"].astype(np.float32)).mean(0) > 2.0
-        entry = dict(start=start, frames=60, disk_pixel_share=float(disk.mean()))
+        entry = dict(start=start, frames=FRAMES, disk_pixel_share=float(disk.mean()))
         for key, control in CONTROL.items():
             reference = data[control].astype(np.float32)
             error = data[key].astype(np.float32) - reference

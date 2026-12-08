@@ -522,11 +522,15 @@ void main() {
     def _bands(self, framebuffer):
         # LENS-01/02: the experimental modes can take over a second per 8K pass; draw them in bands of
         # even height (2 x 2 derivative quads stay whole) so no single draw nears the GPU watchdog.
+        # LENS-01/03: the two-pass disk modes also wait for each band. Without that, an 8K two-pass frame
+        # reset the driver once (nvlddmkm event 153) although no single draw took more than 90 ms.
         width, height = self.size
         band = max(2, (height // LENS_BANDS + 1) // 2 * 2)
         for y in range(0, height, band):
             framebuffer.scissor = (0, y, width, min(band, height - y))
             self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+            if self.flags is not None:
+                self.ctx.finish()
         framebuffer.scissor = None
 
     def scene_linear(self, t: float, shot: Shot) -> np.ndarray:

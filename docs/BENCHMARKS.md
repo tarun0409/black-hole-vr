@@ -1,5 +1,33 @@
 # Benchmarks
 
+## LENS-01 iteration 03
+
+RTX 3050 laptop GPU (`GL_RENDERER` checked), driver 576.28. Per-pass GPU time is the sum of `GL_TIME_ELAPSED` over the scene draws of one S1 pass. D09-S1-R3 at one sample time with the shutter at 0 (`tools/lens03_cost.py`). These are GPU execution times, not interactive frame intervals or offline throughput.
+
+**8K equirectangular (7680 × 3840), per scene pass.** The lens modes draw in 16 bands.
+
+| Shot | Production | Lens point (accepted) | + disk line-emission | + disk line-emission-x (second pass) |
+| --- | ---: | ---: | ---: | ---: |
+| Distant | 47.6 ms | 86.1 ms | 89.5 ms | 178.3 ms (56.5) |
+| 14 r_g | 44.1 ms | 79.2 ms | 83.7 ms | 232.3 ms (123.6) |
+| Photon sphere | 48.2 ms | 99.7 ms | 101.7 ms | 493.9 ms (363.5) |
+| Interior (late) | 48.0 ms | 104.2 ms | 104.8 ms | 551.6 ms (420.4) |
+
+**1080p perspective, per scene pass.**
+
+| Shot | Production | Point | Disk alone (line-emission) | Point + grad | Point + line | Point + line-emission | Point + line-emission-x (second pass) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Distant | 5.7 | 9.9 | 8.9 | 10.3 | 10.3 | 10.5 | 39.3 (26.3) |
+| 14 r_g | 4.5 | 11.4 | 6.7 | 11.7 | 11.8 | 11.8 | 95.2 (81.0) |
+| Photon sphere | 4.4 | 16.5 | 6.8 | 16.5 | 16.6 | 17.0 | 165.7 (146.2) |
+| Interior (late) | 4.2 | 12.9 | 6.4 | 13.2 | 13.1 | 13.8 | 127.1 (111.7) |
+
+**Single-pass disk modes.** The corrected disk footprint costs little: with the lens sky, line-emission adds 0.6–5.7% per 8K pass, and grad and line are within the same margin. On the production sky the disk mode alone adds 2–3 ms at 1080p.
+
+**Two-pass modes.** They flag only 0.5–1.7% of samples at 1080p (0.16% at 8K distant). Their second pass nonetheless costs 0.6–4× a whole first pass, and their first pass is about 36% slower than line-emission's (MRT output and the sub-sample loop). The second pass is limited by divergence: one flagged sample makes its whole warp run all 16 sub-samples while its neighbours discard, and flagged samples cluster beside the critical curve, where the lens sky is costliest.
+
+**Watchdog.** The two-pass modes therefore synchronise after every band. Without it, one 8K frame reset the driver (nvlddmkm event 153) although no draw took more than 90 ms. With it, the longest 8K draw is 24 ms and a 4-sample 8K frame of the candidate takes 3.4 s (distant).
+
 ## LENS-01 iteration 02
 
 RTX 3050 laptop GPU (`GL_RENDERER` checked), driver 576.28. Per-pass GPU time is the sum of `GL_TIME_ELAPSED` over the scene draws of one pass. D09-S1-R3 at one sample time with the shutter at 0; S1 makes 4 passes per temporal sample. Field generation, accumulation, display and readback are the same in every mode and not included. [Report](LENS-01-02.md), section 13.
