@@ -1,5 +1,7 @@
 # Cosmic Engine
 
+- When the owner supplies a detailed requirements prompt, append it verbatim to the root [requirements.md](requirements.md) before starting the work. Save later supplements and revisions as separate entries. On every catch-up, read requirements.md alongside snapshots.md.
+
 - Update snapshots.md and the relevant project records after each completed task within an iteration. Record partial progress when interrupted.
 
 - Start with the root [snapshots.md](snapshots.md) for the current review state and decision history. Read README.md, docs/PROJECT_STATUS.md, docs/ROADMAP.md and the relevant decisions before resuming.

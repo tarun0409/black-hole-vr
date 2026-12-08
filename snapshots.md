@@ -2,6 +2,8 @@
 
 ## Where to resume · 2026-12-08
 
+During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
+
 **Current status (supersedes everything below).** DISK-01 iteration 10 is complete on branch `disk-01-iteration-10` and awaits independent review.
 - **Delivered:** the offline production renderer (`cosmic_engine/offline.py`) with D09 as a preset; the production shutter; S1 spatial supersampling; R3 adaptive field reuse; production-path segments at 1080p and 8K; tagged 360° reels; performance, reproducibility and regression evidence.
 - **Recommendation:** final I1 acceptance of D09 in its production form, preset `D09-S1-R3`. VR release sign-off should wait for a person to view the reels in a headset.
