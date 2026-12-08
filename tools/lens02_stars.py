@@ -5,8 +5,8 @@ the exact lens map: every image of every star in the patch, with its position an
 mu = |sin alpha / (sin Phi dPhi/dalpha)|. A star's source flux F is its integrated radiance; an image
 should carry mu F, whatever the rendering does to its shape.
 
-For each isolated image (no other image brighter than 5% of it within 5 pixels) the rendered patch
-gives, over an 11 x 11 window: integrated flux / (mu F), centroid offset from the exact image, and
+For each isolated image (all other images within 8 pixels together below 5% of its flux) the rendered patch
+gives, over a 9 x 9 window: integrated flux / (mu F), centroid offset from the exact image, and
 radial and tangential RMS widths (pixels). Each method is rendered at 8 sub-pixel phases (the patch
 grid shifted by k/8 pixel along the radial axis, which carries the compression), giving each image's
 flux variation across phases: the flicker a star shows as it drifts across the pixel grid (DNGR's
@@ -25,7 +25,7 @@ from lens02_gpu import Context, OUT
 from lens02_reference import lens_map
 
 PITCH = pi / 3840
-SIZE = 64
+SIZE = 128
 PSI0 = 0.3
 PHASES = 8
 CASES = [("distant", 60.0, "ordinary"), ("distant", 60.0, "near"), ("cut-14rg", 14.0, "ordinary"),
@@ -97,14 +97,14 @@ def measure(img, image, lo, dpsi, alpha_mid):
     lum = img @ np.array([0.2126, 0.7152, 0.0722])
     row = (image["alpha"] - lo) / PITCH
     i0, j0 = int(row), int(image["col"])
-    if i0 < 5 or j0 < 5 or i0 >= SIZE - 5 or j0 >= SIZE - 5:
+    if i0 < 8 or j0 < 8 or i0 >= SIZE - 8 or j0 >= SIZE - 8:
         return None
-    win = lum[i0 - 5:i0 + 6, j0 - 5:j0 + 6]
+    win = lum[i0 - 4:i0 + 5, j0 - 4:j0 + 5]
     area = PITCH * PITCH                      # pixel solid angle (arc pitch = PITCH at the patch centre)
     flux = win.sum() * area
     if flux <= 0:
         return dict(flux_ratio=0.0)
-    ys, xs = np.mgrid[i0 - 5:i0 + 6, j0 - 5:j0 + 6] + 0.5
+    ys, xs = np.mgrid[i0 - 4:i0 + 5, j0 - 4:j0 + 5] + 0.5
     cy, cx = (win * ys).sum() / win.sum(), (win * xs).sum() / win.sum()
     wr = np.sqrt(max((win * (ys - cy) ** 2).sum() / win.sum(), 0))
     wt = np.sqrt(max((win * (xs - cx) ** 2).sum() / win.sum(), 0))
@@ -123,19 +123,26 @@ def run():
             lo0 = rows_start(m, kind)
             dpsi = PITCH / np.sin(lo0 + SIZE * PITCH / 2)
             images = star_images(m, lo0, dpsi, 1.0)
-            # isolated images, bright enough to measure
+            # Isolated images, bright enough to measure: the total flux of all other images within
+            # 8 pixels (binned) must stay below 5% of the image's own.
             alphas = np.array([x["alpha"] for x in images]); cols = np.array([x["col"] for x in images])
             fluxes = np.array([x["mu"] * x["flux"] for x in images])
-            keep = []
-            for k, x in enumerate(images):
-                dist = np.hypot((alphas - x["alpha"]) / PITCH, cols - x["col"])
-                rivals = (dist < 5) & (fluxes > 0.05 * fluxes[k])
-                rivals[k] = False
-                if not rivals.any() and fluxes[k] > 1e-9:
-                    keep.append(k)
+            rows = np.floor((alphas - lo0) / PITCH).astype(int) + 8
+            cells = np.floor(cols).astype(int) + 8
+            grid = np.zeros((SIZE + 24, SIZE + 24))
+            inside = (rows >= 0) & (rows < SIZE + 24) & (cells >= 0) & (cells < SIZE + 24)
+            np.add.at(grid, (rows[inside], cells[inside]), fluxes[inside])
+            padded = np.pad(grid, 8)
+            window = sum(padded[8 + di:8 + di + grid.shape[0], 8 + dj:8 + dj + grid.shape[1]]
+                         for di in range(-8, 9) for dj in range(-8, 9))
+            floor = 1e-4 * fluxes.max() if len(fluxes) else 0
+            keep = [k for k in np.flatnonzero(inside & (fluxes > floor))
+                    if window[rows[k], cells[k]] - fluxes[k] < 0.05 * fluxes[k]]
             entry = dict(r=r, patch=kind, images_in_patch=len(images), isolated=len(keep), methods={})
+            luma = np.array([0.2126, 0.7152, 0.0722])
             for label, n, mode in METHODS:
                 per_image = {k: [] for k in keep}
+                field = []
                 for phase in range(PHASES):
                     lo = lo0 + phase / PHASES * PITCH
                     img = render(gpu, r, lo, dpsi, n, mode)
@@ -143,6 +150,14 @@ def run():
                         result = measure(img, images[k], lo, dpsi, lo + SIZE * PITCH / 2)
                         if result is not None:
                             per_image[k].append(result)
+                    # Crowded field: all rendered flux in the interior against the exact images there.
+                    rendered = (img[8:-8, 8:-8] @ luma).sum() * PITCH * PITCH
+                    inner = [(alphas - lo) / PITCH, cols]
+                    sel = (inner[0] >= 8) & (inner[0] < SIZE - 8) & (inner[1] >= 8) & (inner[1] < SIZE - 8)
+                    field.append(rendered / max(fluxes[sel].sum(), 1e-30))
+                field = np.array(field)
+                entry.setdefault("field_flux", {})[label] = dict(ratio_mean=float(field.mean()),
+                                                                phase_spread=float((field.max() - field.min()) / field.mean()))
                 ratios, spread, centroid, wr, wt, mus = [], [], [], [], [], []
                 for k, rows in per_image.items():
                     if len(rows) < PHASES:

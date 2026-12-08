@@ -326,8 +326,11 @@ vec3 lens_sky(vec3 origin, vec3 radial, vec3 tangent, float cosine, float sine, 
         // Within 1e-4 rad of the critical direction the strong-deflection asymptote
         // Phi = C - ln(delta) (slope 1 / delta) is more accurate than the float32 ray (its escape angle
         // and integrated slope lose precision there; LENS-01/01, LENS-01/02 section 5): blend to it.
-        float ray_weight = smoothstep(-11.5129, -8.1117, log(max(delta, 1e-30)));   // ln 1e-5 .. ln 3e-4
-        float anchor = mix(lens_critical_offset - log(max(delta, 1e-30)), phi, ray_weight);
+        // A ray that escaped although the exact critical angle puts it at or beyond the curve (float32
+        // integration within ~1e-7 rad of it) uses the asymptote alone.
+        float scale = max(abs(delta), 1e-30);
+        float ray_weight = delta > 0.0 ? smoothstep(-11.5129, -8.1117, log(scale)) : 0.0;   // ln 1e-5 .. ln 3e-4
+        float anchor = mix(lens_critical_offset - log(scale), phi, ray_weight);
         float amplitude = mix(1.0, dphi * delta, ray_weight);
         return lens_strata_sky(origin, radial, tangent, normal, alpha, delta, anchor, amplitude, a, b, pixel);
     }
@@ -343,6 +346,8 @@ vec3 lens_captured(vec3 origin, vec3 radial, vec3 tangent, float cosine, float s
                    float pixel) {
     // A captured sample whose footprint reaches the escaping side: integrate the visible strata on the
     // asymptotic map Phi = C - ln(alpha_c - alpha) (amplitude 1), with C supplied per observer state.
+    // This includes a sample the float32 integration captured although the exact critical angle
+    // leaves it just on the escaping side (delta >= 0): there the whole footprint up to the curve counts.
 #if LENS_NONLINEAR
     vec3 normal = cross(radial, tangent);
     vec3 e_alpha = cosine * tangent - sine * radial;
@@ -351,11 +356,12 @@ vec3 lens_captured(vec3 origin, vec3 radial, vec3 tangent, float cosine, float s
     float alpha = atan(sine, cosine);
     float delta = lens_critical_angle(radius, falling) - alpha;
     float reach = 0.5 * (abs(a.x) + abs(a.y));
-    if (delta >= 0.0 || reach <= -delta) {
+    if (reach <= -delta) {
         return vec3(0.0);
     }
-    // C - ln(alpha_c - alpha - d) written about this captured sample.
-    return lens_strata_sky(origin, radial, tangent, normal, alpha, delta, lens_critical_offset - log(-delta), 1.0,
+    // C - ln(alpha_c - alpha - d) written about this sample.
+    float scale = max(abs(delta), 1e-30);
+    return lens_strata_sky(origin, radial, tangent, normal, alpha, delta, lens_critical_offset - log(scale), 1.0,
                            a, b, pixel);
 #else
     return vec3(0.0);

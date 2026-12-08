@@ -39,8 +39,13 @@ DIFFUSE_LINES = ("    vec3 light = vec3(0.00025, 0.00035, 0.00065);\n",
                  "    light += vec3(0.012, 0.010, 0.014) * band * mottling;\n")
 
 
+UNIFORM = "vec3 sample_universe(vec3 origin, vec3 direction, float footprint) {\n"
+
+
 def universe(sky):
     text = read("universe.glsl")
+    if sky == "uniform":
+        text = insert(text, UNIFORM, UNIFORM + "    return vec3(1.0);\n")
     if sky == "diffuse":
         for line in STAR_LINES:
             text = insert(text, line, "")
@@ -56,6 +61,9 @@ def lens_module(sky):
     text = read("lens_footprint.glsl")
     stars_head = "vec3 lens_stars(vec3 origin, vec3 source, vec3 axis_e, vec3 axis_n, vec2 stretch, float pixel) {\n"
     diffuse_head = "vec3 lens_diffuse(vec3 origin, vec3 direction) {\n"
+    if sky == "uniform":
+        text = insert(text, stars_head, stars_head + "    return vec3(0.0);\n")
+        text = insert(text, diffuse_head, diffuse_head + "    return vec3(1.0);\n")
     if sky == "diffuse":
         text = insert(text, stars_head, stars_head + "    return vec3(0.0);\n")
     elif sky == "stars":
