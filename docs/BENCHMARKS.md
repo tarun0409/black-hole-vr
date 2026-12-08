@@ -1,5 +1,29 @@
 # Benchmarks
 
+## DISK-01 iteration 08
+
+These are RTX 3050 measurements at the close-up pose (`GL_RENDERER` checked for "RTX 3050"): GL_TIME_ELAPSED medians of 7 samples after a warm-up, synchronizing after every sample. Phases are separate medians, and *total* is a full frame. Readback and encoding are excluded.
+
+| Variant | Field side | Records + index ms | Field ms | Total ms 720p / 4K |
+| --- | ---: | ---: | ---: | --- |
+| V7 (F2) | 2048 | — | 13.9–16.6 | 16.7 / 30.8 |
+| O | 2048 | — | 273–274 | 276 / 290 |
+| O-fast (exactly O) | 2048 | 2.4 | 31.1 | 35.7 / 49.9 |
+| O | 4096 | — | 1039–1040 | 1042 / 1056 |
+| O-fast (exactly O) | 4096 | 2.4–2.5 | 116.6–117.2 | 122.5 / 137.3 |
+| O-B | 4096 | 2.4 | 113.5–113.7 | 119.2 / 133.4 |
+| BE40-T4 (two-channel field) | 4096 | 2.4–2.5 | 114.0–114.2 | 120.2 / 133.5 |
+
+**Readings:**
+- **Speed-up.** O-fast reproduces O bit for bit, 8.3–9.1 times faster in generation and 7.7 times in the 4K frame. The track A profile is in the report.
+- **Offline throughput.** End to end, rendering plus readback, analysis and H.264 encoding ran at about 7 FPS for 960×540 clips and 5 FPS for magnified 4K clips with 4096² regeneration every frame (iteration 07: 0.9 FPS).
+- **8K equirectangular** (7680×3840): 46.6 ms for scene and display with a cached field. About 160–170 ms per monoscopic 8K frame with O-fast generation is an extrapolation.
+- **Stability.** Banded reference generation keeps each submission at 82 ms or less (16 bands); O-fast is one 112–123 ms submission. Watchdog settings were not changed.
+- **Memory.** Records 10.9 MiB and index 16.6 MiB at 4096²; field with mips 42.7 MiB (one channel) or 85.3 MiB (two).
+- **Not measured:** 8192² generation and board-level memory.
+
+[Report](DISK-01-08.md#12-gpu-performance)
+
 ## DISK-01 iteration 07
 
 These are RTX 3050 measurements at the close-up pose (`GL_RENDERER` checked for "RTX 3050"): GL_TIME_ELAPSED medians of 12 samples after a one-second warm-up, synchronizing after every sample. Queuing several one-second O generations, as the earlier routine did, triggered a Windows GPU watchdog reset, so every case below was re-timed this way. Phases are separate medians. Readback and encoding are excluded.

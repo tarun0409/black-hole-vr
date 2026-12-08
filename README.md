@@ -71,7 +71,15 @@ The DISK-01/06 candidate adds `--disk-flow-palette amber --tone-curve wide-shoul
 
 See [DISK-01-06.md](docs/DISK-01-06.md).
 
-DISK-01/07 adds the experimental morphology field `--disk-flow O`. It keeps F2's large scales and adds nested, sheared, finite-length filaments. Use it with the V7 display flags above and `--disk-flow-size 4096` for native 4K detail. Generating it takes about 0.8 s per frame at 4096², so it is meant for offline rendering. The fields `K-grad`, `K-ridge`, `K-warp`, `K-gabor`, `L`, `L2`, `L3` and `L3-dense` are recorded experiments. See [DISK-01-07.md](docs/DISK-01-07.md).
+DISK-01/07 adds the experimental morphology field `--disk-flow O`. It keeps F2's large scales and adds nested, sheared, finite-length filaments. Use it with the V7 display flags above and `--disk-flow-size 4096` for native 4K detail. Generating it takes about 1 s per frame at 4096² (see O-fast below). The fields `K-grad`, `K-ridge`, `K-warp`, `K-gabor`, `L`, `L2`, `L3` and `L3-dense` are recorded experiments. See [DISK-01-07.md](docs/DISK-01-07.md).
+
+DISK-01/08 adds experimental fields, all non-default:
+- **`--disk-flow O-fast`** gives exactly O's field, bit for bit, about eight times faster: 34 ms at 2048², about 120 ms at 4096². It uses per-timestamp filament records and a candidate index.
+- **`--disk-flow O-B`** adds more local diversity: a short-lived share of fine filaments, orientation domains, and shorter meso filaments.
+- **`--disk-flow O-E` and `O-BE` with `--disk-flow-mapping E`** share the local flux between a broad thermal part and an intermittent, dissipation-like part. Set its share with `--disk-flow-detail-gain` (for example 0.40) and use `--disk-flow-temperature-exponent 0.25` for the thermalized temperature law.
+- **`--disk-flow-palette ember`** is an artistic deeper-amber grading.
+
+See [DISK-01-08.md](docs/DISK-01-08.md).
 
 The default `--disk-preset legacy` preserves the accepted Phase 5 disk. The experimental `--disk-preset conservative` and `--disk-preset cinematic` use a finite-thickness disk with sheared procedural plasma. See the [DISK-01 review report](docs/DISK-01.md) for the controls, model assumptions and RTX comparison command.
 

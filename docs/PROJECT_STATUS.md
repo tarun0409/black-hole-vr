@@ -1,11 +1,15 @@
 # Project status
 
-## DISK-01 / 08 · efficient filaments, local morphology and radiative material, in progress 2026-12-08
+## DISK-01 / 08 · efficient filaments, local morphology and radiative material, 2026-12-08
 
 - **Source control.** Work is on `disk-01-iteration-08`, from the accepted iteration 07 tip. `main` and `phase5-baseline` are unchanged.
 - **Review decision.** Iteration 07 was accepted. Candidate O at 4096² with the V7 display is the experimental morphology reference; it is not production.
-- **Tracks.** A: make O's evaluation fast with identical output. B: local structural diversity. C: radiative interpretation and a more incandescent material. Plus temporal sampling.
-- **Next.** In progress. Production replacement, I2 and Phase 6 remain unauthorized.
+- **Track A, efficiency.** `--disk-flow O-fast` reproduces O bit for bit (35 full frames, three seeds, t = 0–299.5 s, 2048² and 4096²). It is 8.3–9.1 times faster: 31 ms at 2048² and 117 ms at 4096², against 274 and 1040 ms. It uses per-timestamp filament records and a conservative candidate index. Rasterization was rejected. Banded reference generation bounds GPU submissions.
+- **Track B, morphology.** The combed look comes mainly from long, sheared meso strands. O-B lowers fine-band coherence from 0.80 to 0.71 with fine detail and orbital direction kept.
+- **Track C, radiative.** Sharp emission ribbons are not established physics for an optically thick thermal photosphere. The energy-conserving split E is explicitly artistic. With T ∝ F^{1/4} and the artistic ember palette, the close-up reads incandescent for the first time.
+- **Temporal.** At 4K the close views move 6–10 px per 60 FPS frame across the finest streaks. A 180° shutter is advisable at 30 FPS and for the sharper split.
+- **Tests.** 56 pass with OpenGL. Legacy renders are pixel-identical at all nine presets.
+- **Next.** Independent review. Production replacement, I2 and Phase 6 remain unauthorized. [Report](DISK-01-08.md)
 
 ## DISK-01 / 07 · intrinsic filament morphology, 2026-12-08
 

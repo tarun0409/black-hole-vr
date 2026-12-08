@@ -4,13 +4,18 @@
 
 **The accepted reference is the Phase 5 perspective renderer with the original thin, golden-white disk.** The owner approved the cinematic visuals and revised radio voice. Independent review rejected DISK-01 iteration 01 and accepted the diagnostic work from iteration 02. All experimental disk variants remain opt-in. The production default is `--disk-preset legacy --disk-experiment off`.
 
-**Current task (supersedes everything below).** DISK-01 iteration 08 is in progress on branch `disk-01-iteration-08`. Iteration 07 was accepted: candidate O at 4096² with the V7 display is the experimental morphology reference, not production.
-- **Track A:** make O's filament evaluation fast without changing its output (target below 100 ms at 4096², from 1040 ms).
-- **Track B:** local morphology diversity where O still reads as combed fibres.
-- **Track C:** radiative interpretation (density against dissipation) and a more incandescent material.
-- **Next action:** see the latest entry at the end of this file.
+**Current task (supersedes everything below).** DISK-01 iteration 08 is complete and awaits independent review. Work is on branch `disk-01-iteration-08`.
+- **Track A.** `--disk-flow O-fast` is candidate O bit for bit, 8.3–9.1 times faster: 117 ms at 4096², 31 ms at 2048².
+- **Track B.** `--disk-flow O-B` gives more local diversity: coherence 0.80 to 0.71, with detail kept.
+- **Track C.** The energy-conserving split `--disk-flow O-BE --disk-flow-mapping E` is explicitly artistic, since sharp emission ribbons are not established physics for this disk. With T ∝ F^1/4 and the ember palette, the close-up reads incandescent.
+- **Combined candidate:** BE40-T4, with BE40-T4-P5 as the grading option.
+- **Next action:** wait for the review decision. Send the reviewer `renders/refinements/DISK-01/08/independent-review.zip`.
 
-**Previous status (iteration 07).** Iteration 07 completed on branch `disk-01-iteration-07` and was accepted.
+[Iteration 08 report](docs/DISK-01-08.md)
+
+Production remains the legacy disk. No replacement, I2 or Phase 6 without approval.
+
+**Previous status (iteration 07).** Iteration 07 completed on branch `disk-01-iteration-07` and was accepted on 2026-12-08.
 - **Candidate O** (`--disk-flow O --disk-flow-size 4096` with the V7 display flags) keeps F2's large scales and adds nested, sheared, finite-length filaments with parent coupling, cavities and weak disruption, giving 2.6–2.9 times V7's finest displayed detail in native 4K close-ups at unchanged brightness.
 - **Cost.** 1.04 s per frame at 4096².
 
@@ -490,3 +495,76 @@ Legacy stays unchanged. Stop for independent review before I2, a production repl
 - **Rejected:** A3 rasterization (3–13 times slower per level, not bit-identical, needs conservative curved bounds), a staged two-pass split (no gain), finer index bins (no gain).
 - **Finding.** O's own search window still truncates a few filaments: 35–99 texels per 2048² frame differ by more than 0.02 (max 0.11) from an untruncated field. The indexed evaluator removes this for about 25% more cost; it is offered as an option, separate from the exact O-fast.
 - **Stability.** Banded reference generation bounds each submission (16 bands: at most 82 ms); O-fast runs in one 112 ms submission.
+
+**Progress note (in-flight, 2026-12-08), tracks B and C, temporal.**
+- **C research.** Inspected: Hirose, Krolik & Stone 2006; Blaes et al. 2011; Davis et al. 2009; Haardt, Maraschi & Ghisellini 1994; Schnittman, Krolik & Noble 2013. Thermal photospheric emission is smoothed below about H. Coronal dissipation emits X-rays. Sharp emission ribbons are therefore not established physics for this disk: any separate fine emission layer is an explicitly artistic, energy-conserving choice (docs/PHYSICS.md).
+- **C1.** O's fine filaments carry 48% of the tracer variance; half their summed value lies in 5.7% of the area, so they behave like dissipation, not density. 2.5% of texels are softly saturated, exactly the bright cores.
+- **C2/C3.** The split field O-E with mapping E shares the local flux between a broad thermal part and an intermittent part (share f), both mean one. The decomposition is exact. The pale silk comes from the close-up sitting entirely on T2's shoulder (display codes 157–239) and from P3's pale hot end. Lower exposure alone turns it grey. E with the thermalized T ∝ F^1/4 and an artistic deeper-amber palette (P5 ember) gives the first incandescent read (hot pale cores on an orange body).
+- **B.** The combed look comes mainly from long, sheared meso strands (median 1.9 r_g at r = 10). Shorter, younger meso plus B1 (a short-lived fine share) and B2 (orientation domains) give O-B: coherence 0.80 to 0.715, window orientation spread 4.6° to 7.1°, disrupted windows 4.7% to 16%. Weaker parent coupling has no effect, and B3 adds little.
+- **Temporal.** At native 4K the close-up and 14 r_g poses move about 20 px per 60 FPS frame along the streaks and 8–9 px across them, against fine widths of 1–2 px. Point sampling is heavily undersampled there. A 480 Hz shutter reference is running.
+
+### DISK-01 / 08 results: O-fast, O-B and the radiative split · 2026-12-08
+
+**Track A, efficiency (accept-ready).** O-fast (`--disk-flow O-fast`) reproduces candidate O bit for bit at 8.3–9.1 times the speed.
+- **How:**
+  - per-timestamp filament records (raw draws; the texel forms renewal, age, shear and envelope with the reference expressions);
+  - a conservative candidate index (parallelogram-against-support separating-axis test, exact-zero support of 14 widths);
+  - the unused envelope skipped;
+  - the displacement in a loop;
+  - the calibration path in a separate program.
+- **Cost.** 31 ms at 2048² and 117 ms at 4096² (O: 274 and 1040 ms).
+- **Exactness.** Verified on 35 full frames (float32 and R16F) and against a widest-search reference. Renewal mismatches: none. Replay and integrated renders are identical. The reference shaders are unchanged (same output and NVIDIA assembly as iteration 07).
+- **Profile.**
+  - The fine level cost 614 ms, of which hashing and renewal were half.
+  - About 95% of visited candidates contributed zero.
+  - The calibration path inflated F2's noise four times through register pressure.
+  - The inlined displacement cost 157 ms against 41 ms as a loop.
+- **Rejected:** rasterization (A3: 3–13 times slower per level, inexact), a staged split, finer bins, smaller support cut-offs.
+- **The 100 ms target was not reached exactly.** The exact F2 side alone costs about 65 ms.
+- **Bugs fixed on the way:** fused multiply-add rounding in stored products; float modulo at the cell wrap.
+- **Finding.** O's own search window still truncates rare filaments (35–99 texels per 2048² frame above 0.02, max 0.11). An untruncated window is offered as an option.
+- **Stability.** Banded reference generation (at most 82 ms per submission).
+
+**Track B, local morphology.** The remaining combed look comes mainly from long, sheared meso strands (median 1.9 r_g at r = 10).
+- **O-B:**
+  - 40% of fine slots live 0.35 times as long;
+  - orientation domains from an advected field;
+  - shorter, younger meso;
+  - fine weight 5.0, to keep detail.
+- **Result.** Coherence 0.80 to 0.71, window orientation spread 4.6° to 7.0°, disrupted windows 4.7% to 17%, with fine bands and orbital direction kept.
+- **Not retained.** B3 (extra active-domain slots) adds little; weaker coupling has no effect.
+- **Five minutes (three seeds plus 4096²):** stationary, Keplerian, comoving times like O's.
+
+**Track C, radiative.**
+- **Sources inspected:** Hirose, Krolik & Stone 2006; Blaes et al. 2011; Davis et al. 2009; Haardt, Maraschi & Ghisellini 1994; Schnittman, Krolik & Noble 2013.
+- **What follows.** Thermal photospheric emission is smoothed below H, and coronae radiate X-rays. Sharp emission ribbons are therefore not established physics here.
+- **C1.** O's fine filaments behave like dissipation (48% of the variance; half in 5.7% of the area).
+- **C2.** The split O-E/O-BE with mapping E shares the flux between broad thermal and intermittent parts, both mean one (energy-conserving, one temperature law), as an explicitly artistic choice.
+- **C3.** The pale silk comes from the close-up sitting on T2's shoulder plus P3's pale hot end. E with T ∝ F^{1/4} and the artistic ember palette (P5) reads incandescent; P2, P3 and P4 were also compared.
+- **Risks:** glitter in the face-on and distant views; about twice the temporal sensitivity.
+
+**Temporal.** Close views move 6–10 px per 60 FPS frame across the finest streaks at native 4K. In a 480 Hz reference:
+- a 180° shutter changes O by 0.65 codes on average at 60 FPS (1.1 at 30 FPS);
+- the split doubles this.
+
+A shutter is a camera model compatible with 360°. It is recommended at 30 FPS and for sharp material.
+
+**8K VR.** An equirectangular pixel is 1.5 times coarser than the 4K close-up pixel; 4096² suffices; 46.6 ms per 8K frame with a cached field.
+
+**Combined candidate.** BE40-T4 (O-B, E with f = 0.40, T ∝ F^{1/4}, V7 display), plus BE40-T4-P5 with the ember grading.
+
+**Verification.** 56 tests pass with OpenGL. Legacy is pixel-identical at nine presets. Five-minute and short temporal validation as above. All on the RTX 3050.
+
+**Artifacts.**
+- [Report](docs/DISK-01-08.md)
+- `renders/refinements/DISK-01/08/review-bundle/README.md`
+- `renders/refinements/DISK-01/08/independent-review.zip`: 99 files, 47.7 MiB
+
+**Open questions for review:**
+- adopting O-fast, and removing O's truncation;
+- whether O-B reads as less combed;
+- E as an artistic presentation and its share f;
+- P5 grading;
+- shutter policy.
+
+**Next authorized action:** none. Await the independent review decision.

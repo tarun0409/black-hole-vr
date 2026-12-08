@@ -34,7 +34,7 @@ CLIPS = [
     "motion/close-disk-40-native-BE40-T4-60.mp4", "motion/close-disk-40-O-fast-30.mp4",
     "motion/close-disk-40-O-B-30.mp4", "motion/close-disk-40-BE40-T4-30.mp4",
     "motion/face-on-290-O-fast-60.mp4", "motion/face-on-290-O-B-60.mp4", "motion/face-on-290-BE40-T4-60.mp4",
-    "motion/cut-150-O-fast-30.mp4", "motion/cut-150-O-B-30.mp4", "motion/cut-150-BE40-T4-30.mp4",
+    "motion/cut-150-150-O-fast-30.mp4", "motion/cut-150-150-O-B-30.mp4", "motion/cut-150-150-BE40-T4-30.mp4",
     "motion/face-on-120-native-O-B-30.mp4", "motion/face-on-120-native-BE40-T4-30.mp4",
     "temporal/close-disk-native-O-fast-60-point.mp4", "temporal/close-disk-native-O-fast-60-shutter180.mp4",
     "temporal/close-disk-native-O-fast-30-point.mp4", "temporal/close-disk-native-O-fast-30-shutter180.mp4",

@@ -142,3 +142,35 @@ Above about 10⁵ K the visible chromaticity is within 0.005 of the infinite-tem
 - **Statistics are imposed.** Filament tilts, widths and lifetimes are chosen to match published statistics, not derived.
 
 [Report](DISK-01-07.md)
+
+## DISK-01 / 08 density, dissipation and emission (experimental)
+
+**Optimized O is the same field.** The indexed evaluator (`--disk-flow O-fast`) reproduces candidate O bit for bit; it changes cost, not physics.
+
+**What the sources inspected support.**
+- **Where dissipation happens.** In radiation-MHD shearing boxes of a gas-pressure-dominated annulus, dissipation is spread within about 3H of the midplane and is very weak above, while the photosphere sits near 7H. Dissipation fluctuations are strongest away from the midplane, and the emergent flux follows them with a lag of only 0.1–0.2 cooling times ([Hirose, Krolik & Stone 2006](https://arxiv.org/abs/astro-ph/0510741)).
+- **Vertical transport.** In radiation-dominated boxes, magnetic buoyancy carries a substantial vertical energy flux by radiation advection, and radiative damping provides tens of percent of the dissipation ([Blaes et al. 2011](https://arxiv.org/abs/1103.5052)).
+- **The photosphere is inhomogeneous in density, less in temperature.** Surface densities vary by about ten times above and below the mean at the effective photosphere, driven by magnetic forces, while photon diffusion smooths temperature fluctuations. The inhomogeneities change the spectrum by about ten percent ([Davis et al. 2009](https://arxiv.org/abs/0908.0505)).
+- **Coronae radiate X-rays.** Dissipation in hot, optically thin coronae, uniform or in localized active regions, is radiated by Comptonization as hard X-rays, not as thermal visible light ([Haardt, Maraschi & Ghisellini 1994](https://arxiv.org/abs/astro-ph/9405059); [Schnittman, Krolik & Noble 2013](https://arxiv.org/abs/1207.2693)).
+
+**Consequences for this disk.**
+- **Thermal photospheric emission is smooth below about H.** Heat released at depth diffuses to the photosphere through several H of optically thick gas, so horizontal structure finer than H (about 0.3 r_g at r = 10 for H/R ≈ 0.03) is averaged out in the emitted flux. A random walk spreads photons sideways about as far as they rise.
+- **O's fine filaments behave like dissipation, not density.** Their sizes follow MRI dissipation ribbons, and half of their summed value lies in 5.7% of the disk's area (50% of dissipation in 7.5–10% of the volume in the shearing-box studies). Treating them as a log-normal surface density in a thermal photosphere (mapping Cr) is inconsistent.
+- **Sharp emission ribbons are not established physics here.** They would need a meaningful share of the dissipation released within about one optical depth of the photosphere and thermalized there. The simulations above find little dissipation that high in gas-pressure-dominated disks, and coronal dissipation emits X-rays, not visible light.
+
+**Experimental split emission (mapping E, `--disk-flow O-E`, explicitly artistic but energy-conserving).**
+- **Two channels.** The field gives a broad tracer (F2's large scales, meso filaments and cavities, O's soft saturation) and an intermittent emissivity (the fine filaments times the parent coupling, unsaturated and non-negative).
+- **Shared flux.** The local flux is F(r) [(1 − f) exp(0.6 z_broad)/⟨·⟩ + f D/⟨D⟩]. Both parts are normalized to mean one, so the mean emitted flux equals every other mapping's; f is the share released in intermittent structures (default 0.35, tested 0.25–0.55). Neither part adds light.
+- **One temperature law.** The effective temperature follows the total local flux, T ∝ F^β, with β = 1/8 (Cr's restrained value) or the thermalized 1/4. No part is given its own temperature.
+- **Frequency shifts.** Both parts are shifted together by the existing g³ intensity factor and approximate colour shift in infall views; stationary views apply no shift, as before.
+- **Viewing angle.** Not modelled. An electron-scattering atmosphere would limb-darken the broad part, I(μ) ∝ 1 + 2.06μ (0.42 to 1.29 times the isotropic value from grazing to face-on), and an optically thin layer would limb-brighten as 1/μ. Both need the emitter-frame μ at each crossing.
+- **Palettes.** At 10⁴–10⁷ K the visible chromaticity of a blackbody hardly changes above 10⁵ K, so warm palettes remain artistic grading. The ember palette (P5) is artistic.
+
+**Track B morphology (O-B).** Changes only the procedural population:
+- a share of fine slots lives 0.35 times as long;
+- filaments born together share a tilt offset from a smooth, advected domain field;
+- meso filaments are shorter and younger.
+
+These are motivated by the broad lifetime distribution and local variation of MRI structures, not derived from them.
+
+[Report](DISK-01-08.md)
