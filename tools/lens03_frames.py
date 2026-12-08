@@ -74,8 +74,8 @@ def render(key, t, shot, rects=None, size=(W, H), dense=False):
                                         size=list(size), dense=dense)))
         subprocess.run([sys.executable, "-u", __file__, "--one", str(spec), str(out)], check=True,
                        cwd=Path(__file__).parent, stdout=subprocess.DEVNULL)
-        data = np.load(out)
-        return data["rgb"], data["linear"].astype(np.float32), json.loads(str(data["timing"]))
+        with np.load(out) as data:   # closed before the folder is removed (Windows locks open files)
+            return data["rgb"], data["linear"], json.loads(str(data["timing"]))   # linear kept as float16
 
 
 def render_here(spec_path, out_path):
@@ -163,7 +163,8 @@ def run(names):
         strip = np.abs(images["candidate-strip"].astype(np.int16) - images["candidate"]) @ LUMA
         entry["strip_vs_candidate"] = dict(changed_fraction=float((strip > 0.5).mean()),
                                            codes_p99_max=[float(np.percentile(strip, 99)), float(strip.max())],
-                                           linear_mean_ratio=float(linear["candidate-strip"].mean() / linear["candidate"].mean()))
+                                           linear_mean_ratio=float(linear["candidate-strip"].mean(dtype=np.float64)
+                                                                   / linear["candidate"].mean(dtype=np.float64)))
         for key, control in CONTROLS.items():
             for label, centre in boxes.items():
                 a, _ = crop(images[key], centre)
@@ -172,7 +173,7 @@ def run(names):
                 entry["errors"].setdefault(key, {})[label] = [float(v) for v in np.percentile(err, (50, 95, 99, 100))]
                 la, _ = crop(linear[key], centre)
                 lc, _ = crop(linear[control], centre)
-                entry["retained"].setdefault(key, {})[label] = float(la.mean() / max(lc.mean(), 1e-12))
+                entry["retained"].setdefault(key, {})[label] = float(la.mean(dtype=np.float64) / max(lc.mean(dtype=np.float64), 1e-12))
                 ha, hc = highpass(a @ LUMA), highpass(c @ LUMA)
                 entry["detail"].setdefault(key, {})[label] = float((ha ** 2).sum() / max((hc ** 2).sum(), 1e-12))
         sheet = Image.new("RGB", (len(SHEET) * CROP[0], len(boxes) * (CROP[1] + 20)), (18, 20, 23))

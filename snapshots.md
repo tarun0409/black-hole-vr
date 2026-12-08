@@ -4,11 +4,21 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · LENS-01/03 in progress (2026-12-08).**
-- **Review decision:** independent review accepted LENS-01/02. D09-S1-R3 with `lens_footprint="point"` is the accepted development comparison configuration; the finite-star variant stays experimental; the interactive default is unchanged; mode off is the pixel-identical regression reference; the D09 disk is not to be reopened.
-- **Branch:** `lens-01-iteration-03`, from `f842962`. The brief is the last entry in requirements.md.
-- **Scope:** the disk-plane footprint (major axis 7–200x underestimated near the photon sphere and in second-order images), converged disk references A–H, hardware and extended anisotropic filtering, nonlinear emission, disk edges and branch discontinuities, sky–disk compositing, the regional capture artefact, the unresolved-star audit and the lens shader's cost.
-- **Constraints:** stop for review before I3 or Phase 6; no watchdog changes; no five-minute film.
+**Current status · LENS-01/03 delivered, awaiting independent review (2026-12-09).**
+- **Branch:** `lens-01-iteration-03` from `f842962`.
+- **Recommended for review (new, not decided):** D09-S1-R3 + `lens_footprint="point"` + `lens_disk="line-emission-x"`. One-pass alternative: `line-emission`. Star fix: `point-strip`. All off by default; mode off and lens-point are pixel-identical to their archives.
+- **Results:**
+  - analytic disk Jacobian within 3e-5 to 1e-3 of float64 quadrature;
+  - second-order disk errors 74–640% → 2–49% p95, third order 480–3900% → 28–320%;
+  - 8K curve and disk windows 1–10 codes p99, against 5–13 for lens-point;
+  - disk flicker p99.9 26–82 → 3.6–36 codes;
+  - capture artefact fixed;
+  - point-star remainder bias found and fixed in `point-strip`;
+  - seeds 0–63 calibrated.
+- **Cost:** line-emission +1–6% per 8K pass; two-pass 1.9–5.3× lens-point (divergence; supersampled second pass proposed for I10).
+- **Stability:** three driver resets during long single-process 8K runs (VRAM near 4 GB); mitigated by per-band waits, the flags fix and one process per render. Disk space is also low: 7 GB free on C:, and the page file grows to 9 GB under 8K runs.
+- **Next action:** send `renders/refinements/LENS-01/03/independent-review.zip` for review. The report recommends final I2 acceptance.
+- **Constraints:** do not promote the modes, start I3 or resume Phase 6 without approval. [Report](docs/LENS-01-03.md)
 
 **Earlier status · LENS-01/02 delivered (2026-12-08), since accepted.**
 - **Branch:** `lens-01-iteration-02`.
@@ -918,3 +928,28 @@ Owner accepted iteration 10 and authorized I2. Source checkpoint 9d819d2; RTX 30
 4. Regression (`tools/lens03_checks.py`), the report and the ZIP.
 
 **Uncommitted.** P2 single fetch in `flow_emission` (LENS_DISK only), lens-sky support in `tools/lens03_disk.py`, and the new tools.
+
+## 2026-12-09 · LENS-01/03 delivered
+
+**Scope.** The LENS-01/03 brief (requirements.md): lensed disk footprints, boundary integration and production efficiency.
+
+**Done.**
+- Every brief section has a numbered section in `docs/LENS-01-03.md`.
+- Tools `tools/lens03_*.py`, tests `tests/test_lens03.py`, artefacts in `renders/refinements/LENS-01/03/`.
+- Records updated: PHYSICS, BENCHMARKS, DECISIONS, PROJECT_STATUS, ROADMAP, README and requirements.
+- Handover files updated: `../DECISION_LOG.md`, `../CURRENT_STATE.md` and `PROJECT_CONTEXT.md`.
+
+**Decisions taken during the iteration** (all experimental, for review):
+- box-averaged edges instead of production's ramp form (which failed on large footprints);
+- per-tap emission instead of raw-channel filtering;
+- second-pass threshold κ > 0.03 plus inner-edge straddling, 4 × 4 sub-samples;
+- prefiltered radiance not adopted;
+- single-pass dense controls for the candidate (equivalent at 1/8-pixel footprints; avoids the risky path).
+
+**Incidents.**
+- Three nvlddmkm 153 resets (01:45, 01:51, 01:56 on 2026-12-09) in single-process 8K runs.
+- One 8K run stopped when C: filled (page-file growth).
+
+Both were mitigated as recorded in the report, section 13.
+
+**Owner feedback.** None yet. **Next authorized action.** Independent review.
