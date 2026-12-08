@@ -1,8 +1,19 @@
 # Project status
 
-## DISK-01 / 09 · in progress
+## DISK-01 / 09 · material selection, temporal convergence and candidate D09, 2026-12-08
 
-Iteration 08 accepted. BE40-T4 is the experimental reference. Follow the task checkpoints in [the iteration report](DISK-01-09.md).
+- **Source control.** Work is on `disk-01-iteration-09`, from the accepted iteration 08 tip. `main` and `phase5-baseline` are unchanged.
+- **Review decision.** Iteration 08 was accepted. O-fast is the evaluator of O, O-B the developmental morphology, E artistic emission, BE40-T4 the experimental reference.
+- **Recommended D09:** `O-BE-wide` at 4096², E with f = 0.30 and T ∝ F^1/4, `amber35`, T2, −0.5 EV, and a 60 FPS 180° shutter (4 samples; 16 inside 5 r_g).
+- **Validated:**
+  - wide search, error below 0.00005;
+  - radial flux residual 1.6–3.0%;
+  - five-minute stationarity and Keplerian motion in both channels;
+  - 8K equirectangular sufficiency of 4096²;
+  - shutter convergence on the film clock.
+- **Blockers:** the shutter is not yet in the renderer; distant glitter needs spatial supersampling or anisotropic filtering; strong-field sampling costs about 3 s per 8K frame.
+- **Tests.** 59 pass with OpenGL. Legacy renders are pixel-identical at nine presets.
+- **Next.** Independent review for I1 production acceptance. I2 and Phase 6 remain unauthorized. [Report](DISK-01-09.md)
 
 ## DISK-01 / 08 · efficient filaments, local morphology and radiative material, 2026-12-08
 
@@ -13,7 +24,7 @@ Iteration 08 accepted. BE40-T4 is the experimental reference. Follow the task ch
 - **Track C, radiative.** Sharp emission ribbons are not established physics for an optically thick thermal photosphere. The energy-conserving split E is explicitly artistic. With T ∝ F^{1/4} and the artistic ember palette, the close-up reads incandescent for the first time.
 - **Temporal.** At 4K the close views move 6–10 px per 60 FPS frame across the finest streaks. A 180° shutter is advisable at 30 FPS and for the sharper split.
 - **Tests.** 56 pass with OpenGL. Legacy renders are pixel-identical at all nine presets.
-- **Next.** Independent review. Production replacement, I2 and Phase 6 remain unauthorized. [Report](DISK-01-08.md)
+- **Review.** Accepted 2026-12-08. [Report](DISK-01-08.md)
 
 ## DISK-01 / 07 · intrinsic filament morphology, 2026-12-08
 

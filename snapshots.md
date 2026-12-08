@@ -2,6 +2,22 @@
 
 ## Where to resume · 2026-12-08
 
+**Current task (supersedes everything below).** DISK-01 iteration 09 is complete and awaits independent review. Work is on branch `disk-01-iteration-09`.
+- **Recommended configuration, D09:** `O-BE-wide` at 4096², E with f = 0.30 and T ∝ F^1/4, `amber35`, T2, −0.5 EV, and a 60 FPS 180° shutter (4 samples; 16 inside 5 r_g, ramped). It is recommended for I1 production acceptance review.
+- **Blockers:**
+  - the shutter is still in review tooling, not the film renderer;
+  - distant glitter is a spatial-sampling issue (2×2 supersampling or anisotropic filtering, not adopted);
+  - strong-field 16-sample frames cost about 3 s each at 8K.
+- **Next action:** wait for the review decision. Send the reviewer `renders/refinements/DISK-01/09/independent-review.zip`.
+
+[Iteration 09 report](docs/DISK-01-09.md)
+
+Production remains the legacy disk. No replacement, I2 or Phase 6 without approval.
+
+**Iteration 09 task checkpoints, earlier in the day:**
+
+Session resumed 2026-12-08 on branch `disk-01-iteration-09` (checkpoint 6dcb706 holds the earlier 09 work). Spherical direction study completed, one view per process (host memory had stopped the earlier run). At native 8K equirectangular resolution, 2048² and 4096² fields differ by at most 0.93 codes mean and 8 codes p99 on disk probes, so 4096² is sufficient. Perspective and panorama rays agree except in the strongly lensed photon-sphere centre (4.5 codes mean). Several probes fell on sky. The film is below 5 r_g from 218 s to 300 s (4950 frames at 60 FPS); proposed shutter schedule: 4 samples above 5 r_g, 16 below, ramped. [Direction records](renders/refinements/DISK-01/09/spatial/direction.json)
+
 Flux and shutter checkpoints completed. A fixed annular correction trained on two seeds worsened the third seed in two of three folds. Retain static calibration. Four midpoint samples at 60 FPS/180° work well near 14 r_g on the film clock. At 3.1 r_g four leave visible integration risk, with p99 error up to 17.1% of mean crop radiance in a sampled frame. Inspect 16-sample strong-field motion before production acceptance. [Task report](docs/DISK-01-09.md)
 
 Palette task completed on the matched 4096² field. P35 (35% ember tint before luminance matching) keeps golden cores and a warm body at f=0.30. P45 and especially P5 make the dark side more copper-coloured. Carry P35 into motion review. [Native comparison](renders/refinements/DISK-01/09/warm-cut-14rg-native.jpg)
@@ -14,7 +30,7 @@ Iteration 09 coverage checkpoint. Compared narrow, ±5 rows/±9 cells and ±10/�
 
 **The accepted reference is the Phase 5 perspective renderer with the original thin, golden-white disk.** The owner approved the cinematic visuals and revised radio voice. Independent review rejected DISK-01 iteration 01 and accepted the diagnostic work from iteration 02. All experimental disk variants remain opt-in. The production default is `--disk-preset legacy --disk-experiment off`.
 
-**Current task (supersedes everything below).** DISK-01 iteration 08 is complete and awaits independent review. Work is on branch `disk-01-iteration-08`.
+**Previous status (iteration 08).** DISK-01 iteration 08 was completed on branch `disk-01-iteration-08` and accepted on 2026-12-08.
 - **Track A.** `--disk-flow O-fast` is candidate O bit for bit, 8.3–9.1 times faster: 117 ms at 4096², 31 ms at 2048².
 - **Track B.** `--disk-flow O-B` gives more local diversity: coherence 0.80 to 0.71, with detail kept.
 - **Track C.** The energy-conserving split `--disk-flow O-BE --disk-flow-mapping E` is explicitly artistic, since sharp emission ribbons are not established physics for this disk. With T ∝ F^1/4 and the ember palette, the close-up reads incandescent.
@@ -576,5 +592,43 @@ A shutter is a camera model compatible with 360°. It is recommended at 30 FPS a
 - E as an artistic presentation and its share f;
 - P5 grading;
 - shutter policy.
+
+**Next authorized action:** none. Await the independent review decision.
+
+
+### DISK-01 / 09 results: material, temporal convergence and candidate D09 · 2026-12-08
+
+**Review decision recorded.** Iteration 08 was accepted:
+- O-fast is the evaluator of O, and O-B the developmental morphology;
+- wider search was approved;
+- E is accepted as artistic emission, with BE40-T4 the experimental reference;
+- P5 is an alternative grading;
+- production is pending.
+
+**Execution.** The iteration began in an earlier session, with work uncommitted on the 08 branch. It was resumed and checkpointed on `disk-01-iteration-09` (6dcb706). This session completed the spherical direction study, which had run out of host memory and now runs one view per process. It also completed strong-field 8- and 16-sample motion and 8K output, five-minute validation of `O-BE-wide`, 8K timing, the final shutter stills and controls sheets, legacy regression, tests, the report and the bundle.
+
+**Results.**
+- **Coverage.** The ±5/±9 window drops the worst error, against ±10/±15, from 0.437 to 0.000049 (3 seeds × 7 times, both channels). It costs 14.6 ms more field time per 4096² frame. Adopted.
+- **Share.** f = 0.30: the intermittent part carries 32% of radiance and 63–68% of the brightest 1% (close and face-on). 0.40 lets crossings dominate.
+- **Flux.** Annular residual is 1.6–3.0% rms. A held-out radial correction made two of three seeds worse, so the static calibration is kept.
+- **Glitter.** Spatial, not temporal. 2×2 supersampling changes the distant disk by p99 22 codes at f = 0.30, against 15 at f = 0; point and shutter distant clips are identical.
+- **Palette.** P35 is chosen: golden cores, a warm body, no copper.
+- **Temporal.** On the film clock, 4 samples converge (0.17% p99 at 14 r_g). The strong-field pose needs 16 (17% → 1.4%). Clip-level flicker barely differs. Schedule: below 5 r_g from 218 s.
+- **8K.** 4096² is sufficient (2048²/4096² differ by at most 0.93 codes mean). Perspective and panorama agree. A tagged 360° headset clip is included.
+- **Long-term.** Stationary; Ω 0.994–1.003 in both channels; intermittent mean 6% rms; replay identical.
+- **Performance.** 8K equirectangular GPU frame 183 ms; with a 4-sample shutter, about 1.05 s per frame end to end (excluding H.264). Estimated about 8 h for the five-minute 60 FPS film with the schedule.
+
+**Verification.** 59 tests pass with OpenGL. Legacy is pixel-identical at nine presets.
+
+**Artifacts.**
+- [Report](docs/DISK-01-09.md)
+- `renders/refinements/DISK-01/09/review-bundle/README.md`
+- `renders/refinements/DISK-01/09/independent-review.zip`: 166 files, 72.4 MiB
+
+**Open questions for review:**
+- whether D09 is accepted for I1;
+- f and P35;
+- 16-sample strong-field sampling;
+- the glitter fix.
 
 **Next authorized action:** none. Await the independent review decision.

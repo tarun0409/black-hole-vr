@@ -81,6 +81,8 @@ DISK-01/08 adds experimental fields, all non-default:
 
 See [DISK-01-08.md](docs/DISK-01-08.md).
 
+DISK-01/09 adds wide-search presets (`O-fast-wide`, `O-B-wide`, `O-BE-wide`; ±5 rows and ±9 cells, which removes rare filament truncation) and the palettes `amber35` and `amber45`. The recommended review configuration, D09, is `--disk-flow O-BE-wide --disk-flow-size 4096 --disk-flow-mapping E --disk-flow-detail-gain 0.30 --disk-flow-temperature-exponent 0.25 --disk-flow-palette amber35 --tone-curve wide-shoulder --exposure -0.5`. Its 60 FPS 180° shutter is in `tools/flow09_shutter.py`. See [DISK-01-09.md](docs/DISK-01-09.md).
+
 The default `--disk-preset legacy` preserves the accepted Phase 5 disk. The experimental `--disk-preset conservative` and `--disk-preset cinematic` use a finite-thickness disk with sheared procedural plasma. See the [DISK-01 review report](docs/DISK-01.md) for the controls, model assumptions and RTX comparison command.
 
 ## Falling observer preview

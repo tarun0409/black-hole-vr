@@ -44,12 +44,19 @@ def spatial():
     record(folder/"spatial.json",results)
 
 
-def sphere():
+SPHERE_KEYS=("distant","intermediate","close-disk","cut-14rg","cut-photon","interior-aft")
+
+
+def sphere(keys=SPHERE_KEYS):
+    """One process per view is advisable (python tools/flow09_spatial.py sphere <key>): each view opens three
+    windows with 4096² fields, and host memory ran out when all six ran in one process."""
+    import json
     folder=OUT/"spatial"
     folder.mkdir(exist_ok=True)
-    metrics={}
+    path=folder/"direction.json"
+    metrics=json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     size=(7680,3840)
-    for key in ("distant","intermediate","close-disk","cut-14rg","cut-photon","interior-aft"):
+    for key in keys:
         # Probe centre, off-centre, both poles and the longitude seam at native scale.
         centres=[(3840,1920),(4224,2160),(8,1920),(3840,24),(3840,3816)]
         tiles=[]
@@ -79,7 +86,7 @@ def sphere():
                       "centre_perspective_panorama_mae":float(np.abs(projected.astype("f4")-tiles[1][0]).mean())}
         sheet(folder/f"{key}-direction.png",[("Perspective rays",Image.fromarray(projected)),("8K sphere",Image.fromarray(tiles[1][0]))],columns=2,width=384)
         p.close()
-    record(folder/"direction.json",metrics)
+        record(path,metrics)
 
 
 def regression():
@@ -100,6 +107,12 @@ def regression():
 
 
 if __name__=="__main__":
-    regression()
-    spatial()
-    sphere()
+    import sys
+    if len(sys.argv)>1 and sys.argv[1]=="sphere":
+        sphere(tuple(sys.argv[2:]) or SPHERE_KEYS)
+    elif len(sys.argv)>1 and sys.argv[1]=="regression":
+        regression()
+    else:
+        regression()
+        spatial()
+        sphere()

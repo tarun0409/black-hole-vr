@@ -110,18 +110,23 @@ def convergence(palette,share):
         s.close()
 
 
-def sequences(palette,share,n,vr):
+def sequences(palette,share,n,vr,only=None):
     folder=OUT/("spherical" if vr else "motion")
     folder.mkdir(exist_ok=True)
     items=poses()
     keys=("distant","intermediate","close-disk","cut-14rg","cut-photon","interior-aft") if vr else (
         "close-disk","face-on","distant","intermediate","cut-150","cut-14rg","cut-photon")
+    if only:
+        keys=tuple(k for k in keys if k in only)
     for key in keys:
         film=key.startswith("cut-") or key=="interior-aft"
         start=items[key].get("film_seconds",285. if film else (290. if key=="face-on" else 40.))
         size=(7680,3840) if vr else ((3840,2160) if key=="close-disk" else (960,540))
         s=Shutter(key,size,vr,palette,share,4096)
-        for fps,angle,samples in (((60,180,n),) if vr else ((30,0,1),(60,0,1),(60,180,n))):
+        configs=((60,180,n),) if vr else ((30,0,1),(60,0,1),(60,180,n))
+        if only and not vr:
+            configs=((60,180,n),)   # targeted reruns: only the shutter configuration
+        for fps,angle,samples in configs:
             stem=f"{key}-{palette}-{share}-{fps}-{angle}-{samples}"
             if (folder/(stem+".json")).exists():
                 continue
@@ -167,8 +172,9 @@ if __name__=="__main__":
     p.add_argument("--palette",default="amber35")
     p.add_argument("--share",type=float,default=.3)
     p.add_argument("--samples",type=int,default=4)
+    p.add_argument("--keys",nargs="*")
     a=p.parse_args()
     if a.stage=="convergence":
         convergence(a.palette,a.share)
     else:
-        sequences(a.palette,a.share,a.samples,a.stage=="vr")
+        sequences(a.palette,a.share,a.samples,a.stage=="vr",a.keys)

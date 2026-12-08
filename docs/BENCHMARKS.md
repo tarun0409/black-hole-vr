@@ -1,5 +1,29 @@
 # Benchmarks
 
+## DISK-01 iteration 09
+
+These are RTX 3050 measurements (`GL_RENDERER` checked) of 7680×3840 monoscopic equirectangular frames at the 14 r_g film pose: GL_TIME_ELAPSED medians, synchronizing after every sample. Readback and encoding are excluded from the GPU phases.
+
+| Phase | Narrow search (BE40-T4) | Wide search (D09) |
+| --- | ---: | ---: |
+| Records and index | 2.2 ms | 5.9 ms |
+| Field, 4096² | 114.0 ms | 128.6 ms |
+| Mips | 0.8 ms | 0.8 ms |
+| Scene | 43.9 ms | 43.8 ms |
+| Display | 3.5 ms | 3.3 ms |
+| Total GPU | 166.5 ms | 183.0 ms |
+
+**Shutter, 60 FPS 180°, 4 samples, 8K, wall clock per output frame:** draw 0.76–0.93 s (the field is regenerated per sample), readback 0.11–0.13 s, JPEG 0.15–0.20 s, about 1.05 s in total. Board memory in use was 2593 MiB, including other processes.
+
+**Offline estimates** (extrapolated from these per-frame costs, not measured end to end):
+- five-minute film at 60 FPS with 4 samples, 16 inside 5 r_g: about 8.1 h;
+- the same with 4 samples throughout: about 5.3 h;
+- ten minutes: about 16 h.
+
+**Not measured:** H.264 or HEVC encoding of 8K.
+
+[Report](DISK-01-09.md#10-performance-and-gpu-stability)
+
 ## DISK-01 iteration 08
 
 These are RTX 3050 measurements at the close-up pose (`GL_RENDERER` checked for "RTX 3050"): GL_TIME_ELAPSED medians of 7 samples after a warm-up, synchronizing after every sample. Phases are separate medians, and *total* is a full frame. Readback and encoding are excluded.
