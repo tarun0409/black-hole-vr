@@ -67,6 +67,18 @@ MORPH_FIELDS = {
                  L3[:-1] + (("nest", 0, 0.3), ("rows", 1, 2, 4.0), ("rows", 1, 0, 0.018), ("rows", 1, 1, 220.0))),
     "O": (("MORPH_FINE", "MORPH_TWO_LEVEL", "MORPH_CELL_SEARCH 5", "MORPH_ROW_SEARCH 2"), O_PARAMS, ()),
 }
+# DISK-01/08 track A: candidate O evaluated from per-timestamp filament records and a
+# conservative candidate index (flow_morphology_indexed.glsl), with the unused envelope
+# skipped, the displacement evaluated in a loop and the calibration path compiled into a
+# separate program. The output is meant to equal O exactly (docs/DISK-01-08.md).
+# O-records is A1 alone: records, but every candidate of the reference window.
+FAST = ("MORPH_INDEXED", "MORPH_SKIP_ENVELOPE", "MORPH_DISPLACEMENT_LOOP", "MORPH_NO_RAW")
+MORPH_FIELDS["O-fast"] = (MORPH_FIELDS["O"][0] + FAST, O_PARAMS, ())
+MORPH_FIELDS["O-records"] = (MORPH_FIELDS["O"][0] + FAST + ("MORPH_INDEX_OFF",), O_PARAMS, ())
+INDEX_BINS = (4, 2)           # index bins per co-rotating cell (azimuthal) and per filament row (radial)
+INDEX_RADII = (4.5, 20.5)     # texel radii indexed; outside, the full reference window is searched
+RECORD_RADII = (2.5, 36.0)    # filament rows recorded (beyond the search of any indexed texel)
+SUPPORT_WIDTHS = 14.0         # index support across a filament, in widths: exp(-q^2/2) underflows to 0 beyond 13.2
 FLOW_FIELDS.update({name: 1.0 for name in MORPH_FIELDS})
 VALUE_NOISE_SD = 0.166  # measured standard deviation of noise() - 0.5
 FLOW_MAPPINGS = ("A", "B", "C", "D")
@@ -214,7 +226,8 @@ def flow_sources(settings: FlowSettings, main: str | None = None) -> tuple[str, 
     """Shader files for the field, in dependency order (universe.glsl supplies noise)."""
     defines = flow_defines(settings)
     names = ("universe.glsl", "flow_field.glsl") + (("flow_morphology.glsl",) if "FLOW_MORPH" in defines else ()) \
-        + (("flow_multiscale.glsl",) if "FLOW_F2" in defines else ())
+        + (("flow_multiscale.glsl",) if "FLOW_F2" in defines else ()) \
+        + (("flow_morphology_indexed.glsl",) if "MORPH_INDEXED" in defines else ())
     return names + ((main,) if main else ())
 
 
@@ -226,43 +239,54 @@ class FlowField:
         if not 256 <= settings.size <= 8192 or settings.size & (settings.size - 1):
             raise ValueError("Flow texture side must be a power of two between 256 and 8192")
         shaders = files("cosmic_engine").joinpath("shaders")
-        defines = "".join(f"#define {name}\n" for name in flow_defines(settings))
-        source = "#version 330 core\n" + defines + "\n".join(
-            shaders.joinpath(name).read_text(encoding="utf-8")
-            for name in flow_sources(settings, "flow_generate.frag"))
+        names = flow_defines(settings)
+
+        def build(main, skip=()):
+            defines = "".join(f"#define {name}\n" for name in names if name not in skip)
+            return "#version 330 core\n" + defines + "\n".join(
+                shaders.joinpath(name).read_text(encoding="utf-8") for name in flow_sources(settings, main))
+        source = build("flow_generate.frag")
         self.context, self.settings = context, settings
         self.extent = 2.08 * outer_radius
         self.texel = self.extent / settings.size
         self.key = flow_key(settings.seed)
+        self.radii = (inner_radius, outer_radius)
         self.program = context.program(vertex_shader=vertex_shader, fragment_shader=source)
         self.quad = context.vertex_array(self.program, [])
+        # DISK-01/08: the calibration-only raw path lives in its own program for indexed fields.
+        self.calibration = None
+        if "MORPH_NO_RAW" in names:
+            self.calibration = context.program(vertex_shader=vertex_shader,
+                                               fragment_shader=build("flow_generate.frag", ("MORPH_NO_RAW",)))
+            self.calibration_quad = context.vertex_array(self.calibration, [])
+        self.aux = []
+        self.index = None
+        if "MORPH_INDEXED" in names:
+            self._setup_index(vertex_shader, build)
         self.texture = context.texture((settings.size, settings.size), 1, dtype="f2")
         self.texture.repeat_x = self.texture.repeat_y = False
         self.texture.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
         self.framebuffer = context.framebuffer(color_attachments=[self.texture])
-        self.radii = (inner_radius, outer_radius)
         for name, value in (("flow_side", float(settings.size)), ("flow_extent", self.extent),
                             ("flow_margin", EDGE_MARGIN), ("flow_radii", self.radii),
-                            ("flow_key", self.key), ("flow_lifetime", settings.lifetime)):
-            uniform = self.program.get(name, None)  # F2 compiles out F's lifetime uniform
-            if uniform is not None:
-                uniform.value = value
+                            ("flow_key", self.key), ("flow_lifetime", settings.lifetime),
+                            ("morph_loop_count", 4)):
+            self._set(name, value)  # F2 compiles out F's lifetime uniform
         self.time = None
+        self.prepared = None
         self.gain = 1.0
         self.morph = {}
         if "FLOW_F2" in flow_defines(settings):
-            self.program["flow_f2_lifetime"].value = settings.lifetime
-            intermittency = self.program.get("flow_f2_intermittency", None)
-            if intermittency is not None:
-                intermittency.value = F2_INTERMITTENCY
-            self.program["flow_f2_gain"].value = 1.0
+            self._set("flow_f2_lifetime", settings.lifetime)
+            self._set("flow_f2_intermittency", F2_INTERMITTENCY)
+            self._set("flow_f2_gain", 1.0)
             if "FLOW_MORPH" in flow_defines(settings):
                 self.calibrate_morphology()
                 # Point samples at several times, so the gain is independent of texture size.
                 for _ in range(2):
                     _, sd = self.raw_statistics(0)
                     self.gain *= TRACER_SD / sd
-                    self.program["flow_f2_gain"].value = self.gain
+                    self._set("flow_f2_gain", self.gain)
             else:
                 self.gain = TRACER_SD / self.annulus_sd()
                 self.program["flow_f2_gain"].value = self.gain
@@ -275,14 +299,125 @@ class FlowField:
             self.blackbody.filter = (moderngl.LINEAR, moderngl.LINEAR)
             self.blackbody.repeat_x = self.blackbody.repeat_y = False
 
-    def update(self, time: float, *, force: bool = False) -> None:
-        """Regenerate the field and its mip chain for a disk animation time."""
+    def _programs(self):
+        return [program for program in (self.program, self.calibration, *self.aux) if program is not None]
+
+    def _set(self, name, value) -> None:
+        """Set a uniform on every program of the field that uses it."""
+        for program in self._programs():
+            uniform = program.get(name, None)
+            if uniform is not None:
+                uniform.value = value
+
+    def _setup_index(self, vertex_shader, build) -> None:
+        """DISK-01/08: records and candidate-index passes and their textures."""
+        params = self.settings.filaments
+        rows = [level for level in params["rows"]]
+        search = params.get("search", ((0, 0), (0, 0)))
+        defaults = {"MORPH_ROW_SEARCH": 1, "MORPH_CELL_SEARCH": 3}
+        for name in flow_defines(self.settings):
+            key, _, value = name.partition(" ")
+            if key in defaults and value:
+                defaults[key] = int(value)
+        inner = self.radii[0]
+        geometry = []
+        for level in range(2):
+            dl, cells, slot_count = rows[level][0], int(rows[level][1]), sum(1 for s in range(4) if s < rows[level][2])
+            row_search = int(search[level][0]) or defaults["MORPH_ROW_SEARCH"]
+            cell_search = int(search[level][1]) or defaults["MORPH_CELL_SEARCH"]
+            first = int(np.floor(np.log(INDEX_RADII[0] / inner) / dl))
+            count = int(np.floor(np.log(INDEX_RADII[1] / inner) / dl)) - first + 1
+            record_first = int(np.floor(np.log(RECORD_RADII[0] / inner) / dl)) - row_search
+            record_count = int(np.floor(np.log(RECORD_RADII[1] / inner) / dl)) + row_search - record_first + 1
+            if (2 * cell_search + 1) * slot_count > 128:
+                raise ValueError("Indexed search window exceeds 128 candidates per row")
+            geometry.append({"cells": cells, "slots": slot_count, "rows": (first, count),
+                             "records": (record_first, record_count), "search": (row_search, cell_search)})
+        self.index_geometry = geometry
+        width = max(level["cells"] * level["slots"] for level in geometry)
+        height = geometry[0]["records"][1] + geometry[1]["records"][1]
+        self.records = [self.context.texture((width, height), 4, dtype="f4") for _ in range(4)]
+        self.records_framebuffer = self.context.framebuffer(color_attachments=self.records)
+        self.records_program = self.context.program(vertex_shader=vertex_shader,
+                                                    fragment_shader=build("flow_morph_records.frag"))
+        self.records_quad = self.context.vertex_array(self.records_program, [])
+        self.aux = [self.records_program]
+        self.index_textures, self.index_framebuffers = [], []
+        indexed = "MORPH_INDEX_OFF" not in flow_defines(self.settings)
+        if indexed:
+            self.index_program = self.context.program(vertex_shader=vertex_shader,
+                                                      fragment_shader=build("flow_morph_index.frag"))
+            self.index_quad = self.context.vertex_array(self.index_program, [])
+            self.aux.append(self.index_program)
+            for level in geometry:
+                size = (level["cells"] * INDEX_BINS[0],
+                        level["rows"][1] * (2 * level["search"][0] + 1) * INDEX_BINS[1])
+                texture = self.context.texture(size, 4, dtype="u4")
+                self.index_textures.append(texture)
+                self.index_framebuffers.append(self.context.framebuffer(color_attachments=[texture]))
+        for texture in self.records + self.index_textures:
+            texture.filter = (moderngl.NEAREST, moderngl.NEAREST)
+            texture.repeat_x = texture.repeat_y = False
+        self.index = {
+            "morph_rec_rows": (*geometry[0]["records"], *geometry[1]["records"]),
+            "morph_index_rows": (*geometry[0]["rows"], *geometry[1]["rows"]) if indexed else (0, 0, 0, 0),
+            "morph_index_bins": INDEX_BINS,
+        }
+        self.records_program["morph_support_widths"].value = SUPPORT_WIDTHS
+
+    def _bind_index(self, unit: int = 4) -> None:
+        """Bind records and index textures to units unit.. and point every program's samplers at them."""
+        names = ("morph_record_a", "morph_record_b", "morph_record_c", "morph_record_d", "morph_index0", "morph_index1")
+        textures = self.records + (self.index_textures or [self.records[0], self.records[0]])
+        for offset, texture in enumerate(textures):
+            texture.use(location=unit + offset)
+        for offset, name in enumerate(names):
+            self._set(name, unit + offset)
+        for name, value in self.index.items():
+            self._set(name, value)
+
+    def prepare(self, time: float) -> None:
+        """Indexed fields: generate filament records and the candidate index for a time."""
+        if self.index is None or self.prepared == time:
+            return
+        previous = self.context.fbo
+        self._bind_index()
+        self._set("flow_time", time)
+        self.records_framebuffer.use()
+        self.records_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        for level, framebuffer in enumerate(self.index_framebuffers):
+            framebuffer.use()
+            self.index_program["index_level"].value = level
+            self.index_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        try:
+            previous.use()
+        except AttributeError:
+            pass
+        self.prepared = time
+
+    def update(self, time: float, *, force: bool = False, tiles: int = 1) -> None:
+        """Regenerate the field and its mip chain for a disk animation time.
+
+        tiles > 1 splits the field pass into horizontal bands, each synchronized, so no
+        single GPU submission runs long (the reference O takes about 1 s at 4096²)."""
         if time == self.time and not force:
             return
+        self.prepare(time)
+        if self.index is not None:
+            self._bind_index()
         previous = self.context.fbo
         self.framebuffer.use()
         self.program["flow_time"].value = time
-        self.quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        if tiles <= 1:
+            self.quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        else:
+            side = self.settings.size
+            for band in range(tiles):
+                y0, y1 = band * side // tiles, (band + 1) * side // tiles
+                self.framebuffer.viewport = (0, y0, side, y1 - y0)
+                self.quad.render(mode=moderngl.TRIANGLES, vertices=3)
+                self.context.finish()
+            self.framebuffer.viewport = (0, 0, side, side)
         self.texture.build_mipmaps()
         # Restore the caller's target. A released framebuffer can remain the
         # context's current one in standalone contexts; there is nothing to restore then.
@@ -308,19 +443,24 @@ class FlowField:
         target_texture = self.context.texture((side, side), 1, dtype="f4")
         target = self.context.framebuffer(color_attachments=[target_texture])
         previous = self.context.fbo
-        self.program["morph_raw"].value = mode
-        self.program["flow_side"].value = float(side)
+        program = self.calibration or self.program
+        quad = self.calibration_quad if self.calibration is not None else self.quad
+        program["morph_raw"].value = mode
+        program["flow_side"].value = float(side)
         centres = (np.arange(side) + 0.5) / side - 0.5
         radius = np.hypot(centres[None, :], centres[:, None]) * self.extent
         annulus = (radius > self.radii[0]) & (radius < self.radii[1])
         values = []
         for time in times:
+            self.prepare(time)
+            if self.index is not None:
+                self._bind_index()
             target.use()
-            self.program["flow_time"].value = time
-            self.quad.render(mode=moderngl.TRIANGLES, vertices=3)
+            program["flow_time"].value = time
+            quad.render(mode=moderngl.TRIANGLES, vertices=3)
             values.append(np.frombuffer(target_texture.read(alignment=1), np.float32).reshape(side, side)[annulus])
-        self.program["morph_raw"].value = 0
-        self.program["flow_side"].value = float(self.settings.size)
+        program["morph_raw"].value = 0
+        program["flow_side"].value = float(self.settings.size)
         try:
             previous.use()
         except AttributeError:
@@ -334,24 +474,22 @@ class FlowField:
         """Match each filament level's spread to the F2 component(s) it replaces, then centre the total."""
         params = self.settings.filaments
         defines = flow_defines(self.settings)
-        search = self.program.get("morph_search", None)
-        if search is not None:
-            search.value = [tuple(int(v) for v in level) for level in params.get("search", ((0, 0), (0, 0)))]
-            self.morph["search"] = search.value
+        if self.program.get("morph_search", None) is not None:
+            search = [tuple(int(v) for v in level) for level in params.get("search", ((0, 0), (0, 0)))]
+            self._set("morph_search", search)
+            self.morph["search"] = search
         for group in ("rows", "life", "shape", "deform", "detail"):
-            uniform = self.program.get("morph_" + group, None)
-            if uniform is not None:
-                uniform.value = [tuple(level) for level in params[group]]
-        self.program["morph_offset"].value = 0.0
+            self._set("morph_" + group, [tuple(level) for level in params[group]])
+        self._set("morph_offset", 0.0)
         mix, nest = list(params["mix"]), list(params["nest"])
         if "MORPH_FINE" in defines:
             two = "MORPH_TWO_LEVEL" in defines
             targets = (0.52 * VALUE_NOISE_SD, 0.375 * VALUE_NOISE_SD) if two else (0.375 * VALUE_NOISE_SD, 0.0)
-            self.program["morph_mix"].value = (1.0, 1.0 if two and mix[1] > 0 else 0.0, 0.0, mix[3])
-            self.program["morph_nest"].value = (nest[0], 1.0, nest[2], 0.0)
+            self._set("morph_mix", (1.0, 1.0 if two and mix[1] > 0 else 0.0, 0.0, mix[3]))
+            self._set("morph_nest", (nest[0], 1.0, nest[2], 0.0))
             mean0, sd0 = self.raw_statistics(2)
             nest[1] = mean0
-            self.program["morph_nest"].value = tuple(nest)
+            self._set("morph_nest", tuple(nest))
             ratio0, ratio1 = mix[0], mix[1]
             mix[0] = ratio0 * targets[0] / sd0
             self.morph["level0_mean_sd"] = (mean0, sd0)
@@ -361,9 +499,9 @@ class FlowField:
                 self.morph["level1_mean_sd"] = (mean1, sd1)
             else:
                 mix[1] = 0.0
-            self.program["morph_mix"].value = tuple(mix)
+            self._set("morph_mix", tuple(mix))
         offset, _ = self.raw_statistics(1)
-        self.program["morph_offset"].value = offset
+        self._set("morph_offset", offset)
         self.morph.update({"mix": tuple(mix), "nest": tuple(nest), "offset": offset,
                            "search": self.morph.get("search", [(0, 0), (0, 0)]),
                            **{g: [tuple(level) for level in params[g]]
@@ -405,6 +543,17 @@ class FlowField:
             "flow_palette": PALETTES.index(self.settings.palette),
         }
         uniforms.update({"morph_" + name: value for name, value in self.morph.items() if "_mean_sd" not in name})
+        if self.index is not None:
+            # Scene diagnostics evaluate the exact field: records and index for this time.
+            self.prepare(self.time if self.time is not None else 0.0)
+            names = ("morph_record_a", "morph_record_b", "morph_record_c", "morph_record_d",
+                     "morph_index0", "morph_index1")
+            textures = self.records + (self.index_textures or [self.records[0], self.records[0]])
+            for offset, texture in enumerate(textures):
+                texture.use(location=unit + 4 + offset)
+            uniforms.update({name: unit + 4 + offset for offset, name in enumerate(names)})
+            uniforms.update(self.index)
+            uniforms["morph_loop_count"] = 4
         if self.blackbody is not None:
             self.blackbody.use(location=unit + 1)
             uniforms.update({"flow_blackbody_lut": unit + 1, "flow_blackbody_peak": self.settings.blackbody_peak_k,
@@ -416,6 +565,14 @@ class FlowField:
                 uniform.value = value
 
     def release(self) -> None:
-        for resource in (self.framebuffer, self.texture, self.quad, self.program, self.blackbody):
+        resources = [self.framebuffer, self.texture, self.quad, self.program, self.blackbody, self.calibration]
+        if self.calibration is not None:
+            resources.append(self.calibration_quad)
+        if self.index is not None:
+            resources += [self.records_framebuffer, *self.records, self.records_quad, self.records_program,
+                          *self.index_framebuffers, *self.index_textures]
+            if self.index_textures:
+                resources += [self.index_quad, self.index_program]
+        for resource in resources:
             if resource is not None:
                 resource.release()

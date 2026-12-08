@@ -85,8 +85,19 @@ float f2_value(vec2 p) {
     float r = max(length(p), 1e-4);
     float total = 0.0;
     // Envelope: a coarse, long-lived component, standardized (value noise sd ~ 0.12).
+#ifdef MORPH_SKIP_ENVELOPE
+    // DISK-01/08: with parent coupling on, the filament modulation does not use the
+    // envelope and the replaced fine components are absent, so it is evaluated only
+    // when coupling is off. Output is bit-identical (docs/DISK-01-08.md).
+    float envelope = 1.0;
+    if (morph_mix.z <= 0.0) {
+        envelope = exp(flow_f2_intermittency * f2_component(p, r, 2.0 * flow_f2_lifetime, 0.30, 9.0) / 0.12
+                       - 0.5 * flow_f2_intermittency * flow_f2_intermittency);
+    }
+#else
     float envelope = exp(flow_f2_intermittency * f2_component(p, r, 2.0 * flow_f2_lifetime, 0.30, 9.0) / 0.12
                          - 0.5 * flow_f2_intermittency * flow_f2_intermittency);
+#endif
 #ifdef FLOW_MORPH
     float coarse = 0.0;
 #endif
@@ -121,7 +132,9 @@ float f2_value(vec2 p) {
 #endif
     }
 #ifdef MORPH_FINE
+#ifndef MORPH_NO_RAW  // DISK-01/08: calibration-only path, compiled into a separate program
     if (morph_raw >= 2) return morph_raw_value(p, r);
+#endif
     total += morph_fine(p, r, coarse, envelope);
     // Optional cavities: emissivity suppressed where the parent scales are low.
     total -= morph_nest.z * smoothstep(0.8, 1.8, -coarse / 0.2045);

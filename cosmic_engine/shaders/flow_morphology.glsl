@@ -63,6 +63,9 @@ uniform vec4 morph_nest;       // child concentration in level 0 (0..1), level 0
 uniform float morph_offset;    // calibrated mean of the raw total
 uniform int morph_raw;         // calibration only: 1 raw total, 2 raw level 0, 3 raw nested level 1
 uniform ivec2 morph_search[2]; // rows and cells searched each side, per level (0 = compile-time defaults)
+#ifdef MORPH_DISPLACEMENT_LOOP
+uniform int morph_loop_count;  // 4; a uniform so the displacement loop is not unrolled
+#endif
 
 const float m_pi = 3.14159265;
 
@@ -79,6 +82,11 @@ float m_gauss(uint h, uint k) {
 
 float m_wrap(float a) { return a - flow_tau * floor(a / flow_tau + 0.5); }
 
+#ifdef MORPH_INDEXED
+// DISK-01/08: the same layer from per-timestamp filament records and a candidate index
+// (flow_morphology_indexed.glsl, included after this file).
+float morph_layer(vec2 p, int level);
+#else
 float morph_layer(vec2 p, int level) {
     vec4 rows = morph_rows[level], life_p = morph_life[level];
     vec4 shape = morph_shape[level], deform = morph_deform[level], detail = morph_detail[level];
@@ -167,6 +175,7 @@ float morph_layer(vec2 p, int level) {
     }
     return total;
 }
+#endif
 
 // Weak coherent displacement: the curl of an F2-style renewed stream function, so it
 // is advected and sheared like the flow but never winds up. Amplitude in r_g.
@@ -175,10 +184,23 @@ vec2 morph_displacement(vec2 p, float r) {
     const float frequency = 1.6;      // stream-function cycles per r_g
     const float lifetime = 0.5;       // its lifetime, local orbital periods
     float h = 0.02;
+#ifdef MORPH_DISPLACEMENT_LOOP
+    // DISK-01/08: the same four evaluations in a loop with a uniform trip count (4), which
+    // is not unrolled. Inlined together they raise register pressure and cost about four
+    // times as much. p + (-h, 0) equals p - (h, 0) exactly, so the result is unchanged.
+    float values[4];
+    for (int n = 0; n < morph_loop_count; ++n) {
+        vec2 offset = n == 0 ? vec2(h, 0.0) : n == 1 ? vec2(-h, 0.0) : n == 2 ? vec2(0.0, h) : vec2(0.0, -h);
+        values[n] = f2_component(p + offset, r, lifetime, frequency, 11.0);
+    }
+    float px = values[0] - values[1];
+    float py = values[2] - values[3];
+#else
     float px = f2_component(p + vec2(h, 0.0), r, lifetime, frequency, 11.0)
              - f2_component(p - vec2(h, 0.0), r, lifetime, frequency, 11.0);
     float py = f2_component(p + vec2(0.0, h), r, lifetime, frequency, 11.0)
              - f2_component(p - vec2(0.0, h), r, lifetime, frequency, 11.0);
+#endif
     // Normalized so a typical displacement equals morph_mix.w (value-noise sd 0.166).
     return morph_mix.w * vec2(py, -px) / (2.0 * h * flow_tau * frequency * 0.166);
 }
