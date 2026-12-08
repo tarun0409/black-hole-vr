@@ -4,7 +4,20 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · LENS-01/02 in progress (2026-12-08).**
+**Current status · LENS-01/02 delivered, awaiting independent review (2026-12-08).**
+- **Branch:** `lens-01-iteration-02`.
+- **Candidate:** experimental `lens_footprint=point` on D09-S1-R3; off by default, and production is unchanged with it off.
+- **Results:**
+  - the diffuse sky next to the shadow is integrated correctly (critical rows p95 at most 0.4%, against 17–70% for production);
+  - point stars keep their size and carry magnified flux, with under 1% phase spread at caustics;
+  - 8K critical-curve sampling error is 2–5x lower;
+  - flicker is 1.5–3.7x lower in every statistic;
+  - cost is 1.6–2.2x per 8K pass.
+- **Next action:** send `renders/refinements/LENS-01/02/independent-review.zip` for review.
+- **Proposed next:** LENS-01/03, the lens-aware disk footprint.
+- **Constraints:** do not promote the mode, start I3 or resume Phase 6 without approval. [Report](docs/LENS-01-02.md)
+
+**Earlier status · LENS-01/02 in progress (2026-12-08).**
 - **Review decision:** independent review accepted LENS-01/01.
 - **Solver:** retain the production RK4 solver unchanged: 0.025 rad maximum step, the adaptive step restriction, a 1,152-step budget, the PG observer frame, disk crossings and classifications. The centred-variable solver is rejected, and no further general solver redesign is planned.
 - **Current work:** lens-aware pixel footprints and finite-beam sampling, on branch `lens-01-iteration-02` from `263d7e2`. The brief is in requirements.md. Experimental modes stay non-default.
@@ -847,3 +860,24 @@ Owner accepted iteration 10 and authorized I2. Source checkpoint 9d819d2; RTX 30
 **LENS-01/02 resumed, 2026-12-08.** The distant 8K render had completed all five images but failed to serialize NumPy integer crop coordinates. The frame tool now emits native Python coordinates and atomically replaces its metrics file. The RTX 3050 retry is under way. The star and five-view flicker runs had already finished. On all five motion views the point-star mode lowers the 99th percentile of frame-change error, but increases the 99.9th percentile. The latter is concentrated on a narrow arc and shared by the finite-star variant. This is a review issue; a separate source-isolation test is in progress.
 
 **RTX regression and analytic-source checkpoint.** All nine legacy images, four D09 reference comparisons and archived D09-S1-R3 frame 10888 reproduce exactly. Experimental replays, single frames and resumed output agree. At the panorama seam the eight-column maximum difference after a half-turn is one display code. The GPU-enabled suite reported 104 passes and two FFmpeg-dependent skips. The diagnostic sources now include an inclined uniform-sky boundary, an analytic gradient, a wave, a thin emitting ribbon and a four-order narrow-ring cut. Axis-aligned half coverage passes; the rotated single-sample uniform box differs from its analytic area by at most 0.00858. Outputs are in source-controls.json and checks/. An NVIDIA event 153 coincided with overlapping captures. Remaining captures run serially, one state and method per process; dense controls can use padded native-resolution regions.
+
+## 2026-12-08 · LENS-01/02 delivered
+
+**Collaboration.** While this session was paused (usage limit), a Codex session continued in the same checkout. It added the isolated 8K capture tool, the analytic source controls and the flicker-tail isolation, reran the regression suite (104 passed, 2 FFmpeg skips), and captured six 8K states. Its last capture loop was allowed to finish before this session resumed GPU work, with no overlapping GPU runs afterwards.
+
+**Defect found from Codex's isolation.** The near-critical strata normalised the log map by |delta| with no floor, so a sample whose float32 angle equals the critical angle produced NaN. The HDR clamp turned it into 60000/64 = 937.5, the flicker tail on a narrow arc. Fix: a 1e-7 rad floor (float32's angular resolution) on both scales (`756c62d`). Stress test: 0 non-finite in 201 million samples. Uniform sky, replay, seam, 8K captures, flicker and motion clips were rerun on the fixed shader (`tools/lens02_rerun.sh`).
+
+**Results (final).**
+- Critical rows: p95 0.09–0.40%.
+- Analytic sources: within 0.0001–0.0028.
+- Stars: at most 0.7% phase spread at caustics.
+- 8K critical-curve p99: 8–11 codes, against 19–40 for production.
+- Flicker p99.9: 13–32 codes, against 39–69 for production.
+- Regression: all pixel-identical with the mode off.
+
+**Open.**
+- The tiled 8x8 dense controls of the lens modes show a white band in the outer 7 rows and columns of the frame. This is capture-tool only; pole and seam were measured with an 8-px margin.
+- The finite-star variant's own 8x8 control was not captured.
+- The disk footprint is unchanged.
+
+**Owner feedback.** None yet. **Next authorized action.** Independent review.

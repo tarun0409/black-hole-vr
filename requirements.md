@@ -1009,7 +1009,7 @@ Stop for independent review.
 ## 2026-12-08 · LENS-01 / 02 — Lens-aware pixel footprints and finite-beam sampling
 
 - **Received:** 2026-12-08 18:07 IST, pasted into the Claude Code session; work on branch `lens-01-iteration-02` from `263d7e2`.
-- **Status:** in progress.
+- **Status:** delivered on 2026-12-08, together with a Codex session in the same checkout; awaiting independent review. See [LENS-01-02.md](docs/LENS-01-02.md).
 
 ```text
 LENS-01 / Iteration 02 — Lens-aware pixel footprints and finite-beam sampling

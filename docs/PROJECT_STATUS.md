@@ -2,7 +2,26 @@
 
 ## LENS-01 / 02 · 2026-12-08
 
-Independent review accepted LENS-01/01. The production RK4 geodesic solver is retained unchanged, and the centred-variable solver is rejected. Iteration 02 is in progress on `lens-01-iteration-02`: lens-aware pixel footprints and finite-beam sampling for the sky, stars and, where justified, the disk. Experimental modes stay non-default.
+Independent review accepted LENS-01/01. The production RK4 geodesic solver is retained unchanged, and the centred-variable solver is rejected. Iteration 02 is delivered and awaits independent review on `lens-01-iteration-02`: lens-aware pixel footprints and finite-beam sampling for the sky, stars and, where justified, the disk. Experimental modes stay non-default.
+
+- **Mode.** Experimental `lens_footprint`, off by default. With it off the shader, config digests and images are unchanged.
+- **Method.**
+  - The pixel footprint is mapped through the symmetric Schwarzschild Jacobian diag(dPhi/dalpha, sin Phi / sin alpha), with the radial factor from a sensitivity integrated beside the accepted RK4.
+  - The diffuse sky is box-integrated over the mapped footprint, and along a log-linear map near the critical curve.
+  - Stars are point sources through the mapped observer PSF: images keep their size and carry magnified flux.
+- **Candidate.** `lens_footprint=point` on D09-S1-R3.
+- **Results against converged references.**
+  - Critical-row diffuse error: p95 0.09–0.40%, against 17–70% for production S1 and up to 99% (max) for production 32x32.
+  - Uniform sky exact.
+  - Star flux within a few percent of mu F, with under 1% sub-pixel phase spread at caustics, against 82–378% in production.
+  - 8K critical-curve sampling error 2–5x lower.
+  - Cost: 1.6–2.2x production per 8K scene pass.
+- **Defects found and fixed during the iteration.**
+  - GPU acos imprecision.
+  - Non-converging linear strata.
+  - The branch inlined in the orbit loop (up to 29x the cost; one driver reset).
+  - Non-finite samples on the critical direction (the flicker tail).
+- **Next.** Review. The proposed LENS-01/03 is the lens-aware disk footprint (production's disk estimate is 7–200x too small near the photon sphere and for second-order images). [Report](LENS-01-02.md)
 
 ## LENS-01 / 01 · 2026-12-08
 

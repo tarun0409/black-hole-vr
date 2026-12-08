@@ -32,8 +32,9 @@ Brief deliverable -> report section -> files
   8  Stellar flux ....................... s.8; data/stars.json
   9  Nonlinear / discontinuous .......... s.9; data/uniform.json, patches/*-critical.png, *-caustic.png
  10  Native 8K crops .................... s.10; frames/*-crops.jpg, frames/*-1920.jpg, data/frames.json
- 11  Reference-based flicker ............ s.11; flicker/*.png, data/flicker.json
- 12  Motion samples ..................... s.12; motion/*.mp4 (left production, right lens point stars)
+ 11  Reference-based flicker ............ s.11; flicker/*.jpg, data/flicker.json, data/outliers.json
+ 12  Motion samples ..................... s.12; motion/*.mp4 (left production, right lens point stars;
+                                          each half: the full view above a native 960 x 540 crop)
  13  Performance ........................ s.13; data/frames.json (timing), BENCHMARKS.md
  14  Scientific limitations ............. s.14
  15  Recommendation ..................... s.15 and s.0; disk footprint measurement in data/footprint.json
@@ -43,7 +44,8 @@ Reading the images
   radial direction, the critical curve along rows). Columns: converged reference, production S1,
   F0 16 x 16, lens S1; the lower row is |error| / patch mean, white = 50%.
   8K crops: native 512 x 256 windows of 7680 x 3840 equirectangular frames; columns production S1,
-  production 8 x 8, lens point S1, lens point 8 x 8, lens finite S1.
+  lens point S1, lens finite S1, production 8 x 8, lens point 8 x 8 (the 8 x 8 controls of the lens
+  modes show a white band in the frame's outermost 7 rows/columns: a capture artefact, see s.10).
   Flicker maps: mean frame-to-frame change of the error against each model's own 6 x 6 control, x8.
 All GPU work: NVIDIA GeForce RTX 3050 4GB Laptop GPU (GL_RENDERER checked), driver 576.28.
 Nothing here has been checked in a headset.
@@ -80,10 +82,12 @@ def main():
             add(z, path, f"flicker/{path.stem}.jpg", jpeg=True)
         for path in sorted((BASE / "motion").glob("*.mp4")):
             add(z, path, f"motion/{path.name}")
-        for path in sorted((BASE / "checks").glob("*.*")):
+        for path in sorted((BASE / "checks").glob("*.json")):
             add(z, path, f"checks/{path.name}")
+        add(z, BASE / "cost-1080.log", "data/cost-1080.log")
         for name in ("patches/patches.json", "footprint.json", "uniform.json", "stars/stars.json",
-                     "frames/frames.json", "flicker/flicker.json"):
+                     "frames/frames.json", "frames/pole-seam-margin8.json", "flicker/flicker.json", "flicker/outliers.json",
+                     "source-controls.json", "cost-equirectangular-7680x3840.json", "cost-960x540.json"):
             add(z, BASE / name, f"data/{Path(name).name}")
         add(z, ROOT / "cosmic_engine/data/lens_footprint.json", "data/lens_footprint.json")
     print(out, round(out.stat().st_size / 2 ** 20, 1), "MiB")
