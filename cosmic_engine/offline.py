@@ -102,6 +102,8 @@ class RenderConfig:
     clock: str = "film"
     # LENS-01/02 experimental lens-aware pixel footprints (cosmic_engine/lens.py); "off" is production.
     lens_footprint: str = "off"
+    # LENS-01/03 experimental lensed disk footprints (cosmic_engine/lens.py DISK_MODES); "off" is production.
+    lens_disk: str = "off"
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -113,6 +115,8 @@ class RenderConfig:
             args += ["--tone-curve", self.tone_curve]
         if self.lens_footprint != "off":
             args += ["--lens-footprint", self.lens_footprint]
+        if self.lens_disk != "off":
+            args += ["--lens-disk", self.lens_disk]
         if self.disk_flow != "off":
             args += ["--disk-flow", self.disk_flow, "--disk-flow-size", str(self.field_size),
                      "--disk-flow-seed", str(self.flow_seed), "--disk-flow-mapping", self.mapping]
@@ -130,6 +134,8 @@ class RenderConfig:
         data = asdict(self)
         if data["lens_footprint"] == "off":
             del data["lens_footprint"]   # keeps the digests of configurations that predate LENS-01/02
+        if data["lens_disk"] == "off":
+            del data["lens_disk"]        # and LENS-01/03
         return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
 
     def with_overrides(self, items: list[str]) -> "RenderConfig":
@@ -170,6 +176,7 @@ PRESETS = {
 }
 FIELD_REUSE = ("exact", "adaptive", "midpoint", "endpoints")
 LENS_BANDS = 16   # scene-pass bands for the experimental lens-footprint modes
+FLAG_UNIT = 15    # texture unit of the LENS-01/03 two-pass flags
 
 
 @dataclass(frozen=True)
@@ -255,6 +262,13 @@ out vec4 color;
 void main() { color = weight * texelFetch(source, ivec2(gl_FragCoord.xy), 0); }
 """)
         self.copy_quad = self.ctx.vertex_array(self.copy, [])
+        # LENS-01/03 two-pass disk modes: pass 0 writes per-sample flags beside the scene.
+        self.flags = None
+        from .lens import disk_two_pass
+        if disk_two_pass(config.lens_disk):
+            self.flags = self.ctx.texture(self.size, 4, dtype="f2")
+            self.flags.filter = (moderngl.NEAREST, moderngl.NEAREST)
+            self.scene_flags = self.ctx.framebuffer(color_attachments=[self.scene_texture, self.flags])
         self.flow = self.view.flow
         self.ends = None
         self._shot_start = 0.0
@@ -478,17 +492,34 @@ void main() {
         return rgb, meta
 
     def _scene_pass(self):
-        if self.config.lens_footprint == "off":
+        if self.config.lens_footprint == "off" and self.config.lens_disk == "off":
             self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
             return
-        # LENS-01/02: the experimental mode can take over a second per 8K pass; draw it in bands of
+        if self.flags is None:
+            self._bands(self.scene)
+            return
+        # LENS-01/03 two-pass disk modes: every sample, writing the flags, then the flagged samples again,
+        # subdivided, over their first-pass values (the others discard).
+        program = self.view.program
+        self.scene_flags.use()
+        program["lens_pass"].value = 0
+        self._bands(self.scene_flags)
+        self.scene.use()
+        self.flags.use(location=FLAG_UNIT)
+        program["lens_flags"].value = FLAG_UNIT
+        program["lens_pass"].value = 1
+        self._bands(self.scene)
+        program["lens_pass"].value = 0
+
+    def _bands(self, framebuffer):
+        # LENS-01/02: the experimental modes can take over a second per 8K pass; draw them in bands of
         # even height (2 x 2 derivative quads stay whole) so no single draw nears the GPU watchdog.
         width, height = self.size
         band = max(2, (height // LENS_BANDS + 1) // 2 * 2)
         for y in range(0, height, band):
-            self.scene.scissor = (0, y, width, min(band, height - y))
+            framebuffer.scissor = (0, y, width, min(band, height - y))
             self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
-        self.scene.scissor = None
+        framebuffer.scissor = None
 
     def scene_linear(self, t: float, shot: Shot) -> np.ndarray:
         """The accumulated scene-linear radiance of the last render (float32, top-down RGB)."""
@@ -498,6 +529,9 @@ void main() {
     def close(self):
         for item in (self.frame, self.accum_fbo, self.accum, self.copy_quad, self.copy):
             item.release()
+        if self.flags is not None:
+            self.scene_flags.release()
+            self.flags.release()
         if self.ends:
             for texture, framebuffer in self.ends:
                 framebuffer.release()

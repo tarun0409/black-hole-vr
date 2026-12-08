@@ -1,4 +1,6 @@
-// LENS-01/02 (experimental; compiled only with LENS_FOOTPRINT): lens-aware pixel footprints.
+// LENS-01/02 (experimental; compiled only with LENS_FOOTPRINT or LENS_DISK): lens-aware pixel footprints.
+// LENS_SENSITIVITY (set by either mode) compiles the observer footprint vectors and the sensitivity w;
+// the sky part below them compiles only with LENS_FOOTPRINT.
 //
 // The production renderer filters the sky with the pixel's observer-frame angular size. Here the
 // observer footprint (two vectors from screen derivatives of the view direction, taken in main() in
@@ -78,6 +80,7 @@ vec2 lens_sensitivity_step(vec2 state, vec2 w, float h, bool accurate) {
     return w + (h / 6.0) * (l1 + 2.0 * l2 + 2.0 * l3 + l4);
 }
 
+#ifdef LENS_FOOTPRINT
 float lens_critical_cosine(float r, bool falling) {
     float static_cosine = (3.0 - r) * sqrt((r + 6.0) / (r * r * r));
     if (!falling) {
@@ -397,3 +400,4 @@ vec3 lens_background(vec3 origin, vec3 radial, vec3 tangent, float cosine, float
     return lens_source(origin, radial, tangent, normal, phi, dphi, lens_tangential(phi, dphi, reach, sine), a, b, pixel);
 #endif
 }
+#endif  // LENS_FOOTPRINT

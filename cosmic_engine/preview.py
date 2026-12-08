@@ -81,10 +81,13 @@ class ShaderPreview(moderngl_window.WindowConfig):
                         defines += "#define DISK_DIAGNOSTICS\n"
                     sources.insert(2, "plasma_disk.glsl")
                 lens_mode = getattr(self.argv, "lens_footprint", "off")
-                if lens_mode != "off":
+                lens_disk = getattr(self.argv, "lens_disk", "off")
+                if lens_mode != "off" or lens_disk != "off":
                     from .lens import defines as lens_defines
-                    defines += lens_defines(lens_mode)
+                    defines += lens_defines(lens_mode, lens_disk)
                     sources.insert(len(sources) - 1, "lens_footprint.glsl")
+                    if lens_disk != "off":
+                        sources.insert(len(sources) - 1, "lens_disk.glsl")
             fragment_shader = "#version 330 core\n" + defines + "\n".join(
                 shaders.joinpath(name).read_text(encoding="utf-8")
                 for name in sources
@@ -96,6 +99,9 @@ class ShaderPreview(moderngl_window.WindowConfig):
         self.triangle = self.ctx.vertex_array(self.program, [])
         if self.flow_settings:
             self.flow = FlowField(self.ctx, vertex_shader, self.flow_settings, 6.0, self.argv.disk_outer_radius)
+            if getattr(self.argv, "lens_disk", "off") != "off":
+                from .lens import disk_anisotropy
+                self.flow.texture.anisotropy = disk_anisotropy(self.argv.lens_disk)
             print(f"Experimental disk field {self.flow_settings.field}, mapping {self.flow_settings.mapping}, "
                   f"{self.flow_settings.size}² texture", flush=True)
         self.display = None

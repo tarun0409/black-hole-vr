@@ -1,0 +1,219 @@
+// LENS-01/03 (experimental; compiled only with LENS_DISK): the pixel footprint on the thin disk.
+//
+// Production sizes the disk's texture level and edge ramps with a flat-space estimate,
+// pixel angle x observer distance / max(0.22, |plane|). That is close for direct images but far too
+// small wherever lensing stretches the beam: by a median 42x for second-order images at 14 r_g and
+// 20x for direct images at the horizon (LENS-01/02, section 15). Here the footprint is mapped exactly
+// (to first order) through the Schwarzschild symmetry, as LENS-01/02 did for the sky.
+//
+// A ray's orbital plane contains the outward radial r and the launch tangent t(psi), where psi rotates
+// the plane about r. Along the orbit the position is e(phi, psi) / u(phi; alpha) with
+// e = cos(phi) r + sin(phi) t(psi). The k-th disk crossing sits at the orbit angle phi_k where
+// N . e(phi_k, psi) = 0 (N the disk normal): it depends on psi only, never on alpha. So, with
+// w = du/dalpha (the LENS-01/02 sensitivity) and u' = du/dphi at the crossing,
+//     dP/dalpha   = -(w / u^2) e(phi_k)
+//     dP/dpsi     = sin(phi_k) n / u                          the plane rotates (n = r x t)
+//                 + (e_phi / u - (u' / u^2) e) dphi_k/dpsi      the crossing moves along the orbit
+//     dphi_k/dpsi = -sin(phi_k) (N . n) / (N . e_phi)           |N . e_phi| = |plane|: grazing when small
+// and an observer footprint vector p maps through dalpha = p . e_alpha, dpsi = (p . n) / sin(alpha).
+// Both columns lie in the disk plane (N . dP = 0 identically). They give the footprint parallelogram
+// P + s V_x + t V_y, |s|, |t| <= 1/2, in disk coordinates (r_g), and so the texture derivatives.
+//
+// Linearity. The second variation v = d2u/dalpha2 is integrated beside w (v'' = (6u - 1) v + 6 w^2,
+// v(0) = 0, v'(0) = d2/dalpha2 of the launch slope), so the relative change of dP/dalpha across the
+// footprint's radial half-extent R_alpha is known: kappa_alpha = R_alpha |v / w - 2 w / u|. Across psi,
+// kappa_psi = R_psi |dphi_k/dpsi| is the change of the crossing angle. Both are kept in
+// lens_disk_linearity (the largest over the crossings that contribute).
+//
+// LENS_DISK 1  corrected footprint, hardware trilinear (textureGrad, the texture's anisotropy as set)
+//           2  corrected footprint, LENS_DISK_TAPS samples along the major axis (each textureGrad over
+//              its share of the parallelogram): extended anisotropic integration, raw channels averaged
+//           3  as 2, but the emission (mapping, palette, radial flux) is evaluated per sample and averaged
+// LENS_DISK_EDGE 1  the edges averaged over the footprint's radial extent E: the sharp inner edge (a
+//                   linear ramp of width E) and the source's 1.8 r_g outer ramp, 1 - smoothstep(outer - 1.8,
+//                   outer, r), through its antiderivative (exact for a uniform radial spread of width E)
+//                0  ablation: production's ramp form, smoothstep(inner -+ E) and the outer ramp widened by
+//                   +-E, which changes the ramp's slope everywhere once E is comparable to 1.8 r_g
+
+#ifndef LENS_DISK_TAPS
+#define LENS_DISK_TAPS 8
+#endif
+#ifndef LENS_DISK_EDGE
+#define LENS_DISK_EDGE 0
+#endif
+// LENS_DISK_EXCEPTIONAL  two-pass integration (black_hole.frag main): samples with a contributing
+//                        crossing whose kappa exceeds lens_disk_limit are re-rendered as
+//                        LENS_DISK_SUBDIVISION^2 sub-samples in a second pass.
+#ifndef LENS_DISK_SUBDIVISION
+#define LENS_DISK_SUBDIVISION 4
+#endif
+#ifndef LENS_DISK_LIMIT
+#define LENS_DISK_LIMIT 0.1
+#endif
+const float lens_disk_limit = LENS_DISK_LIMIT;
+#ifndef LENS_DISK_WIDTH_MAX
+#define LENS_DISK_WIDTH_MAX 8.0
+#endif
+const int lens_disk_taps = LENS_DISK_TAPS;   // most samples along the major axis (modes 2 and 3)
+const float lens_disk_anisotropy = 16.0;     // the hardware's ratio, assumed per sample
+
+vec2 lens_disk_x = vec2(0.0);       // footprint of the current crossing in disk coordinates (r_g),
+vec2 lens_disk_y = vec2(0.0);       // per screen axis (lens_pixel_x, lens_pixel_y)
+vec2 lens_disk_kappa = vec2(0.0);       // (kappa_alpha, kappa_psi) of the current crossing
+vec4 lens_disk_partials = vec4(0.0);    // its dP/dalpha and dP/dpsi in disk coordinates (r_g per radian)
+vec2 lens_disk_linearity = vec2(0.0);   // max of lens_disk_kappa over the crossings that contribute
+#ifdef LENS_DISK_PROBE
+vec4 lens_disk_probe = vec4(0.0);   // first contributing crossing: dP/dalpha, dP/dpsi
+vec4 lens_disk_probe2 = vec4(0.0);  // its kappa_alpha, kappa_psi, crossing order, radius
+#endif
+
+float lens_disk_launch_curvature(float radius, float cosine, float sine, bool falling) {
+    // v'(0) = d2/dalpha2 of the launch slope u'(0): -(cos + sqrt(2/r)) / (r sin) when falling,
+    // -cos sqrt(1 - 2/r) / (r sin) static (schwarzschild.glsl).
+    float s3 = sine * sine * sine;
+    if (falling) {
+        float v = sqrt(2.0 / radius);
+        return -(v * sine * sine + 2.0 * cosine * (1.0 + v * cosine)) / (radius * s3);
+    }
+    return -2.0 * cosine * sqrt(1.0 - 2.0 / radius) / (radius * s3);
+}
+
+vec2 lens_disk_curvature_step(vec2 state, vec2 w, vec2 v, float h, bool accurate) {
+    // The RK4 stages of orbit_step and lens_sensitivity_step, applied to v'' = (6u - 1) v + 6 w^2.
+    vec2 k1 = orbit_derivative(state);
+    vec2 l1 = vec2(w.y, (6.0 * state.x - 1.0) * w.x);
+    vec2 m1 = vec2(v.y, (6.0 * state.x - 1.0) * v.x + 6.0 * w.x * w.x);
+    vec2 s2 = state + 0.5 * h * k1;
+    vec2 w2 = w + 0.5 * h * l1;
+    vec2 v2 = v + 0.5 * h * m1;
+    vec2 m2 = vec2(v2.y, (6.0 * s2.x - 1.0) * v2.x + 6.0 * w2.x * w2.x);
+    if (!accurate) {
+        return v + h * m2;
+    }
+    vec2 l2 = vec2(w2.y, (6.0 * s2.x - 1.0) * w2.x);
+    vec2 k2 = orbit_derivative(s2);
+    vec2 s3 = state + 0.5 * h * k2;
+    vec2 w3 = w + 0.5 * h * l2;
+    vec2 v3 = v + 0.5 * h * m2;
+    vec2 m3 = vec2(v3.y, (6.0 * s3.x - 1.0) * v3.x + 6.0 * w3.x * w3.x);
+    vec2 l3 = vec2(w3.y, (6.0 * s3.x - 1.0) * w3.x);
+    vec2 k3 = orbit_derivative(s3);
+    vec2 s4 = state + h * k3;
+    vec2 w4 = w + h * l3;
+    vec2 v4 = v + h * m3;
+    vec2 m4 = vec2(v4.y, (6.0 * s4.x - 1.0) * v4.x + 6.0 * w4.x * w4.x);
+    return v + (h / 6.0) * (m1 + 2.0 * m2 + 2.0 * m3 + m4);
+}
+
+float lens_hermite(vec2 start, vec2 end, float h, float t) {
+    // The cubic Hermite interpolant of orbit_inverse_radius (accurate mode), for any (value, slope) pair.
+    float t2 = t * t;
+    float t3 = t2 * t;
+    return (2.0 * t3 - 3.0 * t2 + 1.0) * start.x + (t3 - 2.0 * t2 + t) * h * start.y
+         + (-2.0 * t3 + 3.0 * t2) * end.x + (t3 - t2) * h * end.y;
+}
+
+float lens_hermite_slope(vec2 start, vec2 end, float h, float t) {
+    // Its derivative with respect to the orbit angle.
+    float t2 = t * t;
+    return (6.0 * t2 - 6.0 * t) * (start.x - end.x) / h
+         + (3.0 * t2 - 4.0 * t + 1.0) * start.y + (3.0 * t2 - 2.0 * t) * end.y;
+}
+
+float lens_disk_footprint(vec3 disk_axis, vec3 radial, vec3 tangent, float cosine, float sine, float crossing,
+                          vec2 state, vec2 next, vec2 w0, vec2 w1, vec2 v0, vec2 v1, float h, float fraction,
+                          float u, vec3 disk_x, vec3 disk_y) {
+    // Sets lens_disk_x / lens_disk_y for this crossing (Hermite-interpolated like its radius) and returns
+    // the radial extent E of the footprint parallelogram (r_g): the width of the inner and outer edge ramps.
+    float slope = lens_hermite_slope(state, next, h, fraction);
+    float w = lens_hermite(w0, w1, h, fraction);
+    float v = lens_hermite(v0, v1, h, fraction);
+    vec3 n = cross(radial, tangent);
+    vec3 e = orbit_direction(radial, tangent, crossing);
+    vec3 e_phi = orbit_direction(tangent, -radial, crossing);
+    float rho = 1.0 / u;
+    float s = sin(crossing);
+    float across = dot(disk_axis, e_phi);
+    across = abs(across) > 1e-6 ? across : (across < 0.0 ? -1e-6 : 1e-6);
+    float dphi_dpsi = -s * dot(disk_axis, n) / across;
+    vec3 d_alpha = -(w * rho * rho) * e;
+    vec3 d_psi = (rho * s) * n + (rho * e_phi - (slope * rho * rho) * e) * dphi_dpsi;
+    vec3 e_alpha = cosine * tangent - sine * radial;
+    vec2 da = vec2(dot(lens_pixel_x, e_alpha), dot(lens_pixel_y, e_alpha));
+    vec2 dpsi = vec2(dot(lens_pixel_x, n), dot(lens_pixel_y, n)) / sine;
+    vec3 vx = d_alpha * da.x + d_psi * dpsi.x;
+    vec3 vy = d_alpha * da.y + d_psi * dpsi.y;
+    lens_disk_x = vec2(dot(vx, disk_x), dot(vx, disk_y));
+    lens_disk_y = vec2(dot(vy, disk_x), dot(vy, disk_y));
+    // Linearity across the footprint's half-extents in alpha and psi.
+    float kappa_alpha = 0.5 * (abs(da.x) + abs(da.y)) * abs(v / (abs(w) > 1e-20 ? w : 1e-20) - 2.0 * w * rho);
+    float kappa_psi = 0.5 * (abs(dpsi.x) + abs(dpsi.y)) * abs(dphi_dpsi);
+    lens_disk_kappa = vec2(kappa_alpha, kappa_psi);
+    lens_disk_partials = vec4(dot(d_alpha, disk_x), dot(d_alpha, disk_y), dot(d_psi, disk_x), dot(d_psi, disk_y));
+    return abs(dot(vx, e)) + abs(dot(vy, e));
+}
+
+void lens_disk_accept(float crossing, float radius) {
+    // The current crossing contributes (non-zero coverage).
+    lens_disk_linearity = max(lens_disk_linearity, lens_disk_kappa);
+#ifdef LENS_DISK_PROBE
+    if (lens_disk_probe2.w == 0.0) {
+        lens_disk_probe = lens_disk_partials;
+        lens_disk_probe2 = vec4(lens_disk_kappa, floor(crossing / 3.14159265) + 1.0, radius);
+    }
+#endif
+}
+
+vec4 lens_disk_fetch(sampler2D field, vec2 uv, vec2 dx, vec2 dy) {
+    // The disk texture over the footprint parallelogram uv + s dx + t dy, |s|, |t| <= 1/2 (texture units).
+#if LENS_DISK == 2
+    // Extended anisotropic integration: split the parallelogram along its longer side into n parts whose
+    // ratio the hardware can filter (lens_disk_anisotropy), and average them.
+    bool x_major = dot(dx, dx) >= dot(dy, dy);
+    vec2 major = x_major ? dx : dy;
+    vec2 minor = x_major ? dy : dx;
+    float span = length(major);
+    float breadth = abs(major.x * minor.y - major.y * minor.x) / max(span, 1e-20);
+    int n = int(clamp(ceil(span / (lens_disk_anisotropy * max(breadth, 1e-20))), 1.0, float(lens_disk_taps)));
+    vec4 sum = vec4(0.0);
+    for (int i = 0; i < n; ++i) {
+        vec2 at = uv + ((float(i) + 0.5) / float(n) - 0.5) * major;
+        sum += textureGrad(field, at, major / float(n), minor);
+    }
+    return sum / float(n);
+#else
+    return textureGrad(field, uv, dx, dy);
+#endif
+}
+
+int lens_disk_split(out vec2 step_rg) {
+    // Mode 3: the number of parts along the longer footprint vector and the step between their centres.
+    bool x_major = dot(lens_disk_x, lens_disk_x) >= dot(lens_disk_y, lens_disk_y);
+    vec2 major = x_major ? lens_disk_x : lens_disk_y;
+    vec2 minor = x_major ? lens_disk_y : lens_disk_x;
+    float span = length(major);
+    float breadth = abs(major.x * minor.y - major.y * minor.x) / max(span, 1e-20);
+    int n = int(clamp(ceil(span / (lens_disk_anisotropy * max(breadth, 1e-20))), 1.0, float(lens_disk_taps)));
+    step_rg = major / float(n);
+    if (x_major) {
+        lens_disk_x = step_rg;
+    } else {
+        lens_disk_y = step_rg;
+    }
+    return n;
+}
+
+float lens_disk_ramp_integral(float x) {
+    // Antiderivative of smoothstep(0, 1, x), continued as 0 below 0 and with slope 1 above 1.
+    float c = clamp(x, 0.0, 1.0);
+    return c * c * c - 0.5 * c * c * c * c + max(x - 1.0, 0.0);
+}
+
+float lens_disk_coverage(float radius, float inner, float outer, float extent) {
+    // LENS_DISK_EDGE 1: the annulus coverage averaged over radius +- E/2.
+    float inner_part = clamp((radius - inner) / extent + 0.5, 0.0, 1.0);
+    float x = (radius - (outer - 1.8)) / 1.8;
+    float h = 0.5 * extent / 1.8;
+    float ramp = (lens_disk_ramp_integral(x + h) - lens_disk_ramp_integral(x - h)) / (2.0 * h);
+    return inner_part * (1.0 - ramp);
+}

@@ -52,6 +52,8 @@ vec2 flow_minor = vec2(0.0);
 vec4 flow_fetch(vec2 uv, float lod) {
 #ifdef FLOW_ANISOTROPIC
     return textureGrad(flow_field, uv, flow_major / flow_extent, flow_minor / flow_extent);
+#elif defined(LENS_DISK)
+    return lens_disk_fetch(flow_field, uv, lens_disk_x / flow_extent, lens_disk_y / flow_extent);
 #else
     return textureLod(flow_field, uv, lod);
 #endif
@@ -388,11 +390,18 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     vec3 tangent = transverse / sine;
     vec2 state = infalling
         ? infall_initial_state(radius, cosine, sine) : orbit_initial_state(radius, cosine, sine);
-#ifdef LENS_FOOTPRINT
+#ifdef LENS_SENSITIVITY
     // LENS-01/02: launch sensitivity w = du/dalpha (w(0) = 0, w'(0) = q / (r sin^2 alpha)).
     vec2 lens_w = vec2(0.0, (infalling ? energy : sqrt(1.0 - 2.0 / radius)) / (radius * sine * sine));
     vec2 lens_w_next = lens_w;
+#endif
+#ifdef LENS_FOOTPRINT
     vec3 lens_exit = vec3(0.0);   // escaped (1 or 0), escape angle, dPhi/dalpha
+#endif
+#ifdef LENS_DISK
+    // LENS-01/03: the second variation v = d2u/dalpha2, for the disk footprint's linearity.
+    vec2 lens_v = vec2(0.0, lens_disk_launch_curvature(radius, cosine, sine, infalling));
+    vec2 lens_v_next = lens_v;
 #endif
     float angular_momentum = radius * sine;
     float angle = 0.0;
@@ -432,8 +441,11 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     for (int i = 0; i < step_limit; ++i) {
         float h = orbit_step_size(state, accurate);
         vec2 next = orbit_step(state, h, accurate);
-#ifdef LENS_FOOTPRINT
+#ifdef LENS_SENSITIVITY
         lens_w_next = lens_sensitivity_step(state, lens_w, h, accurate);
+#endif
+#ifdef LENS_DISK
+        lens_v_next = lens_disk_curvature_step(state, lens_w, lens_v, h, accurate);
 #endif
 #ifdef PLASMA_DISK
 #ifdef DISK_DIAGNOSTICS
@@ -539,12 +551,22 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
             if (u > 0.0 && u < 0.2) {
                 float disk_radius = 1.0 / u;
                 float width = clamp(footprint * radius / max(0.22, length(plane)), 0.001, 0.6);
+#ifdef LENS_DISK
+                // LENS-01/03: the lensed footprint replaces the flat-space estimate (lens_disk.glsl).
+                width = clamp(lens_disk_footprint(disk_normal, radial, tangent, cosine, sine, crossing, state, next,
+                                                  lens_w, lens_w_next, lens_v, lens_v_next, h, (crossing - angle) / h,
+                                                  u, disk_x, disk_y), 0.001, LENS_DISK_WIDTH_MAX);
+#endif
+#if defined(LENS_DISK) && LENS_DISK_EDGE == 1
+                float coverage = lens_disk_coverage(disk_radius, inner_radius, disk_outer_radius, width);
+#else
                 float coverage = smoothstep(inner_radius - width, inner_radius + width, disk_radius);
 #if DISK_EXPERIMENT == 3
                 coverage *= surface_edge(disk_radius, width);
 #else
                 coverage *= 1.0 - smoothstep(disk_outer_radius - 1.8 - width,
                                              disk_outer_radius + width, disk_radius);
+#endif
 #endif
                 if (coverage > 0.0) {
                     vec3 outward = orbit_direction(radial, tangent, crossing);
@@ -568,8 +590,31 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                         flow_minor = vec2(-major_dir.y, major_dir.x) * minor_length;
                     }
 #endif
+#ifdef LENS_DISK
+                    lens_disk_accept(crossing, disk_radius);
+#endif
+#if defined(LENS_DISK) && LENS_DISK == 3
+                    // LENS-01/03 mode 3: the emission evaluated at parts of the footprint along its major
+                    // axis and averaged over those on the annulus (the coverage below accounts for the rest).
+                    vec3 emitted = vec3(0.0);
+                    {
+                        vec2 centre = vec2(dot(point, disk_x), dot(point, disk_y));
+                        vec2 step_rg;
+                        int parts = lens_disk_split(step_rg);
+                        float weight = 0.0;
+                        for (int part = 0; part < parts; ++part) {
+                            vec2 at = centre + (float(part) + 0.5 - 0.5 * float(parts)) * step_rg;
+                            float at_radius = length(at);
+                            float inside = step(inner_radius, at_radius) * step(at_radius, disk_outer_radius);
+                            emitted += inside * disk_emission(at, at_radius, width);
+                            weight += inside;
+                        }
+                        emitted = weight > 0.0 ? emitted / weight : disk_emission(centre, disk_radius, width);
+                    }
+#else
                     vec3 emitted = disk_emission(
                         vec2(dot(point, disk_x), dot(point, disk_y)), disk_radius, width);
+#endif
 #ifdef FLOW_DIAGNOSTICS
                     vec3 rest_emitted = emitted;
 #endif
@@ -617,8 +662,11 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
         }
         angle += h;
         state = next;
-#ifdef LENS_FOOTPRINT
+#ifdef LENS_SENSITIVITY
         lens_w = lens_w_next;
+#endif
+#ifdef LENS_DISK
+        lens_v = lens_v_next;
 #endif
     }
 #ifdef LENS_FOOTPRINT
@@ -640,17 +688,52 @@ layout(location = 3) out vec4 hdr_probe;
 layout(location = 4) out vec4 midplane_probe;
 #endif
 
+#ifdef LENS_DISK_EXCEPTIONAL
+uniform int lens_pass;               // 0 every sample (writes the flags), 1 the flagged samples, subdivided
+uniform sampler2D lens_flags;
+layout(location = 1) out vec4 lens_flag_output;
+#endif
+
 void main() {
     vec3 direction = scene_ray();
     float footprint = max(length(dFdx(direction)), length(dFdy(direction))) * footprint_scale;
     vec3 origin = infalling ? center + vec3(0.0, 0.0, observer_radius * gravitational_radius) : camera_position;
-#ifdef LENS_FOOTPRINT
+#ifdef LENS_SENSITIVITY
     lens_pixel_x = dFdx(direction) * footprint_scale;
     lens_pixel_y = dFdy(direction) * footprint_scale;
 #endif
+#ifdef LENS_DISK_EXCEPTIONAL
+    // LENS-01/03 two-pass exceptional integration (lens_disk.glsl). Pass 0 renders every sample and
+    // flags those whose disk footprint is not linear; pass 1 runs on the flagged samples only, splitting
+    // each into LENS_DISK_SUBDIVISION^2 sub-samples (first-order directions from the screen derivatives,
+    // footprints divided accordingly). One lensed_scene call site serves both passes.
+    int parts = 1;
+    if (lens_pass == 1) {
+        if (texelFetch(lens_flags, ivec2(gl_FragCoord.xy), 0).r < 0.5) {
+            discard;
+        }
+        parts = LENS_DISK_SUBDIVISION;
+    }
+    vec3 base_x = lens_pixel_x;
+    vec3 base_y = lens_pixel_y;
+    vec3 light = vec3(0.0);
+    float nonlinear = 0.0;
+    for (int k = 0; k < parts * parts; ++k) {
+        vec2 s = (vec2(float(k % parts), float(k / parts)) + 0.5) / float(parts) - 0.5;
+        vec3 ray = normalize(direction + s.x * base_x + s.y * base_y);
+        lens_pixel_x = base_x / float(parts);
+        lens_pixel_y = base_y / float(parts);
+        lens_disk_linearity = vec2(0.0);
+        light += lensed_scene(origin, ray, footprint / float(parts));
+        nonlinear = max(nonlinear, max(lens_disk_linearity.x, lens_disk_linearity.y));
+    }
+    light /= float(parts * parts);
+    lens_flag_output = vec4(nonlinear > lens_disk_limit ? 1.0 : 0.0, nonlinear, 0.0, 1.0);
+#else
     vec3 light = lensing_mode == 0
         ? black_hole_scene(camera_position, direction, footprint)
         : lensed_scene(origin, direction, footprint);
+#endif
     vec3 exposed = exposure * light;
     fragment_color = render_hdr ? vec4(min(exposed, vec3(60000.0)), 1.0) : display_color(exposed);
 #ifdef FLOW_DIAGNOSTICS

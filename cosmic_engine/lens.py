@@ -1,7 +1,8 @@
 """LENS-01/02 experimental lens-aware pixel footprints: shader switches and per-observer constants.
 
 The mode is off by default; the production shader is then compiled exactly as before. Each mode
-maps to (LENS_STARS, LENS_DIFFUSE, LENS_NONLINEAR); see shaders/lens_footprint.glsl.
+maps to (LENS_STARS, LENS_DIFFUSE, LENS_NONLINEAR); see shaders/lens_footprint.glsl. LENS-01/03 adds
+the disk modes (DISK_MODES, shaders/lens_disk.glsl), also off by default and independent of the sky mode.
 """
 from functools import lru_cache
 from importlib.resources import files
@@ -20,14 +21,49 @@ MODES = {
 }
 
 
-def defines(mode: str) -> str:
+# LENS-01/03 experimental lensed disk footprints (shaders/lens_disk.glsl), independent of the sky mode:
+# (LENS_DISK method, hardware anisotropy of the disk texture, LENS_DISK_EDGE, two-pass subdivision).
+DISK_MODES = {
+    "off": None,
+    "grad": (1, 16, 1, 0),            # corrected footprint, hardware anisotropic filtering (16:1)
+    "grad-iso": (1, 1, 1, 0),         # ablation: corrected footprint, isotropic trilinear (level of the major axis)
+    "line": (2, 16, 1, 0),            # extended: up to LENS_DISK_TAPS hardware-filtered parts along the major axis
+    "line-emission": (3, 16, 1, 0),   # as line, the emission evaluated per part and averaged
+    "grad-smooth": (1, 16, 0, 0),     # ablation: production's edge-ramp form with the corrected width
+    "line-x": (2, 16, 1, 4),          # line, nonlinear samples re-rendered as 4 x 4 sub-samples (two passes)
+    "line-emission-x": (3, 16, 1, 4),
+}
+
+
+def defines(mode: str, disk: str = "off") -> str:
+    """Shader switches for a sky mode (MODES) and a disk mode (DISK_MODES); empty when both are off."""
     if mode not in MODES:
         raise ValueError(f"Unknown lens footprint mode {mode}")
-    if MODES[mode] is None:
+    if disk not in DISK_MODES:
+        raise ValueError(f"Unknown lens disk mode {disk}")
+    if MODES[mode] is None and DISK_MODES[disk] is None:
         return ""
-    stars, diffuse, nonlinear = MODES[mode]
-    return (f"#define LENS_FOOTPRINT\n#define LENS_STARS {stars}\n#define LENS_DIFFUSE {diffuse}\n"
-            f"#define LENS_NONLINEAR {nonlinear}\n")
+    text = "#define LENS_SENSITIVITY\n"
+    if MODES[mode] is not None:
+        stars, diffuse, nonlinear = MODES[mode]
+        text += (f"#define LENS_FOOTPRINT\n#define LENS_STARS {stars}\n#define LENS_DIFFUSE {diffuse}\n"
+                 f"#define LENS_NONLINEAR {nonlinear}\n")
+    if DISK_MODES[disk] is not None:
+        method, _, edge, subdivision = DISK_MODES[disk]
+        text += f"#define LENS_DISK {method}\n#define LENS_DISK_EDGE {edge}\n"
+        if subdivision:
+            text += f"#define LENS_DISK_EXCEPTIONAL\n#define LENS_DISK_SUBDIVISION {subdivision}\n"
+    return text
+
+
+def disk_two_pass(disk: str) -> bool:
+    """Whether a disk mode renders its nonlinear samples again in a second, subdivided pass."""
+    return DISK_MODES[disk] is not None and DISK_MODES[disk][3] > 0
+
+
+def disk_anisotropy(disk: str) -> float | None:
+    """The disk texture's maximum anisotropy for a disk mode (None leaves the texture as configured)."""
+    return None if DISK_MODES[disk] is None else float(DISK_MODES[disk][1])
 
 
 @lru_cache(maxsize=1)
