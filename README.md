@@ -132,7 +132,7 @@ For the first take, read: “Descent, Waypoint. Rao here. You’re lined up on V
 
 ## Offline production renderer
 
-`cosmic_engine.offline` renders film frames through the same scene code as the preview, with a motion-blur shutter, sub-pixel supersampling and resumable output. Choose a named preset; there is no default. `legacy` is the accepted Phase 5 disk; `D09-S1-R3` is the DISK-01 release candidate awaiting acceptance (D09 material, 60 FPS 180° shutter with 4 samples and 16 inside 5 r_g, 2×2 supersampling, adaptive field reuse).
+`cosmic_engine.offline` renders film frames through the same scene code as the preview, with a motion-blur shutter, sub-pixel supersampling and resumable output. Choose a named preset. `D09-S1-R3` is the accepted production disk and standard for development comparisons (D09 material, 60 FPS 180° shutter with 4 to 16 samples, 2×2 supersampling, adaptive field reuse). `legacy` reproduces the Phase 5 reference. The interactive preview retains its existing default. See the [Schwarzschild optics audit](docs/LENS-01-01.md).
 
 ```powershell
 .\.venv\Scripts\python.exe -m cosmic_engine.offline --preset D09-S1-R3 --shot cut-14rg --out renders\film\cut-14rg --require-renderer "RTX 3050"

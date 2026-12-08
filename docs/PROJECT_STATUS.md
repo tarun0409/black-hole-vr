@@ -1,5 +1,9 @@
 # Project status
 
+## LENS-01 / 01 · 2026-12-08
+
+I1 is accepted and complete. The production comparison configuration is explicit offline preset `D09-S1-R3`. The exact D09, S1, legacy and prior experimental configurations remain available at checkpoint `9d819d2`. I2 is active for the Schwarzschild audit. Headset release validation is pending. [Iteration report](LENS-01-01.md)
+
 ## DISK-01 / 10 · production integration, sampling correctness and final acceptance, 2026-12-08
 
 - **Source control.** Work is on `disk-01-iteration-10`, from the iteration 09 tip (c37f402). `main` and `phase5-baseline` are unchanged.

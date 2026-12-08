@@ -343,3 +343,662 @@ Do not introduce complexity merely because another iteration is possible.
 Preserve all accepted baselines.
 Stop for independent review before promoting D09 to the production default, proceeding to I2 or resuming Phase 6.
 ```
+
+## 2026-12-08 · LENS-01 / 01
+
+```text
+# LENS-01 / Iteration 01 — Schwarzschild geodesic accuracy, observer optics and gravitational lensing audit
+
+## 1. Independent review decision
+
+DISK-01 iteration 10 is accepted.
+
+I1 accretion disk refinement is complete for the current project scope.
+
+The independent reviewer recommends `D09-S1-R3` as the accepted production accretion disk configuration.
+
+Record this decision in the project documentation.
+
+Preserve:
+
+- Legacy Phase 5 renderer.
+- D09 exact-regeneration reference.
+- D09-S1 spatial reference.
+- D09-S1-R3 accepted production configuration.
+- All prior experimental configurations.
+- Iteration 10 source checkpoints and reproducibility artifacts.
+
+Use D09-S1-R3 as the standard configuration for subsequent development comparisons.
+
+Retain the explicit-preset offline CLI and legacy regression references. Any change to the interactive default must be explicit, documented and authorized.
+
+Final headset release validation remains pending.
+
+Do not render the complete five-minute production film.
+
+Begin I2 gravitational lensing refinement.
+
+## 2. Primary objective
+
+Establish the accuracy, numerical stability and physical limitations of the existing Schwarzschild ray-tracing system.
+
+The current implementation already solves Schwarzschild null geodesics and supports a freely falling observer, including interior visualization.
+
+Do not assume that a new solver is automatically necessary.
+
+First establish:
+
+- What the current solver calculates correctly.
+- Where its errors become significant.
+- Which errors are caused by numerical integration.
+- Which errors originate in observer-frame transformations.
+- Which errors originate in disk intersection calculations.
+- Which errors originate in background sampling.
+- Which errors originate in spatial or temporal undersampling.
+- Which limitations are deliberate physical approximations.
+
+This iteration is primarily a scientific and numerical audit.
+
+Implement focused corrections only where supported by clear evidence.
+
+## 3. Inspect existing ray-tracing architecture
+
+Inspect the complete relevant implementation, including:
+
+- cosmic_engine/shaders/black_hole.frag
+- cosmic_engine/shaders/universe.glsl
+- Observer-frame transformations.
+- RadialInfall.
+- InfallTimeline.
+- Existing geodesic validation tools.
+- Frequency-shift calculations.
+- Disk intersection logic.
+- Escape and capture classification.
+- Interior observer handling.
+- OfflineRenderer spatial and temporal accumulation.
+- PHYSICS.md.
+
+Document the actual mathematical and computational pipeline.
+
+Verify rather than assume the current implementation matches its documentation.
+
+Identify any fallback paths, artistic approximations, hardcoded limits and unresolved-ray behaviour.
+
+## 4. Scientific reference investigation
+
+Inspect authoritative references relevant to the current Schwarzschild model.
+
+Include, where applicable:
+
+- Schwarzschild null geodesics.
+- Gravitational deflection.
+- Critical impact parameter.
+- Photon sphere.
+- Multiple gravitationally lensed images.
+- Black hole shadow versus photon ring.
+- Finite-distance observer shadow geometry.
+- Local orthonormal tetrads.
+- Relativistic aberration.
+- Optical appearance for a radially infalling observer.
+- Horizon-penetrating coordinates.
+- Exterior sky visibility from inside the horizon.
+
+Start with the references already recorded in PHYSICS.md, including Gralla, Holz and Wald; Perlick and Tsupko; Cunningham; and Hamilton and Lisle.
+
+Record the specific references and equations actually inspected.
+
+Do not treat Interstellar, NASA illustrations or visually similar black hole renders as numerical ground truth.
+
+Distinguish scientific references from cinematic references.
+
+Do not introduce Kerr spin during this iteration.
+
+## 5. Establish an independent high-accuracy reference solver
+
+Create or extend an independent CPU reference implementation.
+
+Do not merely reproduce the GPU shader's exact numerical integration method and assume agreement proves correctness.
+
+Investigate appropriate independent approaches:
+
+- High-order adaptive integration with strict tolerances.
+- Direct geodesic integration in suitable spacetime coordinates.
+- Conserved-quantity quadrature.
+- Analytic or semi-analytic Schwarzschild solutions where practical.
+
+Use complementary approaches in difficult regimes where a single numerical reference may itself be unreliable.
+
+Validate the reference solver against known analytic results.
+
+Use consistent units:
+
+r_g = GM/c²
+
+t_g = GM/c³
+
+For Schwarzschild spacetime:
+
+- Event horizon: r = 2 r_g.
+- Photon sphere: r = 3 r_g.
+- Critical asymptotic impact parameter: b = 3√3 r_g.
+- Schwarzschild ISCO: r = 6 r_g.
+
+Distinguish the critical impact parameter from the physical radius of the horizon and from the angular radius of the shadow for a finite-distance moving observer.
+
+## 6. Validate conserved quantities
+
+Audit the existing orbital equation:
+
+u'' = 3u² − u
+
+and its first integral.
+
+Measure conservation error along numerical trajectories.
+
+Where applicable, independently validate:
+
+- Null condition.
+- Energy.
+- Angular momentum.
+- Impact parameter.
+- Orbital-plane consistency.
+- Initial momentum normalization.
+- Affine direction and sign conventions.
+
+Include:
+
+- Weak-field rays.
+- Near-radial rays.
+- Rays with turning points.
+- Captured rays.
+- Escaping rays.
+- Near-critical rays.
+- Rays that cross the horizon in the past-directed integration.
+
+Pay particular attention to degenerate cases involving very small angular momentum or Killing energy.
+
+Avoid numerically unstable division by quantities approaching zero.
+
+## 7. Near-critical convergence study
+
+The current implementation uses RK4 with angular steps up to 0.025 radians and a finite iteration budget.
+
+Investigate its accuracy for rays approaching the critical curve.
+
+Evaluate rays on both sides of the relevant capture/escape boundary.
+
+Use progressively smaller offsets from the critical impact parameter or observer-frame critical direction.
+
+Measure:
+
+- Capture and escape classification.
+- Total deflection.
+- Number of orbital windings.
+- Turning-point radius.
+- Disk intersection positions.
+- Escape direction.
+- Numerical conservation error.
+- Iteration count.
+- Unresolved-ray rate.
+- Sensitivity to initial direction.
+
+Compare against the independent reference.
+
+Investigate the effects of:
+
+- Maximum step size.
+- Adaptive step control.
+- Integration order.
+- Floating-point precision.
+- Turning-point treatment.
+- Iteration limits.
+- Termination conditions.
+
+Do not blindly reduce step size or increase the iteration budget.
+
+Identify the dominant numerical failure modes.
+
+## 8. Static observer validation
+
+Construct controlled validation scenes using a static observer outside the event horizon.
+
+Use a uniform sky and disable the disk for shadow-boundary tests.
+
+Evaluate representative radii:
+
+- 60 r_g.
+- 30 r_g.
+- 14 r_g.
+- 8 r_g.
+- 5 r_g.
+- 3.1 r_g.
+- 3 r_g.
+- 2.5 r_g.
+- 2.1 r_g.
+
+Validate angular shadow geometry against applicable finite-distance Schwarzschild solutions.
+
+Account for the correct angular branch when the observer is inside the photon sphere but outside the horizon.
+
+Test the full celestial sphere, not merely the forward image.
+
+Do not apply static-observer formulae at or inside the horizon, where such an observer is not physically defined.
+
+## 9. Freely falling observer validation
+
+Independently audit the current Painlevé–Gullstrand observer-frame initialization.
+
+Validate the observer tetrad and conversion between local viewing directions and geodesic initial conditions.
+
+Compare against a separately formulated reference.
+
+Test:
+
+- Observer velocity.
+- Local radial and transverse directions.
+- Aberration.
+- Shadow angular extent.
+- Angular location of the exterior sky.
+- Capture and escape classifications.
+- Frequency-shift sign conventions.
+- Continuity across the photon sphere.
+- Continuity across the event horizon.
+
+Use the actual existing radial infall trajectory.
+
+Evaluate representative radii from 60 r_g through the horizon to the current minimum interior radius.
+
+Do not change the trajectory during these comparisons.
+
+## 10. Interior visualization audit
+
+The current renderer traces past-directed rays from an interior observer toward exterior sources.
+
+Verify whether this correctly represents the portion of the exterior universe visible to that observer.
+
+Investigate:
+
+- Horizon-crossing ray behaviour.
+- Correct past-directed integration.
+- Exterior emitter visibility.
+- Interior termination conditions.
+- Exclusion of white-hole contributions.
+- Exclusion of unsupported additional asymptotic regions.
+- Angular visibility of the exterior sky.
+- Numerical continuity around horizon crossing.
+
+Use the physical scenario of an infalling observer and the intended exterior sources.
+
+Do not introduce hypothetical wormholes, alternate universes or singularity visual effects as physical predictions.
+
+Clearly document what the selected spacetime model does and does not represent.
+
+## 11. Replace complex backgrounds with diagnostic sources
+
+Before judging cinematic lensing quality, construct controlled diagnostic scenes.
+
+### Scene A — Uniform celestial sphere
+
+Use constant radiance with no stars or disk.
+
+Purpose: validate capture, escape, visible-sky geometry and brightness transformations independently.
+
+### Scene B — Angular coordinate grid
+
+Use labelled celestial longitude and latitude, with distinguishable hemispheres.
+
+Purpose: reveal distortions, image parity, repeated images and discontinuities.
+
+### Scene C — Sparse identifiable stars
+
+Use deterministic stars with individually identifiable positions and colours.
+
+Purpose: track multiple images of the same source through the observer trajectory.
+
+### Scene D — Disk coordinate grid
+
+Replace the production material temporarily with a diagnostic disk containing radial and azimuthal markers.
+
+Purpose: verify disk intersections and consistency between direct and higher-order images.
+
+### Scene E — Narrow emitting rings
+
+Use controlled emitting annuli at known radii.
+
+Purpose: validate direct and higher-order disk image positions and magnifications.
+
+### Scene F — Production control
+
+Restore D09-S1-R3 and the existing background.
+
+Purpose: establish how measured scientific corrections translate into the actual cinematic experience.
+
+Keep all diagnostic modes non-default.
+
+## 12. Produce a ray-classification map
+
+Generate image-space and spherical diagnostic maps distinguishing:
+
+- Escaped rays.
+- Captured rays.
+- Unresolved rays.
+- Direct disk hits.
+- Higher-order disk hits.
+- Horizon-crossing rays.
+- Invalid numerical states.
+
+Document image-order conventions.
+
+Do not assume disk crossing count is automatically equivalent to a particular published image-order definition.
+
+Measure the proportion and spatial distribution of unresolved rays.
+
+Identify whether unresolved-ray fallback produces artificial dark bands, missing images or apparently sharp boundaries.
+
+## 13. Audit disk intersection accuracy
+
+Compare GPU disk intersection positions against the independent reference.
+
+Investigate:
+
+- Cubic Hermite interpolation.
+- Multiple crossings.
+- Near-grazing intersections.
+- Rapid changes near the critical curve.
+- Disk inner and outer boundaries.
+- Opaque surface termination.
+- Disk intersection ordering.
+
+For multiple images of the same disk position, verify consistent intrinsic field sampling when evaluated under the existing shared disk-clock assumption.
+
+Do not redesign D09's morphology or emission model.
+
+Do not interpret the existing simultaneous-emission approximation as physically correct retarded-time rendering.
+
+## 14. Separate geometric lensing from other visual effects
+
+Investigate the broad blue region and stretched stars visible around the strong-field shadow.
+
+Generate independent controls for:
+
+- Geometric lensing only.
+- Lensing with the infalling observer frame.
+- Frequency-dependent brightness transformation disabled or enabled.
+- Approximate RGB hue shift disabled or enabled.
+- Background procedural structure disabled or enabled.
+- Spatial sampling changes.
+- Temporal sampling changes.
+
+Identify the contributions of:
+
+- Gravitational deflection.
+- Aberration.
+- Frequency shift.
+- Existing brightness cap.
+- Approximate colour response.
+- Background sampling.
+- Numerical artefacts.
+
+Do not remove an effect merely because it looks unfamiliar.
+
+Do not preserve an effect merely because it looks cinematic.
+
+Full spectral emission refinement belongs to I5. This iteration should isolate and document the relevant effects.
+
+## 15. Photon ring boundaries and scope
+
+I3 will separately investigate black hole shadow and photon-ring presentation.
+
+For I2, establish whether the existing geodesic solver generates the correct underlying geometry.
+
+Distinguish:
+
+- Mathematical critical curve.
+- Apparent shadow boundary.
+- Direct disk image.
+- Higher-order lensed disk images.
+- Photon-ring emission.
+
+Do not add an arbitrary glowing outline at the critical curve.
+
+Document whether any existing ring-like features arise from actual ray intersections, background distortion or explicitly artistic additions.
+
+Do not initiate a broad photon-ring aesthetic redesign during this iteration.
+
+## 16. Sampling versus geodesic accuracy
+
+Iteration 10 substantially reduced spatial and temporal sampling errors.
+
+However, increased sampling cannot correct a systematically inaccurate geodesic solver.
+
+Separate:
+
+A. Ray integration error.
+
+B. Pixel-footprint sampling error.
+
+C. Temporal exposure sampling error.
+
+D. Background and disk texture filtering error.
+
+Use identical high-sampling references when isolating numerical ray-tracing error.
+
+Evaluate representative patches near the critical curve.
+
+Do not conclude that a smoother image is necessarily a more scientifically accurate image.
+
+Preserve the accepted spatial and temporal accumulation architecture.
+
+## 17. Candidate numerical improvements
+
+Only after identifying specific limitations, investigate appropriate corrections.
+
+Potential approaches include:
+
+- Improved adaptive step-size control.
+- Better local error estimation.
+- Event-aware turning-point handling.
+- Improved horizon and escape termination.
+- More accurate disk crossing interpolation.
+- Analytic treatment of degenerate rays.
+- Hybrid analytic and numerical ray evaluation.
+- Better handling of near-critical trajectories.
+
+These are possible directions, not mandatory implementations.
+
+Do not rewrite the entire shader without evidence.
+
+If the existing solver already meets a particular accuracy criterion, preserve it.
+
+Compare each modification independently against the accepted solver and the CPU reference.
+
+## 18. Validation metrics
+
+Report relevant errors in physically and visually meaningful units:
+
+- Angular escape-direction error.
+- Shadow angular-radius error.
+- Disk intersection coordinate error.
+- Deflection-angle error.
+- Conserved-quantity residual.
+- Capture/escape disagreement rate.
+- Unresolved-ray rate.
+- Higher-order image position error.
+- Pixel displacement at representative output resolutions.
+
+Use percentile and maximum errors.
+
+Include worst-case examples.
+
+At 7680 pixels across 360° longitude, the nominal longitude sampling interval is 0.046875°.
+
+Use angular rather than raw pixel error where projection distortion makes pixel measurements misleading.
+
+Account for the different angular footprints of perspective and equirectangular projections.
+
+Do not invent a universal numerical tolerance.
+
+Derive proposed accuracy requirements from reference uncertainty, visible image displacement and intended rendering resolution.
+
+## 19. Temporal continuity
+
+Evaluate controlled sequences through:
+
+- Distant approach.
+- Intermediate approach.
+- Close disk.
+- Strong-field region.
+- Photon sphere.
+- Event horizon.
+- Interior observer positions.
+
+Investigate whether stars, disk images and shadow boundaries move continuously.
+
+Identify:
+
+- Numerical popping.
+- Abrupt ray classification changes.
+- Lost or appearing images.
+- Temporal aliasing.
+- Discontinuous fallback behaviour.
+- Unstable higher-order images.
+
+Distinguish genuine physical image transitions from numerical defects.
+
+Use the production renderer's existing sampling configuration initially.
+
+Revalidate the four-to-sixteen temporal sample schedule if geodesic changes materially affect the required sampling rate.
+
+## 20. Performance
+
+Benchmark the current solver and promising corrected candidates on the RTX 3050.
+
+Measure:
+
+- GPU scene execution.
+- Iteration count distributions.
+- Worst-case ray workloads.
+- Unresolved-ray rate.
+- Field generation.
+- Spatial and temporal integration.
+- Total frame rendering time.
+- Memory consumption.
+
+Evaluate 1080p and representative 8K spherical views.
+
+The accepted D09-S1-R3 disk must remain unchanged.
+
+Do not compromise scientific correctness merely to maintain existing rendering times.
+
+Where substantial computational cost is necessary, document it.
+
+Where redundant calculations are identified, investigate quality-preserving alternatives.
+
+Maintain bounded GPU workloads.
+
+## 21. Review artifacts
+
+Generate matched diagnostic and cinematic comparisons showing:
+
+- Current GPU solution.
+- Independent reference.
+- Error maps.
+- Ray-classification maps.
+- Angular coordinate grid distortions.
+- Identifiable star images.
+- Disk intersection diagnostics.
+- Higher-order image structure.
+- Static versus infalling observer results.
+- Exterior versus interior observer results.
+
+Include native-resolution crops and representative motion sequences.
+
+Use consistent display settings for controlled comparisons.
+
+Provide explicit labels for all diagnostic exaggerations and false-colour error maps.
+
+Do not use favourable viewpoints exclusively.
+
+## 22. Regression and preservation
+
+Maintain the accepted DISK-01-10 source checkpoint.
+
+Preserve all previous rendering configurations.
+
+Run the full CPU and GPU regression suites.
+
+Verify:
+
+- Legacy pixel identity when using its original solver.
+- D09-S1-R3 material identity.
+- Deterministic rendering.
+- Spatial and temporal accumulation correctness.
+- Equirectangular wrapping.
+- Offline rendering compatibility.
+- Resume functionality.
+
+Any intended image change arising from a scientifically justified geodesic correction must be documented rather than treated as an unexplained regression.
+
+## 23. Acceptance criteria for iteration 01
+
+This iteration should establish:
+
+- An independently validated numerical reference.
+- The actual accuracy of the existing GPU geodesic solver.
+- Known limitations across the full observer trajectory.
+- Root causes of significant optical artefacts.
+- Correctness of observer-frame initialization.
+- Scientific validity and limitations of interior rendering.
+- The relative importance of integration and sampling errors.
+- Specific, evidence-supported recommendations for subsequent refinement.
+
+If the existing solver is already sufficiently accurate in certain regimes, explicitly accept those regimes.
+
+If substantial defects are found, provide focused experiments to address them.
+
+Do not declare scientific success merely because the rendered black hole looks plausible.
+
+## 24. Deliverables
+
+Create docs/LENS-01-01.md.
+
+Include:
+
+1. Existing implementation audit.
+2. Scientific references.
+3. Mathematical derivations and conventions.
+4. Independent reference solver.
+5. Numerical validation results.
+6. Near-critical convergence analysis.
+7. Static observer validation.
+8. Freely falling observer validation.
+9. Interior visualization audit.
+10. Disk intersection validation.
+11. Ray-classification maps.
+12. Optical-effect isolation experiments.
+13. Representative diagnostic and cinematic renders.
+14. Motion samples.
+15. Performance measurements.
+16. Scientific limitations.
+17. Recommended next experiments.
+
+Create a compact independent-review ZIP with the most informative evidence.
+
+Record I1 as accepted and I2 as active in the project status documents.
+
+## 25. Project philosophy
+
+Quality takes precedence over iteration count.
+
+There is no predetermined iteration limit.
+
+Every iteration must deliver significant scientific, visual, numerical, architectural or diagnostic progress.
+
+Do not introduce complexity for its own sake.
+
+Do not resume broad accretion disk morphology experimentation unless new evidence reveals a meaningful deficiency.
+
+Do not proceed to I3 or resume Phase 6 without explicit approval.
+
+Stop for independent review.
+```

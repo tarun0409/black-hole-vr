@@ -1,5 +1,7 @@
 # Physics and approximations
 
+The [finite-observer lensing audit](LENS-01-01.md) derives the initial past null momentum and documents the regimes verified against independent orbit quadrature. The infalling sky boundary is continuous at the horizon. The GPU resolves ordinary directions accurately but can misidentify exterior sources on nearly critical trajectories. Static previews omit the physical intensity shift. The infall RGB transform is a bounded presentation of frequency shifts. The emitter model assumes one illuminated exterior and a common disk time for all intersections.
+
 Iteration 09 separates the artistic intermittent share from the intended radial flux law. The component means are estimated once per seed. Annular and time-averaged flux can differ from the intended profile. Mean matching supplies a brightness convention. Radiative equilibrium, vertical transport and retarded emission times are outside this model. The shutter integrates scene-linear radiance over an observer exposure in film time. [Measurements](DISK-01-09.md)
 
 Phase 0 waves are a procedural graphics demonstration. Their center, radius and color are artistic functions of pixel position and elapsed time. They carry no physical units or astronomical interpretation.

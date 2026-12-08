@@ -2,6 +2,8 @@
 
 Each phase ends with a checkpoint and owner review.
 
+Refinement checkpoint, 2026-12-08. I1 is accepted. I2 is active for LENS-01/01. I3 and Phase 6 await separate authorization.
+
 | Phase | Scope |
 | --- | --- |
 | 0. Environment | Set up Git, Python and graphics dependencies. Open a resizable animated shader preview, report the OpenGL device and display preview timing. |

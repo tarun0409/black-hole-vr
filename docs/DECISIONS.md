@@ -43,3 +43,7 @@ The optional score generates a deterministic mono loop in memory, with a centere
 Vesper is the mission call sign for the fictional coordinate-based X-ray designation CXOU J184732.9−312845. Astronaut Rao speaks from Waypoint Station during the approach. The two interior cues are onboard recordings. A centered, band-limited voice should remain easy to follow as the viewer turns. The five calls are driven by video time. The 80% crossing is silent. [Chandra discovered-source naming convention](https://cxc.harvard.edu/cdo/scipubs.html)
 
 Use local desktop speech for a scratch performance or provide five WAV takes. At accelerated speeds or when speech generation fails, timed captions keep the same script and cues available for review.
+## 2026-12-08 · Accretion disk production acceptance
+
+Independent review accepted `D09-S1-R3` as the production disk configuration for comparisons and authorized I2. The offline CLI takes an explicit preset. Changing the interactive default requires explicit owner approval. Preserve the legacy regressions, D09 exact, D09-S1 and the iteration 10 checkpoint.
+

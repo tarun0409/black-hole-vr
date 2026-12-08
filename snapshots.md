@@ -4,14 +4,14 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status (supersedes everything below).** DISK-01 iteration 10 is complete on branch `disk-01-iteration-10` and awaits independent review.
+**Current status · LENS-01/01.** The owner accepted DISK-01/10 and closed I1. Use explicit offline preset `D09-S1-R3` for production comparisons. I2 is active. See [the audit](docs/LENS-01-01.md) and the last dated entry below for progress. The following iteration 10 dispatch records the state before that decision.
 - **Delivered:** the offline production renderer (`cosmic_engine/offline.py`) with D09 as a preset; the production shutter; S1 spatial supersampling; R3 adaptive field reuse; production-path segments at 1080p and 8K; tagged 360° reels; performance, reproducibility and regression evidence.
 - **Recommendation:** final I1 acceptance of D09 in its production form, preset `D09-S1-R3`. VR release sign-off should wait for a person to view the reels in a headset.
 - **Next action:** send the reviewer `renders/refinements/DISK-01/10/independent-review.zip` (and `headset-8k.zip` for the 8K reels), then wait for the decision. Do not make D09 the production default, start I2 or resume Phase 6 without approval.
 
 [Iteration 10 report](docs/DISK-01-10.md) · [Iteration 09 report](docs/DISK-01-09.md)
 
-Production remains the legacy disk. No D09 default, I2 or Phase 6 without approval.
+The interactive default remains legacy. Final headset release validation is pending.
 
 **Iteration 10 checkpoints (2026-12-08):**
 - **Production renderer.** `cosmic_engine/offline.py` adds presets D09, D09-S1 and D09-S3, the production shutter and schedule, sub-pixel supersampling, field reuse modes, shot-bounded exposures and resumable frames. A D09 frame matches the iteration 09 review shutter pixel for pixel. Legacy stays pixel-identical. NVENC is unusable with this FFmpeg build (needs driver 610 or later; installed 576.28); libx265 and libx264 encode 7680×3840.
@@ -728,3 +728,11 @@ Stop for independent review before promoting D09 to the production default, I2 o
 **Owner feedback.** None yet.
 
 **Next authorized action.** Independent review of `independent-review.zip` (plus `headset-8k.zip`). Stop before making D09 the production default, I2 or Phase 6.
+
+## 2026-12-08 · LENS-01/01 opened
+
+Owner accepted iteration 10 and authorized I2. Source checkpoint 9d819d2; RTX 3050 standalone OpenGL device verified. Next: independent orbit and image diagnostics.
+
+**LENS-01/01 numerical and production checkpoint.** The independent PG tetrad and first-integral quadrature are in tools/lens01_reference.py. The actual thin-surface shader was instrumented separately. All 5,400 ordinary directions agreed on fate. The largest sky-boundary displacement over 24 observer/radius combinations was 0.000178 degrees. Rare high-order intersections and escape directions fail much closer to the critical direction. Native matched 1080p and 8K production frames and phase timings were captured; all nine legacy presets and four exact D09 controls reproduced. See renders/refinements/LENS-01/01. Next: localize the critical errors, finish optical and temporal maps, package independent review.
+
+**LENS-01/01 optics and motion checkpoint.** Matched full-sky and perspective diagnostic scenes, an 8K-footprint test, 210 diagnostic film-clock frames and a 60-frame D09 horizon segment are recorded. Narrow-ring positions on 117 meridian probes distinguish source-coordinate error from observer-image displacement. Hermite interpolation at the local state contributed at most 0.00000160 r_g on those probes. Equal disk coordinates gave identical broad and intermittent channels on the accepted field. The centered-state experiment resolves the static tangent stall but worsens some higher-order coordinates. The offline R3 archived frame reproduced pixel for pixel. Next: assemble comparisons and independent-review report.
