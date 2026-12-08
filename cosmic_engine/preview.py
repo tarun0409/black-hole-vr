@@ -57,7 +57,8 @@ class ShaderPreview(moderngl_window.WindowConfig):
                 temperature_exponent=self.argv.disk_flow_temperature_exponent,
                 detail_gain=self.argv.disk_flow_detail_gain, palette=self.argv.disk_flow_palette,
                 blackbody_peak_k=self.argv.disk_flow_blackbody_peak,
-                morph=tuple(tuple(item) for item in json.loads(self.argv.disk_flow_morph)))
+                morph=tuple(tuple(item) for item in json.loads(self.argv.disk_flow_morph)),
+                anisotropic=getattr(self.argv, "disk_flow_anisotropic", False))
         self.flow = None
         if self.has_camera:
             sources = ["universe.glsl", fragment]
@@ -128,6 +129,9 @@ class ShaderPreview(moderngl_window.WindowConfig):
             self.program["equirectangular"].value = self.panorama
             self.program["star_seed"].value = self.argv.seed
             self.program["tan_half_fov"].value = tan(radians(self.argv.fov) / 2)
+            # DISK-01/10 spatial sampling hooks: whole-pixel rays by default (offline renderer sets them).
+            if "footprint_scale" in self.program:
+                self.program["footprint_scale"].value = 1.0
         if self.has_black_hole:
             mode = 2 if self.fall else ("off", "fast", "schwarzschild").index(self.argv.lensing)
             self.program["lensing_mode"].value = mode

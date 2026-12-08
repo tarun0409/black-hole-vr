@@ -34,6 +34,8 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     for name in ("sigma", "flux-exponent", "temperature-exponent", "detail-gain"):
         parser.add_argument(f"--disk-flow-{name}", type=float, help=argparse.SUPPRESS)
     parser.add_argument("--disk-flow-diagnostics", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--disk-flow-anisotropic", action="store_true",
+                        help="DISK-01/10 S3: anisotropic disk-footprint filtering (experimental).")
     parser.add_argument("--disk-flow-palette", choices=PALETTES,
                         default="legacy", help="Emitted chromaticity at fixed emitted luminance (DISK-01/06).")
     # DISK-01/07 review tooling: JSON list of morphology parameter overrides.

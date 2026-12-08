@@ -1,0 +1,471 @@
+"""Offline production renderer (DISK-01/10).
+
+Renders film frames through the same scene code as the interactive preview
+(ShaderPreview, CinematicDisplay, FlowField), adding what a film needs:
+
+* Named, overridable configurations (`PRESETS`, `RenderConfig`). The D09 release
+  candidate is a preset; nothing here changes the interactive defaults.
+* Temporal integration: a centred box shutter with stratified midpoint sub-frames.
+  Each sub-frame evaluates the film timeline (observer proper time, radius and the
+  disk clock = proper time / 4) and the shot's camera at its own time. Scene-linear
+  radiance is accumulated in float32; bloom, grading and the tone curve run once.
+* A deterministic sample schedule: `temporal_samples` normally, `strong_samples` once
+  the observer is inside `strong_radius`, stepping through powers of two over the
+  `ramp_seconds` before that time.
+* Spatial supersampling: s x s stratified sub-pixel rays per output pixel, each with
+  the sub-pixel footprint, accumulated with the temporal samples. The disk field is
+  generated once per temporal sample and reused by every spatial sample.
+* Field reuse modes for experiments: "exact" (regenerate at every temporal sample),
+  "midpoint" (one field per exposure) and "endpoints" (fields at the exposure ends,
+  channels interpolated linearly before emission mapping).
+* Shots: a camera orientation over a film interval. Exposures never leave the shot or
+  the film: a window that would cross a boundary is shifted inside it, and the shift
+  is recorded in the frame metadata.
+* Resumable output: one PNG and one JSON sidecar per frame, keyed by the
+  configuration digest; frames whose sidecar matches are skipped.
+
+Run: python -m cosmic_engine.offline --preset D09 --shot close-disk --frames 0 120 --out DIR
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict, dataclass, fields, replace
+import hashlib
+import json
+from math import log2, radians
+from pathlib import Path
+import time as clock
+
+import moderngl
+import moderngl_window
+import numpy as np
+
+from .camera import Camera
+from .infall import InfallTimeline, RadialInfall
+
+FILM_SECONDS = 300.0
+
+
+@dataclass(frozen=True)
+class RenderConfig:
+    name: str = "custom"
+    # Scene: the Phase 5 film.
+    video_minutes: float = 5.0
+    fall_start: float = 60.0
+    lensing: str = "schwarzschild"
+    star_seed: int = 42
+    fov: float = 65.0
+    disk_luminosity: float = 1.0
+    disk_outer_radius: float = 18.0
+    disk_inclination: float = 68.0
+    bloom: float = 0.16
+    look: str = "cinematic"
+    # Disk material ("off" keeps the legacy disk).
+    disk_flow: str = "off"
+    field_size: int = 4096
+    flow_seed: int = 42
+    mapping: str = "A"
+    intermittent_share: float | None = None
+    temperature_exponent: float | None = None
+    palette: str = "legacy"
+    tone_curve: str = "phase5"
+    exposure: float = 0.0
+    anisotropic: bool = False
+    # Output.
+    projection: str = "equirectangular"
+    width: int = 7680
+    height: int = 3840
+    fps: float = 60.0
+    # Temporal sampling. shutter_degrees 0 is a point sample at the frame time.
+    shutter_degrees: float = 0.0
+    temporal_samples: int = 1
+    strong_samples: int = 1
+    strong_radius: float = 5.0
+    ramp_seconds: float = 2.0
+    # Spatial sampling: sub-pixel samples per axis (1 point, 2 for 2x2).
+    spatial_samples: int = 1
+    # Field: exact | midpoint | endpoints.
+    field_reuse: str = "exact"
+
+    def scene_args(self) -> list[str]:
+        args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
+                "--fov", str(self.fov), "--exposure", str(self.exposure), "--bloom", str(self.bloom),
+                "--disk-luminosity", str(self.disk_luminosity), "--disk-outer-radius", str(self.disk_outer_radius),
+                "--disk-inclination", str(self.disk_inclination), "--fall-start", str(self.fall_start),
+                "--projection", self.projection]
+        if self.tone_curve != "phase5":
+            args += ["--tone-curve", self.tone_curve]
+        if self.disk_flow != "off":
+            args += ["--disk-flow", self.disk_flow, "--disk-flow-size", str(self.field_size),
+                     "--disk-flow-seed", str(self.flow_seed), "--disk-flow-mapping", self.mapping]
+            if self.intermittent_share is not None:
+                args += ["--disk-flow-detail-gain", str(self.intermittent_share)]
+            if self.temperature_exponent is not None:
+                args += ["--disk-flow-temperature-exponent", str(self.temperature_exponent)]
+            if self.palette != "legacy":
+                args += ["--disk-flow-palette", self.palette]
+            if self.anisotropic:
+                args.append("--disk-flow-anisotropic")
+        return args
+
+    def digest(self) -> str:
+        return hashlib.sha256(json.dumps(asdict(self), sort_keys=True).encode()).hexdigest()[:16]
+
+    def with_overrides(self, items: list[str]) -> "RenderConfig":
+        """Apply KEY=VALUE overrides with the field's type."""
+        types = {f.name: f.type for f in fields(self)}
+        changes = {}
+        for item in items:
+            key, _, value = item.partition("=")
+            if key not in types:
+                raise ValueError(f"Unknown setting {key}")
+            kind = str(types[key])
+            if value.lower() == "none":
+                changes[key] = None
+            elif "bool" in kind:
+                changes[key] = value.lower() in ("1", "true", "yes")
+            elif "int" in kind and "float" not in kind:
+                changes[key] = int(value)
+            elif "float" in kind:
+                changes[key] = float(value)
+            else:
+                changes[key] = value
+        return replace(self, **changes)
+
+
+D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
+                   temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
+                   shutter_degrees=180.0, temporal_samples=4, strong_samples=16, strong_radius=5.0, ramp_seconds=2.0)
+PRESETS = {
+    "legacy": RenderConfig(name="legacy"),
+    # The iteration 09 release candidate, point-sampled in space (S0).
+    "D09": D09,
+    # The same with 2x2 stratified spatial supersampling (S1).
+    "D09-S1": replace(D09, name="D09-S1", spatial_samples=2),
+    # S3 alternative: anisotropic disk-footprint filtering instead of supersampling.
+    "D09-S3": replace(D09, name="D09-S3", anisotropic=True),
+}
+
+
+@dataclass(frozen=True)
+class Shot:
+    """A camera over a film interval (film seconds). Orientation in degrees."""
+    name: str
+    start: float
+    end: float
+    yaw: float = 0.0
+    pitch: float = 0.0
+    position: tuple[float, float, float] = (0.0, 0.0, 0.0)
+
+
+def film_time_at_radius(radius: float, fall: RadialInfall, timeline: InfallTimeline) -> float:
+    """First film time at which the observer is inside `radius` (the fall is monotonic)."""
+    lo, hi = 0.0, timeline.duration
+    if fall.radius_at_time(timeline.proper_time_at(hi, fall)) > radius:
+        return float("inf")
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if fall.radius_at_time(timeline.proper_time_at(mid, fall)) > radius:
+            lo = mid
+        else:
+            hi = mid
+    return hi
+
+
+def representative_shots(fall: RadialInfall, timeline: InfallTimeline, seconds: float = 4.0) -> dict[str, Shot]:
+    """Representative film segments with the review presets' camera orientations."""
+    def at(radius):
+        return film_time_at_radius(radius, fall, timeline)
+    starts = {"distant": 0.0, "intermediate": at(30.0), "close-disk": at(8.0), "cut-14rg": at(14.0),
+              "strong-field": at(5.0), "photon-sphere": at(3.1), "late": at(1.75), "interior-aft": at(1.0)}
+    orient = {"distant": (0.0, 0.0), "intermediate": (0.0, 0.0), "close-disk": (0.0, 0.0), "cut-14rg": (0.0, 0.0),
+              "strong-field": (48.0, 4.0), "photon-sphere": (48.0, 4.0), "late": (66.0, 5.0), "interior-aft": (180.0, 0.0)}
+    shots = {}
+    for name, start in starts.items():
+        end = min(timeline.duration, start + seconds)
+        shots[name] = Shot(name, start, end, *orient[name])
+    return shots
+
+
+class OfflineRenderer:
+    """Renders frames of a configuration through the production scene code."""
+
+    def __init__(self, config: RenderConfig, require_renderer: str | None = None):
+        from .preview import ShaderPreview
+
+        self.config = config
+        window = ["--window", "pyglet", "--size", "64x64", "--hidden", "true", "--vsync", "false"]
+        self.view = moderngl_window.create_window_config_instance(ShaderPreview, args=window + config.scene_args())
+        self.ctx = self.view.ctx
+        self.renderer = self.ctx.info["GL_RENDERER"]
+        if require_renderer and require_renderer not in self.renderer:
+            self.view.wnd.close()
+            raise RuntimeError(f"Active renderer is {self.renderer}; {require_renderer} is required")
+        self.fall = RadialInfall(config.fall_start)
+        self.timeline = InfallTimeline(config.video_minutes * 60.0)
+        self.strong_time = film_time_at_radius(config.strong_radius, self.fall, self.timeline)
+        self.size = (config.width, config.height)
+        program = self.view.program
+        program["resolution"].value = self.size
+        self.frame = self.ctx.simple_framebuffer(self.size, components=4)
+        self.frame.use()
+        self.view.render_frame(self.size)       # allocates the display targets at this size
+        self.scene, self.scene_texture = self.view.display.targets[0]
+        self.accum = self.ctx.texture(self.size, 4, dtype="f4")
+        self.accum_fbo = self.ctx.framebuffer(color_attachments=[self.accum])
+        vertex = "#version 330\nvoid main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1); " \
+                 "gl_Position = vec4(4.0 * p - 1.0, 0.0, 1.0); }"
+        self.copy = self.ctx.program(vertex_shader=vertex, fragment_shader="""#version 330
+uniform sampler2D source;
+uniform float weight;
+out vec4 color;
+void main() { color = weight * texelFetch(source, ivec2(gl_FragCoord.xy), 0); }
+""")
+        self.copy_quad = self.ctx.vertex_array(self.copy, [])
+        self.flow = self.view.flow
+        self.ends = None
+        if self.flow is not None and config.field_reuse == "endpoints":
+            self._setup_endpoints()
+
+    # ------------------------------------------------------------------ timeline
+    def samples_at(self, t: float) -> int:
+        """Deterministic temporal sample count for the frame at film time t."""
+        c = self.config
+        if c.shutter_degrees <= 0:
+            return 1
+        low, high = c.temporal_samples, max(c.temporal_samples, c.strong_samples)
+        if t >= self.strong_time:
+            return high
+        start = self.strong_time - c.ramp_seconds
+        if high == low or t < start:
+            return low
+        steps = max(1, round(log2(high / low)))
+        level = min(steps - 1, int((t - start) / c.ramp_seconds * steps))
+        return low * 2 ** (level + 1) if steps > 1 else high
+
+    def exposure_times(self, t: float, shot: Shot) -> tuple[list[float], float]:
+        """Sub-frame times for the frame at film time t, kept inside the shot and the film."""
+        c = self.config
+        n = self.samples_at(t)
+        duration = c.shutter_degrees / 360.0 / c.fps
+        lo, hi = max(shot.start, 0.0), min(shot.end, self.timeline.duration)
+        shift = 0.0
+        if duration > 0:
+            if t - 0.5 * duration < lo:
+                shift = lo - (t - 0.5 * duration)
+            elif t + 0.5 * duration > hi:
+                shift = hi - (t + 0.5 * duration)
+        centre = t + shift
+        times = [centre + ((k + 0.5) / n - 0.5) * duration for k in range(n)]
+        return times, shift
+
+    def state(self, t: float) -> dict:
+        tau = self.timeline.proper_time_at(t, self.fall)
+        return {"film_seconds": t, "proper_time": tau, "observer_radius": self.fall.radius_at_time(tau),
+                "disk_time": tau / 4.0}
+
+    # ------------------------------------------------------------------ field
+    def _setup_endpoints(self):
+        texture = self.flow.texture
+        self.ends = []
+        for _ in range(2):
+            copy = self.ctx.texture(texture.size, texture.components, dtype="f2")
+            copy.filter = (moderngl.NEAREST, moderngl.NEAREST)
+            self.ends.append((copy, self.ctx.framebuffer(color_attachments=[copy])))
+        self.blend = self.ctx.program(vertex_shader="#version 330\nvoid main(){ vec2 p = vec2(gl_VertexID & 1, "
+                                      "gl_VertexID >> 1); gl_Position = vec4(4.0 * p - 1.0, 0.0, 1.0); }",
+                                      fragment_shader="""#version 330
+uniform sampler2D first;
+uniform sampler2D second;
+uniform float mix_weight;
+out vec4 color;
+void main() {
+    ivec2 at = ivec2(gl_FragCoord.xy);
+    color = mix(texelFetch(first, at, 0), texelFetch(second, at, 0), mix_weight);
+}
+""")
+        self.blend_quad = self.ctx.vertex_array(self.blend, [])
+
+    def _field(self, disk_time: float):
+        self.flow.update(disk_time, tiles=4)
+
+    def _field_interpolated(self, weight: float):
+        previous = self.ctx.fbo
+        self.flow.framebuffer.use()
+        self.ends[0][0].use(location=0)
+        self.ends[1][0].use(location=1)
+        self.blend["first"].value = 0
+        self.blend["second"].value = 1
+        self.blend["mix_weight"].value = weight
+        self.blend_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        self.flow.texture.build_mipmaps()
+        self.flow.time = None
+        previous.use()
+
+    def _prepare_frame_field(self, times: list[float]):
+        """Field work done once per frame for the reuse modes."""
+        if self.flow is None:
+            return
+        mode = self.config.field_reuse
+        if mode == "midpoint":
+            self._field(self.state(0.5 * (times[0] + times[-1]))["disk_time"])
+        elif mode == "endpoints":
+            duration = self.config.shutter_degrees / 360.0 / self.config.fps
+            centre = 0.5 * (times[0] + times[-1])
+            self.edges = (centre - 0.5 * duration, centre + 0.5 * duration)
+            for (texture, framebuffer), edge in zip(self.ends, self.edges):
+                self.flow.update(self.state(edge)["disk_time"], force=True, tiles=4)
+                self.ctx.copy_framebuffer(framebuffer, self.flow.framebuffer)
+
+    # ------------------------------------------------------------------ rendering
+    def _set_camera(self, shot: Shot, state: dict):
+        program = self.view.program
+        camera = Camera(shot.position, radians(shot.yaw), radians(shot.pitch))
+        for name, basis in zip(("right", "up", "forward"), camera.basis(), strict=True):
+            program["camera_" + name].value = basis
+        program["camera_position"].value = camera.position
+        program["infalling"].value = True
+        program["observer_radius"].value = state["observer_radius"]
+        program["exposure"].value = 2 ** self.config.exposure
+        program["resolution"].value = self.size
+        self.view.set_animation_time(state["disk_time"])
+
+    def offsets(self) -> list[tuple[float, float]]:
+        s = self.config.spatial_samples
+        return [((i + 0.5) / s - 0.5, (j + 0.5) / s - 0.5) for j in range(s) for i in range(s)]
+
+    def render(self, t: float, shot: Shot) -> tuple[np.ndarray, dict]:
+        """Render the frame at film time t; returns top-down RGB8 and its metadata."""
+        times, shift = self.exposure_times(t, shot)
+        offsets = self.offsets()
+        weight = 1.0 / (len(times) * len(offsets))
+        program = self.view.program
+        self._prepare_frame_field(times)
+        self.accum_fbo.clear()
+        timing = {"field_s": 0.0, "scene_s": 0.0}
+        for k, sample_time in enumerate(times):
+            state = self.state(sample_time)
+            self._set_camera(shot, state)
+            began = clock.perf_counter()
+            if self.flow is not None:
+                mode = self.config.field_reuse
+                if mode == "exact":
+                    self._field(state["disk_time"])
+                elif mode == "endpoints":
+                    a, b = self.edges
+                    self._field_interpolated((sample_time - a) / (b - a) if b > a else 0.5)
+                self.flow.bind(program)
+            timing["field_s"] += clock.perf_counter() - began
+            began = clock.perf_counter()
+            program["footprint_scale"].value = 1.0 / self.config.spatial_samples
+            for offset in offsets:
+                program["pixel_offset"].value = offset
+                self.scene.use()
+                self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+                self.accum_fbo.use()
+                self.scene_texture.use(location=0)
+                self.copy["weight"].value = weight
+                self.ctx.enable(moderngl.BLEND)
+                self.ctx.blend_func = moderngl.ONE, moderngl.ONE
+                self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+                self.ctx.disable(moderngl.BLEND)
+            timing["scene_s"] += clock.perf_counter() - began
+        program["pixel_offset"].value = (0.0, 0.0)
+        program["footprint_scale"].value = 1.0
+        # Display once: the accumulated scene-linear radiance replaces the scene target.
+        self.scene.use()
+        self.accum.use(location=0)
+        self.copy["weight"].value = 1.0
+        self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        self.view.display.present_scene(self.frame)
+        began = clock.perf_counter()
+        data = self.frame.read(components=3, alignment=1)
+        rgb = np.frombuffer(data, np.uint8).reshape(self.size[1], self.size[0], 3)[::-1].copy()
+        timing["readback_s"] = clock.perf_counter() - began
+        meta = {"config": self.config.name, "digest": self.config.digest(), "shot": asdict(shot),
+                "film_seconds": t, "exposure_shift_s": shift, "temporal_samples": len(times),
+                "sample_film_seconds": times, "sample_states": [self.state(x) for x in times],
+                "spatial_offsets": offsets, "field_reuse": self.config.field_reuse,
+                "renderer": self.renderer, "timing": timing}
+        return rgb, meta
+
+    def scene_linear(self, t: float, shot: Shot) -> np.ndarray:
+        """The accumulated scene-linear radiance of the last render (float32, top-down RGB)."""
+        data = self.accum.read(alignment=1)
+        return np.frombuffer(data, np.float32).reshape(self.size[1], self.size[0], 4)[::-1, :, :3].copy()
+
+    def close(self):
+        for item in (self.frame, self.accum_fbo, self.accum, self.copy_quad, self.copy):
+            item.release()
+        if self.ends:
+            for texture, framebuffer in self.ends:
+                framebuffer.release()
+                texture.release()
+        self.view.wnd.close()
+
+
+def render_segment(config: RenderConfig, shot: Shot, frames: range, out: Path,
+                   require_renderer: str | None = None, renderer: OfflineRenderer | None = None) -> dict:
+    """Render frames (film frame indices) of a shot into out/; resumes by skipping finished frames."""
+    from PIL import Image
+
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "config.json").write_text(json.dumps({"config": asdict(config), "digest": config.digest(),
+                                                  "shot": asdict(shot)}, indent=1), encoding="utf-8")
+    own = renderer is None
+    renderer = renderer or OfflineRenderer(config, require_renderer)
+    done, skipped, wall = 0, 0, 0.0
+    try:
+        for index in frames:
+            png, sidecar = out / f"frame_{index:06d}.png", out / f"frame_{index:06d}.json"
+            if png.exists() and sidecar.exists():
+                meta = json.loads(sidecar.read_text(encoding="utf-8"))
+                if meta.get("digest") == config.digest():
+                    skipped += 1
+                    continue
+            t = index / config.fps
+            if not shot.start - 1e-9 <= t <= shot.end + 1e-9:
+                raise ValueError(f"Frame {index} (t = {t:.4f} s) lies outside shot {shot.name}")
+            began = clock.perf_counter()
+            rgb, meta = renderer.render(t, shot)
+            meta["frame_index"] = index
+            begin_write = clock.perf_counter()
+            Image.fromarray(rgb).save(png, compress_level=1)
+            meta["timing"]["write_s"] = clock.perf_counter() - begin_write
+            meta["timing"]["frame_s"] = clock.perf_counter() - began
+            sidecar.write_text(json.dumps(meta, indent=1), encoding="utf-8")
+            wall += meta["timing"]["frame_s"]
+            done += 1
+    finally:
+        if own:
+            renderer.close()
+    return {"rendered": done, "skipped": skipped, "wall_s": wall}
+
+
+def frame_range(shot: Shot, fps: float) -> range:
+    first = int(np.ceil(shot.start * fps - 1e-9))
+    last = int(np.floor(shot.end * fps + 1e-9))
+    return range(first, last)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Offline production renderer (DISK-01/10).")
+    parser.add_argument("--preset", choices=tuple(PRESETS), default="D09-S1")
+    parser.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE", help="Override any RenderConfig field.")
+    parser.add_argument("--shot", required=True)
+    parser.add_argument("--frames", type=int, nargs=2, metavar=("FIRST", "STOP"),
+                        help="Film frame indices [FIRST, STOP); default: the whole shot.")
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--require-renderer", default=None)
+    args = parser.parse_args()
+    config = PRESETS[args.preset].with_overrides(args.set)
+    fall, timeline = RadialInfall(config.fall_start), InfallTimeline(config.video_minutes * 60.0)
+    shot = representative_shots(fall, timeline)[args.shot]
+    frames = range(*args.frames) if args.frames else frame_range(shot, config.fps)
+    result = render_segment(config, shot, frames, args.out, args.require_renderer)
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()

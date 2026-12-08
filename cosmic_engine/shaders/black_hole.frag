@@ -6,6 +6,7 @@ uniform vec3 disk_normal;
 uniform int lensing_mode;
 uniform bool infalling;
 uniform float observer_radius;
+uniform float footprint_scale;  // DISK-01/10: sub-pixel footprint for spatial supersampling; 1 by default
 uniform bool render_hdr;
 
 const vec3 center = vec3(0.0, 0.0, -24.0);
@@ -41,10 +42,25 @@ bool flow_first_seen = false;
 const vec3 flow_luma = vec3(0.2126, 0.7152, 0.0722);
 #endif
 
+#ifdef FLOW_ANISOTROPIC
+// DISK-01/10 S3: the disk-plane footprint of the current crossing as an ellipse (r_g vectors in
+// disk coordinates), set by the crossing code; sampled with hardware anisotropic filtering.
+vec2 flow_major = vec2(0.0);
+vec2 flow_minor = vec2(0.0);
+#endif
+
+vec4 flow_fetch(vec2 uv, float lod) {
+#ifdef FLOW_ANISOTROPIC
+    return textureGrad(flow_field, uv, flow_major / flow_extent, flow_minor / flow_extent);
+#else
+    return textureLod(flow_field, uv, lod);
+#endif
+}
+
 vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
     vec2 uv = point / flow_extent + 0.5;
     float lod = log2(max(footprint_rg, flow_texel) / flow_texel) + flow_lod_bias;
-    float tracer = textureLod(flow_field, uv, lod).r;
+    float tracer = flow_fetch(uv, lod).r;
     float z = (tracer - flow_tracer_stats.x) / flow_tracer_stats.y;
     float sigma = flow_params.x;
     float modulation;
@@ -58,7 +74,7 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
         // (dissipation-like ribbons), each normalized to mean one, so the mean emitted flux
         // is that of every other mapping: (1 - f) exp(sigma z) / <.> + f D / <D>, f = params.w.
         // The effective temperature follows the total local flux with C's exponent.
-        float intermittent = max(textureLod(flow_field, uv, lod).g, 0.0) / flow_split_norm.y;
+        float intermittent = max(flow_fetch(uv, lod).g, 0.0) / flow_split_norm.y;
         float thermal = exp(sigma * flow_params.y * z) / flow_split_norm.x;
         float f = flow_params.w;
         modulation = (1.0 - f) * thermal + f * intermittent;
@@ -524,6 +540,25 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                 if (coverage > 0.0) {
                     vec3 outward = orbit_direction(radial, tangent, crossing);
                     vec3 point = disk_radius * outward;
+#ifdef FLOW_ANISOTROPIC
+                    {
+                        // Photon direction in the orbital plane: proportional to -u' r_hat + u t_hat
+                        // (dr/dphi = -u'/u^2). Its incidence on the disk is mu = |u (n.t)| / |(u, u')|;
+                        // the beam's cross-section (pixel angle x observer distance, as the isotropic
+                        // path) stretches by 1 / mu along the photon's in-plane direction.
+                        float up = mix(state.y, next.y, (crossing - angle) / h);
+                        vec3 t_hat = orbit_direction(tangent, -radial, crossing);
+                        float nt = dot(disk_normal, t_hat);
+                        vec3 in_plane = -up * outward + u * (t_hat - nt * disk_normal);
+                        float mu = abs(u * nt) / max(length(vec2(u, up)), 1e-6);
+                        float minor_length = clamp(footprint * radius, 0.001, 0.6);
+                        float major_length = clamp(minor_length / max(mu, 0.05), 0.001, 2.0);
+                        vec2 major_dir = vec2(dot(in_plane, disk_x), dot(in_plane, disk_y));
+                        major_dir = length(major_dir) > 1e-8 ? normalize(major_dir) : vec2(1.0, 0.0);
+                        flow_major = major_dir * major_length;
+                        flow_minor = vec2(-major_dir.y, major_dir.x) * minor_length;
+                    }
+#endif
                     vec3 emitted = disk_emission(
                         vec2(dot(point, disk_x), dot(point, disk_y)), disk_radius, width);
 #ifdef FLOW_DIAGNOSTICS
@@ -584,7 +619,7 @@ layout(location = 4) out vec4 midplane_probe;
 
 void main() {
     vec3 direction = scene_ray();
-    float footprint = max(length(dFdx(direction)), length(dFdy(direction)));
+    float footprint = max(length(dFdx(direction)), length(dFdy(direction))) * footprint_scale;
     vec3 origin = infalling ? center + vec3(0.0, 0.0, observer_radius * gravitational_radius) : camera_position;
     vec3 light = lensing_mode == 0
         ? black_hole_scene(camera_position, direction, footprint)

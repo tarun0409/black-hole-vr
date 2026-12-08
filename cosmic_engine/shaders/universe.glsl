@@ -6,6 +6,7 @@ uniform vec3 camera_forward;
 uniform vec3 camera_position;
 uniform uint star_seed;
 uniform bool equirectangular;
+uniform vec2 pixel_offset;   // DISK-01/10: sub-pixel sample position (pixels); zero by default
 out vec4 fragment_color;
 
 uint hash(uint value) {
@@ -39,7 +40,7 @@ float noise(vec3 point) {
 
 // Ray generation can change independently of the world-space scene.
 vec3 perspective_ray() {
-    vec2 plane = (2.0 * gl_FragCoord.xy - resolution) / resolution.y * tan_half_fov;
+    vec2 plane = (2.0 * (gl_FragCoord.xy + pixel_offset) - resolution) / resolution.y * tan_half_fov;
     return normalize(camera_forward + plane.x * camera_right + plane.y * camera_up);
 }
 
@@ -48,7 +49,7 @@ vec3 scene_ray() {
         return perspective_ray();
     }
     const float pi = 3.141592653589793;
-    vec2 angle = (gl_FragCoord.xy / resolution - 0.5) * vec2(2.0 * pi, pi);
+    vec2 angle = ((gl_FragCoord.xy + pixel_offset) / resolution - 0.5) * vec2(2.0 * pi, pi);
     float equator = cos(angle.y);
     return normalize(
         sin(angle.x) * equator * camera_right

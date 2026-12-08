@@ -146,6 +146,8 @@ class FlowSettings:
     # DISK-01/07 only: parameter overrides, (group, level, index, value) for per-level
     # groups and (group, index, value) for mix and nest.
     morph: tuple = ()
+    # DISK-01/10 S3: anisotropic disk-footprint filtering in the scene shader (FLOW_ANISOTROPIC).
+    anisotropic: bool = False
 
     @property
     def filaments(self) -> dict:
@@ -239,6 +241,11 @@ def blackbody_rgb(temperature_k) -> np.ndarray:
 
 
 def flow_defines(settings: FlowSettings) -> tuple[str, ...]:
+    extra = ("FLOW_ANISOTROPIC",) if settings.anisotropic else ()
+    return _flow_defines(settings) + extra
+
+
+def _flow_defines(settings: FlowSettings) -> tuple[str, ...]:
     if settings.field == "F2-fine":
         return ("FLOW_F2", "F2_FINE_WEIGHT")
     if settings.field in MORPH_FIELDS:
@@ -303,6 +310,8 @@ class FlowField:
         self.texture = context.texture((settings.size, settings.size), self.components, dtype="f2")
         self.texture.repeat_x = self.texture.repeat_y = False
         self.texture.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
+        if settings.anisotropic:
+            self.texture.anisotropy = 16.0
         self.framebuffer = context.framebuffer(color_attachments=[self.texture])
         for name, value in (("flow_side", float(settings.size)), ("flow_extent", self.extent),
                             ("flow_margin", EDGE_MARGIN), ("flow_radii", self.radii),
