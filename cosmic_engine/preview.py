@@ -80,6 +80,11 @@ class ShaderPreview(moderngl_window.WindowConfig):
                     if self.argv.disk_diagnostics:
                         defines += "#define DISK_DIAGNOSTICS\n"
                     sources.insert(2, "plasma_disk.glsl")
+                lens_mode = getattr(self.argv, "lens_footprint", "off")
+                if lens_mode != "off":
+                    from .lens import defines as lens_defines
+                    defines += lens_defines(lens_mode)
+                    sources.insert(len(sources) - 1, "lens_footprint.glsl")
             fragment_shader = "#version 330 core\n" + defines + "\n".join(
                 shaders.joinpath(name).read_text(encoding="utf-8")
                 for name in sources
@@ -175,6 +180,9 @@ class ShaderPreview(moderngl_window.WindowConfig):
         if self.fall:
             radius = self.fall.radius_at_time(self.fall_time)
             self.program["observer_radius"].value = radius
+            if "lens_critical_offset" in self.program:
+                from .lens import set_uniforms
+                set_uniforms(self.program, radius)
             if self.narration:
                 self.caption_label.text = self.narration.update(self.playback_time, self.timeline.duration, self.paused)
             if self.score:

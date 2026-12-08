@@ -100,6 +100,8 @@ class RenderConfig:
     # Clock: "film" (disk time = observer proper time / 4) or "diagnostic" (observer held at the
     # shot's start, disk time = film seconds), the accelerated stress clock of iterations 07-09.
     clock: str = "film"
+    # LENS-01/02 experimental lens-aware pixel footprints (cosmic_engine/lens.py); "off" is production.
+    lens_footprint: str = "off"
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -109,6 +111,8 @@ class RenderConfig:
                 "--projection", self.projection]
         if self.tone_curve != "phase5":
             args += ["--tone-curve", self.tone_curve]
+        if self.lens_footprint != "off":
+            args += ["--lens-footprint", self.lens_footprint]
         if self.disk_flow != "off":
             args += ["--disk-flow", self.disk_flow, "--disk-flow-size", str(self.field_size),
                      "--disk-flow-seed", str(self.flow_seed), "--disk-flow-mapping", self.mapping]
@@ -123,7 +127,10 @@ class RenderConfig:
         return args
 
     def digest(self) -> str:
-        return hashlib.sha256(json.dumps(asdict(self), sort_keys=True).encode()).hexdigest()[:16]
+        data = asdict(self)
+        if data["lens_footprint"] == "off":
+            del data["lens_footprint"]   # keeps the digests of configurations that predate LENS-01/02
+        return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
 
     def with_overrides(self, items: list[str]) -> "RenderConfig":
         """Apply KEY=VALUE overrides with the field's type."""
@@ -374,6 +381,9 @@ void main() {
         program["camera_position"].value = camera.position
         program["infalling"].value = True
         program["observer_radius"].value = state["observer_radius"]
+        if self.config.lens_footprint != "off":
+            from .lens import set_uniforms
+            set_uniforms(program, state["observer_radius"])
         program["exposure"].value = 2 ** self.config.exposure
         program["resolution"].value = self.size
         self.view.set_animation_time(state["disk_time"])

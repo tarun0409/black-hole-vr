@@ -388,6 +388,11 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     vec3 tangent = transverse / sine;
     vec2 state = infalling
         ? infall_initial_state(radius, cosine, sine) : orbit_initial_state(radius, cosine, sine);
+#ifdef LENS_FOOTPRINT
+    // LENS-01/02: launch sensitivity w = du/dalpha (w(0) = 0, w'(0) = q / (r sin^2 alpha)).
+    vec2 lens_w = vec2(0.0, (infalling ? energy : sqrt(1.0 - 2.0 / radius)) / (radius * sine * sine));
+    vec2 lens_w_next = lens_w;
+#endif
     float angular_momentum = radius * sine;
     float angle = 0.0;
     vec2 plane = vec2(dot(disk_normal, radial), dot(disk_normal, tangent));
@@ -426,6 +431,9 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     for (int i = 0; i < step_limit; ++i) {
         float h = orbit_step_size(state, accurate);
         vec2 next = orbit_step(state, h, accurate);
+#ifdef LENS_FOOTPRINT
+        lens_w_next = lens_sensitivity_step(state, lens_w, h, accurate);
+#endif
 #ifdef PLASMA_DISK
 #ifdef DISK_DIAGNOSTICS
         if (diagnostic_midplane.y == 0.0 && midplane_probe_angle <= angle + h) {
@@ -592,7 +600,14 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
         if (next.x <= 0.0) {
             float escape_angle = angle + h * state.x / (state.x - next.x);
             vec3 sky = normalize(orbit_direction(radial, tangent, escape_angle));
+#ifdef LENS_FOOTPRINT
+            float lens_f = state.x / (state.x - next.x);
+            float lens_dphi = -mix(lens_w.x, lens_w_next.x, lens_f) / mix(state.y, next.y, lens_f);
+            vec3 background = lens_sky(origin, radial, tangent, cosine, sine, radius, infalling,
+                                         escape_angle, lens_dphi, footprint);
+#else
             vec3 background = sample_universe(origin, sky, footprint);
+#endif
             return light + transmission * (infalling ? shifted_light(background, 1.0 / energy) : background);
         }
         // An outward past-directed ray from the interior can cross into the exterior.
@@ -601,7 +616,14 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
         }
         angle += h;
         state = next;
+#ifdef LENS_FOOTPRINT
+        lens_w = lens_w_next;
+#endif
     }
+#ifdef LENS_FOOTPRINT
+    vec3 lens_edge = lens_captured(origin, radial, tangent, cosine, sine, radius, infalling, footprint);
+    light += transmission * (infalling ? shifted_light(lens_edge, 1.0 / energy) : lens_edge);
+#endif
     return light;
 }
 
@@ -621,6 +643,10 @@ void main() {
     vec3 direction = scene_ray();
     float footprint = max(length(dFdx(direction)), length(dFdy(direction))) * footprint_scale;
     vec3 origin = infalling ? center + vec3(0.0, 0.0, observer_radius * gravitational_radius) : camera_position;
+#ifdef LENS_FOOTPRINT
+    lens_pixel_x = dFdx(direction) * footprint_scale;
+    lens_pixel_y = dFdy(direction) * footprint_scale;
+#endif
     vec3 light = lensing_mode == 0
         ? black_hole_scene(camera_position, direction, footprint)
         : lensed_scene(origin, direction, footprint);

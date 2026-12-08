@@ -44,6 +44,9 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
                         help="Blackbody palette: assumed effective temperature at the flux peak, in kelvin.")
     for field, (flag, _, _, help_text) in PLASMA_OPTIONS.items():
         parser.add_argument(flag, dest=f"plasma_{field}", type=float, help=help_text)
+    parser.add_argument("--lens-footprint", default="off",
+                        choices=("off", "point", "finite", "linear", "stars", "diffuse"),
+                        help="LENS-01/02: lens-aware pixel footprints (experimental).")
     parser.add_argument("--lensing", choices=("off", "fast", "schwarzschild"), default="fast",
                         help="Ray tracing mode for the black hole scene.")
     parser.add_argument("--fall-rate", type=float, default=4.0,
