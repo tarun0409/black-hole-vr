@@ -134,7 +134,7 @@ For the first take, read: “Descent, Waypoint. Rao here. You’re lined up on V
 
 `cosmic_engine.offline` renders film frames through the same scene code as the preview, with a motion-blur shutter, sub-pixel supersampling and resumable output. Choose a named preset. `D09-S1-R3` is the accepted production disk and standard for development comparisons (D09 material, 60 FPS 180° shutter with 4 to 16 samples, 2×2 supersampling, adaptive field reuse). `legacy` reproduces the Phase 5 reference. The interactive preview retains its existing default. See the [Schwarzschild optics audit](docs/LENS-01-01.md).
 
-Experimental and off by default: `--set lens_footprint=point` carries each pixel's footprint through the lens map. It integrates the sky correctly next to the black hole's shadow and renders stars as point sources whose lensed images keep their size and carry the magnified flux. It costs about twice production per scene pass. Awaiting review. [Report](docs/LENS-01-02.md)
+Experimental and off by default: `--set lens_footprint=point` carries each pixel's footprint through the lens map. It integrates the sky correctly next to the black hole's shadow and renders stars as point sources whose lensed images keep their size and carry the magnified flux. It costs about twice production per scene pass. Independent review accepted it as the development comparison configuration (D09-S1-R3 with `lens_footprint=point`); the presets and the interactive default are unchanged. [Report](docs/LENS-01-02.md)
 
 ```powershell
 .\.venv\Scripts\python.exe -m cosmic_engine.offline --preset D09-S1-R3 --shot cut-14rg --out renders\film\cut-14rg --require-renderer "RTX 3050"

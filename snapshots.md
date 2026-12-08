@@ -4,7 +4,13 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · LENS-01/02 delivered, awaiting independent review (2026-12-08).**
+**Current status · LENS-01/03 in progress (2026-12-08).**
+- **Review decision:** independent review accepted LENS-01/02. D09-S1-R3 with `lens_footprint="point"` is the accepted development comparison configuration; the finite-star variant stays experimental; the interactive default is unchanged; mode off is the pixel-identical regression reference; the D09 disk is not to be reopened.
+- **Branch:** `lens-01-iteration-03`, from `f842962`. The brief is the last entry in requirements.md.
+- **Scope:** the disk-plane footprint (major axis 7–200x underestimated near the photon sphere and in second-order images), converged disk references A–H, hardware and extended anisotropic filtering, nonlinear emission, disk edges and branch discontinuities, sky–disk compositing, the regional capture artefact, the unresolved-star audit and the lens shader's cost.
+- **Constraints:** stop for review before I3 or Phase 6; no watchdog changes; no five-minute film.
+
+**Earlier status · LENS-01/02 delivered (2026-12-08), since accepted.**
 - **Branch:** `lens-01-iteration-02`.
 - **Candidate:** experimental `lens_footprint=point` on D09-S1-R3; off by default, and production is unchanged with it off.
 - **Results:**
@@ -881,3 +887,9 @@ Owner accepted iteration 10 and authorized I2. Source checkpoint 9d819d2; RTX 30
 - The disk footprint is unchanged.
 
 **Owner feedback.** None yet. **Next authorized action.** Independent review.
+
+## 2026-12-08 · LENS-01/02 accepted, LENS-01/03 opened
+
+**Owner feedback (independent review).** LENS-01/02 accepted. The reviewer inspected the spherical comparisons, the native 8K crops and all five decoded motion clips; the visual results support the point-star model. Adopted as the development comparison configuration: D09-S1-R3, `lens_footprint="point"`, the existing RK4 solver, integrated radial sensitivity, Schwarzschild tangential Jacobian, near-critical log-linear map, lens-aware diffuse sky and unresolved point stars, with the existing sampling schedule. The finite-star variant stays an experimental reference. Keep the interactive default; keep mode off pixel-identical; do not reopen D09.
+
+**Next authorized action.** LENS-01/03 (brief in requirements.md), on branch `lens-01-iteration-03` from `f842962`. The handover files DECISION_LOG.md and CURRENT_STATE.md that the brief names are in the parent folder (`vr_vids/`), next to the repository, and PROJECT_CONTEXT.md is untracked at the repository root.

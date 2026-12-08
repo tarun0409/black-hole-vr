@@ -1,8 +1,12 @@
 # Project status
 
+## LENS-01 / 03 · 2026-12-08
+
+Independent review accepted LENS-01/02. The accepted development comparison configuration is D09-S1-R3 with `lens_footprint="point"`. The finite-star variant stays experimental, the interactive default is unchanged and mode off remains the pixel-identical regression reference. Iteration 03 is in progress on `lens-01-iteration-03` from `f842962`: lensed disk footprints (the disk-plane Jacobian, converged disk references, anisotropic filtering, nonlinear emission, edges and branch discontinuities), sky–disk compositing, the regional capture artefact, an unresolved-star audit and the lens shader's cost. The brief is in [requirements.md](../requirements.md).
+
 ## LENS-01 / 02 · 2026-12-08
 
-Independent review accepted LENS-01/01. The production RK4 geodesic solver is retained unchanged, and the centred-variable solver is rejected. Iteration 02 is delivered and awaits independent review on `lens-01-iteration-02`: lens-aware pixel footprints and finite-beam sampling for the sky, stars and, where justified, the disk. Experimental modes stay non-default.
+Independent review accepted LENS-01/01. The production RK4 geodesic solver is retained unchanged, and the centred-variable solver is rejected. Iteration 02 was delivered on `lens-01-iteration-02` and accepted on 2026-12-08: lens-aware pixel footprints and finite-beam sampling for the sky, stars and, where justified, the disk. Experimental modes stay non-default.
 
 - **Mode.** Experimental `lens_footprint`, off by default. With it off the shader, config digests and images are unchanged.
 - **Method.**

@@ -1009,7 +1009,7 @@ Stop for independent review.
 ## 2026-12-08 · LENS-01 / 02 — Lens-aware pixel footprints and finite-beam sampling
 
 - **Received:** 2026-12-08 18:07 IST, pasted into the Claude Code session; work on branch `lens-01-iteration-02` from `263d7e2`.
-- **Status:** delivered on 2026-12-08, together with a Codex session in the same checkout; awaiting independent review. See [LENS-01-02.md](docs/LENS-01-02.md).
+- **Status:** delivered on 2026-12-08, together with a Codex session in the same checkout; accepted by the independent review on 2026-12-08 (recorded in the LENS-01 / 03 brief below, section 1). See [LENS-01-02.md](docs/LENS-01-02.md).
 
 ```text
 LENS-01 / Iteration 02 — Lens-aware pixel footprints and finite-beam sampling
@@ -1445,4 +1445,430 @@ However, the existing geodesic solver has been validated sufficiently for the cu
 Do not revisit resolved numerical questions without new evidence.
 Focus on finite-pixel integration and lens-aware source filtering.
 Stop for independent review before promoting the new sampling mode, proceeding to I3 or resuming Phase 6.
+```
+
+## 2026-12-08 · LENS-01 / 03 — Lensed disk footprints, boundary integration and production efficiency
+
+- **Received:** 2026-12-08 22:45 IST, pasted into the Claude Code session; work on branch `lens-01-iteration-03` from `f842962`.
+- **Status:** in progress.
+
+```text
+LENS-01 / Iteration 03 — Lensed disk footprints, boundary integration and production efficiency
+1. Independent review decision
+LENS-01 iteration 02 is accepted.
+Adopt the following as the accepted development comparison configuration:
+
+* D09-S1-R3.
+* lens_footprint="point".
+* Existing Schwarzschild RK4 geodesic solver.
+* Integrated radial sensitivity.
+* Schwarzschild-specific tangential Jacobian.
+* Near-critical log-linear mapping.
+* Lens-aware diffuse sky integration.
+* Unresolved point-star integration.
+* Existing spatial and temporal sampling schedule.
+
+The independent reviewer inspected the supplied spherical comparisons, native 8K crops and decoded all five motion clips.
+The visual results support the adoption of the point-star model.
+The finite-star variant is not selected as the production model, but should remain available as an experimental reference.
+Keep the interactive default unchanged unless explicitly authorized.
+Preserve the mode-off configuration as a pixel-identical regression reference.
+Do not reopen the accepted D09 accretion disk morphology, emission share, palette or structure generation architecture.
+2. Primary objective
+Correct the remaining disk-plane footprint deficiency.
+Iteration 02 demonstrated that the existing disk footprint estimate is approximately correct for ordinary direct images, but substantially underestimates the major axis of the actual footprint in strongly lensed and higher-order images.
+Reported median major-axis ratios:
+
+* 14 r_g, direct: 0.75.
+* 14 r_g, second order: 42.
+* 3.1 r_g, direct: 7.1.
+* 3.1 r_g, second order: 85.
+* 2 r_g, direct: 20.
+* 2 r_g, second order: 211.
+
+The median second-order anisotropy at the horizon is 59, with p95 reaching 667.
+The goal is accurate integration of the accepted material over the observer pixel.
+Do not simply blur higher-order disk images or reduce filament brightness.
+3. Establish independent disk-only references
+Construct sufficiently converged observer-plane integration references for the disk, separate from the sky.
+Use several controlled source models:
+A. Uniform opaque emitting disk.
+B. Uniform emitting annulus with sharp radial boundaries.
+C. Smooth radial emission gradient.
+D. Analytic radial and azimuthal frequency patterns.
+E. Narrow filament-like structures with known geometry.
+F. Accepted D09 broad emission channel.
+G. Accepted D09 intermittent emission channel.
+H. Complete D09 radiative material.
+Disable frequency shifts initially when isolating the geometry and integration behaviour.
+Then restore them in separate radiative tests.
+Evaluate reference convergence explicitly.
+Uniform supersampling alone may not converge efficiently for extremely compressed higher-order images.
+Investigate adaptive subdivision, crossing-event-aware integration or independently validated quadrature where necessary.
+Do not assume 16 × 16 or 32 × 32 sampling is automatically a trustworthy reference.
+Quantify reference uncertainty.
+4. Derive the disk-plane Jacobian
+Extend the integrated sensitivity from LENS-01/02 to disk intersections.
+The current radial sensitivity satisfies:
+w'' = (6u − 1)w
+For the radial launch-direction derivative, the disk crossing angle remains fixed when the orbital plane is unchanged.
+For P = e(phi_k)/u(phi_k), the radial variation is:
+dP/dalpha = −w(phi_k)e(phi_k)/u(phi_k)^2
+For the independent azimuthal derivative, account for:
+
+* Rotation of the orbital plane.
+* Variation of the disk-crossing angle.
+* Dependence of the intersection radius on that crossing angle.
+* Changes in the intersection direction.
+* Degenerate and near-grazing plane intersections.
+
+Derive the complete event-corrected disk-plane Jacobian.
+Do not assume the sky Jacobian can be directly reused for disk intersections.
+Validate the mathematical derivation against independent finite differences and reference ray traces.
+5. Experiment D1 — Neighbouring-ray footprint reference
+Extend the existing neighbouring-ray diagnostic.
+Compare the same physical intersection branch and crossing order across nearby rays.
+Calculate both independent disk-plane footprint vectors.
+Investigate:
+
+* Forward versus centred differences.
+* Probe separation.
+* Float32 cancellation.
+* Rapidly changing intersection radii.
+* Grazing intersections.
+* Disk boundaries.
+* Multiple crossings.
+* Changes of visible intersection order.
+
+Reject derivatives across unrelated branches.
+Treat rejected derivatives as evidence that the local linear approximation may be invalid.
+Use this experiment as a reference, not necessarily as the production implementation.
+6. Experiment D2 — Integrated disk differentials
+Implement and validate the event-corrected analytic disk-plane differential using the existing geodesic sensitivity.
+Preserve the accepted RK4 orbit arithmetic.
+Calculate:
+
+* Two mapped footprint vectors.
+* Major and minor axes.
+* Orientation.
+* Anisotropy.
+* Relevant disk texture-space derivatives.
+
+Validate the conversion from physical disk coordinates into the actual flow-field texture coordinates.
+Account for coordinate wrapping and texture boundaries.
+Test ordinary direct images and highly distorted higher-order images.
+Identify where the analytic footprint is accurate and where it becomes invalid.
+7. Experiment D3 — Hardware anisotropic filtering
+Investigate textureGrad or equivalent explicit-gradient filtering using the corrected disk footprint.
+This differs fundamentally from the rejected DISK-01/10 S3 experiment, which used an unlensed footprint estimate.
+Verify:
+
+* Actual supported maximum texture anisotropy.
+* Texture filter configuration.
+* Mipmap generation.
+* Behaviour for highly elongated footprints.
+* Both broad and intermittent field channels.
+* Accuracy of the selected mip levels.
+
+The measured anisotropy can greatly exceed practical hardware filtering limits.
+Determine whether hardware filtering alone is sufficient.
+Do not assume that supplying correct derivatives guarantees a correct integral.
+8. Experiment D4 — Extended anisotropic integration
+Where hardware filtering is insufficient, investigate more accurate footprint integration.
+Potential approaches:
+
+* Explicit samples along the major axis.
+* Mipmap integration across the minor axis.
+* Elliptical weighted-average filtering.
+* Stratified integration of the mapped parallelogram.
+* Analytic integration of suitable source fields.
+
+Use the observer-plane integration measure.
+Do not apply magnification factors to resolved surface radiance.
+Validate constant-radiance sources and total image flux separately.
+Do not select the most complicated implementation by default.
+Retain only methods that demonstrably improve convergence.
+9. Nonlinear emission mapping
+The accepted disk contains separate broad and intermittent channels and a nonlinear emission and colour response.
+Investigate whether filtering the underlying tracer channels before converting them into radiance gives the same result as integrating the emitted radiance itself.
+In general, the mean of a nonlinear function need not equal the function of the mean.
+Compare:
+
+* Filtering raw field channels followed by emission mapping.
+* Evaluating emission at multiple footprint samples followed by radiance accumulation.
+* Prefiltered radiance representations, where appropriate.
+* Other justified approximations.
+
+Account for radial emissivity, temperature response, relativistic frequency shift and the current disk transmission model.
+Do not change the accepted material merely to simplify filtering.
+Measure biases in mean radiance and highlight distributions.
+If an approximation is adopted, document the regimes in which it is valid.
+10. Handle discontinuous disk footprints
+A single ellipse is not valid when a footprint crosses unrelated intersections or visibility boundaries.
+Investigate pixels that:
+
+* Straddle the inner disk edge.
+* Straddle the outer disk edge.
+* Contain different disk crossing orders.
+* Contain disk hits and sky rays.
+* Cross capture/escape boundaries.
+* Contain changes in frontmost intersection.
+* Contain grazing rays.
+* Span highly nonlinear disk-plane mappings.
+
+Develop a measurable validity criterion.
+Where local linear integration fails, investigate conservative observer-plane subdivision or separate branch integration.
+Do not filter across unrelated disk intersections.
+Preserve physically correct visibility and opacity ordering.
+11. Sky and disk compositing
+Iteration 02 integrates the sky footprint while weighting it by the centre ray's disk transmission.
+This approximation may become inaccurate when disk coverage or transmission varies substantially across the same footprint.
+Construct controlled comparisons against independently integrated per-ray compositing.
+Evaluate:
+
+* Disk-edge coverage.
+* Sky contributions behind disk boundaries.
+* Multiple disk crossings.
+* Higher-order intersections.
+* Partial pixel coverage.
+* Thin bright arcs over background stars.
+
+In particular, distinguish the integral of sky radiance multiplied by transmission from separately averaged quantities.
+Identify any leakage, bias or incorrect obscuration.
+Correct meaningful defects without redesigning the entire radiative transfer model.
+12. Preserve the accepted disk appearance
+For ordinary direct views, the new renderer should remain visually close to the accepted D09-S1-R3 material.
+Do not introduce unnecessary softness.
+Compare native 4K and native 8K detail crops at:
+
+* Distant view.
+* Intermediate approach.
+* 14 r_g.
+* 5 r_g.
+* Photon sphere.
+* Horizon.
+* Interior.
+
+Include both direct and higher-order images.
+Measure fine-band detail, spatial integration error and local radiance retention.
+A loss of unresolved high-frequency detail is acceptable when supported by the converged reference.
+A loss of genuinely resolved detail is not acceptable.
+13. Combined disk and sky validation
+Compare:
+
+* D09-S1-R3, lens mode off.
+* Accepted lens-point sky with original disk filtering.
+* Corrected disk footprint with unchanged sky.
+* Corrected disk and accepted lens-point sky.
+* Higher-accuracy reference.
+
+Separate disk and sky contributions in diagnostic images.
+Identify the origin of residual native 8K errors, including the individual 100–140 code maxima previously associated with disk structures near the critical curve.
+Do not assume that every remaining maximum necessarily has the same cause.
+Evaluate both local worst-case errors and broader perceptual relevance.
+14. Temporal validation
+Use the actual film clock and observer trajectory.
+Retain the existing shutter and 4 → 8 → 16 temporal schedule initially.
+Generate deterministic motion comparisons covering:
+
+* Close disk.
+* Strong field.
+* Photon sphere.
+* Horizon.
+* Interior.
+
+Repeat the reference-based flicker measurement:
+E_t = I_t − R_t
+Flicker_t = |E_t − E_(t−1)|
+Report mean, p99, p99.9, maximum and spatial distribution.
+Separate disk-related errors from background-related errors where possible.
+Investigate whether switching between linear and nonlinear footprint methods creates visible temporal transitions.
+Revalidate the temporal schedule where the corrected spatial integration materially changes temporal convergence.
+15. Fix the regional capture artefact
+Iteration 02 found a white border in the outermost seven rows and columns of tiled dense lens-mode controls.
+The full-frame renderer did not exhibit the same issue in the tested cases.
+Investigate the regional scissor/capture implementation.
+Check:
+
+* Tile boundaries.
+* Viewport and scissor state.
+* Render target initialization.
+* Derivative quad alignment.
+* Halo size.
+* Post-processing dependencies.
+* Accumulation and readback.
+
+Compare tiled captures against full-frame rendering at manageable resolutions.
+Correct the tool before relying on affected edge regions for further convergence tests.
+Do not hide the issue by permanently excluding the affected pixels.
+16. Audit unresolved-star approximations
+Preserve the accepted point-star model.
+Perform limited robustness validation of:
+
+* The unresolved mean-radiance remainder.
+* The finite star-cell traversal.
+* Caustic kernel regularization.
+* Extremely large mapped footprints.
+* The use of seed-specific mean star radiance.
+
+The current mean radiance constants are calibrated for seed 42.
+Ensure alternate star seeds either obtain correctly calibrated constants or are explicitly unsupported by this mode.
+Do not silently reuse seed-42 statistics for arbitrary catalogues.
+The mean-radiance substitution is an approximation for unresolved contributions, not preservation of individual stellar identities.
+Do not initiate the full star catalogue redesign; that belongs to I4.
+17. Track C — Profile the lens-aware shader
+Iteration 02 increased 8K scene-pass costs from approximately 43–47 ms to 79–105 ms.
+The report found that the expensive nonlinear branch increases compiled shader cost even when rarely executed.
+Investigate:
+
+* Register pressure.
+* Shader branching.
+* Instruction duplication.
+* Warp divergence.
+* Star-cell traversal.
+* Diffuse source evaluation.
+* Near-critical strata.
+* Disk differential propagation.
+* Texture integration.
+
+Use measurable ablations.
+Do not claim precise hardware occupancy or instruction counts if the available OpenGL tools cannot expose them.
+18. Experiment P1 — Separate exceptional integration
+Investigate separating ordinary linear-footprint rendering from expensive nonlinear integration.
+Potential architecture:
+Pass 1:
+
+* Trace the accepted geodesic.
+* Compute the required footprint quantities.
+* Render ordinary samples.
+* Flag samples requiring nonlinear treatment.
+
+Pass 2:
+
+* Evaluate the expensive integration only where required.
+* Combine the result using the correct visibility, radiance and sample weights.
+
+Evaluate feasible implementations using the existing OpenGL 3.3 context.
+Consider:
+
+* Intermediate buffers.
+* Stencil masks.
+* Tile classification.
+* Compact active regions where practical.
+* Shader specialization.
+* Additional draw and memory costs.
+
+Do not assume a second full-screen shader pass will automatically solve the register-pressure problem.
+Preserve deterministic rendering and correct pixel values.
+19. Experiment P2 — Quality-preserving evaluation improvements
+Where justified, investigate:
+
+* Reuse of already computed geodesic quantities.
+* Sharing disk and sky differential calculations.
+* Avoiding repeated source evaluations.
+* Efficient mapped-footprint integration.
+* Adaptive source-evaluation budgets based on measured convergence.
+
+Do not reduce integration accuracy solely to recover the previous rendering time.
+Preserve the expensive reference path.
+If no meaningful performance improvement is possible without added complexity or approximation, retain the existing implementation.
+20. GPU stability and performance
+Retain bounded workloads and the 16-band draw strategy where needed.
+Do not modify Windows watchdog settings.
+Measure:
+
+* Disk differential cost.
+* Disk filtering cost.
+* Sky filtering cost.
+* Exceptional integration cost.
+* Scene-pass time.
+* Accumulation time.
+* Total frame time.
+* Memory usage.
+* GPU stability.
+
+Benchmark at 1080p and native 8K equirectangular resolution.
+Measure representative sustained rendering workloads if feasible.
+Report rendering estimates separately from actual measured frame and segment times.
+There is no mandatory performance target.
+Quality remains more important than rendering speed.
+21. Scientific scope
+Preserve the existing Schwarzschild spacetime, observer trajectory and disk clock.
+Do not introduce:
+
+* Kerr spin.
+* Retarded emission-time rendering.
+* A new disk morphology.
+* Decorative photon-ring emission.
+* A new spectral model.
+* Arbitrary critical-curve brightness enhancements.
+
+The existing frequency-shift and RGB limitations remain assigned to I5.
+Higher-order image integration and photon-ring presentation remain assigned to I3.
+However, correct sampling of the existing disk images belongs to this iteration.
+22. Regression and preservation
+Preserve:
+
+* Legacy Phase 5 renderer.
+* D09-S1-R3.
+* LENS-01/01 reference solver.
+* LENS-01/02 accepted lens-point configuration.
+* Existing experimental variants.
+* The 201-million-sample non-finite stress-test methodology.
+
+Run complete CPU and GPU regression suites.
+Verify deterministic replay and resume functionality.
+Verify equirectangular seam and pole handling.
+Ensure disabling the new disk-footprint mode reproduces the accepted lens-point renderer.
+Maintain logical Git checkpoints.
+23. Acceptance criteria
+The next candidate should demonstrate:
+
+* Validated event-corrected disk-plane footprint derivatives.
+* More accurate disk texture and radiance integration.
+* Reduced strong-field and higher-order sampling errors.
+* Correct handling of disk-edge and image-order discontinuities.
+* Correct disk and sky compositing.
+* Preservation of genuinely resolved D09 filament detail.
+* Reduced reference-based sampling flicker where the disk is responsible.
+* No new non-finite samples.
+* Preserved accepted sky and star quality.
+* Correct spherical projection behaviour.
+* Deterministic production rendering.
+* Documented numerical, scientific and performance limitations.
+
+Performance optimisation is desirable but not mandatory for acceptance.
+Do not judge a smoother disk image as automatically more accurate.
+Use converged references.
+24. Deliverables
+Create docs/LENS-01-03.md.
+Provide:
+
+1. Disk-footprint mathematical derivation.
+2. Independent converged disk references.
+3. Neighbouring-ray and integrated differential validation.
+4. Hardware anisotropic filtering experiments.
+5. Nonlinear emission-filtering comparison.
+6. Disk-edge and branch-discontinuity tests.
+7. Disk and sky compositing tests.
+8. Native 8K comparisons.
+9. Temporal and flicker measurements.
+10. Regional capture tool correction.
+11. Unresolved-star approximation checks.
+12. Performance optimisation experiments.
+13. Regression and GPU stability results.
+14. Scientific limitations.
+15. Recommended production configuration.
+16. Remaining I2 acceptance blockers.
+
+Create a compact independent-review ZIP containing the most informative diagnostics, native crops, motion samples and supporting measurements.
+Update PROJECT_CONTEXT.md, DECISION_LOG.md and CURRENT_STATE.md as appropriate.
+Distinguish independent acceptance decisions from new experimental recommendations.
+25. Project philosophy
+Quality takes precedence over iteration count.
+There are no predetermined stopping rules.
+Continue only while experiments deliver meaningful scientific, visual, numerical, architectural or diagnostic progress.
+Do not reopen resolved questions without new evidence.
+If the disk-plane footprint and remaining compositing problems are satisfactorily resolved, explicitly recommend final I2 acceptance.
+Stop for independent review before proceeding to I3 or resuming Phase 6.
 ```
