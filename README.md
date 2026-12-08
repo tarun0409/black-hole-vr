@@ -130,6 +130,16 @@ Use `--narration-dir PATH` to audition recorded performances. Start with a singl
 
 For the first take, read: “Descent, Waypoint. Rao here. You’re lined up on Vesper. The gold band ahead is the disk.” Use short pauses and a steady speaking pitch. Aim for about 10 seconds.
 
+## Offline production renderer
+
+`cosmic_engine.offline` renders film frames through the same scene code as the preview, with a motion-blur shutter, sub-pixel supersampling and resumable output. Choose a named preset; there is no default. `legacy` is the accepted Phase 5 disk; `D09-S1-R3` is the DISK-01 release candidate awaiting acceptance (D09 material, 60 FPS 180° shutter with 4 samples and 16 inside 5 r_g, 2×2 supersampling, adaptive field reuse).
+
+```powershell
+.\.venv\Scripts\python.exe -m cosmic_engine.offline --preset D09-S1-R3 --shot cut-14rg --out renders\film\cut-14rg --require-renderer "RTX 3050"
+```
+
+This writes one PNG and one JSON sidecar per film frame; rerunning skips finished frames. Add `--encode "hevc-master,h264-preview@3840x1920"` to stream frames to FFmpeg instead (an 8K HEVC master and a 4K H.264 preview, both tagged as monoscopic 360° video), with no image files. Override any setting with `--set`, for example `--set projection=perspective width=1920 height=1080` or `--set field_reuse=exact`. `--frames FIRST STOP` renders part of a shot. Shots are `distant`, `intermediate`, `cut-14rg`, `close-disk`, `ramp`, `strong-field`, `photon-sphere`, `late` and `interior-aft`. FFmpeg must be on `PATH` for `--encode`. See the [iteration 10 report](docs/DISK-01-10.md).
+
 ## Tests
 
 For fixed-pose screenshot capture, GPU timing and side-by-side comparisons, see the [visual regression baseline](docs/VISUAL_BASELINE.md).

@@ -33,6 +33,8 @@ CODECS = {
     "hevc-master": ("libx265", ["-preset", "medium", "-crf", "16", "-tag:v", "hvc1",
                                 "-x265-params", "log-level=error"]),
     "h264-preview": ("libx264", ["-preset", "medium", "-crf", "18", "-profile:v", "high"]),
+    # Near-transparent H.264 for review comparisons on a monitor (as in iterations 06-09).
+    "h264-review": ("libx264", ["-preset", "slow", "-crf", "14", "-profile:v", "high"]),
 }
 
 
@@ -78,25 +80,94 @@ def make_spherical(src: Path, dst: Path) -> None:
         inject_spherical_v1(v2, dst)
 
 
+def _output_arguments(codec: str, fps: float, scale: tuple[int, int] | None) -> list[str]:
+    """Encoder, BT.709 limited-range 4:2:0 conversion of the sRGB-encoded frames, and colour tags."""
+    encoder, arguments = CODECS[codec]
+    size = f"{scale[0]}:{scale[1]}:flags=lanczos:" if scale else ""
+    # setparams labels the frames themselves: FFmpeg 9 lets frame properties override -color_* options.
+    tags = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
+    return ["-vf", f"scale={size}out_color_matrix=bt709:out_range=tv,{tags}", "-c:v", encoder, *arguments,
+            "-pix_fmt", "yuv420p", "-r", str(fps)]
+
+
+def _partial(out: Path) -> Path:
+    return Path(out).with_name(Path(out).stem + ".partial.mp4")
+
+
+def _finish(target: Path, out: Path, spherical: bool) -> None:
+    if spherical:
+        make_spherical(target, Path(out))
+        target.unlink()
+    else:
+        target.replace(out)
+
+
 def encode(frames: Path, out: Path, fps: float, codec: str = "hevc-master", scale: tuple[int, int] | None = None,
            start_number: int = 0, spherical: bool = False) -> dict:
     """Encode frame_%06d.png from `frames` into `out`; returns the FFmpeg command and wall time."""
     import time
 
-    encoder, arguments = CODECS[codec]
     command = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-framerate", str(fps),
                "-start_number", str(start_number), "-i", str(Path(frames) / "frame_%06d.png")]
-    if scale:
-        command += ["-vf", f"scale={scale[0]}:{scale[1]}:flags=lanczos"]
-    target = Path(out).with_suffix(".untagged.mp4") if spherical else Path(out)
-    command += ["-c:v", encoder, *arguments, "-pix_fmt", "yuv420p", "-r", str(fps), str(target)]
+    target = _partial(out)
+    command += _output_arguments(codec, fps, scale) + [str(target)]
     began = time.perf_counter()
     subprocess.run(command, check=True)
     seconds = time.perf_counter() - began
-    if spherical:
-        make_spherical(target, Path(out))
-        target.unlink()
+    _finish(target, Path(out), spherical)
     return {"command": command, "encode_seconds": seconds}
+
+
+class Encoder:
+    """Streams RGB8 frames to FFmpeg through a pipe (no intermediate image files).
+
+    The output is written to `<name>.partial.mp4` and renamed (or spherically tagged) only
+    when `close()` succeeds, so an interrupted segment never leaves a valid-looking file."""
+
+    def __init__(self, out: Path, size: tuple[int, int], fps: float, codec: str = "hevc-master",
+                 scale: tuple[int, int] | None = None, spherical: bool = False):
+        self.out, self.spherical, self.size = Path(out), spherical, tuple(size)
+        self.target = _partial(self.out)
+        self.command = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                        "-s", f"{size[0]}x{size[1]}", "-framerate", str(fps), "-i", "-"]
+        self.command += _output_arguments(codec, fps, scale) + [str(self.target)]
+        self.process = subprocess.Popen(self.command, stdin=subprocess.PIPE)
+        self.frames, self.blocked_s = 0, 0.0
+
+    def write(self, rgb) -> float:
+        """Send one top-down RGB8 frame; returns the seconds spent blocked on the encoder."""
+        import time
+
+        import numpy as np
+
+        if rgb.shape != (self.size[1], self.size[0], 3) or rgb.dtype != np.uint8:
+            raise ValueError("Frame does not match the encoder's size or format")
+        began = time.perf_counter()
+        self.process.stdin.write(memoryview(np.ascontiguousarray(rgb)).cast("B"))
+        waited = time.perf_counter() - began
+        self.blocked_s += waited
+        self.frames += 1
+        return waited
+
+    def close(self) -> dict:
+        import time
+
+        began = time.perf_counter()
+        self.process.stdin.close()
+        if self.process.wait() != 0:
+            raise RuntimeError(f"FFmpeg failed with exit code {self.process.returncode}")
+        drain = time.perf_counter() - began
+        began = time.perf_counter()
+        _finish(self.target, self.out, self.spherical)
+        return {"command": self.command, "frames": self.frames, "blocked_s": self.blocked_s, "drain_s": drain,
+                "tag_s": time.perf_counter() - began}
+
+    def abort(self) -> None:
+        if self.process.poll() is None:
+            self.process.stdin.close()
+            self.process.kill()
+            self.process.wait()
+        self.target.unlink(missing_ok=True)
 
 
 def probe(path: Path) -> dict:
@@ -128,6 +199,7 @@ def probe(path: Path) -> dict:
             "frame_rate": stream.get("r_frame_rate"), "frames": stream.get("nb_frames"),
             "duration_s": float(data["format"].get("duration", 0.0)), "bit_rate": data["format"].get("bit_rate"),
             "codec_tag": stream.get("codec_tag_string"), "side_data": stream.get("side_data_list", []),
+            "color": [stream.get(k) for k in ("color_range", "color_space", "color_primaries", "color_transfer")],
             "spherical_boxes": boxes, "size_bytes": Path(path).stat().st_size}
 
 

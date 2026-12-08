@@ -176,3 +176,28 @@ Above about 10⁵ K the visible chromaticity is within 0.005 of the infinite-tem
 These are motivated by the broad lifetime distribution and local variation of MRI structures, not derived from them.
 
 [Report](DISK-01-08.md)
+
+## DISK-01 / 10 production configuration: scientific status of each component
+
+D09 (iteration 09) and its production sampling (`D09-S1-R3`, iteration 10) combine physical models, numerical approximations and artistic choices. Each component is listed with what it is and what it is not.
+
+| Component | What the renderer does | Status |
+| --- | --- | --- |
+| Light paths | Schwarzschild null geodesics integrated per pixel (Phase 3); multiple disk crossings, capture at the horizon. | Physical model, numerically integrated. Very thin arcs near the critical curve can be shifted or lost by step size and precision. |
+| Observer | Radial free fall from rest at 60 r_g, proper time and local frames (Phase 4); film pacing maps 300 s of video nonlinearly to proper time. | Physical trajectory; the pacing is an editing choice. Unchanged in iteration 10. |
+| Orbital rotation | Every structure moves at Ω(r) = 1.4 (6 r_g/r)^3/2 rad per disk second. Measured pattern speeds are 0.994–1.003 of this law in both channels. | Keplerian radial dependence; the overall rate (1.4 rad/s at the ISCO) is an artistic time scale. |
+| Disk clock | Disk time = observer proper time / 4 on the film clock. | Artistic convention. There is no retarded emission time: the whole disk is evaluated at one global time, with no light-travel delay across it. |
+| Procedural structure | F2 multi-scale log-normal tracer with finite-lived epochs (iterations 04–06). | Procedural, not MHD. Scales and lifetimes are motivated by MRI turbulence statistics, not solved. |
+| Filaments | O-B morphology (iterations 07–08): finite-lived, sheared filaments in two nested levels, parent coupling, cavities, weak disruption, populations; ±5 rows / ±9 cells search. | Procedural. Sizes, tilts and lifetimes are imposed to resemble MRI dissipation ribbons; filaments do not interact or conserve anything. |
+| Intermittent emission | Mapping E: a share f = 0.30 of the mean flux is released in the fine-filament channel, the rest in the broad channel. | Artistic and energy-conserving. Sharp emission ribbons are not established physics for a thermalized photosphere; nothing here is a validated MHD or radiative-transfer result. |
+| Mean-flux normalization | Both channels are normalized to mean one per seed, so the mean emitted flux follows the thin-disk profile F(r) ∝ x⁻³(1 − x^−1/2). | A brightness convention, not radiative equilibrium. Time-averaged annular flux departs from F(r) by 1.6–3.0% rms. |
+| Effective temperature | T ∝ F^1/4 of the total local flux (Stefan–Boltzmann for a thermalized emitter). | The functional form is physical; the temperature scale and its mapping to colour are not calibrated. |
+| Palette | `amber35`: luminance-matched amber with 35% ember tint. | Artistic grading. A disk hotter than about 10⁵ K would appear blue-white. |
+| Frequency shifts | Intensity scaled by g³ (capped at g = 4) with an approximate RGB hue shift, g from the Keplerian emitter four-velocity and the ray momentum. | Physical intensity transformation; the colour shift is an approximation, not a shifted spectrum. |
+| Exposure integration | A centred 180° box shutter: n stratified midpoint sub-frames per output frame (4; 8 then 16 over the 2 s before 5 r_g; 16 inside), each evaluating camera, observer state and disk time at its own film time; scene-linear radiance averaged in float32; display applied once. | Physical model of a film camera's exposure, in video time. Converged for this content (iteration 09 §7). |
+| Spatial sampling | S1: 2×2 stratified sub-pixel rays per pixel with the sub-pixel footprint, box-filtered. | Numerical integration of the pixel footprint (antialiasing). Within 0.2% radiance of an 8×8 reference. |
+| Field reuse | R3: one field per exposure stratum, m = ceil(d / 1 texel) strata, d = the inner edge's displacement over the exposure; exact regeneration on the diagnostic clock. | Numerical approximation of the per-sample field: piecewise-constant in time within an exposure. Bounded against exact regeneration (iteration 10 §4). |
+| Display | Bloom, cinematic grade, T2 wide-shoulder tone curve, −0.5 EV, sRGB; BT.709 limited-range video. | Artistic display transform. |
+| Not modelled | Finite thickness, optical depth and vertical structure, limb darkening or brightening, polarization, Kerr spin, disk self-irradiation, retarded time, tidal effects on the observer. | — |
+
+[Report](DISK-01-10.md)

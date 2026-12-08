@@ -25,7 +25,11 @@ Renders film frames through the same scene code as the interactive preview
   the film: a window that would cross a boundary is shifted inside it, and the shift
   is recorded in the frame metadata.
 * Resumable output: one PNG and one JSON sidecar per frame, keyed by the
-  configuration digest; frames whose sidecar matches are skipped.
+  configuration digest; frames whose sidecar matches are skipped. Or streamed output:
+  frames piped to FFmpeg (no image files), resumable per segment.
+* Profiling: with `profile=True` every phase ends with a GPU synchronization so the
+  per-phase wall times are attributable (otherwise GPU work is asynchronous and lands
+  in whichever phase next waits for it, normally the readback).
 
 Run: python -m cosmic_engine.offline --preset D09 --shot close-disk --frames 0 120 --out DIR
 """
@@ -189,10 +193,13 @@ def representative_shots(fall: RadialInfall, timeline: InfallTimeline, seconds: 
     """Representative film segments with the review presets' camera orientations."""
     def at(radius):
         return film_time_at_radius(radius, fall, timeline)
+    # "ramp" spans the sample schedule's 4 -> 8 -> 16 steps (2 s and 1 s before 5 r_g).
     starts = {"distant": 0.0, "intermediate": at(30.0), "close-disk": at(8.0), "cut-14rg": at(14.0),
-              "strong-field": at(5.0), "photon-sphere": at(3.1), "late": at(1.75), "interior-aft": at(1.0)}
+              "ramp": at(5.0) - 3.0, "strong-field": at(5.0), "photon-sphere": at(3.1), "late": at(1.75),
+              "interior-aft": at(1.0)}
     orient = {"distant": (0.0, 0.0), "intermediate": (0.0, 0.0), "close-disk": (0.0, 0.0), "cut-14rg": (0.0, 0.0),
-              "strong-field": (48.0, 4.0), "photon-sphere": (48.0, 4.0), "late": (66.0, 5.0), "interior-aft": (180.0, 0.0)}
+              "ramp": (48.0, 4.0), "strong-field": (48.0, 4.0), "photon-sphere": (48.0, 4.0), "late": (66.0, 5.0),
+              "interior-aft": (180.0, 0.0)}
     shots = {}
     for name, start in starts.items():
         end = min(timeline.duration, start + seconds)
@@ -203,7 +210,7 @@ def representative_shots(fall: RadialInfall, timeline: InfallTimeline, seconds: 
 class OfflineRenderer:
     """Renders frames of a configuration through the production scene code."""
 
-    def __init__(self, config: RenderConfig, require_renderer: str | None = None):
+    def __init__(self, config: RenderConfig, require_renderer: str | None = None, profile: bool = False):
         from .preview import ShaderPreview
 
         if config.field_reuse not in FIELD_REUSE:
@@ -211,6 +218,7 @@ class OfflineRenderer:
         if config.spatial_samples < 1 or config.temporal_samples < 1 or config.strong_samples < 1:
             raise ValueError("Sample counts must be at least 1")
         self.config = config
+        self.profile = profile
         window = ["--window", "pyglet", "--size", "64x64", "--hidden", "true", "--vsync", "false"]
         self.view = moderngl_window.create_window_config_instance(ShaderPreview, args=window + config.scene_args())
         self.ctx = self.view.ctx
@@ -381,13 +389,22 @@ void main() {
         offsets = self.offsets()
         weight = 1.0 / (len(times) * len(offsets))
         program = self.view.program
+        sync = self.ctx.finish if self.profile else (lambda: None)
+        timing = {"synchronized": self.profile, "field_s": 0.0, "field_updates": 0, "scene_s": 0.0,
+                  "accumulate_s": 0.0}
+        began = clock.perf_counter()
+        before = self.flow.time if self.flow is not None else None
         self._prepare_frame_field(times)
+        if self.flow is not None and self.flow.time != before:
+            timing["field_updates"] += 1 if self.config.field_reuse == "midpoint" else 2
         self.accum_fbo.clear()
-        timing = {"field_s": 0.0, "scene_s": 0.0}
+        sync()
+        timing["field_s"] += clock.perf_counter() - began
         for k, sample_time in enumerate(times):
             state = self.state(sample_time)
             self._set_camera(shot, state)
             began = clock.perf_counter()
+            before = self.flow.time if self.flow is not None else None
             if self.flow is not None:
                 mode = self.config.field_reuse
                 if mode == "exact":
@@ -403,14 +420,20 @@ void main() {
                 elif mode == "endpoints":
                     a, b = self.edges
                     self._field_interpolated((sample_time - a) / (b - a) if b > a else 0.5)
+                if self.config.field_reuse in ("exact", "adaptive") and self.flow.time != before:
+                    timing["field_updates"] += 1
                 self.flow.bind(program)
+            sync()
             timing["field_s"] += clock.perf_counter() - began
-            began = clock.perf_counter()
             program["footprint_scale"].value = 1.0 / self.config.spatial_samples
             for offset in offsets:
+                began = clock.perf_counter()
                 program["pixel_offset"].value = offset
                 self.scene.use()
                 self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+                sync()
+                timing["scene_s"] += clock.perf_counter() - began
+                began = clock.perf_counter()
                 self.accum_fbo.use()
                 self.scene_texture.use(location=0)
                 self.copy["weight"].value = weight
@@ -418,15 +441,19 @@ void main() {
                 self.ctx.blend_func = moderngl.ONE, moderngl.ONE
                 self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
                 self.ctx.disable(moderngl.BLEND)
-            timing["scene_s"] += clock.perf_counter() - began
+                sync()
+                timing["accumulate_s"] += clock.perf_counter() - began
         program["pixel_offset"].value = (0.0, 0.0)
         program["footprint_scale"].value = 1.0
         # Display once: the accumulated scene-linear radiance replaces the scene target.
+        began = clock.perf_counter()
         self.scene.use()
         self.accum.use(location=0)
         self.copy["weight"].value = 1.0
         self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
         self.view.display.present_scene(self.frame)
+        sync()
+        timing["display_s"] = clock.perf_counter() - began
         began = clock.perf_counter()
         data = self.frame.read(components=3, alignment=1)
         rgb = np.frombuffer(data, np.uint8).reshape(self.size[1], self.size[0], 3)[::-1].copy()
@@ -455,8 +482,18 @@ void main() {
 
 
 def render_segment(config: RenderConfig, shot: Shot, frames: range, out: Path,
-                   require_renderer: str | None = None, renderer: OfflineRenderer | None = None) -> dict:
-    """Render frames (film frame indices) of a shot into out/; resumes by skipping finished frames."""
+                   require_renderer: str | None = None, renderer: OfflineRenderer | None = None,
+                   encode: str | None = None, stills: tuple[int, ...] = ()) -> dict:
+    """Render frames (film frame indices) of a shot into out/.
+
+    Without `encode`, every frame is a PNG with a JSON sidecar, and finished frames are skipped
+    on a rerun. With `encode`, a comma-separated list of codecs from media.CODECS, each
+    optionally scaled ("hevc-master,h264-preview@3840x1920"), frames stream to one FFmpeg
+    process per output, out/<codec>[-WxH].mp4 (spherically tagged for equirectangular output);
+    metadata goes to out/segment.json, the frames listed in `stills` are also saved as PNG,
+    and a finished segment is skipped whole."""
+    if encode:
+        return _stream_segment(config, shot, frames, out, require_renderer, renderer, encode, stills)
     from PIL import Image
 
     out.mkdir(parents=True, exist_ok=True)
@@ -492,10 +529,64 @@ def render_segment(config: RenderConfig, shot: Shot, frames: range, out: Path,
     return {"rendered": done, "skipped": skipped, "wall_s": wall}
 
 
+def _stream_segment(config, shot, frames, out, require_renderer, renderer, codec, stills) -> dict:
+    from PIL import Image
+
+    from . import media
+
+    out.mkdir(parents=True, exist_ok=True)
+    outputs = {}
+    for spec in codec.split(","):
+        name, _, size = spec.partition("@")
+        scale = tuple(int(v) for v in size.split("x")) if size else None
+        outputs[out / (f"{name}-{size}.mp4" if size else f"{name}.mp4")] = (name, scale)
+    record = out / "segment.json"
+    if record.exists() and all(video.exists() for video in outputs):
+        previous = json.loads(record.read_text(encoding="utf-8"))
+        same = (previous.get("digest") == config.digest() and previous.get("codec") == codec
+                and previous.get("frames") == [frames.start, frames.stop])
+        if same:
+            return {"rendered": 0, "skipped": len(frames), "wall_s": 0.0}
+    for index in frames:
+        t = index / config.fps
+        if not shot.start - 1e-9 <= t <= shot.end + 1e-9:
+            raise ValueError(f"Frame {index} (t = {t:.4f} s) lies outside shot {shot.name}")
+    own = renderer is None
+    renderer = renderer or OfflineRenderer(config, require_renderer)
+    spherical = config.projection == "equirectangular"
+    encoders = [media.Encoder(video, renderer.size, config.fps, name, scale, spherical)
+                for video, (name, scale) in outputs.items()]
+    metas, began_all = [], clock.perf_counter()
+    try:
+        for index in frames:
+            began = clock.perf_counter()
+            rgb, meta = renderer.render(index / config.fps, shot)
+            meta["frame_index"] = index
+            meta["timing"]["encode_blocked_s"] = sum(encoder.write(rgb) for encoder in encoders)
+            if index in stills:
+                Image.fromarray(rgb).save(out / f"frame_{index:06d}.png", compress_level=1)
+            meta["timing"]["frame_s"] = clock.perf_counter() - began
+            metas.append(meta)
+        encoded = {video.name: encoder.close() for video, encoder in zip(outputs, encoders)}
+    except BaseException:
+        for encoder in encoders:
+            encoder.abort()
+        raise
+    finally:
+        if own:
+            renderer.close()
+    wall = clock.perf_counter() - began_all
+    record.write_text(json.dumps({"config": asdict(config), "digest": config.digest(), "shot": asdict(shot),
+                                  "frames": [frames.start, frames.stop], "codec": codec, "encoder": encoded,
+                                  "wall_s": wall, "frame_meta": metas}, indent=1), encoding="utf-8")
+    return {"rendered": len(metas), "skipped": 0, "wall_s": wall}
+
+
 def frame_range(shot: Shot, fps: float) -> range:
+    """Film frames of a shot: start <= index / fps < end."""
     first = int(np.ceil(shot.start * fps - 1e-9))
-    last = int(np.floor(shot.end * fps + 1e-9))
-    return range(first, last)
+    stop = int(np.ceil(shot.end * fps - 1e-9))
+    return range(first, stop)
 
 
 def main():
@@ -508,12 +599,14 @@ def main():
                         help="Film frame indices [FIRST, STOP); default: the whole shot.")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--require-renderer", default=None)
+    parser.add_argument("--encode", default=None, metavar="CODEC[@WxH],...",
+                        help="Stream to FFmpeg (codecs from media.CODECS, optionally scaled) instead of writing PNGs.")
     args = parser.parse_args()
     config = PRESETS[args.preset].with_overrides(args.set)
     fall, timeline = RadialInfall(config.fall_start), InfallTimeline(config.video_minutes * 60.0)
     shot = representative_shots(fall, timeline)[args.shot]
     frames = range(*args.frames) if args.frames else frame_range(shot, config.fps)
-    result = render_segment(config, shot, frames, args.out, args.require_renderer)
+    result = render_segment(config, shot, frames, args.out, args.require_renderer, encode=args.encode)
     print(json.dumps(result))
 
 
