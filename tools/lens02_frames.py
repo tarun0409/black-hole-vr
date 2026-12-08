@@ -27,7 +27,7 @@ from cosmic_engine.offline import PRESETS, OfflineRenderer, Shot, film_time_at_r
 
 W, H = 7680, 3840
 CROP = (512, 256)
-LUMA = np.array([0.2126, 0.7152, 0.0722])
+LUMA = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
 
 def states():
@@ -74,7 +74,7 @@ def worst(error, count=2):
     picks = []
     for _ in range(count):
         i, j = np.unravel_index(np.argmax(blocks), blocks.shape)
-        picks.append((j * k + k // 2, i * k + k // 2))
+        picks.append((int(j) * k + k // 2, int(i) * k + k // 2))
         blocks[max(0, i - 4):i + 5, max(0, j - 8):j + 9] = -1
     return picks
 
@@ -104,13 +104,14 @@ def run(names):
             print(name, key, "%.1f s" % meta[key]["frame_s"], flush=True)
         radius = meta["F0"]["radius"]
         crops = windows(radius)
-        f0_err = np.abs(images["F0"].astype(float) - images["F0-8x8"])
+        f0_err = np.abs(images["F0"].astype(np.float32) - images["F0-8x8"])
         for i, centre in enumerate(worst(f0_err)):
             crops[f"worst-{i + 1}"] = centre
+        del f0_err
         entry = dict(t=t, radius=radius, shadow_radius_deg=degrees(pi - critical_angle(radius, True)), timing=meta,
                      crops={k: list(v) for k, v in crops.items()}, errors={})
         for method, control in CONTROL.items():
-            err = np.abs(images[method].astype(float) - images[control]) @ LUMA
+            err = np.abs(images[method].astype(np.float32) - images[control]) @ LUMA
             entry["errors"][method] = dict(frame=np.percentile(err, [50, 99, 99.9, 100]).tolist())
             for label, centre in crops.items():
                 e, _ = crop(err, centre)
@@ -127,7 +128,9 @@ def run(names):
         for key in ("F0", "lens-point"):
             Image.fromarray(images[key]).resize((1920, 960), Image.Resampling.LANCZOS).save(dest / f"{name}-{key}-1920.jpg", quality=92)
         results[name] = entry
-        results_path.write_text(json.dumps(results, indent=1))
+        temp = results_path.with_suffix(".tmp")
+        temp.write_text(json.dumps(results, indent=1, allow_nan=False))
+        temp.replace(results_path)
 
 
 if __name__ == "__main__":

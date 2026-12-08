@@ -276,7 +276,7 @@ vec3 lens_strata_sky(vec3 origin, vec3 radial, vec3 tangent, vec3 normal, float 
     float inverse = 1.0 / float(lens_strata);
     float minor_inverse = 1.0 / float(minor_strata);
     float stratum_reach = 0.5 * inverse * major_change + 0.5 * minor_inverse * minor_change;
-    float scale = abs(delta);
+    float scale = max(abs(delta), 1e-7);   // the same floor as lens_background's anchor (see there)
 #if LENS_DIFFUSE
     // Diffuse sky: one line along the major axis through each minor stratum, at points uniform in d
     // (the observer measure) mapped through the log-linear map: their density along the sky falls as the
@@ -362,7 +362,10 @@ vec3 lens_background(vec3 origin, vec3 radial, vec3 tangent, float cosine, float
     float dphi = exit.z;
 #if LENS_NONLINEAR
     float delta = lens_critical_angle(radius, falling) - alpha;
-    float scale = max(abs(delta), 1e-30);
+    // The map's scale |delta| is floored at 1e-7 rad, float32's resolution of alpha near the critical
+    // angle: closer samples cannot be told from one on the curve. Below it (delta can be exactly 0) the
+    // ratio (delta - d) / scale overflowed on the GPU and produced non-finite sky values (1 sample in ~5e6).
+    float scale = max(abs(delta), 1e-7);
     // Relative change of the radial slope across the half-pixel: dPhi/dalpha(d) / dPhi/dalpha(0) =
     // 1 / (1 - d / delta) on the log-linear map. Above lens_linear_limit the pixel is integrated in strata.
     float radial_change = reach / max(delta, 1e-12);

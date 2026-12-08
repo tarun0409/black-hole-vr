@@ -41,9 +41,16 @@ DIFFUSE_LINES = ("    vec3 light = vec3(0.00025, 0.00035, 0.00065);\n",
 
 UNIFORM = "vec3 sample_universe(vec3 origin, vec3 direction, float footprint) {\n"
 
+ANALYTIC_SKIES = {
+    "gradient": "return 0.5 + 0.4 * direction;",
+    "wave": "return vec3(0.5 + 0.45 * cos(40.0 * direction.z));",
+    "ribbon": "return vec3(exp(-0.5 * pow((direction.z - 0.2) / 0.006, 2.0)));",
+}
 
 def universe(sky):
     text = read("universe.glsl")
+    if sky in ANALYTIC_SKIES:
+        text = insert(text, UNIFORM, UNIFORM + ANALYTIC_SKIES[sky] + "\n")
     if sky == "uniform":
         text = insert(text, UNIFORM, UNIFORM + "    return vec3(1.0);\n")
     if sky == "diffuse":
@@ -61,6 +68,9 @@ def lens_module(sky):
     text = read("lens_footprint.glsl")
     stars_head = "vec3 lens_stars(vec3 origin, vec3 source, vec3 axis_e, vec3 axis_n, vec2 stretch, float pixel) {\n"
     diffuse_head = "vec3 lens_diffuse(vec3 origin, vec3 direction) {\n"
+    if sky in ANALYTIC_SKIES:
+        text = insert(text, stars_head, stars_head + "return vec3(0.0);\n")
+        text = insert(text, diffuse_head, diffuse_head + ANALYTIC_SKIES[sky] + "\n")
     if sky == "uniform":
         text = insert(text, stars_head, stars_head + "    return vec3(0.0);\n")
         text = insert(text, diffuse_head, diffuse_head + "    return vec3(1.0);\n")
