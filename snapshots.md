@@ -801,3 +801,33 @@ Owner accepted iteration 10 and authorized I2. Source checkpoint 9d819d2; RTX 30
 **Owner feedback.** None yet.
 
 **Next authorized action.** Independent review. Proposed next: LENS-01/02, a lensed pixel footprint. I3, Phase 6 and any default change await approval.
+
+## 2026-12-08 · LENS-01/02 in progress (checkpoint)
+
+**Decision recorded.** Independent review accepted LENS-01/01. The RK4 solver is retained unchanged; the centred-variable solver is rejected (DECISIONS.md). The LENS-01/02 brief is logged verbatim in requirements.md. Work is on `lens-01-iteration-02`.
+
+**Done so far.**
+- **Research.** Read DNGR (James et al. 2015) §2.2 and Appendix A.3.1, and Igehy 1999 §3.1.1 with the dt/dx addendum.
+  - DNGR treats stars as point sources collected by a beam about two pixels wide. Magnification comes from the beam's change in solid angle, so images do not stretch. It quotes a 2% phase flicker target, and multiple beams per pixel where the beam is nonlinear.
+  - Igehy: a first-order footprint parallelogram; edges still need supersampling.
+- **Audit.** The production footprint is an isotropic observer-frame scalar, taken from derivatives in uniform control flow. It is not transported through the lens. Stars are filtered with it; the band, galaxies and dust are point-sampled. The disk uses the estimate pixel × r_obs / incidence.
+- **Experimental mode (non-default).** `lens_footprint` in `cosmic_engine/shaders/lens_footprint.glsl` and `cosmic_engine/lens.py`:
+  - integrated sensitivity w″ = (6u − 1)w beside the accepted RK4;
+  - the symmetric Jacobian diag(Φ′, sin Φ / sin α);
+  - box-filtered diffuse sky;
+  - point stars through the mapped observer PSF, with a cell walk and mean-radiance remainder;
+  - log-linear strata near the critical curve, integrated along the map;
+  - the captured sliver from C(r).
+  With the mode off, the config digests and the shader are unchanged. Checkpoint commit `592683b`.
+- **References.**
+  - CPU lens-map tables: Φ within 3×10⁻⁶ rad and Φ′ within 0.1% for Δ ≥ 10⁻⁹ rad.
+  - A catalogue replica matches the GPU stars exactly.
+  - Converged diffuse-pixel references by integrating in Φ; their own uncertainty is ≤ 0.04% at p99.
+- **Validation.**
+  - F2 is accurate to 10⁻⁵ relative far from the critical curve and 1% at 10⁻⁴ rad. The 1/Δ asymptote is better within 10⁻⁴ rad, so the anchor blends to it there.
+  - Neighbouring rays (F1) fail within about one pixel of the curve.
+  - The GPU's acos is accurate only to 6.7×10⁻⁵ rad, so the critical angle now uses atan2.
+- **Patch result (diffuse sky).** Near and on the critical curve, p95 relative error is 10–70% for production S1 and 0.07–1.2% for the lens mode at S1. That matches F0 at 16×16 to 32×32, and 32×32 is itself not converged on the critical row.
+- **Disk.** The production disk footprint estimate is 20–200× too small for second-order images.
+
+**Next.** Star flux tests, the disk decision, native 8K frames, reference-based flicker, motion, performance, regression, report and bundle.

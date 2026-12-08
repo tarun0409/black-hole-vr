@@ -323,7 +323,13 @@ vec3 lens_sky(vec3 origin, vec3 radial, vec3 tangent, float cosine, float sine, 
     lens_probe.xy = vec2(dphi, max(radial_change, caustic_change));
 #endif
     if (max(radial_change, caustic_change) > lens_linear_limit) {
-        return lens_strata_sky(origin, radial, tangent, normal, alpha, delta, phi, dphi * delta, a, b, pixel);
+        // Within 1e-4 rad of the critical direction the strong-deflection asymptote
+        // Phi = C - ln(delta) (slope 1 / delta) is more accurate than the float32 ray (its escape angle
+        // and integrated slope lose precision there; LENS-01/01, LENS-01/02 section 5): blend to it.
+        float ray_weight = smoothstep(-11.5129, -8.1117, log(max(delta, 1e-30)));   // ln 1e-5 .. ln 3e-4
+        float anchor = mix(lens_critical_offset - log(max(delta, 1e-30)), phi, ray_weight);
+        float amplitude = mix(1.0, dphi * delta, ray_weight);
+        return lens_strata_sky(origin, radial, tangent, normal, alpha, delta, anchor, amplitude, a, b, pixel);
     }
 #else
 #ifdef LENS_PROBE
