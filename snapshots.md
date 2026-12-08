@@ -2,11 +2,12 @@
 
 ## Where to resume · 2026-12-08
 
-**Current task (supersedes everything below).** DISK-01 iteration 10 is in progress on branch `disk-01-iteration-10`. Iteration 09 was accepted: D09 is the approved accretion-disk release candidate, not yet the production default.
-- **Scope:** production integration and acceptance. D09 must move into a real offline renderer with a named preset, the production shutter (4 → 16 samples), a spatial sampling fix for distant glitter (S0–S4), field reuse experiments (R0–R3), representative production-path segments, 8K output and tagged VR clips, end-to-end throughput, reproducibility and final documentation.
-- **Not in scope:** another morphology, emissivity or colour investigation, or a full five-minute 8K render.
+**Current status (supersedes everything below).** DISK-01 iteration 10 is complete on branch `disk-01-iteration-10` and awaits independent review.
+- **Delivered:** the offline production renderer (`cosmic_engine/offline.py`) with D09 as a preset; the production shutter; S1 spatial supersampling; R3 adaptive field reuse; production-path segments at 1080p and 8K; tagged 360° reels; performance, reproducibility and regression evidence.
+- **Recommendation:** final I1 acceptance of D09 in its production form, preset `D09-S1-R3`. VR release sign-off should wait for a person to view the reels in a headset.
+- **Next action:** send the reviewer `renders/refinements/DISK-01/10/independent-review.zip` (and `headset-8k.zip` for the 8K reels), then wait for the decision. Do not make D09 the production default, start I2 or resume Phase 6 without approval.
 
-[Iteration 09 report](docs/DISK-01-09.md)
+[Iteration 10 report](docs/DISK-01-10.md) · [Iteration 09 report](docs/DISK-01-09.md)
 
 Production remains the legacy disk. No D09 default, I2 or Phase 6 without approval.
 
@@ -668,3 +669,60 @@ The reviewer agrees with the morphology, emission-share and palette decisions an
 Stop for independent review before promoting D09 to the production default, I2 or Phase 6.
 
 **Execution.** Work continues on branch `disk-01-iteration-10`, created from the iteration 09 tip (c37f402).
+
+### DISK-01 / 10 results: production integration and recommended preset D09-S1-R3 · 2026-12-08
+
+**Work.** Branch `disk-01-iteration-10`, from c37f402. All measurements on the RTX 3050 with `GL_RENDERER` checked. No default changed; legacy pixel-identical.
+
+**Decisions.**
+- **Production renderer.** `cosmic_engine/offline.py` drives the preview's own shaders, field and display, adding:
+  - presets and typed overrides;
+  - the shutter (deterministic centred strata; camera, observer and disk time per sub-frame; float32 accumulation; display once; 4 → 8 → 16 schedule);
+  - shot-bounded exposures;
+  - S1;
+  - R3;
+  - resumable PNG or streamed, spherically tagged video (`cosmic_engine/media.py`).
+
+  The CLI requires `--preset`. D09 renders are pixel-identical to the accepted iteration 09 stills and to the review shutter.
+- **Spatial.** S1 (2×2) adopted:
+  - 8K p99 error against 8×8 falls from 5.3–11.4 codes to 1.0–4.1;
+  - S0's radiance loss (up to 0.9%) disappears;
+  - flicker against a 4×4 reference falls by 23–48%.
+
+  S3 rejected (most error is geometric: stars, thin arcs, edges). S4 not justified.
+- **Field reuse.** R3 adopted (1–3 fields per frame; worst pixel 3 codes at 14 r_g; exact on the diagnostic clock). R2 rejected (cannot follow renewal). Exact regeneration kept as the reference.
+- **Alternatives measured and not adopted:**
+  - R1 alone (worst 6–9 codes on the film clock);
+  - 4×4 (available for hero shots);
+  - SVT-AV1 (360° playback support not assessed).
+
+**Evidence** (`renders/refinements/DISK-01/10/`):
+- `spatial/`, `reuse/`, `flicker/`;
+- `segments/`: nine passages at 1080p and six at 8K equirectangular, D09 against `D09-S1-R3`, comparison clips, and four tagged reels (8K HEVC level 6.1 at 73 Mb/s, 4K H.264 level 5.2 at 16 Mb/s; V1 and V2 spherical metadata; BT.709);
+- `performance/`, `checks/`.
+
+**Performance.**
+- **8K end to end:**
+  - `D09-S1-R3`: 1.6 s per frame with 4 samples, 3.9–4.2 s with 16;
+  - D09: 1.2 s and 3.6–3.7 s.
+- **1080p:** `D09-S1-R3` takes 0.25–0.53 s against D09's 0.57–2.41 s.
+- **Estimates:** the five-minute film takes 11.8 h at 8K and 2.3 h at 1080p; ten minutes takes 22.5 h at 8K.
+- **Memory:** the board peaks at 1287 MiB; host needs are in the open issues below.
+- **Encoders:** libx265 at 8K and libx264 outpace the renderer. NVENC is unavailable because FFmpeg 9.1 needs NVENC API 13.1 and driver 576.28 provides 13.0. The driver was not changed.
+- **Stability:** 67 minutes of continuous 8K rendering with no thermal drift and no driver events.
+
+**Verification.**
+- 86 tests pass with OpenGL; legacy pixel-identical at nine presets.
+- Replays, single frames and resumed segments are identical.
+- The schedule steps are invisible: 0.10 codes of mean brightness.
+
+**Open issues.**
+- No headset viewing by a person.
+- Residual shimmer on the photon ring and the lensed stars next to it (both presets).
+- The rarest flicker extremes are only partly reduced by 2×2.
+- At 8K, S1 costs more than R3 saves. Space–time stratification and direct accumulation are unvalidated optimizations.
+- Host resources: the 8K encoders need 2.5–8 GB of RAM; with other applications open, the pagefile grew and free disk fell to 4.2 GB.
+
+**Owner feedback.** None yet.
+
+**Next authorized action.** Independent review of `independent-review.zip` (plus `headset-8k.zip`). Stop before making D09 the production default, I2 or Phase 6.

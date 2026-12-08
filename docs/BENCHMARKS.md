@@ -1,5 +1,73 @@
 # Benchmarks
 
+## DISK-01 iteration 10
+
+RTX 3050 laptop GPU (`GL_RENDERER` checked by every run), i5-13500H, 16 GB RAM, FFmpeg 9.1. Offline production renderer (`cosmic_engine/offline.py`).
+
+**GPU phases, 8K equirectangular (7680×3840).** Wall time per phase with a GPU synchronization after each; mean of 10 film frames.
+
+| Seconds per frame | D09, 14 r_g (4 samples) | D09, photon sphere (16) | D09-S1-R3, 14 r_g | D09-S1-R3, photon sphere |
+| --- | ---: | ---: | ---: | ---: |
+| Scene passes | 4 | 16 | 16 | 64 |
+| Field generations | 4 | 16 | 2 | 1 |
+| Field | 0.555 | 2.221 | 0.270 | 0.139 |
+| Scene | 0.197 | 0.847 | 0.707 | 3.070 |
+| Accumulation | 0.042 | 0.167 | 0.164 | 0.666 |
+| Display | 0.009 | 0.009 | 0.009 | 0.009 |
+| Readback | 0.054 | 0.059 | 0.065 | 0.064 |
+| Total | 0.866 | 3.316 | 1.227 | 3.962 |
+
+Unit costs at 8K: field generation 0.14 s; scene pass 48 ms plus 10 ms accumulation.
+
+**Interactive-size previews, render only:**
+- 1280×720 perspective: D09 takes 0.58 s per frame with 4 samples and 2.28 s with 16; D09-S1-R3 takes 0.34 s and 0.30 s.
+- 1920×1080 perspective: D09 takes 0.60 s and 2.36 s; D09-S1-R3 takes 0.40 s and 0.46 s.
+
+**Offline throughput, measured end to end.** Render, readback and streaming to both encoders (8K HEVC master and 4K H.264 preview):
+
+| Preset | 4 samples | 16 samples |
+| --- | --- | --- |
+| D09 | 1.19–1.22 s per frame | 3.59–3.70 s per frame |
+| D09-S1-R3 | 1.59–1.63 s per frame | 3.94–4.22 s per frame |
+
+Streaming adds 0.31 s per frame over render-only.
+
+**Encoders on real 8K content.**
+- **Production commands, raw RGB piped in:**
+  - libx265 medium CRF 16 at 8K: 2.8 FPS, peak working set 5.9 GB;
+  - libx264 preview at 3840×1920: 3.7 FPS;
+  - libx264 at 8K: 2.9 FPS, peak working set 8.3 GB.
+- **From decoded YUV:**
+  - libx265 fast at 8K: 4.5 FPS;
+  - libx264 medium at 8K: 4.7 FPS;
+  - libx264 at 4K: 15.9 FPS;
+  - SVT-AV1 preset 8 at 8K: 9.6 FPS;
+  - h264_mf at 4K: 24.7 FPS.
+- **Failed:**
+  - NVENC: FFmpeg 9.1 needs NVENC API 13.1, driver 576.28 has 13.0;
+  - hevc_mf;
+  - libx265 medium inside a single decoding FFmpeg process, out of memory at 8.1 GB.
+
+**Readback and PNG.** 8K RGB8 readback takes 0.05–0.06 s. An 8K PNG at compression level 1 takes 0.98 s to write and is 9.5–15.4 MB.
+
+**Memory.** Board memory peaks at 1287 MiB of 4096 for every sample count. On the host, the renderer process uses 1.0–1.2 GB; the encoders use about 2.5 GB at the renderer's pace and up to 8 GB at full speed.
+
+**Stability.** 67 minutes of continuous 8K rendering ran at 82–87 °C with no thermal drift in render time and no display-driver events.
+
+**Estimates.** These come from a per-frame cost model fitted to the measurements; they are not end-to-end runs. For the five-minute film at 60 FPS:
+- 8K streamed: D09-S1-R3 takes 11.8 h and D09 9.2 h;
+- 1080p: D09-S1-R3 takes 2.3 h;
+- 720p: D09-S1-R3 takes 1.9 h.
+
+A ten-minute film takes 22.5 h at 8K and 3.6 h at 1080p with D09-S1-R3.
+
+**Not measured:**
+- NVENC throughput (unavailable);
+- headset decoding;
+- a full-length run.
+
+[Report](DISK-01-10.md#8-production-performance)
+
 ## DISK-01 iteration 09
 
 These are RTX 3050 measurements (`GL_RENDERER` checked) of 7680×3840 monoscopic equirectangular frames at the 14 r_g film pose: GL_TIME_ELAPSED medians, synchronizing after every sample. Readback and encoding are excluded from the GPU phases.

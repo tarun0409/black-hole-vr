@@ -1,10 +1,21 @@
 # Project status
 
-## DISK-01 / 10 · production integration and acceptance, in progress 2026-12-08
+## DISK-01 / 10 · production integration, sampling correctness and final acceptance, 2026-12-08
 
-- **Review.** Iteration 09 was accepted and D09 approved as the release candidate (not the default).
-- **Work.** Offline production renderer with a D09 preset, production shutter, spatial sampling fix, field reuse experiments, production-path segments, 8K and VR clips, throughput, reproducibility.
-- **Next.** In progress. [Report](DISK-01-10.md)
+- **Source control.** Work is on `disk-01-iteration-10`, from the iteration 09 tip (c37f402). `main` and `phase5-baseline` are unchanged.
+- **Review decision on 09.** Accepted; D09 approved as the release candidate, not the default.
+- **Production renderer.** `cosmic_engine/offline.py` adds named presets (`legacy`, `D09`, `D09-S1`, `D09-S3`, `D09-S1-R3`), the production shutter (4 → 8 → 16 samples), shot-bounded exposures, S1 supersampling, R3 field reuse, resumable PNG frames, and streamed, spherically tagged video. It reproduces the accepted D09 stills pixel for pixel.
+- **Decisions:**
+  - S1 (2×2) adopted; S3 rejected; S4 not justified.
+  - R3 adaptive field reuse adopted; R2 rejected; exact regeneration kept as the reference.
+- **Recommended:** preset `D09-S1-R3`.
+- **Evidence:**
+  - film-clock segments of nine passages at 1080p and six at 8K equirectangular, point-sampled against corrected;
+  - tagged 8K HEVC and 4K H.264 360° reels (FFprobe-validated, not headset-tested);
+  - per-phase and end-to-end performance;
+  - estimates: 11.8 h for the five-minute film at 8K, 2.3 h at 1080p.
+- **Tests.** 86 pass with OpenGL; legacy pixel-identical at nine presets; replay and resume identical.
+- **Next.** Independent review. D09 is not the production default; promotion, I2 and Phase 6 await approval. [Report](DISK-01-10.md)
 
 ## DISK-01 / 09 · material selection, temporal convergence and candidate D09, 2026-12-08
 

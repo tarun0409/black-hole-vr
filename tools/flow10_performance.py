@@ -9,6 +9,7 @@ phases     Per-phase wall times with a GPU synchronization after every phase (Of
 encoders   Encoder capability on real content (the 8K HEVC master of the 14 r_g segment, decoded
            by FFmpeg): libx265 and libx264 at 8K and 4K, SVT-AV1 at 8K, and attempts with the
            hardware encoders (NVENC, Media Foundation). Decode alone is timed and reported.
+streamed   Encoder throughput through the production path (frames piped via media.Encoder).
 estimate   Five- and ten-minute film estimates from a per-frame cost model (fixed + per field
            update + per scene pass) fitted to the profiled phases, checked against the measured
            segment wall times; the field-update and pass counts come from the schedule and the R3
@@ -148,6 +149,64 @@ def encoders(frames=60):
     record(OUT / "encoders.json", results)
 
 
+def streamed(frames=60):
+    """Encoder throughput through the production path: the encoder processes run exactly the
+    command media.Encoder builds (raw RGB on stdin, BT.709 conversion, scaling, encoding), fed
+    with decoded 8K frames of a real segment by an FFmpeg decoder connected pipe to pipe. (A
+    Python reader in between is itself limited to about 0.9 FPS by small pipe reads on Windows,
+    so it is left out; Python only writes in production, about 0.1 s per 8K frame.) Encoder
+    working sets are polled every second."""
+    import threading
+
+    from cosmic_engine import media
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    source = SEGMENTS / "equirect/cut-14rg/D09-S1-R3/hevc-master.mp4"
+    scratch = OUT / "scratch"
+    scratch.mkdir(exist_ok=True)
+    results = {"source": str(source.relative_to(ROOT)), "frames": frames}
+    for label, codec, scale in (("hevc-master 8K", "hevc-master", None),
+                                ("h264-preview 3840x1920", "h264-preview", (3840, 1920)),
+                                ("h264-preview 8K", "h264-preview", None)):
+        decoder = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(source), "-frames:v",
+                                    str(frames), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+        probe = media.Encoder.__new__(media.Encoder)
+        out = scratch / f"{codec}.mp4"
+        command = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                   "-s", "7680x3840", "-framerate", "60", "-i", "-"]
+        command += media._output_arguments(codec, 60.0, scale) + [str(out)]
+        began = time.perf_counter()
+        encoder = subprocess.Popen(command, stdin=decoder.stdout)
+        decoder.stdout.close()
+        peak = {"rss_mib": 0.0}
+        stop = threading.Event()
+
+        def watch():
+            while not stop.is_set():
+                result = subprocess.run(["powershell", "-NoProfile", "-Command",
+                                         f"(Get-Process -Id {encoder.pid}).WorkingSet64"], capture_output=True, text=True)
+                try:
+                    peak["rss_mib"] = max(peak["rss_mib"], int(result.stdout.strip()) / 2 ** 20)
+                except ValueError:
+                    pass
+                stop.wait(1.0)
+        thread = threading.Thread(target=watch, daemon=True)
+        thread.start()
+        encoder.wait()
+        wall = time.perf_counter() - began
+        stop.set()
+        thread.join()
+        decoder.wait()
+        results[label] = {"frames": frames, "wall_s": wall, "fps": frames / wall, "encoder_peak_rss_mib": peak["rss_mib"],
+                          "command": command, "returncode": encoder.returncode}
+        print(label, encoder.returncode, round(wall, 2), round(frames / wall, 2), "fps", round(peak["rss_mib"]), "MiB",
+              flush=True)
+    for path in scratch.glob("*.mp4"):
+        path.unlink()
+    scratch.rmdir()
+    record(OUT / "streamed-encoders.json", results)
+
+
 def film_counts(config):
     """Per-frame field updates (R3 rule, or the sample count for exact) and scene passes over a film."""
     from types import SimpleNamespace
@@ -195,6 +254,11 @@ def estimate():
                         for u, p in zip(updates, passes))
         results["check"][key] = {"frames": len(metas), "measured_wall_s": entry["wall_s"], "model_s": predicted,
                                  "measured_frame_s": entry["wall_s"] / len(metas)}
+    # Streaming both encoders adds a measured per-frame overhead at 8K (pipe writes, metadata,
+    # encoders competing for the CPU): the mean of (measured - model) over the 8K segments.
+    checks = results["check"].values()
+    overhead = (sum(c["measured_wall_s"] for c in checks) - sum(c["model_s"] for c in checks)) / sum(c["frames"] for c in checks)
+    results["streamed_overhead_s_per_frame"] = overhead
     for minutes in (5, 10):
         for preset in ("D09", "D09-S1-R3"):
             config = replace(PRESETS[preset], video_minutes=float(minutes))
@@ -205,6 +269,8 @@ def estimate():
             for size_name, m in results["model"].items():
                 seconds = len(samples) * m["fixed_s"] + updates.sum() * m["per_field_update_s"] + passes.sum() * m["per_pass_s"]
                 entry[f"{size_name}_hours"] = float(seconds / 3600)
+                if size_name == "8K-equirect":
+                    entry["8K-equirect_streamed_hours"] = float((seconds + len(samples) * overhead) / 3600)
             results["films"][f"{minutes}min/{preset}"] = entry
             print(minutes, preset, {k: (round(v, 2) if isinstance(v, float) else v) for k, v in entry.items()}, flush=True)
     record(OUT / "estimate.json", results)
@@ -225,10 +291,10 @@ def events(since):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("stage", choices=("phases", "encoders", "estimate", "events"))
+    parser.add_argument("stage", choices=("phases", "encoders", "streamed", "estimate", "events"))
     parser.add_argument("--since", default=time.strftime("%Y-%m-%dT00:00:00"))
     args = parser.parse_args()
     if args.stage == "events":
         events(args.since)
     else:
-        {"phases": phases, "encoders": encoders, "estimate": estimate}[args.stage]()
+        {"phases": phases, "encoders": encoders, "streamed": streamed, "estimate": estimate}[args.stage]()

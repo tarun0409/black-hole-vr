@@ -43,7 +43,8 @@ Deliverables (brief item -> where)
                                               left D09, right D09-S1-R3); stills/
   7  8K equirectangular outputs ............. comparisons/equirect-*-native.mp4 (native 1920x1080
                                               crops of the 8K masters, forward and seam)
-  8  Before/after spatial fix ............... all comparisons; segments/stability.json
+  8  Before/after spatial fix ............... all comparisons; flicker/flicker.json and flicker.jpg
+                                              (glitter against a 4x4 reference); segments/stability.json
   9  Headset package ........................ reels/ (4K H.264 360 here, 8K HEVC 360 in
                                               headset-8k.zip); segments/segments.json (FFprobe)
  10  Production performance ................. report s.8; performance/*.json; BENCHMARKS.md
@@ -81,7 +82,8 @@ def main():
             add(z, ROOT / doc, Path(doc).name)
         for path in sorted(BASE.glob("*.jpg")):
             add(z, path)
-        for pattern in ("spatial/*.json", "spatial/*.png", "reuse/*.json", "reuse/*.png", "checks/*.json",
+        for pattern in ("spatial/*.json", "spatial/*.png", "reuse/*.json", "reuse/*.png", "flicker/*.json",
+                        "flicker/*.png", "checks/*.json",
                         "performance/*.json", "segments/*.json", "segments/comparisons/*.mp4",
                         "segments/reels/reel-*-h264-preview.mp4"):
             for path in sorted(BASE.glob(pattern)):
