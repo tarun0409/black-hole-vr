@@ -334,9 +334,43 @@ def static():
     (OUT / "static.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
 
 
+def stability(side=4096, time=TIME):
+    """Bounded submissions: per-band GPU time of banded generation, and the whole-frame cost."""
+    import time as clock
+    ctx = context()
+    result = {"renderer": ctx.info["GL_RENDERER"], "side": side, "cases": {}}
+    for name in ("O", "O-fast"):
+        field = FlowField(ctx, VERTEX, FlowSettings(field=name, size=side), 6.0, 18.0)
+        for tiles in (1, 4, 8, 16):
+            field.prepare(time)
+            if field.index is not None:
+                field._bind_index()
+            field.framebuffer.use()
+            field.program["flow_time"].value = time
+            band_ms = []
+            start = clock.perf_counter()
+            for band in range(tiles):
+                y0, y1 = band * side // tiles, (band + 1) * side // tiles
+                field.framebuffer.viewport = (0, y0, side, y1 - y0)
+                query = ctx.query(time=True)
+                with query:
+                    field.quad.render(mode=moderngl.TRIANGLES, vertices=3)
+                ctx.finish()
+                band_ms.append(query.elapsed / 1e6)
+            wall = (clock.perf_counter() - start) * 1e3
+            field.framebuffer.viewport = (0, 0, side, side)
+            result["cases"][f"{name}/{tiles}"] = {"longest_submission_ms": max(band_ms), "sum_gpu_ms": sum(band_ms),
+                                                  "wall_ms": wall}
+            print(name, tiles, round(max(band_ms), 1), round(sum(band_ms), 1), round(wall, 1), flush=True)
+        field.release()
+    ctx.release()
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "stability.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("stage", choices=("timing", "counts", "static", "equivalence", "all"))
+    parser.add_argument("stage", choices=("timing", "counts", "static", "equivalence", "stability", "all"))
     stage = parser.parse_args().stage
     if stage in ("equivalence", "all"):
         OUT.mkdir(parents=True, exist_ok=True)
@@ -347,3 +381,6 @@ if __name__ == "__main__":
         counts()
     if stage in ("timing", "all"):
         timing()
+    if stage in ("stability", "all"):
+        stability()
+

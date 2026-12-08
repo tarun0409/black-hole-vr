@@ -480,3 +480,13 @@ The iteration 06 GPU timing routine queued 1 s draws and triggered a GPU watchdo
 Legacy stays unchanged. Stop for independent review before I2, a production replacement or Phase 6.
 
 **Execution.** Work continues on branch `disk-01-iteration-08`, created from the iteration 07 tip (bc259d2).
+
+**Progress note (in-flight, 2026-12-08), track A.**
+- **Profile (4096², t = 48 s, 1019 ms).** Measured with stage cut-offs and candidate counts (`tools/flow08_profile.py`):
+  - The fine level costs about 614 ms: hashing 16%, renewal and spawn 32%, birth, shear and early rejection 28%, length test 18%, ribbon shape 6%. Each texel searches 308 fine and 81 meso candidates; 15 and 6 contribute anything.
+  - The unused intermittency envelope costs 44 ms. Compiling the calibration-only raw path into the generator inflates F2's noise about four times through register pressure. The displacement's four inlined evaluations cost 157 ms in isolation, against 41 ms as a loop.
+- **A1 (records) and A2 (index), exact.** Per-timestamp filament records plus a conservative per-bin candidate index give O-fast: 34 ms at 2048², 112–123 ms at 4096², bit-identical to O in float32 and R16F on 35 full-frame cases (three seeds, t = 0–299.5 s), with identical calibration. The reference shaders are unchanged (same output and NVIDIA assembly as iteration 07).
+- **Bugs found on the way:** fused multiply-adds made stored products differ in the last bits (fixed by storing raw draws), and a float division mapped cell 220 to 220 instead of 0 in the index (fixed with integer wrapping).
+- **Rejected:** A3 rasterization (3–13 times slower per level, not bit-identical, needs conservative curved bounds), a staged two-pass split (no gain), finer index bins (no gain).
+- **Finding.** O's own search window still truncates a few filaments: 35–99 texels per 2048² frame differ by more than 0.02 (max 0.11) from an untruncated field. The indexed evaluator removes this for about 25% more cost; it is offered as an option, separate from the exact O-fast.
+- **Stability.** Banded reference generation bounds each submission (16 bands: at most 82 ms); O-fast runs in one 112 ms submission.
