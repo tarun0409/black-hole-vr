@@ -10,6 +10,10 @@
 
 Production remains the legacy disk. No D09 default, I2 or Phase 6 without approval.
 
+**Iteration 10 checkpoints (2026-12-08):**
+- **Production renderer.** `cosmic_engine/offline.py` adds presets D09, D09-S1 and D09-S3, the production shutter and schedule, sub-pixel supersampling, field reuse modes, shot-bounded exposures and resumable frames. A D09 frame matches the iteration 09 review shutter pixel for pixel. Legacy stays pixel-identical. NVENC is unusable with this FFmpeg build (needs driver 610 or later; installed 576.28); libx265 and libx264 encode 7680×3840.
+- **Spatial convergence** against an 8×8 reference (`renders/refinements/DISK-01/10/spatial/`). At 8K equirectangular, S0 shows p99 5.3–11.4 codes and loses 0.9% radiance in the distant view; S1 (2×2) shows p99 1.0–4.1 with radiance within 0.2%; 4×4 shows p99 0.2–1.1. The seam is clean. S3 (anisotropic) barely helps, because errors sit on stars, thin lensed arcs and edges, so it is rejected. Adaptive S4 is not justified. S1 adopted.
+
 **Previous status (iteration 09).** Iteration 09 was completed on branch `disk-01-iteration-09` and accepted on 2026-12-08. Its D09 configuration is recorded in the iteration 09 results entry at the end of this file.
 
 **Iteration 09 task checkpoints, earlier in the day:**

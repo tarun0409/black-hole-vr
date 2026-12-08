@@ -87,6 +87,9 @@ class RenderConfig:
     spatial_samples: int = 1
     # Field: exact | midpoint | endpoints.
     field_reuse: str = "exact"
+    # Clock: "film" (disk time = observer proper time / 4) or "diagnostic" (observer held at the
+    # shot's start, disk time = film seconds), the accelerated stress clock of iterations 07-09.
+    clock: str = "film"
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -225,6 +228,7 @@ void main() { color = weight * texelFetch(source, ivec2(gl_FragCoord.xy), 0); }
         self.copy_quad = self.ctx.vertex_array(self.copy, [])
         self.flow = self.view.flow
         self.ends = None
+        self._shot_start = 0.0
         if self.flow is not None and config.field_reuse == "endpoints":
             self._setup_endpoints()
 
@@ -260,7 +264,12 @@ void main() { color = weight * texelFetch(source, ivec2(gl_FragCoord.xy), 0); }
         times = [centre + ((k + 0.5) / n - 0.5) * duration for k in range(n)]
         return times, shift
 
-    def state(self, t: float) -> dict:
+    def state(self, t: float, shot: Shot | None = None) -> dict:
+        if self.config.clock == "diagnostic":
+            start = shot.start if shot is not None else self._shot_start
+            tau = self.timeline.proper_time_at(start, self.fall)
+            return {"film_seconds": t, "proper_time": tau, "observer_radius": self.fall.radius_at_time(tau),
+                    "disk_time": t}
         tau = self.timeline.proper_time_at(t, self.fall)
         return {"film_seconds": t, "proper_time": tau, "observer_radius": self.fall.radius_at_time(tau),
                 "disk_time": tau / 4.0}
@@ -337,6 +346,7 @@ void main() {
 
     def render(self, t: float, shot: Shot) -> tuple[np.ndarray, dict]:
         """Render the frame at film time t; returns top-down RGB8 and its metadata."""
+        self._shot_start = shot.start
         times, shift = self.exposure_times(t, shot)
         offsets = self.offsets()
         weight = 1.0 / (len(times) * len(offsets))
