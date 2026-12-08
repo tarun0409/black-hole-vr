@@ -1,5 +1,31 @@
 # Benchmarks
 
+## LENS-01 iteration 01
+
+RTX 3050 laptop GPU (`GL_RENDERER` checked by every run), driver 576.28. No production code changed, so the DISK-01/10 production timings stand. [Report](LENS-01-01.md), section 15.
+
+**Ray-tracer probe.** One draw of 768×384 full-sky rays through the real `lensed_scene`, instrumented, with GPU time from `GL_TIME_ELAPSED` and no display:
+
+| Observer | 60 fall | 14 fall | 3.1 fall | 2 fall | 1 fall | 0.75 fall | 3.1 static | 2.1 static |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GPU ms | 1.47 | 1.59 | 1.40 | 1.29 | 1.11 | 1.03 | 1.51 | 0.88 |
+| RK4 steps, p99 / max (budget 1,152) | 168 / 211 | 200 / 259 | 204 / 272 | 193 / 249 | 170 / 242 | 158 / 254 | 222 / 316 | 185 / 287 |
+
+**Production D09-S1-R3 frames.** Synchronized wall time per film frame, including field generation, all scene passes, accumulation, display and readback. The scene pass is the mean GPU time of one draw.
+
+| Frame | Passes | Scene pass (ms) | Frame (s) |
+| --- | ---: | ---: | ---: |
+| 1080p, 14 r_g | 16 | 4.6 | 0.37 |
+| 1080p, photon sphere | 64 | 4.2 | 0.47 |
+| 1080p, interior aft | 64 | 2.3 | 0.35 |
+| 8K equirectangular, 14 r_g | 16 | 46.0 | 1.24 |
+| 8K equirectangular, photon sphere | 64 | 47.6 | 3.91 |
+| 8K equirectangular, interior aft | 64 | 43.6 | 3.65 |
+
+- Board memory after an 8K frame: 1,279 MiB.
+- The rejected centred-variable trial costs 1–3% more scene time.
+- Not measured: per-pixel step histograms inside production frames.
+
 ## DISK-01 iteration 10
 
 RTX 3050 laptop GPU (`GL_RENDERER` checked by every run), i5-13500H, 16 GB RAM, FFmpeg 9.1. Offline production renderer (`cosmic_engine/offline.py`).

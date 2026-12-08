@@ -4,7 +4,16 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · LENS-01/01.** The owner accepted DISK-01/10 and closed I1. Use explicit offline preset `D09-S1-R3` for production comparisons. I2 is active. See [the audit](docs/LENS-01-01.md) and the last dated entry below for progress. The following iteration 10 dispatch records the state before that decision.
+**Current status · LENS-01/01 delivered, awaiting independent review (2026-12-08).**
+- **Branch:** `lens-01-iteration-01`, from `9d819d2`. No production code changed.
+- **Finding:** the accepted RK4 geodesic solver meets the proposed accuracy requirements everywhere except a band about 10⁻³ rad wide (one 8K pixel) along the critical curve. There, pixel-footprint sampling dominates geodesic error.
+- **Recommendation:** accept the solver. The next focused experiment is a lensed pixel footprint (LENS-01/02).
+- **Next action:** send `renders/refinements/LENS-01/01/independent-review.zip` to the reviewer and wait.
+- **Constraints:** do not start LENS-01/02, I3 or Phase 6, or change the interactive default, without approval.
+
+[Report](docs/LENS-01-01.md)
+
+Before LENS-01, the owner accepted DISK-01/10 and closed I1. Use explicit offline preset `D09-S1-R3` for production comparisons. The following iteration 10 dispatch records the state before that decision.
 - **Delivered:** the offline production renderer (`cosmic_engine/offline.py`) with D09 as a preset; the production shutter; S1 spatial supersampling; R3 adaptive field reuse; production-path segments at 1080p and 8K; tagged 360° reels; performance, reproducibility and regression evidence.
 - **Recommendation:** final I1 acceptance of D09 in its production form, preset `D09-S1-R3`. VR release sign-off should wait for a person to view the reels in a headset.
 - **Next action:** send the reviewer `renders/refinements/DISK-01/10/independent-review.zip` (and `headset-8k.zip` for the 8K reels), then wait for the decision. Do not make D09 the production default, start I2 or resume Phase 6 without approval.
@@ -736,3 +745,53 @@ Owner accepted iteration 10 and authorized I2. Source checkpoint 9d819d2; RTX 30
 **LENS-01/01 numerical and production checkpoint.** The independent PG tetrad and first-integral quadrature are in tools/lens01_reference.py. The actual thin-surface shader was instrumented separately. All 5,400 ordinary directions agreed on fate. The largest sky-boundary displacement over 24 observer/radius combinations was 0.000178 degrees. Rare high-order intersections and escape directions fail much closer to the critical direction. Native matched 1080p and 8K production frames and phase timings were captured; all nine legacy presets and four exact D09 controls reproduced. See renders/refinements/LENS-01/01. Next: localize the critical errors, finish optical and temporal maps, package independent review.
 
 **LENS-01/01 optics and motion checkpoint.** Matched full-sky and perspective diagnostic scenes, an 8K-footprint test, 210 diagnostic film-clock frames and a 60-frame D09 horizon segment are recorded. Narrow-ring positions on 117 meridian probes distinguish source-coordinate error from observer-image displacement. Hermite interpolation at the local state contributed at most 0.00000160 r_g on those probes. Equal disk coordinates gave identical broad and intermittent channels on the accepted field. The centered-state experiment resolves the static tangent stall but worsens some higher-order coordinates. The offline R3 archived frame reproduced pixel for pixel. Next: assemble comparisons and independent-review report.
+
+## 2026-12-08 · LENS-01/01 delivered
+
+**Handoff.** A Codex session began the audit and recorded the two checkpoints above. At the owner's request ("Finish it here"), Claude Code committed that work as `19dbfbc` on the new branch `lens-01-iteration-01` and completed the iteration.
+
+**Objective.** Establish the accuracy and limits of the existing Schwarzschild ray tracer before changing anything (brief in requirements.md).
+
+**Approach.**
+- An independent float64 conserved-quantity quadrature (`tools/lens01_reference.py`), cross-checked by an order-12 Taylor ODE to within 2×10⁻⁵°.
+- GPU probes of the real `lensed_scene`, compiled separately with output instrumentation only.
+- Controls by text substitution in temporary shader copies; the repository shaders were never edited.
+
+**Results.**
+- **Ordinary rays:** 5,400 rays at 24 observer states; escape p99 0.0007°, max 0.015°; 0 fate errors.
+- **Shadow radius:** within 0.00018°.
+- **Disk images:** orders 1–4 within 0.00014°; Hermite interpolation ≤ 1.6×10⁻⁶ r_g.
+- **Observer frame:** tetrad and frequencies match the independent formulation to 4×10⁻¹³.
+- **Interior:** continuous through the horizon; white-hole and second-exterior directions excluded.
+- **Maps:** 4.7 M rays with 0 unresolved, 0 invalid and 0 fate errors.
+- **Near-critical band** (`tools/lens01_band.py`): errors above 1 px only within about 10⁻³ rad. At 3×10⁻³ rad the worst is 0.26 px.
+- **Cause near critical:** float32 rounding amplified by the logarithmic sensitivity; halving the step and doubling the budget do not help.
+- **8K critical patch:** geodesic error ≤ 1 code against footprint sampling error of 77–119 codes (p99).
+
+**Optics** (`tools/lens01_optics.py`):
+- The blue glow is g³: 20–26× within 4° of the critical curve at the photon sphere, as predicted by theory g.
+- Lensing alone conserves surface brightness.
+- The colour comes from the RGB hue approximation.
+- The g = 4 cap binds only inside the horizon, by at most 11%.
+- Stars become arcs through genuine lensing, with radial compression up to 1,100×.
+
+**Rejected.** The centred-variable trial (w = u − ⅓) fixes a diagnostic-only stall at a static observer on the photon sphere, but worsens near-critical errors. Its effect on production frames is at most 1 code at 8K.
+
+**Validation.**
+- 95 tests pass with OpenGL; 73 pass and 22 are skipped without it.
+- Nine legacy presets and the accepted D09 stills and equirect frames are pixel-identical.
+- The R3 replay is identical.
+- The equirect seam differs by at most 1 code.
+- The production horizon crossing is continuous.
+
+**Artifacts.** `renders/refinements/LENS-01/01/` and `independent-review.zip`.
+
+**Open issues.**
+- The sky and star filter uses the unlensed footprint.
+- The static preview applies no frequency shift.
+- The hue tint and g cap are presentation choices pending I5.
+- Emission time is simultaneous.
+
+**Owner feedback.** None yet.
+
+**Next authorized action.** Independent review. Proposed next: LENS-01/02, a lensed pixel footprint. I3, Phase 6 and any default change await approval.

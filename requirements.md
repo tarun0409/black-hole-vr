@@ -346,6 +346,9 @@ Stop for independent review before promoting D09 to the production default, proc
 
 ## 2026-12-08 · LENS-01 / 01
 
+- **Received:** 2026-12-08, logged here by the Codex session that started the work; completed in Claude Code on branch `lens-01-iteration-01`.
+- **Status:** delivered on 2026-12-08; awaiting independent review. See [LENS-01-01.md](docs/LENS-01-01.md).
+
 ```text
 # LENS-01 / Iteration 01 — Schwarzschild geodesic accuracy, observer optics and gravitational lensing audit
 

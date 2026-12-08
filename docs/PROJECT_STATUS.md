@@ -4,6 +4,16 @@
 
 I1 is accepted and complete. The production comparison configuration is explicit offline preset `D09-S1-R3`. The exact D09, S1, legacy and prior experimental configurations remain available at checkpoint `9d819d2`. I2 is active for the Schwarzschild audit. Headset release validation is pending. [Iteration report](LENS-01-01.md)
 
+- **Source control.** Work is on `lens-01-iteration-01`, from `9d819d2`. `cosmic_engine/` and its shaders are unchanged; all instrumentation is in `tools/lens01_*.py`.
+- **Delivered (awaiting review).** The audit report with the independent float64 reference, near-critical study, static and falling validation, interior audit, disk-intersection checks, classification maps, optical-effect isolation, motion samples and performance. Review bundle: `renders/refinements/LENS-01/01/independent-review.zip`.
+- **Findings.**
+  - The accepted RK4 solver meets the proposed accuracy requirements everywhere except within about 10⁻³ rad of the critical curve, where float32 rounding is amplified by the logarithmic divergence of the deflection.
+  - Near the shadow, pixel-footprint sampling error is about 100× the geodesic error.
+  - The blue glow is the physical g³ factor, coloured by the RGB hue approximation.
+  - The centred-variable trial is rejected.
+- **Tests.** 95 pass with OpenGL; legacy and accepted D09 frames are pixel-identical.
+- **Recommended next.** LENS-01/02: a lensed pixel footprint for sky and star filtering. I3 and Phase 6 await approval.
+
 ## DISK-01 / 10 · production integration, sampling correctness and final acceptance, 2026-12-08
 
 - **Source control.** Work is on `disk-01-iteration-10`, from the iteration 09 tip (c37f402). `main` and `phase5-baseline` are unchanged.
