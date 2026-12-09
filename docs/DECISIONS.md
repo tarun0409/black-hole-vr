@@ -106,3 +106,18 @@ Outstanding I2 limitations carried forward:
 
 Next: RING-01 (I3). [Report](LENS-01-03.md)
 
+## 2026-12-09 · Photon-ring audit (recommendations, awaiting review)
+
+RING-01/01 found no artificial ring and no need to change the solver, the shadow geometry, the order handling (every crossing is evaluated; nothing is truncated) or the temporal schedule. Recommended for review:
+- promote the economical and final-quality point-strip configurations (validated at native 8K, deterministic, seam-correct);
+- adopt exact inner-edge coverage (`line-emission-x-exact`) in the final-quality configuration;
+- implement κ-adaptive subdivision for samples whose first contributing crossing is of order ≥ 3 within I10's second-pass redesign, not as a new algorithm now;
+- leave bloom width near the horizon to I6 and spectral variation across footprints to I5.
+
+Rejected:
+- a point-sampling fallback for nonlinear footprints (worse);
+- truncating after order 4 (it would change a one-pixel arc by more than 4 codes);
+- artificial ring enhancement.
+
+[Report](RING-01-01.md)
+

@@ -1,5 +1,23 @@
 # Benchmarks
 
+## RING-01 iteration 01
+
+RTX 3050 laptop GPU (`GL_RENDERER` checked), driver 576.28. Offline throughput per 8K equirectangular frame (7680 × 3840): wall clock, warmed, with synchronisation, production shutter and schedule (`tools/ring01_frames.py`, one process per render).
+
+| State | Samples | Previous (point, disk off) | Economical (point-strip + line-emission) | Final (point-strip + line-emission-x) |
+| --- | ---: | ---: | ---: | ---: |
+| 14 r_g | 4 | 1.7 s | 1.8 s | 4.2 s |
+| Photon sphere | 16 | 7.3 s | 7.5 s | 32.6 s |
+| Horizon | 16 | 7.4 s | 7.5 s | 35.5 s |
+| 1 r_g | 16 | 7.4 s | 7.6 s | 39.1 s |
+
+**Cost of the new parts.**
+- `point-strip` adds no measurable cost over `point`.
+- The `ring_view` diagnostic views compile only when requested.
+- The exact inner-edge coverage adds a few arithmetic operations per disk crossing.
+
+**Stability.** None of the RING-01 runs reset the driver. The 8K tools ran one process per render, and the lens modes waited for each band.
+
 ## LENS-01 iteration 03
 
 RTX 3050 laptop GPU (`GL_RENDERER` checked), driver 576.28. Per-pass GPU time is the sum of `GL_TIME_ELAPSED` over the scene draws of one S1 pass. D09-S1-R3 at one sample time with the shutter at 0 (`tools/lens03_cost.py`). These are GPU execution times, not interactive frame intervals or offline throughput.

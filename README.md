@@ -138,6 +138,8 @@ Experimental and off by default: `--set lens_footprint=point` carries each pixel
 
 Experimental and off by default (LENS-01/03): `--set lens_disk=line-emission-x` maps each pixel's footprint onto the accretion disk through the same lens map, so strongly lensed and higher-order disk images are filtered over their real (often hundreds of times longer) footprint. The emission is evaluated along the footprint, the edges are averaged over it, and samples whose footprint is not linear are rendered again, subdivided. `lens_disk=line-emission` is the one-pass version, at nearly the cost of `lens_footprint=point`. `lens_footprint=point-strip` corrects the point-star mean where lensing compresses the sky in both directions. Independent review accepted these and completed I2. The maintained configurations are the previous reference (`point`, disk off), the economical one (`point-strip` + `line-emission`) and the final-quality I2 reference (`point-strip` + `line-emission-x`). [Report](docs/LENS-01-03.md)
 
+Diagnostic and non-default (RING-01/01): `--set ring_view=order-2` (or `order-1`, `order-3`, `order-4`, `order-5+`, `disk`, `sky`, `stars`, `diffuse`, `classification`, `critical`, `order-map`) shows what each pixel's light is made of: the disk light of each crossing of the disk plane, the lensed sky, the fate of each ray or the critical curve. The parts sum to the normal image. [Shadow and photon-ring audit](docs/RING-01-01.md)
+
 ```powershell
 .\.venv\Scripts\python.exe -m cosmic_engine.offline --preset D09-S1-R3 --shot cut-14rg --out renders\film\cut-14rg --require-renderer "RTX 3050"
 ```

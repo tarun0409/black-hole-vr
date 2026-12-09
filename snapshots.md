@@ -4,20 +4,23 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · RING-01/01 in progress (2026-12-09).**
-- **Review decision:** LENS-01/03 accepted; I2 complete.
-- **Configurations on D09-S1-R3:**
-  - previous reference: `point`, disk off;
-  - economical: `point-strip` + `line-emission`;
-  - final-quality I2: `point-strip` + `line-emission-x`. The combined point-strip configurations must be validated before promotion.
-- **Carried I2 limitations:**
-  - I3: third-order convergence;
-  - I4: star occlusion at edges;
-  - I5: the centre-ray frequency factor;
-  - I10: two-pass cost;
-  - also: the edge approximation and headset validation.
-- **Branch:** `ring-01-iteration-01` from `0fac5dd`. The brief is the last entry in requirements.md.
-- **Constraints:** stop for review before I4 or Phase 6; no Kerr, no new morphology, no spectral redesign, no five-minute film.
+**Current status · RING-01/01 delivered, awaiting independent review (2026-12-09).**
+- **Branch:** `ring-01-iteration-01` from `0fac5dd`.
+- **Findings:**
+  - there is no artificial ring;
+  - outside in: the direct image, the resolved second-order image, a sub-pixel third-order line, hair-thin orders 4+, and the compressed lensed sky;
+  - bloom sets the apparent ring width near the horizon;
+  - shadow geometry is exact for every ray tested;
+  - e^-pi image scaling is verified for the falling observer;
+  - the third-order error is under-resolved integration of extremely nonlinear footprints. It converges with dense lens-aware sampling; the 1 r_g non-monotonic step is pre-asymptotic.
+- **Recommendations (new):**
+  - promote the point-strip configurations;
+  - adopt exact inner-edge coverage;
+  - κ-adaptive subdivision for orders 3+ in I10;
+  - bloom to I6, spectra to I5.
+- **Next action:** send `renders/refinements/RING-01/01/independent-review.zip` for review. Stop before I4 or Phase 6. Disk space on C: is about 6 GB. [Report](docs/RING-01-01.md)
+
+**Earlier status · RING-01/01 opened (2026-12-09).** I2 accepted. Configurations: previous (`point`, disk off), economical (`point-strip` + `line-emission`), final (`point-strip` + `line-emission-x`).
 
 **Earlier status · LENS-01/03 delivered (2026-12-09), since accepted.**
 - **Branch:** `lens-01-iteration-03` from `f842962`.
@@ -985,3 +988,23 @@ Both were mitigated as recorded in the report, section 13.
 - **Bloom:** it widens the display ring to 3.3–5.2 degrees half-maximum at and inside the horizon, against 0.26–0.6 without bloom.
 
 **Running (chain3):** flicker with image-order masks (the first attempt mislabelled sky as order 5+ and was restarted), motion, the anisotropic third-order references, edge coverage, the per-pixel 8K study with sheets, and the point-strip 8K validation.
+
+## 2026-12-09 · RING-01/01 delivered
+
+**Scope.** The RING-01/01 brief (requirements.md): shadow geometry, higher-order images and photon-ring convergence.
+
+**Done.** `docs/RING-01-01.md` (sections 0–18), tools `tools/ring01_*.py`, tests `tests/test_ring01.py`, artefacts in `renders/refinements/RING-01/01/`. Records and handover files updated.
+
+**Decisions taken during the iteration** (experimental, for review):
+- diagnostic views by geometric crossing index, with the light each crossing contributes;
+- anisotropic dense references for third order;
+- the exact trapezoid edge as an optional mode, not swapped in;
+- κ-adaptive subdivision proposed for I10, not built (divergence in the current second pass).
+
+**Incidents.**
+- The flicker masks first mislabelled sky as order 5+; fixed and rerun.
+- Dense reference patches exceeded the texture size limit; they now render in column groups.
+- No driver resets.
+
+**Owner feedback.** None yet. **Next authorized action.** Independent review.
+

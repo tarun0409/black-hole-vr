@@ -1876,7 +1876,7 @@ Stop for independent review before proceeding to I3 or resuming Phase 6.
 ## 2026-12-09 · RING-01 / 01 — Shadow geometry, higher-order images and photon-ring convergence
 
 - **Received:** 2026-12-09, pasted into the Claude Code session; work on branch `ring-01-iteration-01` from `0fac5dd`.
-- **Status:** in progress.
+- **Status:** delivered on 2026-12-09; awaiting independent review. See [RING-01-01.md](docs/RING-01-01.md).
 
 ```text
 RING-01 / Iteration 01 — Shadow geometry, higher-order images and photon-ring convergence

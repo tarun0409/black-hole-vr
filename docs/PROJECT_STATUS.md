@@ -2,12 +2,34 @@
 
 ## RING-01 / 01 · 2026-12-09
 
-Independent review accepted LENS-01/03; I2 is complete within the current scope. Configurations on D09-S1-R3:
-- the previous reference (`point`, disk off);
-- the economical configuration (`point-strip` + `line-emission`);
-- the final-quality I2 reference (`point-strip` + `line-emission-x`). It needs validating in combination before promotion.
+Independent review accepted LENS-01/03; I2 is complete. The maintained configurations on D09-S1-R3 are:
+- previous: `point`, disk off;
+- economical: `point-strip` + `line-emission`;
+- final-quality: `point-strip` + `line-emission-x`.
 
-The interactive default is unchanged. I3 is in progress on `ring-01-iteration-01`: the physical origin, accuracy and convergence of the structures around the shadow (critical curve, shadow, higher-order disk images, photon subrings, lensed sky and display effects). The brief is in [requirements.md](../requirements.md).
+I3 iteration 01 is delivered and awaits review on `ring-01-iteration-01`.
+
+- **What the renderer shows around the shadow.** No artificial ring. From outside in:
+  - the direct disk image;
+  - the resolved second-order image (a third of all light from the strong field inward);
+  - a sub-pixel third-order line (0.13–0.43 px wide at 8K, up to 2% of the light);
+  - hair-thin orders ≥ 4;
+  - the compressed lensed sky.
+
+  Bloom sets the ring's apparent width near and inside the horizon. The critical curve lies at the observer's critical angle, not at the photon sphere's coordinate radius.
+- **Geometry.**
+  - Shadow: no ray misclassified out of about 2 million per observer, for 13 observers.
+  - Successive images: float64 quadrature shows their separations and widths shrinking by e^-pi per order from order 3 on, for the falling observer and inside the horizon.
+- **The third-order limitation.**
+  - The old 64 x 64 references were off by 7–45%; new anisotropic and balanced references quantify the uncertainty.
+  - The remaining error is under-resolved spatial integration of extremely nonlinear footprints. Lens-aware sampling converges monotonically with density; point sampling converges far slower.
+  - The non-monotonic step at 1 r_g is pre-asymptotic, not reference noise.
+- **Tools and checks.**
+  - Diagnostic views `ring_view` (per-order disk light, sky, stars, diffuse, fate, critical curve, order map); the parts sum to the image.
+  - Exact straight-edge coverage (experimental): inner-edge coverage nearly exact.
+  - Point-strip configurations validated at native 8K.
+  - Construction-frame non-finite path fixed.
+- **Next.** Independent review. Stop before I4 or Phase 6. [Report](RING-01-01.md)
 
 ## LENS-01 / 03 · 2026-12-09
 

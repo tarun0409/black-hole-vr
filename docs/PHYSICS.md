@@ -14,6 +14,13 @@ LENS-01/03 lensed disk footprints (experimental `lens_disk` modes, off by defaul
 - Order changes inside a footprint (a neighbour escaping or captured before phi_k) are not modelled by the linear map; the second pass resolves them statistically.
 [Report](LENS-01-03.md)
 
+RING-01/01 shadow and photon-ring structure (audit; non-default diagnostic views `ring_view`). The film path draws no artificial ring. Around the shadow it shows the direct disk image, the second-order disk image (resolved at 8K), a sub-pixel third-order line (0.13–0.43 px wide, 0.006–0.04° outside the critical curve), hair-thin orders ≥ 4, and the lensed sky compressed against the curve; bloom then widens the brightest of them. The critical curve is the edge of capture at the observer's critical angle (Perlick and Tsupko for static observers, aberrated for the falling one; LENS-01/01). It is not at the photon sphere's coordinate radius, and it emits nothing.
+- **Shadow:** no ray of about 2 million per observer is misclassified, for 13 observers from 60 to 0.75 r_g.
+- **Strong deflection:** float64 quadrature shows the separation from the curve and the angular width of successive disk images shrinking by e^(−π) per order (Darwin; Bozza 2002, eq. 78; Johnson et al. 2020, eq. 12) from order 3 on, for the finite-distance, radially falling observer and inside the horizon. Low orders depart from it.
+- **Order counting:** the renderer counts geometric crossings of the disk plane (the k-th crossing at φ_1 + (k − 1)π). Because the disk is opaque and thin, an order is visible only where earlier crossings missed the annulus. Flux ratios between orders are therefore model-dependent, not the universal e^(−π) of optically thin rings (Gralla, Holz and Wald 2019; Johnson et al. 2020).
+- **Truncation:** every crossing is evaluated, so no order is truncated.
+- **Exact edge (experimental):** for a straight edge across a linear footprint, the inner-edge coverage is the trapezoid CDF of the sum of two uniform variables. [Report](RING-01-01.md)
+
 Iteration 09 separates the artistic intermittent share from the intended radial flux law. The component means are estimated once per seed. Annular and time-averaged flux can differ from the intended profile. Mean matching supplies a brightness convention. Radiative equilibrium, vertical transport and retarded emission times are outside this model. The shutter integrates scene-linear radiance over an observer exposure in film time. [Measurements](DISK-01-09.md)
 
 Phase 0 waves are a procedural graphics demonstration. Their center, radius and color are artistic functions of pixel position and elapsed time. They carry no physical units or astronomical interpretation.

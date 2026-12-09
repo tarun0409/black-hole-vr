@@ -2,7 +2,7 @@
 
 Each phase ends with a checkpoint and owner review.
 
-Refinement checkpoint, 2026-12-08. I1 is accepted. LENS-01/01 and LENS-01/02 are accepted; D09-S1-R3 with `lens_footprint=point` is the development comparison configuration. LENS-01/03 is accepted and I2 is complete. I3 (RING-01, shadow geometry, higher-order images and photon-ring convergence) is in progress. I4 and Phase 6 await separate authorization.
+Refinement checkpoint, 2026-12-08. I1 is accepted. LENS-01/01 and LENS-01/02 are accepted; D09-S1-R3 with `lens_footprint=point` is the development comparison configuration. LENS-01/03 is accepted and I2 is complete. I3 (RING-01, shadow geometry, higher-order images and photon-ring convergence): iteration 01 is delivered and awaits review. I4 and Phase 6 await separate authorization.
 
 | Phase | Scope |
 | --- | --- |
