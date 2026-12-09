@@ -431,6 +431,28 @@ void main() {
         program["resolution"].value = self.size
         self.view.set_animation_time(state["disk_time"])
 
+    def _prebuild_orbit_tables(self, times):
+        """RING-01/03: build the orbit tables of every temporal sample of a frame in parallel worker processes
+        (deterministic: the same float64 computation as a serial build)."""
+        from .lens import ORBIT_TABLE
+        if self.config.lens_disk not in ORBIT_TABLE:
+            return
+        from concurrent.futures import ProcessPoolExecutor
+        from .orbit_table import TABLE, build
+        cache = self.__dict__.setdefault("orbit_tables", {})
+        prebuilt = self.__dict__.setdefault("orbit_prebuilt", {})
+        radii = sorted({float(self.state(x)["observer_radius"]) for x in times})
+        todo = [r for r in radii if (r, tuple(sorted(TABLE.items()))) not in cache]
+        if len(todo) < 2:
+            return
+        if getattr(self, "_orbit_pool", None) is None:
+            self._orbit_pool = ProcessPoolExecutor(max_workers=6)
+        began = clock.perf_counter()
+        for r, result in zip(todo, self._orbit_pool.map(build, todo)):
+            prebuilt[(r, tuple(sorted(TABLE.items())))] = result
+        stats = self.__dict__.setdefault("orbit_table_stats", {"built": 0, "cpu_s": 0.0, "upload_s": 0.0})
+        stats["parallel_wall_s"] = stats.get("parallel_wall_s", 0.0) + clock.perf_counter() - began
+
     def _bind_orbit_table(self, program, radius: float):
         """RING-01/03: the float64 orbit table of this observer radius (built on first use, cached by the exact
         radius and the table configuration), bound at units 10 and 11 with its grid and lens_table_from."""
@@ -439,7 +461,8 @@ void main() {
         cache = self.__dict__.setdefault("orbit_tables", {})
         key = (float(radius), tuple(sorted(TABLE.items())))
         if key not in cache:
-            table, phi_end, grid, cpu = build(float(radius))
+            built = self.__dict__.get("orbit_prebuilt", {}).pop(key, None)
+            table, phi_end, grid, cpu = built if built is not None else build(float(radius))
             began = clock.perf_counter()
             tex = self.ctx.texture((table.shape[1], table.shape[0]), 4, table.tobytes(), dtype="f4")
             end = self.ctx.texture((phi_end.size, 1), 1, phi_end.tobytes(), dtype="f4")
@@ -470,6 +493,7 @@ void main() {
         """Render the frame at film time t; returns top-down RGB8 and its metadata."""
         self._shot_start = shot.start
         times, shift = self.exposure_times(t, shot)
+        self._prebuild_orbit_tables(times)
         offsets = self.offsets()
         weight = 1.0 / (len(times) * len(offsets))
         program = self.view.program
@@ -597,6 +621,11 @@ void main() {
     def close(self):
         for item in (self.frame, self.accum_fbo, self.accum, self.copy_quad, self.copy):
             item.release()
+        if getattr(self, "_orbit_pool", None) is not None:
+            self._orbit_pool.shutdown()
+        for tex, end, *_ in getattr(self, "orbit_tables", {}).values():
+            tex.release()
+            end.release()
         if self.flags is not None:
             self.scene_flags.release()
             self.flags.release()

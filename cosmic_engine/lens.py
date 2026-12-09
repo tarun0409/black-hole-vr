@@ -47,16 +47,19 @@ DISK_MODES = {
     "line-emission-xgt-fine-exact": (3, 16, 2, 4),
     "line-emission-xgt4-exact": (3, 16, 2, 4),
     "line-emission-xgt34-exact": (3, 16, 2, 4),
+    "line-emission-xgt-q-exact": (3, 16, 2, 4),     # 32 x 8 per S1 sample (more samples across psi)
+    "line-emission-xgt-qq-exact": (3, 16, 2, 4),    # 64 x 16 per S1 sample
 }
 # Strips x points per S1 sample (each S1 sample covers half a pixel per axis): 32 x 2 is 256 rays per pixel in the
 # graded band (tools/ring02_candidates.py graded-64x4), 64 x 4 is 1024 (graded-128x8).
 GRADED = {"line-emission-xg-exact": (32, 2), "line-emission-xg-fine-exact": (64, 4),
           "line-emission-xgt-exact": (32, 2), "line-emission-xgt-fine-exact": (64, 4),
-          "line-emission-xgt4-exact": (32, 2), "line-emission-xgt34-exact": (32, 2)}
+          "line-emission-xgt4-exact": (32, 2), "line-emission-xgt34-exact": (32, 2),
+          "line-emission-xgt-q-exact": (32, 8), "line-emission-xgt-qq-exact": (64, 16)}
 # RING-01/03: first crossing read from the float64 orbit table: 1 the whole orbit (H3), 4 (H1), "H2" (3 inside
 # the horizon, else 4).
 ORBIT_TABLE = {"line-emission-xgt-exact": 1, "line-emission-xgt-fine-exact": 1, "line-emission-xgt4-exact": 4,
-               "line-emission-xgt34-exact": "H2"}
+               "line-emission-xgt34-exact": "H2", "line-emission-xgt-q-exact": 1, "line-emission-xgt-qq-exact": 1}
 
 
 def table_from(disk: str, radius: float) -> int:
