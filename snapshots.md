@@ -4,7 +4,24 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · RING-01/01 delivered, awaiting independent review (2026-12-09).**
+**Current status · RING-01/02 in progress (2026-12-09).**
+- **Branch:** `ring-01-iteration-02` from `7dcd236`. The brief is logged verbatim in requirements.md.
+- **Accepted by independent review (RING-01/01, as a scientific and numerical audit):**
+  - the shadow geometry, the geodesic solver, the observer-frame transformations and horizon-crossing continuity;
+  - the interpretation of the ring structures, the higher-order image geometry and the asymptotic e^-pi narrowing;
+  - the image-order diagnostics, the combined point-strip configurations, the exact straight-edge coverage and unrestricted crossing evaluation;
+  - the construction-frame and observer-validation fixes.
+- **Preferred developmental configurations (subject to combined regression validation):**
+  - economical: D09-S1-R3 + `point-strip` + `line-emission-exact`;
+  - quality reference: D09-S1-R3 + `point-strip` + `line-emission-x-exact`.
+
+  The non-exact predecessors stay as regression references. The interactive default is unchanged.
+- **Not accepted:** deferring the third-order radiance integration to I10. The 59% at 32 x 32 shows convergence is improving, not that it is adequate. I3 stays open.
+- **Iteration 02 goal:** trustworthy reference integrals (uncertainty demonstrably below the measured errors) and an accurate higher-order integration method. Production optimization may wait for I10.
+- **Next action:** build the boundary-aware float64 reference on the RING-01/01 patches, then compare the candidates.
+- **Remote:** `origin` = https://github.com/tarun0409/black-hole-vr.git (public). Push only when the owner asks.
+
+**Earlier status · RING-01/01 delivered (2026-12-09), since accepted as an audit.**
 - **Branch:** `ring-01-iteration-01` from `0fac5dd`.
 - **Findings:**
   - there is no artificial ring;
@@ -1030,4 +1047,17 @@ Both were mitigated as recorded in the report, section 13.
 **Verification.** `git ls-remote` matched every local branch and the tag.
 
 **Next authorized action.** Unchanged: independent review of RING-01/01. Push only on the owner's request.
+
+## 2026-12-09 · RING-01/01 accepted as an audit; RING-01/02 opened
+
+**Owner and reviewer decision** (the RING-01 / 02 brief, section 1): RING-01/01 is accepted as a scientific and numerical audit. The accepted items are listed in Where to resume.
+- **Preferred developmental configurations:** the exact-edge modes, economical `point-strip` + `line-emission-exact` and quality `point-strip` + `line-emission-x-exact`, after combined regression validation. Predecessors are kept for regression.
+- **Disagreement:** the reviewer disagrees with deferring third-order integration entirely to I10. Iteration 02 must build references whose uncertainty is below the measured errors and investigate accurate integration:
+  - R1: adaptive observer-plane integration;
+  - R2: boundary-aware interval integration;
+  - R3: change of variable;
+  - R4: κ-adaptive subdivision.
+- **Also required:** fourth and higher orders, worst-case pixels, the 1 r_g mechanism, critical-curve flicker attribution, exact-edge validation, and documentation corrections (crossing index vs image order; "photon-sphere vicinity" for 3.1 r_g).
+
+**Work started.** Branch `ring-01-iteration-02` from `7dcd236`.
 

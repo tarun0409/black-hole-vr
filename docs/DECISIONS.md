@@ -121,3 +121,15 @@ Rejected:
 
 [Report](RING-01-01.md)
 
+## 2026-12-09 · RING-01/01 accepted as an audit; exact edges preferred
+
+**Independent review.** RING-01/01 is accepted as a scientific and numerical audit. Accepted:
+- shadow geometry, the geodesic solver, observer-frame transformations and horizon continuity;
+- the ring interpretation, higher-order image geometry and asymptotic e^-pi narrowing;
+- the image-order diagnostics, the combined point-strip configurations, exact straight-edge coverage and unrestricted crossing evaluation;
+- the construction-frame and observer-validation fixes.
+
+**Configurations.** The preferred developmental configurations, after combined regression validation, are economical D09-S1-R3 + `point-strip` + `line-emission-exact` and quality reference D09-S1-R3 + `point-strip` + `line-emission-x-exact`. The non-exact modes remain regression references. The interactive default is unchanged.
+
+**Not accepted.** Deferring the unresolved third-order radiance integration entirely to I10. I3 remains open: RING-01/02 must establish trustworthy references and an accurate higher-order integration method.
+

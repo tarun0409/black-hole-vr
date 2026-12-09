@@ -1876,7 +1876,7 @@ Stop for independent review before proceeding to I3 or resuming Phase 6.
 ## 2026-12-09 · RING-01 / 01 — Shadow geometry, higher-order images and photon-ring convergence
 
 - **Received:** 2026-12-09, pasted into the Claude Code session; work on branch `ring-01-iteration-01` from `0fac5dd`.
-- **Status:** delivered on 2026-12-09; awaiting independent review. See [RING-01-01.md](docs/RING-01-01.md).
+- **Status:** delivered on 2026-12-09; accepted by the independent review as a scientific and numerical audit (recorded in the RING-01 / 02 brief below, section 1). I3 is not yet complete. See [RING-01-01.md](docs/RING-01-01.md).
 
 ```text
 RING-01 / Iteration 01 — Shadow geometry, higher-order images and photon-ring convergence
@@ -2304,5 +2304,406 @@ Every experiment should deliver significant scientific, visual, numerical, archi
 Do not introduce complexity for its own sake.
 Do not dismiss an unresolved numerical error without establishing its visual or physical significance.
 Do not continue pursuing negligible errors when their irrelevance has been convincingly demonstrated.
+Stop for independent review before proceeding to I4 or resuming Phase 6.
+```
+
+## 2026-12-09 · RING-01 / 02 — Higher-order radiance integration and convergence
+
+- **Received:** 2026-12-09, pasted into the Claude Code session; work on branch `ring-01-iteration-02` from `7dcd236`.
+- **Status:** in progress.
+
+```text
+RING-01 / Iteration 02 — Higher-order radiance integration and convergence
+1. Independent review decision
+RING-01 iteration 01 is accepted as a scientific and numerical audit.
+The independent reviewer accepts:
+
+* Existing Schwarzschild shadow geometry.
+* Existing geodesic solver.
+* Observer-frame transformations.
+* Horizon-crossing continuity.
+* Physical interpretation of the ring structures.
+* Higher-order image geometry.
+* Numerically validated asymptotic e^(−π) narrowing.
+* Image-order diagnostic infrastructure.
+* Combined point-strip configurations.
+* Exact straight-edge coverage.
+* Existing unrestricted disk crossing evaluation.
+* Construction-frame and observer validation corrections.
+
+Preserve all accepted configurations, tools, references and checkpoints.
+Adopt the exact inner-edge coverage modes as the preferred developmental configurations, subject to combined regression validation:
+
+* Economical: D09-S1-R3 + point-strip + line-emission-exact.
+* Quality reference: D09-S1-R3 + point-strip + line-emission-x-exact.
+
+Keep their non-exact predecessors as regression references.
+The interactive default remains unchanged unless explicitly authorized.
+I3 is not yet complete.
+The independent reviewer disagrees with deferring the unresolved third-order radiance integration entirely to I10.
+The reported 59% error at 32 × 32 samples per output pixel establishes improving convergence but does not establish adequate convergence.
+The purpose of iteration 02 is to establish trustworthy reference integrals and investigate an accurate higher-order integration method.
+Full production optimization may remain deferred to I10.
+2. Primary objectives
+A. Establish independently validated reference integrals for highly compressed disk images.
+B. Correct the significant third-order spatial integration errors.
+C. Determine the accuracy requirements and local relevance of fourth and higher orders.
+D. Identify the remaining sources of critical-curve sampling instability.
+E. Preserve the accepted disk, sky and ordinary ray behaviour.
+Do not undertake unrelated visual redesigns.
+3. Reference limitations
+The previous 64 × 64 jittered references were inadequate for third-order images.
+The new anisotropic and balanced dense references are improved but retain substantial uncertainty:
+
+* Uniform emission: up to approximately 3%.
+* Full D09 and filament sources: materially larger uncertainty, in some cases 20–40%.
+* Differences between anisotropic and balanced references: 8–29%.
+
+These references remain useful diagnostics but should not automatically be treated as numerical ground truth.
+Construct a reference whose uncertainty is demonstrably smaller than the errors being measured.
+Begin with geometry-only uniform sources and analytically defined emission fields.
+Do not optimize the production renderer against a reference that is itself unconverged.
+4. Experiment R1 — Adaptive observer-plane integration
+Investigate independent adaptive integration over an observer pixel.
+Use the LENS-01/01 float64 reference solver where appropriate.
+Evaluate:
+
+* Adaptive quadrature.
+* Recursive subdivision.
+* Anisotropic subdivision along the dominant nonlinear direction.
+* Event-aware subdivision near visibility boundaries.
+* Deterministic integration rules.
+
+Explicitly investigate whether the estimator can detect very narrow emitting intervals.
+Ordinary adaptive integration may miss a narrow feature when all its initial samples fall outside that feature.
+Use geometric boundary information or another reliable detection method rather than relying exclusively on sample variance.
+Measure reference uncertainty through independently tightened tolerances and complementary integration strategies.
+5. Experiment R2 — Boundary-aware image-order integration
+Investigate the feasibility of using the geometry established by ring01_geometry.py to locate the contributing angular intervals for each image order.
+For fixed orbital-plane angle ψ, disk intersections satisfy:
+ρ_k(α, ψ) = R.
+Find the relevant roots corresponding to:
+
+* Inner disk boundary.
+* Outer disk boundary.
+* Outer emission ramp.
+* Changes in earlier-intersection visibility.
+* Capture and escape boundaries.
+* Relevant changes in radiative contribution.
+
+The existing geometry tool already finds image locations for selected disk radii and orders.
+Investigate whether this can be extended to identify the actual emitting intervals within an observer pixel.
+For each interval:
+
+* Determine its intersection with the output-pixel footprint.
+* Integrate the appropriate emitted radiance.
+* Preserve the actual observer-plane integration measure.
+* Account for earlier opaque or partially covered disk crossings.
+* Integrate sky and disk compositing consistently.
+
+Do not assume every geometric crossing produces an independently visible image.
+Do not assume that a footprint is linear simply because its geometric boundaries are known.
+The initial purpose of this experiment is to establish a trustworthy reference, not necessarily a fast production algorithm.
+6. Experiment R3 — Change of integration variable
+Where justified, investigate evaluating the narrow angular intervals through a different integration variable.
+Potential alternatives:
+
+* Disk intersection radius.
+* Logarithmic distance from the critical angle.
+* An appropriate conserved quantity.
+* A validated strong-deflection coordinate.
+
+For a monotonic branch, an angular integral can be transformed using the appropriate derivative of the inverse mapping.
+Account for:
+
+* Jacobian weighting.
+* Multiple monotonic branches.
+* Observer-plane projection.
+* Angular pixel boundaries.
+* Orbital-plane orientation.
+* Visibility and opacity.
+* Frequency-shift treatment.
+
+Do not confuse source-plane area integration with observer-plane pixel integration.
+Do not introduce a magnification multiplier for resolved surface radiance.
+Validate the transformed integral against an independent calculation.
+This is an experimental mathematical approach, not a mandated production implementation.
+7. Experiment R4 — κ-adaptive subdivision
+Implement or emulate Codex's proposed adaptive subdivision independently of R2 and R3.
+Evaluate the existing line-emission-x-exact as the control.
+The report shows that third-order footprints have κ of approximately 6–10 at p95, with substantially larger extremes.
+Investigate selecting the subdivision count based on:
+
+* Footprint curvature.
+* Image order.
+* Projected footprint dimensions.
+* Visibility changes.
+* Estimated integration error.
+
+Include the proposed 16 × 16 per S1 sample as one tested configuration, not a guaranteed sufficient value.
+Test additional sample budgets where reference comparisons demonstrate a need.
+Investigate anisotropic subdivision because the dominant nonlinearity is frequently aligned with the radial launch angle.
+Compare against equivalent isotropic subdivision.
+Preserve lens-aware source filtering within valid sub-footprints.
+Do not switch to point-like dense sampling merely because the original footprint is nonlinear; iteration 01 established that this converges considerably more slowly in tested cases.
+Avoid arbitrary maximum subdivision limits that silently create large numerical errors.
+Practical computational caps may exist, but their resulting errors must be measured and documented.
+8. Revisit all problematic third-order patches
+Required cases:
+
+* 60 r_g.
+* 14 r_g.
+* 5 r_g.
+* Photon-sphere vicinity.
+* Horizon.
+* 1 r_g.
+* Minimum supported interior radius where relevant.
+
+Use the same observer states and source configurations from RING-01/01.
+Sources:
+A. Uniform opaque disk.
+B. Analytic radial gradient.
+C. Analytic azimuthal structure.
+D. Narrow emitting structures.
+E. Accepted broad D09 emission.
+F. Accepted intermittent D09 emission.
+G. Complete D09 emission.
+For the first controlled comparisons, keep frequency factors disabled where necessary to isolate geometry and sampling.
+Restore the accepted frequency treatment in separate experiments.
+Do not redesign the emission model.
+9. Explain the non-monotonic convergence
+Iteration 01 reproduced the non-monotonic third-order error at 1 r_g even with uniform emission.
+Investigate the precise mechanism using the improved reference.
+Determine whether the observed behaviour is attributable to:
+
+* Sampling lattice alignment.
+* Inaccurate linear footprint approximation.
+* Unresolved visibility intervals.
+* Contributions from earlier disk crossings.
+* Edge-coverage approximations.
+* Reference error.
+* Other identified mechanisms.
+
+The report's current explanation is strongly supported but should be made more explicit using geometric interval and per-pixel contribution diagnostics.
+Include worst-case pixels.
+Show how each candidate converges for those particular pixels rather than only reporting aggregate patch errors.
+10. Validate fourth and higher orders
+The previous study established that orders ≥ 4 have little total scene luminosity but can change individual pixels substantially.
+Do not truncate them on the basis of whole-frame flux alone.
+Investigate:
+
+* Per-order integrated flux.
+* Local pixel contributions.
+* Maximum pixel differences.
+* Effective angular widths.
+* Visibility intervals.
+* Numerical reference uncertainty.
+* Contribution to temporal instability.
+
+For sufficiently narrow orders, investigate whether an integrated approximation is defensible.
+Any approximation must preserve relevant local brightness and correct visibility.
+Do not replace unresolved orders with a decorative luminous outline.
+The exact geometric crossing path remains the control.
+11. Convergence metrics and acceptance thresholds
+Use multiple complementary metrics:
+
+* Absolute scene-linear radiance error.
+* Relative error against the patch mean.
+* Integrated per-order flux bias.
+* Local display-code differences.
+* P95, P99 and maximum errors.
+* Spatial distribution of error.
+* Ring continuity.
+* Temporal reference-based flicker.
+* Numerical reference uncertainty.
+
+Patch-mean-normalized errors can become very large for sparse luminous structures. Retain these metrics for comparison, but also report absolute errors and perceptually relevant display differences.
+Derive proposed numerical tolerances from:
+
+* Reference uncertainty.
+* Intended 8K angular resolution.
+* Integrated brightness accuracy.
+* Display consequences.
+* Actual temporal behaviour.
+
+Do not declare convergence merely because increasing the sample count reduces the error.
+Show that further reference refinement changes the result by an acceptably small amount.
+12. Critical-curve temporal error
+Iteration 01 reports residual critical-curve p99.9 flicker of approximately 67–71 display codes in the final configuration.
+The report attributes much of this to the moving edge and compressed sky.
+Strengthen this diagnosis.
+Investigate:
+
+* Uniform-sky geometry-only motion.
+* Disk-only motion.
+* Diffuse-sky-only motion.
+* Point-star-only motion.
+* Third-order image contributions.
+* Fourth and higher-order contributions.
+* Combined scene motion.
+
+Use dynamic or contribution-based masks where appropriate, rather than relying exclusively on the middle frame's classification.
+The reference must be sufficiently converged for the feature being measured.
+Distinguish the legitimate motion of a sharp boundary from the numerical error in its pixel coverage.
+Do not assume that boundary motion itself is an artefact.
+Preserve the current temporal schedule initially.
+Reassess temporal sampling only where measured spatial corrections make this necessary.
+13. Exact edge integration
+Adopt the exact trapezoid-CDF inner-edge method after regression validation.
+Preserve the prior box-coverage implementation.
+Verify:
+
+* Degenerate projected widths.
+* Nearly equal widths.
+* Extremely anisotropic footprints.
+* Correct numerical limits.
+* Direct-disk appearance.
+* Sky compositing.
+* Higher-order disk boundaries.
+
+The exact straight-edge solution does not establish exact integration of curved edges or nonlinear mapped footprints.
+Investigate those limitations only where they materially contribute to the remaining higher-order errors.
+Do not redesign the accepted soft outer emission ramp without evidence.
+14. Candidate selection
+Compare independently:
+
+* Existing economical exact-edge configuration.
+* Existing final-quality exact-edge configuration.
+* κ-adaptive subdivision.
+* Anisotropic adaptive subdivision.
+* Boundary-aware integration, if feasible.
+* Transformed-coordinate integration, if feasible.
+* Independently validated reference.
+
+Choose the simplest method that achieves justified numerical and visual accuracy.
+If adaptive subdivision solves the problem adequately, retain it.
+If boundary-aware or transformed-coordinate integration provides substantially more trustworthy results or better asymptotic behaviour, retain that architecture for further development.
+Do not assume that one approach is preferable before evaluating the evidence.
+15. Performance and implementation scope
+The current final-quality configuration requires approximately 4.2–39.1 seconds per 8K output frame.
+Avoid unnecessarily expensive full-frame experiments during reference development.
+Use regional crops and targeted ray sets initially.
+Produce representative native 8K comparisons once a candidate is sufficiently promising.
+A computationally expensive but trustworthy reference is acceptable.
+For a production candidate, investigate how exceptional samples can be isolated from ordinary GPU workloads.
+Potential architecture:
+
+* Flag relevant image-order samples.
+* Classify their required integration budget.
+* Group exceptional work by region or complexity.
+* Evaluate it through dedicated bounded workloads.
+* Composite it consistently into the scene-linear output.
+
+Do not require completion of the full I10 GPU scheduling redesign during this iteration.
+However, if the selected accuracy method is impractical in the current second-pass architecture, provide a working reference implementation and a concrete production integration design.
+Do not defer the accuracy investigation merely because the current GPU scheduling is inefficient.
+16. Visual and motion validation
+Generate matched comparisons at representative observer states.
+Include:
+
+* Full-frame views.
+* Native 8K critical-curve crops.
+* Third-order contribution images.
+* Fourth and higher-order contribution images.
+* Reference error maps.
+* Worst-case pixel diagnostics.
+* Geometric interval overlays.
+* Bloom-on and bloom-off controls.
+* Selected actual film-clock motion clips.
+
+Preserve the accepted material and palette.
+Do not suppress genuine radiance variation to make the ring look uniform.
+Do not artificially widen the subrings.
+Distinguish the influence of numerical sampling from bloom and spectral treatment.
+17. Documentation corrections
+Clarify:
+
+* The distinction between geometric crossing index and radiative image order.
+* The conditions under which crossing order corresponds to additional half-orbits.
+* The distinction between source orientation or parity and the side of the critical curve occupied by an image.
+* The asymptotic nature of e^(−π) geometric narrowing.
+* Why geometric narrowing does not establish a universal flux ratio.
+* The distinction between evaluating all geometric crossings and accurately integrating all image contributions.
+
+The observer state at 3.1 r_g should be described as the photon-sphere vicinity; the Schwarzschild photon sphere itself is at 3 r_g.
+Verify that comparisons use matching actual observer states and not merely matching rounded state labels.
+Keep the approximations associated with the interior illumination model explicit.
+18. Scientific and visual scope
+Preserve:
+
+* Schwarzschild spacetime.
+* Existing radial infall trajectory.
+* D09 material.
+* Accepted geodesic solver.
+* Accepted sky model.
+* Existing disk clock.
+* Existing spectral approximation.
+* Existing display curve and bloom settings.
+
+Spectral improvements belong to I5.
+Bloom refinement belongs to I6.
+Background star catalogue and edge occlusion refinement belong to I4.
+General GPU optimization belongs primarily to I10.
+Do not introduce Kerr spin, speculative interior structures or artificial photon-ring emission.
+19. Regression and robustness
+Run complete CPU and GPU regression suites.
+Verify:
+
+* All accepted legacy references.
+* Previous lens-point configuration.
+* Accepted I2 configurations.
+* Exact-edge configurations.
+* Deterministic frame replay.
+* Resumability.
+* Seam and pole handling.
+* Finite scene-linear accumulation.
+* Image-order contribution reconstruction.
+* GPU stability.
+
+Retain the construction-frame correction and invalid-observer checks.
+Maintain bounded GPU workloads.
+Do not change Windows watchdog settings.
+20. Deliverables
+Create docs/RING-01-02.md.
+Include:
+
+1. Reference uncertainty investigation.
+2. Independently validated higher-order reference integrals.
+3. Adaptive integration experiments.
+4. Boundary-aware integration experiments.
+5. Transformed-coordinate experiments, if feasible.
+6. Comparison with κ-adaptive subdivision.
+7. Third-order convergence results.
+8. Fourth and higher-order contribution analysis.
+9. Worst-case pixel diagnostics.
+10. Critical-curve flicker attribution.
+11. Exact-edge integration validation.
+12. Native 8K visual comparisons.
+13. Motion samples.
+14. Performance measurements.
+15. Recommended accuracy architecture.
+16. Production integration requirements.
+17. Remaining limitations and their assigned refinement stages.
+
+Create an independent-review ZIP.
+Update PROJECT_CONTEXT.md, DECISION_LOG.md and CURRENT_STATE.md as appropriate.
+Distinguish prior independent acceptance from new experimental recommendations.
+21. Final I3 acceptance criteria
+I3 can be closed when:
+
+* Shadow and image-order geometry remain validated.
+* Higher-order references have adequately quantified uncertainty.
+* A justified integration method has been demonstrated.
+* Significant third-order radiance errors are corrected or convincingly bounded.
+* Fourth and higher-order contributions are handled appropriately.
+* Remaining local errors have a demonstrated cause and quantified visual significance.
+* No artificial ring widening or emission is introduced.
+* Accepted disk and sky quality is preserved.
+* Remaining engineering integration work has a concrete, validated technical foundation.
+
+Full performance optimization need not block I3 if the correct integration method has been demonstrated.
+Quality takes precedence over iteration count.
+Do not introduce complexity for its own sake.
+Do not dismiss meaningful numerical errors simply because they affect a small fraction of the frame.
 Stop for independent review before proceeding to I4 or resuming Phase 6.
 ```

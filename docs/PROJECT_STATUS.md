@@ -1,5 +1,13 @@
 # Project status
 
+## RING-01 / 02 · 2026-12-09 (in progress)
+
+Independent review accepted RING-01/01 as a scientific and numerical audit. The exact-edge modes are now the preferred developmental configurations, subject to combined regression validation:
+- economical: `point-strip` + `line-emission-exact`;
+- quality reference: `point-strip` + `line-emission-x-exact`.
+
+I3 stays open. Iteration 02 must build higher-order references whose uncertainty is demonstrably below the measured errors, and find an accurate integration method for third and higher orders. [Brief](../requirements.md)
+
 ## RING-01 / 01 · 2026-12-09
 
 Independent review accepted LENS-01/03; I2 is complete. The maintained configurations on D09-S1-R3 are:
