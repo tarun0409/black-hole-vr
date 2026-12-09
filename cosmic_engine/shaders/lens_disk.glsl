@@ -366,6 +366,7 @@ uniform vec2 lens_orbit_shear;        // sheared y0, dy
 uniform int lens_orbit_np;            // plain rows
 uniform int lens_table_from;          // first crossing read from the table (1: the whole orbit)
 bool lens_table_active = false;
+bool lens_graded_captured = false;   // a captured-side graded sub-sample (RK4, early exit)
 float lens_table_delta = 1.0;
 float lens_table_l = 0.0;
 float lens_table_end = 0.0;

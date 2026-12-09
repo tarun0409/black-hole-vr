@@ -183,6 +183,7 @@ PRESETS = {
 FIELD_REUSE = ("exact", "adaptive", "midpoint", "endpoints")
 LENS_BANDS = 16   # scene-pass bands for the experimental lens-footprint modes
 FLAG_UNIT = 15    # texture unit of the LENS-01/03 two-pass flags
+ORBIT_UNIT = 13   # RING-01/03 orbit table (13) and its phi_end (14); units 4-12 carry the D09 field's records and index
 
 
 @dataclass(frozen=True)
@@ -477,9 +478,9 @@ void main() {
             stats["cpu_s"] += cpu
             stats["upload_s"] += cache[key][5]
         tex, end, grid, n_p, _, _ = cache[key]
-        tex.use(location=10)
-        end.use(location=11)
-        values = dict(lens_orbit_table=10, lens_orbit_end=11, lens_orbit_grid=grid[:4], lens_orbit_shear=grid[4:],
+        tex.use(location=ORBIT_UNIT)
+        end.use(location=ORBIT_UNIT + 1)
+        values = dict(lens_orbit_table=ORBIT_UNIT, lens_orbit_end=ORBIT_UNIT + 1, lens_orbit_grid=grid[:4], lens_orbit_shear=grid[4:],
                       lens_orbit_np=n_p, lens_table_from=table_from(self.config.lens_disk, radius))
         for name, value in values.items():
             if name in program:

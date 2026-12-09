@@ -754,6 +754,13 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
             return light + transmission * (infalling ? shifted_light(background, 1.0 / energy) : background);
 #endif
         }
+#ifdef LENS_ORBIT_TABLE
+        // RING-01/03: a captured-side graded sub-sample inside r = 5 moving inward has no disk crossing left
+        // (crossings inside 5 r_g are ignored above, and such an orbit only plunges): stop as capture would.
+        if (lens_graded_captured && next.x >= 0.2 && next.y > 0.0) {
+            break;
+        }
+#endif
         // An outward past-directed ray from the interior can cross into the exterior.
         if (next.x >= 0.5 && next.y >= 0.0) {
 #ifdef RING_VIEW
@@ -891,10 +898,12 @@ void main() {
                 if (strip_e < 0.0) {
                     lens_table_set(-strip_e * gf.scale);
                 }
+                lens_graded_captured = strip_e > 0.0;
 #endif
                 light += weight * lensed_scene(origin, ray, footprint * max(wide, tall));
 #ifdef LENS_ORBIT_TABLE
                 lens_table_active = false;
+                lens_graded_captured = false;
 #endif
                 escaped_transmission += weight * lens_last_escaped * lens_last_transmission;
                 escaped_weight += weight * lens_last_escaped;
