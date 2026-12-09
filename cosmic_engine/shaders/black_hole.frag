@@ -578,7 +578,7 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                                                   lens_w, lens_w_next, lens_v, lens_v_next, h, (crossing - angle) / h,
                                                   u, disk_x, disk_y), 0.001, LENS_DISK_WIDTH_MAX);
 #endif
-#if defined(LENS_DISK) && LENS_DISK_EDGE == 1
+#if defined(LENS_DISK) && LENS_DISK_EDGE >= 1
                 float coverage = lens_disk_coverage(disk_radius, inner_radius, disk_outer_radius, width);
 #else
                 float coverage = smoothstep(inner_radius - width, inner_radius + width, disk_radius);

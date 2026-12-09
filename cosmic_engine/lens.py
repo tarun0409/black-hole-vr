@@ -32,6 +32,8 @@ DISK_MODES = {
     "line": (2, 16, 1, 0),            # extended: up to LENS_DISK_TAPS hardware-filtered parts along the major axis
     "line-emission": (3, 16, 1, 0),   # as line, the emission evaluated per part and averaged
     "grad-smooth": (1, 16, 0, 0),     # ablation: production's edge-ramp form with the corrected width
+    "line-emission-exact": (3, 16, 2, 0),     # RING-01/01: exact straight-edge (trapezoid) inner-edge coverage
+    "line-emission-x-exact": (3, 16, 2, 4),
     "line-x": (2, 16, 1, 4),          # line, nonlinear samples re-rendered as 4 x 4 sub-samples (two passes)
     "line-emission-x": (3, 16, 1, 4),
 }

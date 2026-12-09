@@ -65,6 +65,8 @@ const float lens_disk_anisotropy = 16.0;     // the hardware's ratio, assumed pe
 vec2 lens_disk_x = vec2(0.0);       // footprint of the current crossing in disk coordinates (r_g),
 vec2 lens_disk_y = vec2(0.0);       // per screen axis (lens_pixel_x, lens_pixel_y)
 vec2 lens_disk_kappa = vec2(0.0);       // (kappa_alpha, kappa_psi) of the current crossing
+float lens_disk_ea = 0.0;               // radial extents of the two footprint vectors (RING-01/01 exact edge)
+float lens_disk_eb = 0.0;
 vec4 lens_disk_partials = vec4(0.0);    // its dP/dalpha and dP/dpsi in disk coordinates (r_g per radian)
 vec2 lens_disk_linearity = vec2(0.0);   // max of lens_disk_kappa over the crossings that contribute
 float lens_disk_edge = 0.0;             // max over them of min(f, 1 - f), f the inner-edge covered fraction
@@ -156,7 +158,9 @@ float lens_disk_footprint(vec3 disk_axis, vec3 radial, vec3 tangent, float cosin
     float kappa_psi = 0.5 * (abs(dpsi.x) + abs(dpsi.y)) * abs(dphi_dpsi);
     lens_disk_kappa = vec2(kappa_alpha, kappa_psi);
     lens_disk_partials = vec4(dot(d_alpha, disk_x), dot(d_alpha, disk_y), dot(d_psi, disk_x), dot(d_psi, disk_y));
-    return abs(dot(vx, e)) + abs(dot(vy, e));
+    lens_disk_ea = abs(dot(vx, e));
+    lens_disk_eb = abs(dot(vy, e));
+    return lens_disk_ea + lens_disk_eb;
 }
 
 void lens_disk_accept(float crossing, float radius, float extent, float inner_edge) {
@@ -213,6 +217,22 @@ int lens_disk_split(out vec2 step_rg) {
     return n;
 }
 
+float lens_disk_trapezoid_cdf(float x, float a, float b) {
+    // RING-01/01, LENS_DISK_EDGE 2: P(s a + t b <= x) for s, t uniform on [-1/2, 1/2] (a trapezoid density).
+    float hi = max(a, b);
+    float lo = min(a, b);
+    if (lo < 1e-6 * hi) {
+        return clamp(x / max(hi, 1e-20) + 0.5, 0.0, 1.0);
+    }
+    float h1 = 0.5 * (hi - lo);
+    float h2 = 0.5 * (hi + lo);
+    if (x <= -h2) return 0.0;
+    if (x >= h2) return 1.0;
+    if (x < -h1) return (x + h2) * (x + h2) / (2.0 * hi * lo);
+    if (x > h1) return 1.0 - (h2 - x) * (h2 - x) / (2.0 * hi * lo);
+    return lo / (2.0 * hi) + (x + h1) / hi;
+}
+
 float lens_disk_ramp_integral(float x) {
     // Antiderivative of smoothstep(0, 1, x), continued as 0 below 0 and with slope 1 above 1.
     float c = clamp(x, 0.0, 1.0);
@@ -220,8 +240,13 @@ float lens_disk_ramp_integral(float x) {
 }
 
 float lens_disk_coverage(float radius, float inner, float outer, float extent) {
-    // LENS_DISK_EDGE 1: the annulus coverage averaged over radius +- E/2.
+    // LENS_DISK_EDGE 1: the annulus coverage averaged over radius +- E/2. LENS_DISK_EDGE 2 (RING-01/01):
+    // the sharp inner edge covered exactly for a straight edge across the linear footprint (a trapezoid).
+#if LENS_DISK_EDGE == 2
+    float inner_part = lens_disk_trapezoid_cdf(radius - inner, lens_disk_ea, lens_disk_eb);
+#else
     float inner_part = clamp((radius - inner) / extent + 0.5, 0.0, 1.0);
+#endif
     float x = (radius - (outer - 1.8)) / 1.8;
     float h = 0.5 * extent / 1.8;
     float ramp = (lens_disk_ramp_integral(x + h) - lens_disk_ramp_integral(x - h)) / (2.0 * h);
