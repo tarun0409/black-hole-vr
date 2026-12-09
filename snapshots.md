@@ -4,7 +4,9 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · RING-01/02 delivered, awaiting independent review (2026-12-09).**
+**Current status · RING-01/03 in progress (2026-12-09).** RING-01/02 accepted. The preferred higher-order candidate is `point-strip` + `line-emission-xg-exact`; `xg-fine` is preserved as a control. I3 open. Branch `ring-01-iteration-03` from `6987a6b`. Goal: a float64 orbit table, u(φ, log|α − α_c|), for near-critical graded samples, replacing float32 RK4 geometry there. Brief in requirements.md.
+
+**Earlier status · RING-01/02 delivered (2026-12-09), since accepted.**
 - **Branch:** `ring-01-iteration-02` from `7dcd236`. [Report](docs/RING-01-02.md)
 - **Reference:** float64 boundary-aware references (≤ 0.4% per pixel), confirmed by an independent adaptive integration (2e-5 on the uniform disk).
 - **Detection failure:** production misses third-order lines because its flags are radiance-based. Geometric detection (reach table) fixes it.

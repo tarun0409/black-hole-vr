@@ -2310,7 +2310,7 @@ Stop for independent review before proceeding to I4 or resuming Phase 6.
 ## 2026-12-09 · RING-01 / 02 — Higher-order radiance integration and convergence
 
 - **Received:** 2026-12-09, pasted into the Claude Code session; work on branch `ring-01-iteration-02` from `7dcd236`.
-- **Status:** delivered on 2026-12-09; awaiting independent review. See [RING-01-02.md](docs/RING-01-02.md).
+- **Status:** delivered on 2026-12-09; accepted by the independent review (recorded in the RING-01 / 03 brief below, section 1). I3 remains open. See [RING-01-02.md](docs/RING-01-02.md).
 
 ```text
 RING-01 / Iteration 02 — Higher-order radiance integration and convergence
@@ -2705,5 +2705,456 @@ Full performance optimization need not block I3 if the correct integration metho
 Quality takes precedence over iteration count.
 Do not introduce complexity for its own sake.
 Do not dismiss meaningful numerical errors simply because they affect a small fraction of the frame.
+Stop for independent review before proceeding to I4 or resuming Phase 6.
+```
+
+## 2026-12-09 · RING-01 / 03 — High-precision orbit tables and final higher-order integration
+
+- **Received:** 2026-12-09, pasted into the Claude Code session; work on branch `ring-01-iteration-03` from `6987a6b`.
+- **Status:** in progress.
+
+```text
+RING-01 / Iteration 03 — High-precision orbit tables and final higher-order integration
+1. Independent review decision
+RING-01 iteration 02 is accepted.
+The independent reviewer accepts:
+
+* Boundary-aware reference integration.
+* Float64 closed-form Schwarzschild orbit reference.
+* Strong-deflection coordinate transformation.
+* Geometric detection of potentially unresolved higher-order images.
+* Graded spatial integration.
+* Exact straight-edge coverage.
+* Corrected interpretation of crossing index, image order and asymptotic narrowing.
+* Reference-based numerical flicker measurements.
+* Combined exact-edge regression validation.
+
+The preferred higher-order development candidate is:
+
+* D09-S1-R3.
+* lens_footprint=point-strip.
+* lens_disk=line-emission-xg-exact.
+
+Preserve line-emission-xg-fine-exact as a higher-budget control.
+Preserve the previous economical and final-exact configurations.
+Do not promote the experimental candidate to the interactive default without explicit authorization.
+I3 remains open.
+The independent reviewer agrees that the remaining float32 geodesic precision limitation warrants a focused follow-up iteration before I3 acceptance.
+2. Primary objectives
+A. Implement a high-precision orbit-table architecture for exceptional near-critical trajectories.
+B. Correct the significant intersection-position errors affecting crossing 4 and higher, and crossing 3 inside the horizon.
+C. Establish whether the graded integration method converges once its geometric precision limitation is removed.
+D. Validate numerical stability and temporal continuity.
+E. Measure the computational benefits and costs of the new architecture.
+Do not redesign the ordinary-ray solver, accretion disk, sky catalogue, spectrum or cinematic display.
+3. Preserve the independent reference
+Retain the RING-01/02 reference architecture:
+
+* Closed-form float64 Schwarzschild orbit solutions.
+* Geometric emitting-interval detection.
+* Boundary-aware integration.
+* Logarithmic near-critical coordinates.
+* Per-ray emission evaluation.
+* Correct observer-plane integration measure.
+
+The reference must remain independent of the candidate orbit-table interpolation.
+Do not modify the reference merely to make a candidate appear more accurate.
+Its reported standard-to-fine convergence is strong, but not a certified global mathematical error bound.
+For newly introduced extreme cases, verify reference convergence independently.
+4. Investigate the orbit-table representation
+Implement and evaluate the proposed table:
+u(phi, log|alpha − alpha_c|)
+Use the existing float64 closed-form orbit calculation from tools/ring02_orbit.py.
+Start with the proposed dimensions:
+
+* 512 launch-parameter samples.
+* 4096 orbit-angle samples.
+* Logarithmic critical-distance domain.
+* Sufficient orbit-angle range to cover the relevant crossings.
+
+These are initial experimental values, not mandatory final dimensions.
+Investigate:
+
+* Table resolution.
+* Uniform versus adaptive spacing along each axis.
+* Float32 storage after float64 generation.
+* Alternative radial variables where justified.
+* Bilinear interpolation.
+* Higher-order interpolation, if necessary.
+* Additional derivative channels, if justified.
+* Memory requirements.
+
+The previous report estimates approximately 0.1 texel intersection accuracy.
+Treat this as a hypothesis to validate rather than an established result.
+Do not assume that the most accurate table representation is necessarily the largest one.
+5. Preserve near-critical coordinate precision
+This is critical.
+If alpha and alpha_c are first represented in float32 and then subtracted, the resulting cancellation may destroy the accuracy required for higher-order images.
+Use critical-relative coordinates consistently.
+Investigate:
+
+* Accurate computation of the signed critical distance.
+* Representation of the logarithmic coordinate.
+* Coordinate generation for graded strips.
+* Conversion between observer-frame directions and the critical-relative coordinate.
+* Handling of both sides of the critical curve.
+* Preservation of subpixel position.
+* Behaviour when the nominal launch angle equals the critical angle in float32.
+
+Do not reconstruct an absolute float32 angle and subsequently subtract alpha_c if this loses the relevant information.
+Validate the complete coordinate path, not merely table interpolation given ideal inputs.
+6. Establish valid orbit domains
+The table must not interpolate between physically unrelated or invalid states.
+Account for:
+
+* Escaping trajectories.
+* Captured trajectories.
+* Turning points.
+* Horizon crossing.
+* Orbit termination.
+* Crossings before and after an emitting interval.
+* Near-radial degeneracies.
+* Non-positive Killing energy in the selected interior model.
+* The exact critical trajectory.
+
+Store or derive the appropriate validity information.
+Do not interpolate across escape, capture or invalid regions without a justified treatment.
+The table should reproduce the same intended exterior-source spacetime model as the accepted reference.
+If only the escaping-side table is required for the higher-order disk integration, keep its scope explicit and preserve the ordinary solver for other branches.
+7. Validate individual table lookups
+Compare against the independent float64 orbit solution for a dense set of launch parameters and orbit angles.
+Include:
+
+* All existing film observer states.
+* Intermediate observer radii not used to construct the reach table.
+* Both ordinary and extreme critical distances.
+* Crossings 1 through at least 7 where physically relevant.
+* Multiple orbital-plane orientations.
+* Radial turning points.
+* Disk edges.
+* Film end at 0.75 r_g.
+
+Report:
+
+* Absolute error in u.
+* Relative error in u.
+* Absolute crossing-radius error.
+* Crossing-position error in disk texels.
+* Crossing classification disagreements.
+* Visibility and termination disagreements.
+* Worst-error locations.
+
+Evaluate errors at interpolation-cell boundaries and between stored grid points, not merely at the table entries.
+Use float64 source calculations as the geometry control.
+Separate errors caused by:
+
+* Table discretization.
+* Storage precision.
+* Interpolation arithmetic.
+* Input-coordinate precision.
+* Crossing-event reconstruction.
+
+8. Validate footprint derivatives
+The existing lens-aware disk integration depends on accurate footprint derivatives.
+Investigate how the orbit table supplies:
+
+* Radial launch-parameter derivatives.
+* Orbit-angle derivatives.
+* Event-corrected disk-plane derivatives.
+* Local footprint orientation.
+* Major and minor axes.
+* Relevant curvature or nonlinearity estimates.
+
+Compare:
+
+* Finite differences of the interpolated table.
+* Interpolation of independently calculated derivatives.
+* Other justified approaches.
+
+A small position error does not guarantee a small derivative error.
+In particular, piecewise-linear interpolation can produce derivative discontinuities at cell boundaries.
+Measure the impact on anisotropic filtering, edge coverage and temporal stability.
+Avoid introducing additional channels unless they provide a demonstrated benefit.
+9. Implement hybrid geometry evaluation
+Retain the accepted float32 RK4 solver for ordinary rays.
+Implement an optional hybrid candidate that uses the high-precision table where justified.
+Compare at least:
+
+* H0: existing graded configuration with RK4.
+* H1: table geometry for crossings 4 and higher.
+* H2: H1 plus crossing 3 inside the horizon.
+* H3: all relevant crossings of a flagged graded sample evaluated through one consistent table orbit.
+
+H3 is worth investigating because mixing crossing positions from two numerical orbit representations could produce subtle visibility or ordering inconsistencies.
+Do not assume that H3 is necessary.
+Select the simplest architecture that preserves accuracy, consistent crossing order and opacity.
+Avoid tracing a complete expensive RK4 orbit if the validated table can provide all required geometric information.
+Maintain exact front-to-back compositing.
+Do not sum higher-order contributions that should be obscured by earlier intersections.
+10. Revalidate the graded integration
+Once the high-precision geometry is implemented, repeat the RING-01/02 convergence experiments.
+Compare:
+
+* Standard graded with RK4.
+* Fine graded with RK4.
+* Standard graded with table geometry.
+* Fine graded with table geometry.
+* Additional justified sampling budgets.
+* Boundary-aware float64 reference.
+
+Test the existing problematic observer states:
+
+* 60 r_g.
+* 14 r_g.
+* 5 r_g.
+* Photon-sphere vicinity.
+* Horizon.
+* 1 r_g.
+* Film end.
+
+Use uniform sources, analytic structures, narrow filaments and complete D09 emission.
+Separate geometry-only tests from frequency-enabled tests.
+Do not attribute every residual error to geodesic precision.
+At 60 r_g, the earlier experiments also identified insufficient tangential sampling of the textured field. Investigate that independently.
+11. Validate the minimum critical-distance cutoff
+The current graded method begins its geometric spacing at a finite minimum critical distance.
+An accurate orbit table may extend substantially closer to the critical curve than the integration scheme samples.
+Investigate:
+
+* The actual minimum critical distance reached by the production graded integrator.
+* The contributions of crossing 5, 6, 7 and higher.
+* The effect of decreasing the cutoff.
+* Whether the omitted intervals have measurable radiance.
+* Whether more logarithmic strata are necessary.
+* Whether a justified remainder bound can be established.
+
+The table's domain alone does not establish integration completeness.
+Do not introduce an arbitrary unresolved-ring glow.
+Any omitted contribution must be justified through measured or mathematically supported local radiance bounds.
+Preserve the distinction between geometric narrowing and flux ratios.
+12. Geometric detection robustness
+Validate the existing reach table across the complete supported observer-radius interval.
+The current table is interpolated with a 10% margin and is specific to the 6–18 r_g disk.
+Investigate:
+
+* Intermediate observer states.
+* Orbital-plane orientations.
+* Maximum actual reach.
+* The conservativeness of the interpolation margin.
+* Pixel orientation.
+* Perspective projection.
+* Equirectangular projection.
+* Seam and pole regions.
+* Partially covered footprints.
+
+Verify that all materially contributing higher-order regions are flagged.
+The first-pass detection problem must not reappear between sampled observer states.
+Document the conditions requiring reach-table regeneration.
+13. Validate sky and disk compositing
+The graded implementation integrates the lens-aware sky over the parent footprint and weights it using the sub-samples' transmission.
+This remains an approximation when sky radiance and disk transmission are correlated across the footprint.
+Preserve the accepted sky architecture, but check whether the new table geometry introduces meaningful changes in:
+
+* Disk-edge occlusion.
+* Shadow-edge coverage.
+* Transmission.
+* Partial visibility.
+* Sky leakage.
+* Combined scene radiance.
+
+Do not broadly redesign the star catalogue or diffuse sky.
+Full sky integration improvements remain assigned to I4.
+14. Table generation and reuse
+Measure the actual cost of generating the proposed orbit table.
+The previous report estimates roughly one second per observer state.
+Measure separately:
+
+* CPU float64 calculation.
+* Conversion to the GPU representation.
+* Upload cost.
+* Texture allocation.
+* Lookup cost.
+* Derivative calculation.
+* Total output frame rendering time.
+
+Investigate whether table generation can be reduced through:
+
+* Vectorized calculation.
+* Reuse of invariant mathematical quantities.
+* Efficient closed-form evaluation.
+* Smaller validated tables.
+* Interpolation between neighbouring observer states.
+* Other justified mathematical representations.
+
+Do not assume neighbouring observer states can share a table without introducing measurable error.
+The near-critical geometry is sensitive to both observer radius and launch-angle mapping.
+If temporal table interpolation is investigated, compare against independently generated tables at the actual subframe states.
+Validate deterministic replay and resume functionality.
+Cache keys must include all state and configuration quantities that materially affect the table.
+15. Accuracy and performance trade-offs
+Benchmark the candidate on the RTX 3050.
+Compare the existing RK4 graded path and the table-based candidate at:
+
+* 1080p.
+* Native 8K equirectangular.
+* Ordinary 4-temporal-sample passages.
+* Strong-field 16-temporal-sample passages.
+
+Report:
+
+* CPU table construction time.
+* GPU upload time.
+* Geodesic evaluation time.
+* Disk sampling time.
+* Exceptional-pass time.
+* Total frame rendering time.
+* GPU and system memory.
+* Sustained stability.
+
+Do not exclude table generation from end-to-end benchmarks.
+A significant performance improvement would be valuable, but it is not a substitute for accuracy.
+The full compacted GPU workload scheduling redesign remains primarily assigned to I10.
+If the new representation naturally eliminates redundant work, implement and measure that benefit.
+16. Native 8K acceptance
+Repeat the RING-01/02 native equirectangular reference comparisons.
+Include:
+
+* 14 r_g.
+* Photon-sphere vicinity.
+* Horizon.
+* 1 r_g.
+* Film end where feasible.
+
+Measure:
+
+* P95 and P99 relative pixel errors.
+* Maximum display-code errors.
+* Per-crossing flux bias.
+* Crop flux bias.
+* Missing-image pixels.
+* Intersection-position accuracy.
+* Worst-case image-order contributions.
+
+Use additional regions if the previous equatorial crops do not cover the worst table-interpolation cases.
+Adopt the proposed RING-01/02 targets as initial numerical objectives:
+
+* Display error no greater than 4 codes per pixel, with p99 no greater than 1 code.
+* Crossing-3 relative pixel error no greater than 5% at p95.
+* Crossing-3 patch flux within 2%.
+* Crossing-4 patch flux within 10%.
+* Maximum reference-based numerical frame-to-frame error no greater than 4 codes.
+
+These are proposed engineering targets, not universal perceptual thresholds.
+If any target is missed, establish its cause and perceptual significance.
+Do not manipulate masks or normalize errors differently merely to pass a threshold.
+17. Temporal validation
+Use the actual film clock.
+Repeat the exact per-frame reference strip tests.
+Include:
+
+* Shadow-edge-only.
+* Uniform disk.
+* Full D09.
+* Crossing 3.
+* Crossing 4.
+* Crossing 5 and higher.
+
+Investigate:
+
+* Table interpolation discontinuities.
+* Changes between RK4 and table evaluation.
+* Changes between generated observer-state tables.
+* Graded-band transitions.
+* Derivative discontinuities.
+* Higher-order image popping.
+* Residual numerical flicker.
+
+Preserve legitimate physical motion.
+Revalidate the existing temporal sample schedule at the corrected worst-case regions.
+Do not assume that eliminating spatial errors automatically establishes temporal convergence.
+Generate representative comparison clips where computationally practical.
+A complete film render is not required.
+18. Scientific scope
+Preserve:
+
+* Schwarzschild spacetime.
+* Accepted observer trajectory.
+* D09 accretion material.
+* Existing opacity model.
+* Existing shared disk clock.
+* Existing approximate frequency transformation.
+* Existing cinematic palette and display.
+* Existing bloom settings.
+
+Do not introduce Kerr spin, retarded-time rendering, new plasma morphology or speculative interior visual effects.
+The table is a numerical representation of the existing geodesic model, not a new physical approximation unless specifically documented.
+I4 retains responsibility for sky and stellar catalogue refinement.
+I5 retains responsibility for spectral treatment.
+I6 retains responsibility for bloom and cinematic presentation.
+I10 retains responsibility for broader performance optimization.
+19. Regression and robustness
+Run complete CPU and OpenGL regression suites.
+Verify:
+
+* Nine legacy presets remain pixel-identical.
+* D09 production references remain unchanged.
+* Accepted I2 references remain reproducible.
+* Existing exact-edge configurations remain reproducible.
+* Existing graded configurations remain reproducible when the table is disabled.
+* Deterministic table generation.
+* Independent frame rendering.
+* Resume functionality.
+* Seam and pole handling.
+* Finite scene-linear radiance.
+* Correct image-order contribution reconstruction.
+* Invalid-observer rejection.
+* Bounded GPU workloads.
+
+Do not modify Windows watchdog settings.
+Preserve logical Git checkpoints.
+20. Deliverables
+Create docs/RING-01-03.md and an independent-review ZIP.
+Include:
+
+1. Table representation and mathematical derivation.
+2. Critical-relative coordinate precision validation.
+3. Orbit-domain and termination handling.
+4. Independent interpolation-error measurements.
+5. Crossing-position validation.
+6. Footprint derivative validation.
+7. Hybrid architecture comparisons.
+8. Graded integration convergence.
+9. Critical-distance cutoff analysis.
+10. Higher-order contribution measurements.
+11. Geometric detection validation.
+12. Native 8K comparisons.
+13. Temporal reference-based error measurements.
+14. Representative motion comparisons.
+15. Complete performance breakdown.
+16. Regression and stability results.
+17. Remaining scientific and numerical limitations.
+18. Recommended development and quality configurations.
+
+Update PROJECT_CONTEXT.md, DECISION_LOG.md and CURRENT_STATE.md.
+Record independent acceptance decisions separately from experimental recommendations.
+21. Final I3 acceptance criteria
+I3 should be closed when:
+
+* Shadow and higher-order image geometry remain validated.
+* Significant missing-image errors are corrected.
+* The extreme-trajectory precision limitation is corrected or convincingly bounded.
+* The selected graded integration demonstrates justified numerical convergence.
+* Locally significant crossing-4 and higher contributions are retained.
+* Remaining errors have established causes and quantified visual significance.
+* Temporal stability is sufficiently demonstrated for the tested cases.
+* No decorative or artificial photon-ring emission is introduced.
+* Accepted disk and sky quality is preserved.
+* The production integration architecture is functional and reproducible.
+
+Full GPU scheduling optimization need not block I3.
+However, do not defer unresolved accuracy problems solely because their eventual implementation might also improve performance.
+Quality takes precedence over iteration count.
+There is no predetermined iteration limit.
+Do not continue experiments that cannot deliver meaningful progress.
 Stop for independent review before proceeding to I4 or resuming Phase 6.
 ```

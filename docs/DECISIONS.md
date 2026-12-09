@@ -155,3 +155,23 @@ Rejected:
 
 [Report](RING-01-02.md)
 
+## 2026-12-09 · RING-01/02 accepted; xg is the preferred higher-order candidate
+
+**Independent review.** RING-01/02 is accepted. Accepted elements:
+- boundary-aware reference integration;
+- the float64 closed-form orbit reference;
+- the strong-deflection coordinate;
+- geometric detection;
+- graded spatial integration;
+- exact straight-edge coverage;
+- the corrected crossing-index and narrowing interpretation;
+- reference-based flicker measurements;
+- the combined exact-edge regression.
+
+**Candidates and preservation.**
+- **Preferred higher-order development candidate:** D09-S1-R3 + `point-strip` + `line-emission-xg-exact`.
+- **Preserved:** `line-emission-xg-fine-exact` as a higher-budget control, plus the economical and final-exact configurations.
+- **Interactive default:** unchanged without explicit authorization.
+
+**I3 remains open:** the float32 geodesic precision limitation is to be addressed by a focused follow-up (RING-01/03, orbit tables).
+
