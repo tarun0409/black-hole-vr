@@ -122,6 +122,7 @@ void main() {
         if (patch_table == 1 && patch_graded_e < 0.0) {   // escaping side: delta from the cell's own distance
             lens_table_set(-patch_graded_e * (a1 - a0));
         }
+        lens_graded_captured = patch_table == 1 && patch_graded_e > 0.0;
 #endif
     }
     vec3 d = normalize(patch_centre + xy.x * patch_ax + xy.y * patch_ay);
@@ -363,7 +364,8 @@ void main() {
         return mean.astype(np.float32), probe_mean
 
     def orbit_table(self, radius):
-        """RING-01/03: bind the float64 orbit table of an observer radius at units 10 and 11; its uniforms."""
+        """RING-01/03: bind the float64 orbit table of an observer radius at units ORBIT_UNIT and ORBIT_UNIT + 1; its uniforms."""
+        from cosmic_engine.offline import ORBIT_UNIT
         from cosmic_engine.orbit_table import TABLE, build
         cache = self.__dict__.setdefault("orbit_tables", {})
         key = (float(radius), tuple(sorted(TABLE.items())))
@@ -375,9 +377,9 @@ void main() {
                 x.filter = (moderngl.NEAREST, moderngl.NEAREST)
             cache[key] = (tex, end, grid, TABLE["n_p"])
         tex, end, grid, n_p = cache[key]
-        tex.use(location=10)
-        end.use(location=11)
-        return dict(lens_orbit_table=10, lens_orbit_end=11, lens_orbit_grid=grid[:4], lens_orbit_shear=grid[4:], lens_orbit_np=n_p)
+        tex.use(location=ORBIT_UNIT)
+        end.use(location=ORBIT_UNIT + 1)
+        return dict(lens_orbit_table=ORBIT_UNIT, lens_orbit_end=ORBIT_UNIT + 1, lens_orbit_grid=grid[:4], lens_orbit_shear=grid[4:], lens_orbit_np=n_p)
 
     def close(self):
         for program, vao in self.programs.values():
