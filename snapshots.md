@@ -4,7 +4,22 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · LENS-01/03 delivered, awaiting independent review (2026-12-09).**
+**Current status · RING-01/01 in progress (2026-12-09).**
+- **Review decision:** LENS-01/03 accepted; I2 complete.
+- **Configurations on D09-S1-R3:**
+  - previous reference: `point`, disk off;
+  - economical: `point-strip` + `line-emission`;
+  - final-quality I2: `point-strip` + `line-emission-x`. The combined point-strip configurations must be validated before promotion.
+- **Carried I2 limitations:**
+  - I3: third-order convergence;
+  - I4: star occlusion at edges;
+  - I5: the centre-ray frequency factor;
+  - I10: two-pass cost;
+  - also: the edge approximation and headset validation.
+- **Branch:** `ring-01-iteration-01` from `0fac5dd`. The brief is the last entry in requirements.md.
+- **Constraints:** stop for review before I4 or Phase 6; no Kerr, no new morphology, no spectral redesign, no five-minute film.
+
+**Earlier status · LENS-01/03 delivered (2026-12-09), since accepted.**
 - **Branch:** `lens-01-iteration-03` from `f842962`.
 - **Recommended for review (new, not decided):** D09-S1-R3 + `lens_footprint="point"` + `lens_disk="line-emission-x"`. One-pass alternative: `line-emission`. Star fix: `point-strip`. All off by default; mode off and lens-point are pixel-identical to their archives.
 - **Results:**

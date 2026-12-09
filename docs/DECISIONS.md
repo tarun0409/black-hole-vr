@@ -77,3 +77,32 @@ Not adopted:
 
 [Report](LENS-01-03.md)
 
+## 2026-12-09 · I2 accepted; three explicit lensing configurations
+
+Independent review accepted LENS-01/03 and declared the I2 gravitational-lensing refinement complete within the current scope. Accepted foundations:
+- the Schwarzschild RK4 solver;
+- the integrated sensitivity and sky Jacobian;
+- the near-critical log-linear sky map;
+- point-source stars;
+- the event-corrected disk-plane Jacobian with the integrated second variation and curvature assessment;
+- lens-aware anisotropic disk sampling;
+- per-tap emission;
+- subdivision of nonlinear and disk-edge footprints;
+- the corrected regional capture and tiled controls.
+
+The reviewer recommends `point-strip` as the preferred star configuration, to be validated in combination before promotion. Three explicit configurations on D09-S1-R3 are maintained:
+1. Previous reference: `lens_footprint=point`, `lens_disk=off`.
+2. Economical development: `lens_footprint=point-strip`, `lens_disk=line-emission`.
+3. Final-quality I2 reference: `lens_footprint=point-strip`, `lens_disk=line-emission-x`.
+
+The interactive default and all earlier accepted configurations are unchanged.
+
+Outstanding I2 limitations carried forward:
+- **I3:** third-order convergence, including the reference uncertainty and the non-monotonic subdivision at 1 r_g.
+- **I4:** point-star occlusion at edges and the statistical nature of point-strip.
+- **I5:** the centre-ray frequency factor.
+- **I10:** two-pass cost.
+- **Also open:** the uniform radial-spread edge approximation; no headset validation.
+
+Next: RING-01 (I3). [Report](LENS-01-03.md)
+

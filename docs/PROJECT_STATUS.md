@@ -1,8 +1,17 @@
 # Project status
 
+## RING-01 / 01 · 2026-12-09
+
+Independent review accepted LENS-01/03; I2 is complete within the current scope. Configurations on D09-S1-R3:
+- the previous reference (`point`, disk off);
+- the economical configuration (`point-strip` + `line-emission`);
+- the final-quality I2 reference (`point-strip` + `line-emission-x`). It needs validating in combination before promotion.
+
+The interactive default is unchanged. I3 is in progress on `ring-01-iteration-01`: the physical origin, accuracy and convergence of the structures around the shadow (critical curve, shadow, higher-order disk images, photon subrings, lensed sky and display effects). The brief is in [requirements.md](../requirements.md).
+
 ## LENS-01 / 03 · 2026-12-09
 
-Independent review accepted LENS-01/02. The accepted development comparison configuration is D09-S1-R3 with `lens_footprint="point"`; the finite-star variant stays experimental, the interactive default is unchanged and mode off remains the pixel-identical regression reference. Iteration 03 is delivered and awaits independent review on `lens-01-iteration-03`. All new modes are experimental and off by default. With `lens_disk` off, the renderer is pixel-identical to the accepted lens-point configuration and to production.
+Independent review accepted LENS-01/02 and, later, iteration 03 (completing I2). Iteration 03 was delivered on `lens-01-iteration-03`. All new modes are experimental and off by default. With `lens_disk` off, the renderer is pixel-identical to the accepted lens-point configuration and to production.
 
 - **Disk footprint.** The thin-disk crossing angle depends only on the orbital plane, so the crossing point's Jacobian follows from the LENS-01/02 sensitivity w, the crossing's orbit slope and the plane's rotation. A second variation measures the footprint's linearity (kappa).
   - Against float64 quadrature the analytic Jacobian is accurate to 3e-5 (first order) and 1e-3 (third order).

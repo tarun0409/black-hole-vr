@@ -1450,7 +1450,7 @@ Stop for independent review before promoting the new sampling mode, proceeding t
 ## 2026-12-08 · LENS-01 / 03 — Lensed disk footprints, boundary integration and production efficiency
 
 - **Received:** 2026-12-08 22:45 IST, pasted into the Claude Code session; work on branch `lens-01-iteration-03` from `f842962`.
-- **Status:** delivered on 2026-12-09; awaiting independent review. See [LENS-01-03.md](docs/LENS-01-03.md).
+- **Status:** delivered on 2026-12-09; accepted by the independent review (recorded in the RING-01 / 01 brief below, section 1), which completes I2. See [LENS-01-03.md](docs/LENS-01-03.md).
 
 ```text
 LENS-01 / Iteration 03 — Lensed disk footprints, boundary integration and production efficiency
@@ -1871,4 +1871,438 @@ Continue only while experiments deliver meaningful scientific, visual, numerical
 Do not reopen resolved questions without new evidence.
 If the disk-plane footprint and remaining compositing problems are satisfactorily resolved, explicitly recommend final I2 acceptance.
 Stop for independent review before proceeding to I3 or resuming Phase 6.
+```
+
+## 2026-12-09 · RING-01 / 01 — Shadow geometry, higher-order images and photon-ring convergence
+
+- **Received:** 2026-12-09, pasted into the Claude Code session; work on branch `ring-01-iteration-01` from `0fac5dd`.
+- **Status:** in progress.
+
+```text
+RING-01 / Iteration 01 — Shadow geometry, higher-order images and photon-ring convergence
+1. Independent review decision
+LENS-01 iteration 03 is accepted.
+I2 gravitational lensing refinement is complete within the current project scope.
+Accepted engineering foundations:
+
+* Existing Schwarzschild RK4 geodesic solver.
+* Integrated ray sensitivity and Schwarzschild sky Jacobian.
+* Near-critical log-linear sky mapping.
+* Point-source stellar integration.
+* Event-corrected disk-plane Jacobian.
+* Integrated second variation and footprint curvature assessment.
+* Lens-aware anisotropic disk sampling.
+* Per-tap emission integration.
+* Subdivision of strongly nonlinear and disk-edge footprints.
+* Corrected regional capture and tiled-control architecture.
+
+The independent reviewer recommends adopting point-strip as the preferred stellar configuration.
+Maintain three explicit configurations on D09-S1-R3:
+
+1. Previous reference: lens_footprint=point, lens_disk=off.
+2. Economical development configuration: lens_footprint=point-strip, lens_disk=line-emission.
+3. Final-quality I2 reference: lens_footprint=point-strip, lens_disk=line-emission-x.
+
+Validate the combined point-strip configurations before promotion, since the principal iteration 03 candidate used point.
+Preserve all previous accepted configurations, checkpoints and regression references.
+Keep the interactive default unchanged unless explicitly authorized.
+2. Record outstanding I2 limitations
+Carry forward the following issues:
+
+* Third-order disk images remain unconverged, especially at 1 r_g.
+* The third-order reference itself has significant sampling uncertainty.
+* Increasing exceptional subdivision does not consistently improve the deepest interior third-order patches.
+* Point-star occlusion near sharp disk edges remains approximate.
+* Point-strip corrects unresolved radiance statistically rather than reconstructing individual stars.
+* Centre-ray frequency shifts are used across mapped footprints.
+* The two-pass candidate has a significant performance cost.
+* The uniform radial-spread edge approximation is not generally exact for a two-dimensional parallelogram.
+* No headset validation has been conducted.
+
+Assign performance optimization primarily to I10, stellar occlusion to I4, and spectral integration to I5.
+Investigate third-order image convergence and relevant boundary errors during I3 because they directly affect the photon-ring objective.
+Do not reopen accretion disk morphology or broad gravitational-lensing research without specific new evidence.
+3. Primary objective
+Establish the physical origin, accuracy and numerical convergence of the luminous structures surrounding the black hole shadow.
+Determine what the existing renderer actually displays.
+Distinguish:
+
+* Event horizon.
+* Photon sphere.
+* Mathematical critical curve.
+* Apparent shadow.
+* Direct disk image.
+* Higher-order disk images.
+* Photon subrings.
+* Background stellar images.
+* Diffuse lensed sky.
+* Bloom and other display-processing effects.
+
+Do not introduce an arbitrary luminous ring at the critical curve.
+The objective is accurate and convincing optical structure, not simply a brighter or sharper outline.
+4. Scientific reference investigation
+Inspect authoritative literature, including the relevant sections of:
+
+* Gralla, Holz and Wald, Black Hole Shadows, Photon Rings, and Lensing Rings (2019).
+* Johnson et al., Universal Interferometric Signatures of a Black Hole's Photon Ring (2020).
+* Perlick and Tsupko's analytical shadow references.
+* Darwin and Bozza's strong-deflection treatments.
+* James et al.'s DNGR paper.
+
+Start with references already recorded in PHYSICS.md.
+Investigate:
+
+* Image-order conventions.
+* Logarithmic strong deflection.
+* Exponential narrowing of successive subrings.
+* Dependence of ring brightness on the emission model.
+* Optically thin versus optically thick emission.
+* Finite-distance observers.
+* Aberration for radially infalling observers.
+* Visibility and interpretation of higher-order images inside the horizon.
+
+Record actual equations and references inspected.
+Do not directly apply asymptotic distant-observer results to the infalling observer without deriving or validating the transformation.
+Distinguish observational EHT image characteristics from the optical appearance of our fictional accretion disk.
+Do not assume that a narrow bright photon ring is universally present for every physically reasonable illumination model.
+5. Audit the current ring-generating implementation
+Inspect the relevant shader and offline-rendering paths.
+Identify every source of light contributing to the apparent ring.
+Determine:
+
+* Maximum orbital integration budget.
+* Maximum disk crossing count.
+* Whether every crossing is evaluated.
+* Whether crossing count includes non-emitting regions.
+* How image-order labels are assigned.
+* Opacity and transmission treatment.
+* Contribution of background stars and diffuse sky.
+* Existing artistic ring-like additions, if any.
+* Bloom's contribution to apparent ring width.
+* Numerical termination and fallback behaviour.
+
+Produce a precise account of the existing implementation rather than relying on its documentation alone.
+6. Construct an image-order diagnostic mode
+Provide non-default rendering modes showing:
+
+* Geometric critical curve.
+* Capture and escape classification.
+* Direct disk image only.
+* Second-order disk contribution only.
+* Third-order contribution only.
+* Fourth and higher contributions where supported.
+* Total disk radiance.
+* Background sky only.
+* Background point stars only.
+* Combined linear HDR radiance.
+* Final display output.
+
+Use unambiguous order conventions.
+Record both geometric plane crossing index and radiative image order if they are not equivalent.
+Allow image orders to be false-coloured for diagnosis.
+Clearly label all diagnostic colours.
+Do not mix the critical curve overlay with emitted radiance.
+7. Validate shadow geometry
+Extend the accepted LENS-01/01 validation rather than repeating the entire audit.
+Use disk-free, uniform-radiance diagnostic skies.
+Compare the apparent boundary against the independently derived finite-distance shadow geometry for:
+
+* Static exterior observers.
+* The accepted radially falling observer.
+* Photon-sphere crossing.
+* Horizon crossing.
+* Interior observer states.
+
+Evaluate the full celestial sphere.
+Measure angular position and pixel-integrated coverage separately.
+A mathematically sharp capture boundary should still produce partially covered output pixels when sampled over a finite footprint.
+Investigate whether apparent boundary width originates from:
+
+* Geometric error.
+* Finite-pixel coverage.
+* Spatial integration.
+* Temporal exposure.
+* Bloom.
+* Luminous structures adjacent to the shadow.
+
+Preserve the established continuity across the horizon.
+8. Measure higher-order image geometry
+Construct controlled emitting disks and annuli at known radii.
+Evaluate:
+
+* Narrow radial rings.
+* Uniform opaque emitting annulus.
+* Smooth radial radiance profile.
+* Azimuthal coordinate markers.
+* Localized bright emitting patches.
+* Accepted D09 broad emission.
+* Accepted D09 intermittent emission.
+* Complete D09 material.
+
+For every relevant observer state, measure:
+
+* Angular location of each image order.
+* Apparent angular width.
+* Radial and tangential magnification.
+* Image parity.
+* Separation from the critical curve.
+* Integrated radiance.
+* Contribution to output-pixel brightness.
+
+Compare against independent float64 quadrature and analytically motivated strong-deflection results.
+Do not treat the coordinate radius of the photon sphere as the angular position of the photon ring.
+9. Establish independent higher-order integration references
+This is a central requirement.
+The LENS-01/03 reference uses 4096 jittered rays per pixel through the existing GPU solver. Its uncertainty becomes significant in the most difficult third-order patches.
+Develop a more trustworthy reference where necessary.
+Potential methods:
+
+* Independent float64 disk intersection mapping.
+* Adaptive observer-plane subdivision.
+* Integration in a logarithmic near-critical coordinate.
+* Explicit identification of image-order intervals.
+* Event-aware quadrature.
+* Analytic strong-deflection approximations validated against numerical reference solutions.
+
+Use complementary methods when possible.
+Do not assume that adding more uniformly distributed rays solves a logarithmically compressed structure.
+Quantify reference uncertainty.
+Separate:
+
+* Geodesic error.
+* Intersection-position error.
+* Spatial integration error.
+* Source texture sampling error.
+* Nonlinear emission integration error.
+
+Begin with analytic source functions before evaluating the complete procedural D09 field.
+10. Investigate successive subring convergence
+Determine how the geometric width and integrated contribution of successive higher-order images change.
+For representative source and observer configurations, examine:
+
+* First order.
+* Second order.
+* Third order.
+* Fourth order.
+* Higher orders where numerically meaningful.
+
+Evaluate the expected exponential narrowing in applicable regimes.
+Do not assume that successive subring brightness or flux follows a universal geometric ratio independent of opacity and emission.
+Measure the actual contribution of unresolved orders to output pixels.
+Determine whether truncating the image-order calculation is acceptable at 8K angular resolution.
+Establish a justified truncation criterion based on omitted radiance or flux, rather than an arbitrary number of crossings.
+If the existing renderer already includes all perceptually important contributions, explicitly establish that result.
+11. Investigate the LENS-01/03 third-order limitation
+Revisit the problematic patches at:
+
+* 60 r_g.
+* 14 r_g.
+* 5 r_g.
+* Photon sphere.
+* Horizon.
+* 1 r_g interior.
+
+Particularly investigate the non-monotonic convergence at 1 r_g, where reported third-order p95 error was:
+
+* Single pass: 504%.
+* 2 × 2 exceptional subdivision: 269%.
+* 3 × 3: 229%.
+* 4 × 4: 319%.
+
+Determine whether the discrepancy comes from:
+
+* Reference uncertainty.
+* Inadequate observer-plane sampling.
+* Strongly nonlinear disk footprints.
+* Incorrect visibility classification.
+* Changes in crossing order.
+* Field filtering.
+* Edge coverage.
+* Frequency-shift variation.
+* Near-critical numerical conditioning.
+* An interaction of several mechanisms.
+
+Do not dismiss the errors solely because the affected structures occupy a small area.
+Measure their actual contribution to the visible ring and its temporal stability.
+12. Investigate a dedicated higher-order integration architecture
+Only if the diagnostics establish a meaningful limitation, investigate alternatives to general pixel subdivision.
+Possible approaches:
+A. Existing line-emission-x as the reference control.
+B. Higher uniform subdivision as a convergence diagnostic.
+C. Adaptive subdivision restricted to the relevant image order.
+D. Observer-plane quadrature with boundaries determined by disk crossing events.
+E. Logarithmic integration near the critical curve, analogous to the successful LENS-01/02 sky integration.
+F. A hybrid analytic/numerical estimate for unresolved higher orders.
+These are hypotheses, not mandatory implementations.
+Preserve the observer-plane integration measure.
+Account for opacity and front-to-back ordering.
+Do not sum all geometric disk crossings as independent visible radiative contributions if earlier opaque intersections obscure them.
+Do not introduce a generic artificial glow to represent unresolved photon subrings.
+13. Correct edge coverage if relevant
+The current radial box-coverage approximation uses the full projected radial extent of the footprint.
+For a general parallelogram, the projected coordinate is the sum of two uniform variables and is not necessarily uniformly distributed.
+Investigate exact coverage for a linearized straight disk edge, using analytic integration or polygon clipping.
+Compare against the existing approximation and independently integrated references.
+Evaluate the curved-edge approximation separately.
+Determine whether exact coverage improves the higher-order image problem enough to justify integration.
+Do not change ordinary direct-disk appearance without evidence.
+14. Separate geometry from frequency shifts and display processing
+Produce controlled ring comparisons with:
+
+* Geometry-only constant radiance.
+* Actual D09 emissivity.
+* Frequency shifts enabled.
+* Frequency shifts disabled.
+* Approximate RGB tint enabled and disabled.
+* Bloom enabled and disabled.
+* Scene-linear radiance.
+* Final display transformation.
+
+Measure the apparent width and brightness of each relevant structure at each stage.
+Determine which part of the current ring's appearance comes from actual lensed emission and which part comes from display processing.
+Do not redesign the spectral pipeline; that belongs to I5.
+Do not broadly redesign bloom or cinematic grading; those belong to I6.
+Record any demonstrated limitations for those phases.
+15. Evaluate resolution dependence
+Investigate the ring appearance at:
+
+* 720p perspective.
+* 1080p perspective.
+* 4K perspective.
+* 4K equirectangular.
+* 8K equirectangular.
+* Higher-resolution regional references where justified.
+
+Use angular units where appropriate.
+At 7680 pixels across 360 degrees, the nominal longitude sampling interval is 0.046875 degrees.
+Determine which structures are resolved, partially resolved or unresolved.
+A subpixel ring can contribute substantial integrated radiance without being spatially resolved.
+Do not artificially widen it merely to make it visible.
+Preserve physically motivated integrated brightness.
+Account for the actual angular footprint of spherical pixels.
+16. Observer trajectory and interior appearance
+Investigate the ring's evolution along the accepted trajectory.
+Include:
+
+* Distant observation at 60 r_g.
+* Intermediate approach.
+* 14 r_g.
+* 5 r_g.
+* Photon sphere.
+* Event horizon.
+* 1.75 r_g.
+* 1 r_g.
+* Minimum supported interior radius where applicable.
+
+Measure the change in angular size, image-order locations and apparent brightness.
+Preserve the validated observer-frame transformation.
+Do not introduce an artificial visual transition at the event horizon.
+Explicitly document which interior optical features are supported by the chosen spacetime and illumination model.
+17. Motion and temporal stability
+Generate deterministic 60 FPS comparison sequences using the actual film clock.
+Evaluate:
+
+* Approach toward the photon sphere.
+* Strong-field ring motion.
+* Horizon crossing.
+* Interior ring appearance.
+* Higher-order image appearance and disappearance.
+* Brightness variation of narrow unresolved structures.
+
+Repeat reference-based flicker measurements.
+Include masks specifically for:
+
+* Direct disk.
+* Higher-order disk images.
+* Critical-curve vicinity.
+* Background sky.
+
+Distinguish legitimate physical motion and magnification from sampling artefacts.
+Measure maximum errors as well as means and percentiles.
+Revalidate temporal sampling if the new ring integration materially changes convergence.
+Do not assume that the previous 4 → 8 → 16 schedule remains sufficient without relevant evidence.
+18. Production performance
+Use the economical I2 configuration for routine investigations where appropriate.
+Use the quality reference and independently converged references for acceptance comparisons.
+The expensive line-emission-x mode currently requires 27.5–39.5 seconds per 8K strong-field output frame.
+Do not perform unnecessary full-film renders.
+Where a dedicated higher-order integration approach can improve both accuracy and performance, investigate that opportunity.
+Preserve the current quality reference even if a faster method is developed.
+Do not reduce quality merely to recover earlier rendering times.
+Record optimization opportunities for I10.
+Retain bounded GPU submissions and the established driver-stability safeguards.
+19. Engineering robustness
+Retain the per-band synchronization and safe framebuffer binding introduced in iteration 03.
+Investigate invalid initialization states where relevant. The regional capture audit found a non-finite construction-frame path at observer radius zero; avoid allowing invalid camera states to enter production rendering.
+Record explicit pixel-level finite-value checks for the new ring modes.
+Ensure missing statistics are not presented as measured NaN values without explanation.
+In particular, the iteration 03 flicker report prints nan for background maxima, while the supplied JSON omits that statistic. Clarify whether it is unmeasured or invalid before drawing conclusions.
+Preserve deterministic replay, resumability and spherical seam correctness.
+20. Visual review deliverables
+Produce:
+
+* Full-frame comparison sheets.
+* Native-resolution critical-curve crops.
+* Image-order contribution maps.
+* Separate sky and disk radiance images.
+* Ring-width profiles.
+* Angular geometry comparisons.
+* Reference error maps.
+* Spatial convergence comparisons.
+* Bloom-off and bloom-on comparisons.
+* Representative interior images.
+* Motion comparisons.
+* Relevant native 8K spherical crops.
+
+Show the worst-performing patches as well as representative successful ones.
+Include both diagnostic and cinematic presentations.
+Do not use only magnified, contrast-enhanced diagnostics when demonstrating visual importance.
+21. Acceptance criteria
+Iteration 01 should establish:
+
+* The actual physical origin of the existing luminous rings.
+* Correct distinctions between shadow, critical curve and higher-order images.
+* Validated higher-order image geometry.
+* Trustworthy references for strongly compressed disk structures.
+* The cause and visual significance of the remaining third-order errors.
+* The contribution of omitted or unresolved image orders.
+* The influence of frequency shifts and display processing.
+* Whether a dedicated higher-order integration method is necessary.
+* Specific evidence-based recommendations for subsequent refinement.
+
+Do not declare success merely because the ring looks cinematic.
+A successful scientific audit may conclude that some existing components already require no change.
+22. Scope
+Do not introduce Kerr spin.
+Do not introduce a new accretion disk morphology.
+Do not implement speculative interior visual effects.
+Do not perform a broad spectral redesign.
+Do not undertake a complete background-universe redesign.
+Do not render the final five-minute film.
+The current task concerns shadow geometry and the radiative contribution of higher-order optical images.
+23. Documentation and regression
+Create docs/RING-01-01.md.
+Update:
+
+* PROJECT_CONTEXT.md.
+* DECISION_LOG.md.
+* CURRENT_STATE.md.
+* PHYSICS.md.
+* BENCHMARKS.md.
+* PROJECT_STATUS.md.
+* ROADMAP.md.
+* Other applicable repository records.
+
+Record the independent acceptance of I2 separately from the new experimental findings.
+Preserve all accepted configurations and logical Git checkpoints.
+Run complete CPU and GPU regression suites.
+Create an independent-review ZIP containing the report, the most informative render comparisons, native crops, quantitative data and motion samples.
+24. Project philosophy
+Quality takes precedence over iteration count.
+There is no predetermined iteration limit.
+Every experiment should deliver significant scientific, visual, numerical, architectural or diagnostic progress.
+Do not introduce complexity for its own sake.
+Do not dismiss an unresolved numerical error without establishing its visual or physical significance.
+Do not continue pursuing negligible errors when their irrelevance has been convincingly demonstrated.
+Stop for independent review before proceeding to I4 or resuming Phase 6.
 ```
