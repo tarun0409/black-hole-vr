@@ -267,6 +267,8 @@ uniform float lens_graded_reach;            // how far third-order images reach 
 const float lens_graded_margin = 0.5;       // footprints of margin around that band
 const float lens_graded_dmin = 2e-3;        // innermost strip distance from u_c (footprint units, 1e-3 px at S1)
 
+float lens_graded_e = 0.0;   // signed distance of the last graded strip's centre from u_c (< 0: escaping side)
+
 struct LensGraded {
     vec2 uh;        // unit gradient of alpha in footprint coordinates
     vec2 vh;
@@ -315,6 +317,7 @@ vec2 lens_graded_cell(float lo, float hi, float uc, int i, int n, float dmin) {
         float e0 = i == 0 ? near : start * pow(far / start, float(i) / float(n));
         float e1 = start * pow(far / start, float(i + 1) / float(n));
         vec2 cell = vec2(uc + s * e0, uc + s * e1);
+        lens_graded_e = s * 0.5 * (e0 + e1);
         return s > 0.0 ? cell : cell.yx;
     }
     // Higher-order disk images lie only on the escaping side (u < uc); the captured side holds at most the
@@ -327,6 +330,7 @@ vec2 lens_graded_cell(float lo, float hi, float uc, int i, int n, float dmin) {
     float start = min(dmin, far);
     float e0 = j == 0 ? 0.0 : start * pow(far / start, float(j) / float(m));
     float e1 = start * pow(far / start, float(j + 1) / float(m));
+    lens_graded_e = (left ? -0.5 : 0.5) * (e0 + e1);
     return left ? vec2(uc - e1, uc - e0) : vec2(uc + e0, uc + e1);
 }
 
@@ -347,6 +351,56 @@ vec2 lens_graded_chord(LensGraded f, float u) {
         }
     }
     return vec2(lo, max(lo, hi));
+}
+#endif
+
+#ifdef LENS_ORBIT_TABLE
+// RING-01/03 (experimental): crossings of near-critical escaping sub-samples from a float64 orbit table
+// (cosmic_engine/orbit_table.py). Columns l = ln(delta), delta = alpha_c - alpha; rows: lens_orbit_np plain rows
+// y = phi (phi < phi_end / 2), then sheared rows y = phi + l. Texels (u, du/dphi, du/dl, d2u/dl2). delta comes from
+// the graded strip's own distance to the critical point (full float32 relative precision; no alpha - alpha_c).
+uniform sampler2D lens_orbit_table;
+uniform sampler2D lens_orbit_end;     // phi_end(l), one row
+uniform vec4 lens_orbit_grid;         // l0, dl, plain y0, plain dy
+uniform vec2 lens_orbit_shear;        // sheared y0, dy
+uniform int lens_orbit_np;            // plain rows
+uniform int lens_table_from;          // first crossing read from the table (1: the whole orbit)
+bool lens_table_active = false;
+float lens_table_delta = 1.0;
+float lens_table_l = 0.0;
+float lens_table_end = 0.0;
+float lens_table_fl = 0.0;
+
+void lens_table_set(float delta) {
+    int n = textureSize(lens_orbit_end, 0).x;
+    float l = log(max(delta, 1e-30));
+    lens_table_fl = clamp((l - lens_orbit_grid.x) / lens_orbit_grid.y, 0.0, float(n - 1));
+    lens_table_l = lens_orbit_grid.x + lens_table_fl * lens_orbit_grid.y;      // clamped to the table's range
+    lens_table_delta = exp(lens_table_l);
+    int i = min(int(floor(lens_table_fl)), n - 2);
+    float a = lens_table_fl - float(i);
+    lens_table_end = mix(texelFetch(lens_orbit_end, ivec2(i, 0), 0).r, texelFetch(lens_orbit_end, ivec2(i + 1, 0), 0).r, a);
+    lens_table_active = true;
+}
+
+vec4 lens_table_at(float phi) {
+    ivec2 size = textureSize(lens_orbit_table, 0);
+    bool shear = phi >= 0.5 * lens_table_end;
+    int row0 = shear ? lens_orbit_np : 0;
+    int rows = shear ? size.y - lens_orbit_np : lens_orbit_np;
+    float y = shear ? phi + lens_table_l : phi;
+    float y0 = shear ? lens_orbit_shear.x : lens_orbit_grid.z;
+    float dy = shear ? lens_orbit_shear.y : lens_orbit_grid.w;
+    float fy = clamp((y - y0) / dy, 0.0, float(rows - 1));
+    int i = min(int(floor(lens_table_fl)), size.x - 2);
+    int j = min(int(floor(fy)), rows - 2);
+    float a = lens_table_fl - float(i);
+    float b = fy - float(j);
+    vec4 p00 = texelFetch(lens_orbit_table, ivec2(i, row0 + j), 0);
+    vec4 p10 = texelFetch(lens_orbit_table, ivec2(i + 1, row0 + j), 0);
+    vec4 p01 = texelFetch(lens_orbit_table, ivec2(i, row0 + j + 1), 0);
+    vec4 p11 = texelFetch(lens_orbit_table, ivec2(i + 1, row0 + j + 1), 0);
+    return mix(mix(p00, p10, a), mix(p01, p11, a), b);
 }
 #endif
 

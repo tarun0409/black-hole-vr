@@ -40,10 +40,28 @@ DISK_MODES = {
     # curve integrated by graded sub-sampling (GRADED: strips across alpha x points per strip; lens_disk.glsl).
     "line-emission-xg-exact": (3, 16, 2, 4),
     "line-emission-xg-fine-exact": (3, 16, 2, 4),
+    # RING-01/03 (experimental): the graded modes with near-critical escaping sub-samples evaluated through the
+    # float64 orbit table (cosmic_engine/orbit_table.py): xgt the whole orbit (H3); xgt4 RK4 with crossings 4+ from
+    # the table (H1); xgt34 H1 and crossing 3 too inside the horizon (H2).
+    "line-emission-xgt-exact": (3, 16, 2, 4),
+    "line-emission-xgt-fine-exact": (3, 16, 2, 4),
+    "line-emission-xgt4-exact": (3, 16, 2, 4),
+    "line-emission-xgt34-exact": (3, 16, 2, 4),
 }
 # Strips x points per S1 sample (each S1 sample covers half a pixel per axis): 32 x 2 is 256 rays per pixel in the
 # graded band (tools/ring02_candidates.py graded-64x4), 64 x 4 is 1024 (graded-128x8).
-GRADED = {"line-emission-xg-exact": (32, 2), "line-emission-xg-fine-exact": (64, 4)}
+GRADED = {"line-emission-xg-exact": (32, 2), "line-emission-xg-fine-exact": (64, 4),
+          "line-emission-xgt-exact": (32, 2), "line-emission-xgt-fine-exact": (64, 4),
+          "line-emission-xgt4-exact": (32, 2), "line-emission-xgt34-exact": (32, 2)}
+# RING-01/03: first crossing read from the float64 orbit table: 1 the whole orbit (H3), 4 (H1), "H2" (3 inside
+# the horizon, else 4).
+ORBIT_TABLE = {"line-emission-xgt-exact": 1, "line-emission-xgt-fine-exact": 1, "line-emission-xgt4-exact": 4,
+               "line-emission-xgt34-exact": "H2"}
+
+
+def table_from(disk: str, radius: float) -> int:
+    spec = ORBIT_TABLE[disk]
+    return (3 if radius < 2.0 else 4) if spec == "H2" else int(spec)
 
 
 def defines(mode: str, disk: str = "off") -> str:
@@ -69,6 +87,8 @@ def defines(mode: str, disk: str = "off") -> str:
         if disk in GRADED:
             u, v = GRADED[disk]
             text += f"#define LENS_DISK_GRADED\n#define LENS_DISK_GRADED_U {u}\n#define LENS_DISK_GRADED_V {v}\n"
+        if disk in ORBIT_TABLE:
+            text += "#define LENS_ORBIT_TABLE\n"
     return text
 
 

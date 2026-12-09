@@ -52,6 +52,8 @@ uniform float patch_scale_y;
 uniform int patch_graded;       // RING-01/02: 1 grades the x sub-samples geometrically towards alpha = alpha_c
 uniform float patch_alpha_c;
 uniform float patch_dmin;       // innermost graded distance from the critical point (pixels)
+uniform int patch_table;        // RING-01/03: 1 evaluates escaping graded sub-samples through the orbit table
+float patch_graded_e = 0.0;     // signed distance of the last graded cell's centre from the critical point
 layout(location = 1) out vec4 out_probe;
 
 float patch_alpha(float x, float y) {
@@ -73,6 +75,7 @@ vec2 patch_graded_cell(float x0, float xc, int i, int n) {
         float e0 = i == 0 ? near : start * pow(far / start, float(i) / float(n));
         float e1 = start * pow(far / start, float(i + 1) / float(n));
         vec2 cell = vec2(xc + s * e0, xc + s * e1);
+        patch_graded_e = s * 0.5 * (e0 + e1);
         return s > 0.0 ? cell : cell.yx;
     }
     // Higher-order disk images lie only on the escaping side (x < xc); the captured side holds at most the
@@ -85,6 +88,7 @@ vec2 patch_graded_cell(float x0, float xc, int i, int n) {
     float start = min(patch_dmin, far);
     float e0 = j == 0 ? 0.0 : start * pow(far / start, float(j) / float(m));
     float e1 = start * pow(far / start, float(j + 1) / float(m));
+    patch_graded_e = (left ? -0.5 : 0.5) * (e0 + e1);
     return left ? vec2(xc - e1, xc - e0) : vec2(xc + e0, xc + e1);
 }
 
@@ -114,6 +118,11 @@ void main() {
         xy.x = 0.5 * (cell.x + cell.y);
         scale_x = max(cell.y - cell.x, 0.0);
         graded_weight = scale_x * float(patch_n.x);   // the pixel mean is then the width-weighted mean
+#ifdef LENS_ORBIT_TABLE
+        if (patch_table == 1 && patch_graded_e < 0.0) {   // escaping side: delta from the cell's own distance
+            lens_table_set(-patch_graded_e * (a1 - a0));
+        }
+#endif
     }
     vec3 d = normalize(patch_centre + xy.x * patch_ax + xy.y * patch_ay);
     vec3 px = patch_ax * scale_x;
@@ -295,7 +304,7 @@ void main() {
 
     def patch(self, state, source, centre, ax, ay, n=(2, 2), pixels=32, disk="off", jitter=0.0, scale=None,
               geometry_only=False, probe=False, sky=0.0, anisotropy=None, extra="", band_rays=1 << 22,
-              luminosity=None, ring_view=None, graded=None):
+              luminosity=None, ring_view=None, graded=None, table_from=None):
         """Per-pixel mean radiance (pixels, pixels, 3) of a patch, and the per-pixel probe mean.
         centre, ax, ay: observer-frame direction and pixel-step vectors (+z outward radial)."""
         self.set_field(source, state["disk_time"])
@@ -314,6 +323,9 @@ void main() {
         if ring_view is not None:
             values["ring_view"] = int(ring_view)
         values["patch_graded"] = 0
+        values["patch_table"] = 0
+        if table_from is not None:      # RING-01/03: the orbit table of this state (built and cached per radius)
+            values.update(self.orbit_table(state["observer_radius"]), patch_table=1, lens_table_from=int(table_from))
         if graded is not None:          # (alpha_c, innermost distance in pixels)
             values.update(patch_graded=1, patch_alpha_c=float(graded[0]), patch_dmin=float(graded[1]))
         for name, value in values.items():
@@ -349,6 +361,23 @@ void main() {
                 light.release()
                 probe_t.release()
         return mean.astype(np.float32), probe_mean
+
+    def orbit_table(self, radius):
+        """RING-01/03: bind the float64 orbit table of an observer radius at units 10 and 11; its uniforms."""
+        from cosmic_engine.orbit_table import TABLE, build
+        cache = self.__dict__.setdefault("orbit_tables", {})
+        key = (float(radius), tuple(sorted(TABLE.items())))
+        if key not in cache:
+            table, phi_end, grid, _ = build(float(radius))
+            tex = self.ctx.texture((table.shape[1], table.shape[0]), 4, table.tobytes(), dtype="f4")
+            end = self.ctx.texture((phi_end.size, 1), 1, phi_end.tobytes(), dtype="f4")
+            for x in (tex, end):
+                x.filter = (moderngl.NEAREST, moderngl.NEAREST)
+            cache[key] = (tex, end, grid, TABLE["n_p"])
+        tex, end, grid, n_p = cache[key]
+        tex.use(location=10)
+        end.use(location=11)
+        return dict(lens_orbit_table=10, lens_orbit_end=11, lens_orbit_grid=grid[:4], lens_orbit_shear=grid[4:], lens_orbit_np=n_p)
 
     def close(self):
         for program, vao in self.programs.values():

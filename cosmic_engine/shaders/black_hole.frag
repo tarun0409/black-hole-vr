@@ -482,6 +482,44 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
 #ifdef LENS_DISK
         lens_v_next = lens_disk_curvature_step(state, lens_w, lens_v, h, accurate);
 #endif
+#ifdef LENS_ORBIT_TABLE
+        // RING-01/03: a near-critical escaping sub-sample takes its crossings from the orbit table. Each table
+        // crossing is presented to the crossing code below as a short linear step centred on it, so coverage,
+        // footprint, emission and front-to-back compositing are the production code's. lens_table_from 1 (H3):
+        // the whole orbit from the table, termination at phi_end; > 1 (H1, H2): RK4 throughout, crossings from
+        // lens_table_from on replaced for their own evaluation only.
+        bool table_step = false;
+        float kept_angle = angle;
+        float kept_h = h;
+        vec2 kept_state = state;
+        vec2 kept_next = next;
+        vec2 kept_w = lens_w;
+        vec2 kept_wn = lens_w_next;
+        vec2 kept_v = lens_v;
+        vec2 kept_vn = lens_v_next;
+        if (lens_table_active) {
+            int crossing_index = int(floor(crossing / orbit_pi + 1e-4)) + 1;
+            if (lens_table_from <= 1 && crossing >= lens_table_end) {
+                angle = crossing - 10.0;          // no crossing left: the escape step
+                h = 1e-3;
+                state = vec2(1e-3, -1.0);
+                next = vec2(-1e-3, -1.0);
+            } else if (lens_table_from <= 1 || (crossing_index >= lens_table_from && crossing <= angle + h)) {
+                table_step = true;
+                vec4 c = crossing < lens_table_end ? lens_table_at(crossing) : vec4(0.0, -1.0, 0.0, 0.0);
+                h = 1e-3;
+                angle = crossing - 0.5 * h;
+                state = vec2(c.x - 0.5 * h * c.y, c.y);
+                next = vec2(c.x + 0.5 * h * c.y, c.y);
+                float w = -c.z / lens_table_delta;
+                float v = (c.w - c.z) / (lens_table_delta * lens_table_delta);
+                lens_w = vec2(w, 0.0);
+                lens_w_next = lens_w;
+                lens_v = vec2(v, 0.0);
+                lens_v_next = lens_v;
+            }
+        }
+#endif
 #ifdef PLASMA_DISK
 #ifdef DISK_DIAGNOSTICS
         if (diagnostic_midplane.y == 0.0 && midplane_probe_angle <= angle + h) {
@@ -684,6 +722,18 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
             crossing += orbit_pi;
         }
 #endif
+#ifdef LENS_ORBIT_TABLE
+        if (table_step && lens_table_from > 1) {      // H1/H2: the RK4 orbit continues unchanged
+            angle = kept_angle;
+            h = kept_h;
+            state = kept_state;
+            next = kept_next;
+            lens_w = kept_w;
+            lens_w_next = kept_wn;
+            lens_v = kept_v;
+            lens_v_next = kept_vn;
+        }
+#endif
         if (next.x <= 0.0) {
             float escape_angle = angle + h * state.x / (state.x - next.x);
             vec3 sky = normalize(orbit_direction(radial, tangent, escape_angle));
@@ -814,6 +864,7 @@ void main() {
         vec3 axis_v = gf.vh.x * base_x + gf.vh.y * base_y;
         for (int i = 0; i < LENS_DISK_GRADED_U; ++i) {
             vec2 cell = lens_graded_cell(-gf.half_u, gf.half_u, gf.uc, i, LENS_DISK_GRADED_U, lens_graded_dmin);
+            float strip_e = lens_graded_e;
             float w = lens_disk_trapezoid_cdf(cell.y, gf.a, gf.b) - lens_disk_trapezoid_cdf(cell.x, gf.a, gf.b);
             if (w <= 0.0) {
                 continue;
@@ -836,7 +887,15 @@ void main() {
                 vec3 kept_sky = ring_sky;
                 ring_reset();
 #endif
+#ifdef LENS_ORBIT_TABLE
+                if (strip_e < 0.0) {
+                    lens_table_set(-strip_e * gf.scale);
+                }
+#endif
                 light += weight * lensed_scene(origin, ray, footprint * max(wide, tall));
+#ifdef LENS_ORBIT_TABLE
+                lens_table_active = false;
+#endif
                 escaped_transmission += weight * lens_last_escaped * lens_last_transmission;
                 escaped_weight += weight * lens_last_escaped;
 #ifdef RING_VIEW

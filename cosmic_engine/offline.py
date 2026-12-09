@@ -421,12 +421,46 @@ void main() {
         if self.config.lens_footprint != "off":
             from .lens import set_uniforms
             set_uniforms(program, state["observer_radius"], seed=self.config.star_seed)
+        from .lens import ORBIT_TABLE
+        if self.config.lens_disk in ORBIT_TABLE:
+            self._bind_orbit_table(program, state["observer_radius"])
         if self.config.ring_view != "off":
             from .ring import set_view
             set_view(program, self.config.ring_view)
         program["exposure"].value = 2 ** self.config.exposure
         program["resolution"].value = self.size
         self.view.set_animation_time(state["disk_time"])
+
+    def _bind_orbit_table(self, program, radius: float):
+        """RING-01/03: the float64 orbit table of this observer radius (built on first use, cached by the exact
+        radius and the table configuration), bound at units 10 and 11 with its grid and lens_table_from."""
+        from .lens import table_from
+        from .orbit_table import TABLE, build
+        cache = self.__dict__.setdefault("orbit_tables", {})
+        key = (float(radius), tuple(sorted(TABLE.items())))
+        if key not in cache:
+            table, phi_end, grid, cpu = build(float(radius))
+            began = clock.perf_counter()
+            tex = self.ctx.texture((table.shape[1], table.shape[0]), 4, table.tobytes(), dtype="f4")
+            end = self.ctx.texture((phi_end.size, 1), 1, phi_end.tobytes(), dtype="f4")
+            for t in (tex, end):
+                t.filter = (moderngl.NEAREST, moderngl.NEAREST)
+            if len(cache) >= 48:
+                for old in cache.pop(next(iter(cache)))[:2]:
+                    old.release()
+            cache[key] = (tex, end, grid, TABLE["n_p"], cpu, clock.perf_counter() - began)
+            stats = self.__dict__.setdefault("orbit_table_stats", {"built": 0, "cpu_s": 0.0, "upload_s": 0.0})
+            stats["built"] += 1
+            stats["cpu_s"] += cpu
+            stats["upload_s"] += cache[key][5]
+        tex, end, grid, n_p, _, _ = cache[key]
+        tex.use(location=10)
+        end.use(location=11)
+        values = dict(lens_orbit_table=10, lens_orbit_end=11, lens_orbit_grid=grid[:4], lens_orbit_shear=grid[4:],
+                      lens_orbit_np=n_p, lens_table_from=table_from(self.config.lens_disk, radius))
+        for name, value in values.items():
+            if name in program:
+                program[name].value = value
 
     def offsets(self) -> list[tuple[float, float]]:
         s = self.config.spatial_samples
