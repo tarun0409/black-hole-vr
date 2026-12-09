@@ -761,17 +761,64 @@ void main() {
     ring_sky_part = ring_view == 22 ? 1 : (ring_view == 23 ? 2 : 0);
 #endif
     int parts = 1;
+    bool graded = false;
     if (lens_pass == 1) {
-        if (texelFetch(lens_flags, ivec2(gl_FragCoord.xy), 0).r < 0.5) {
+        float flag = texelFetch(lens_flags, ivec2(gl_FragCoord.xy), 0).r;
+        if (flag < 0.5) {
             discard;
         }
         parts = LENS_DISK_SUBDIVISION;
+#ifdef LENS_DISK_GRADED
+        graded = flag > 1.5;
+#endif
     }
     vec3 base_x = lens_pixel_x;
     vec3 base_y = lens_pixel_y;
     vec3 light = vec3(0.0);
     float nonlinear = 0.0;
     float edge = 0.0;
+#ifdef LENS_DISK_GRADED
+    // RING-01/02: near-critical samples, graded sub-sampling (lens_disk.glsl), weights exact, sum 1.
+    if (graded) {
+        LensGraded gf = lens_graded_frame(direction, base_x, base_y);
+        vec3 axis_u = gf.uh.x * base_x + gf.uh.y * base_y;
+        vec3 axis_v = gf.vh.x * base_x + gf.vh.y * base_y;
+        for (int i = 0; i < LENS_DISK_GRADED_U; ++i) {
+            vec2 cell = lens_graded_cell(-gf.half_u, gf.half_u, gf.uc, i, LENS_DISK_GRADED_U, lens_graded_dmin);
+            float w = lens_disk_trapezoid_cdf(cell.y, gf.a, gf.b) - lens_disk_trapezoid_cdf(cell.x, gf.a, gf.b);
+            if (w <= 0.0) {
+                continue;
+            }
+            float um = 0.5 * (cell.x + cell.y);
+            vec2 chord = lens_graded_chord(gf, um);
+            float len = chord.y - chord.x;
+            for (int j = 0; j < LENS_DISK_GRADED_V; ++j) {
+                float v = chord.x + (float(j) + 0.5) / float(LENS_DISK_GRADED_V) * len;
+                vec3 ray = normalize(direction + um * axis_u + v * axis_v);
+                float wide = cell.y - cell.x;
+                float tall = len / float(LENS_DISK_GRADED_V);
+                lens_pixel_x = wide * axis_u;
+                lens_pixel_y = tall * axis_v;
+                lens_disk_linearity = vec2(0.0);
+                lens_disk_edge = 0.0;
+                float weight = w / float(LENS_DISK_GRADED_V);
+#ifdef RING_VIEW
+                vec3 kept[5] = ring_orders;
+                vec3 kept_sky = ring_sky;
+                ring_reset();
+#endif
+                light += weight * lensed_scene(origin, ray, footprint * max(wide, tall));
+#ifdef RING_VIEW
+                for (int k = 0; k < 5; ++k) {
+                    ring_orders[k] = kept[k] + weight * ring_orders[k];
+                }
+                ring_sky = kept_sky + weight * ring_sky;
+#endif
+            }
+        }
+        parts = 1;
+    } else
+#endif
     for (int k = 0; k < parts * parts; ++k) {
         vec2 s = (vec2(float(k % parts), float(k / parts)) + 0.5) / float(parts) - 0.5;
         vec3 ray = normalize(direction + s.x * base_x + s.y * base_y);
@@ -791,7 +838,13 @@ void main() {
     ring_sky /= float(parts * parts);
 #endif
     bool exceptional = nonlinear > lens_disk_limit || edge > lens_disk_edge_limit;
-    lens_flag_output = vec4(exceptional ? 1.0 : 0.0, nonlinear, edge, 1.0);
+    float flag = exceptional ? 1.0 : 0.0;
+#ifdef LENS_DISK_GRADED
+    if (infalling && lens_graded_near(lens_graded_frame(direction, base_x, base_y))) {
+        flag = 2.0;
+    }
+#endif
+    lens_flag_output = vec4(flag, nonlinear, edge, 1.0);
 #else
 #ifdef RING_VIEW
     ring_reset();

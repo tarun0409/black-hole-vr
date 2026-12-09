@@ -75,9 +75,9 @@ vec2 patch_graded_cell(float x0, float xc, int i, int n) {
         vec2 cell = vec2(xc + s * e0, xc + s * e1);
         return s > 0.0 ? cell : cell.yx;
     }
-    float la = log(max(-da, patch_dmin) / patch_dmin) + 1.0;
-    float lb = log(max(db, patch_dmin) / patch_dmin) + 1.0;
-    int na = clamp(int(floor(float(n) * la / (la + lb) + 0.5)), 1, n - 1);
+    // Higher-order disk images lie only on the escaping side (x < xc); the captured side holds at most the
+    // first crossing's smooth light, so it gets an eighth of the cells.
+    int na = clamp(int(floor(float(n) * 0.875 + 0.5)), 1, n - 1);
     bool left = i < na;
     int m = left ? na : n - na;
     int j = left ? na - 1 - i : i - na;            // 0 nearest the critical point

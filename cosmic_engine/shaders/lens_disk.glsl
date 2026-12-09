@@ -252,3 +252,95 @@ float lens_disk_coverage(float radius, float inner, float outer, float extent) {
     float ramp = (lens_disk_ramp_integral(x + h) - lens_disk_ramp_integral(x - h)) / (2.0 * h);
     return inner_part * (1.0 - ramp);
 }
+
+#ifdef LENS_DISK_GRADED
+// RING-01/02 (experimental, LENS_DISK_GRADED): samples whose footprint lies within lens_graded_margin footprints
+// of the critical curve are flagged 2 in the first pass and integrated in the second by graded sub-sampling: the
+// footprint s in [-1/2, 1/2]^2 (directions d + s.x X + s.y Y) is cut into LENS_DISK_GRADED_U strips across the
+// launch angle's gradient u = s . uh, their edges spaced geometrically in distance from the critical point u_c
+// (the strong-deflection coordinate, in which every crossing radius is smooth), and each strip's chord sampled
+// at LENS_DISK_GRADED_V points. Strip weights are exact: u's density over the square is the trapezoid of
+// lens_disk_trapezoid_cdf. Every sub-sample keeps a lens-aware footprint (its strip's width by the chord's
+// share), so line-emission filtering continues inside each strip.
+uniform float lens_alpha_c;                 // the observer's critical angle (cosmic_engine/lens.py)
+const float lens_graded_margin = 2.5;       // graded when the critical point is within this many footprints
+const float lens_graded_dmin = 2e-3;        // innermost strip distance from u_c (footprint units, 1e-3 px at S1)
+
+struct LensGraded {
+    vec2 uh;        // unit gradient of alpha in footprint coordinates
+    vec2 vh;
+    float a;        // |uh.x|, |uh.y|: the trapezoid widths of u's density
+    float b;
+    float half_u;   // u in [-half_u, half_u]
+    float uc;       // the critical point along u
+};
+
+LensGraded lens_graded_frame(vec3 direction, vec3 base_x, vec3 base_y) {
+    LensGraded f;
+    vec3 d = normalize(direction);
+    float rho = length(d.xy);
+    vec3 e_alpha = vec3(d.z * d.xy / max(rho, 1e-12), -rho);     // unit vector of increasing alpha
+    vec2 g = vec2(dot(e_alpha, base_x), dot(e_alpha, base_y));     // d alpha / d s
+    float gl = max(length(g), 1e-20);
+    f.uh = g / gl;
+    f.vh = vec2(-f.uh.y, f.uh.x);
+    f.a = abs(f.uh.x);
+    f.b = abs(f.uh.y);
+    f.half_u = 0.5 * (f.a + f.b);
+    f.uc = (lens_alpha_c - atan(rho, d.z)) / gl;
+    return f;
+}
+
+bool lens_graded_near(LensGraded f) {
+    return abs(f.uc) < f.half_u * (1.0 + 2.0 * lens_graded_margin);
+}
+
+// Strip [lo', hi'] of graded strip i of n over u in [lo, hi] with critical point uc (as tools/lens03_disk.py's
+// patch_graded_cell over a pixel): edges at distances growing geometrically from dmin, the innermost strip
+// reaching the critical point, strips allotted to its two sides in proportion to their logarithmic ranges.
+vec2 lens_graded_cell(float lo, float hi, float uc, int i, int n, float dmin) {
+    float da = lo - uc;
+    float db = hi - uc;
+    if (da >= 0.0 || db <= 0.0) {
+        float s = da >= 0.0 ? 1.0 : -1.0;
+        float near = min(abs(da), abs(db));
+        float far = max(abs(da), abs(db));
+        float start = max(near, dmin);
+        float e0 = i == 0 ? near : start * pow(far / start, float(i) / float(n));
+        float e1 = start * pow(far / start, float(i + 1) / float(n));
+        vec2 cell = vec2(uc + s * e0, uc + s * e1);
+        return s > 0.0 ? cell : cell.yx;
+    }
+    // Higher-order disk images lie only on the escaping side (u < uc); the captured side holds at most the
+    // first crossing's smooth light, so it gets an eighth of the strips.
+    int na = clamp(int(floor(float(n) * 0.875 + 0.5)), 1, n - 1);
+    bool left = i < na;
+    int m = left ? na : n - na;
+    int j = left ? na - 1 - i : i - na;
+    float far = left ? -da : db;
+    float start = min(dmin, far);
+    float e0 = j == 0 ? 0.0 : start * pow(far / start, float(j) / float(m));
+    float e1 = start * pow(far / start, float(j + 1) / float(m));
+    return left ? vec2(uc - e1, uc - e0) : vec2(uc + e0, uc + e1);
+}
+
+// The chord {u uh + v vh} inside the square: its v range.
+vec2 lens_graded_chord(LensGraded f, float u) {
+    vec2 s0 = u * f.uh;
+    float lo = -1e20;
+    float hi = 1e20;
+    for (int k = 0; k < 2; ++k) {
+        float c = f.vh[k];
+        if (abs(c) > 1e-9) {
+            float t0 = (-0.5 - s0[k]) / c;
+            float t1 = (0.5 - s0[k]) / c;
+            lo = max(lo, min(t0, t1));
+            hi = min(hi, max(t0, t1));
+        } else if (abs(s0[k]) > 0.5) {
+            hi = lo;
+        }
+    }
+    return vec2(lo, max(lo, hi));
+}
+#endif
+

@@ -19,6 +19,8 @@ kappa_psi, the first contributing crossing, the inner-edge straddle):
   iso-adaptive      flagged pixels at K x K per S1 sample, K = 2^ceil(log2(kappa / 0.05)) within [4, 32]
   aniso-adaptive    flagged pixels at n_alpha x n_psi per pixel, n_alpha = 2^ceil(log2(2 kappa_alpha / 0.05))
                     within [16, 512], n_psi from the available budgets
+  near-*            pixels within 1.5 px of the critical point on the escaping side (0.5 px on the captured
+                    side), from geometry alone, at the named budget; elsewhere final-exact
 Rays per pixel are reported for each rule (the cost of an adaptive pass in rays, not GPU time).
 Run from the project venv: python tools/ring02_compare.py [state-patch ...]
 """
@@ -28,7 +30,7 @@ import sys
 import numpy as np
 
 from ring01_pixels import display
-from ring02_candidates import ANISO, ISO, OUT as CANDS
+from ring02_candidates import ANISO, GRADED, ISO, OUT as CANDS
 from ring02_patchref import OUT as REFS
 
 LUMA = np.array([0.2126, 0.7152, 0.0722])
@@ -96,13 +98,31 @@ def metrics(img, ref, mask_sets):
     return out
 
 
-def adaptive(c, source, freq, probe):
+def near_mask(meta, escaping=1.5, captured=0.5):
+    """Pixels within `escaping` pixels of the critical point on the escaping side (x < x_c) or `captured` on the
+    captured side, on any of the pixel's lines: the geometric flag of graded sub-sampling (no radiance needed)."""
+    import ring02_reference as rr
+    ref = rr.Reference(meta["observer_radius"], rr.Patch(meta["alpha"], meta["psi"]))
+    mask = np.zeros((32, 32), bool)
+    for j in range(32):
+        ys = j - 16 + np.array([0.0, 0.5, 1.0])
+        xc = ref.critical_x(ys)
+        for x in xc[np.isfinite(xc)]:
+            for i in range(32):
+                lo, hi = i - 16, i - 15
+                if lo <= x + captured and hi >= x - escaping:
+                    mask[j, i] = True
+    return mask
+
+
+def adaptive(c, source, freq, probe, near=None):
     """Per-pixel emulations of the adaptive rules and their rays per pixel."""
     ka, kp, order, edge = probe[..., 0], probe[..., 1], probe[..., 2], probe[..., 3]
     kappa = np.maximum(ka, kp)
     flag = (kappa > 0.03) | (edge > 0.02)
     s1 = candidate(c, "economical-exact", source, freq)
-    img = {k: candidate(c, f"iso-{k}", source, freq) for k in ISO}
+    have = lambda m: f"{m}|A-nofreq" in c.files
+    img = {k: candidate(c, f"iso-{k}", source, freq) for k in ISO if have(f"iso-{k}")}
     an = {(a, b): candidate(c, f"aniso-{a}x{b}", source, freq) for a, b in ANISO}
     rules = {}
     rules["final-exact"] = (np.where(flag[..., None], img[4], s1), np.where(flag, 64, 4))
@@ -112,7 +132,7 @@ def adaptive(c, source, freq, probe):
     K = np.clip(2 ** np.ceil(np.log2(np.maximum(kappa, 1e-9) / 0.05)), 4, 32)
     iso = s1.copy()
     rays = np.full(kappa.shape, 4.0)
-    for k in ISO:
+    for k in img:
         sel = flag & (K == k)
         iso[sel] = img[k][sel]
         rays[sel] = 4 * k * k
@@ -125,6 +145,14 @@ def adaptive(c, source, freq, probe):
         ani[sel] = an[(a, b)][sel]
         rays[sel] = a * b
     rules["aniso-adaptive"] = (ani, rays)
+    if near is not None:
+        # Geometric flag (near the critical curve) for the higher-order budget, the probe flag elsewhere.
+        base, base_rays = rules["final-exact"]
+        for label, img_n, rays_n in ([(f"near-iso-{k}", img[k], 4 * k * k) for k in (8, 16, 32)]
+                                     + [(f"near-aniso-{a}x{b}", an[(a, b)], a * b) for a, b in ANISO if a >= 128]
+                                     + [(f"near-graded-{a}x{b}", candidate(c, f"graded-{a}x{b}", source, freq), a * b)
+                                        for a, b in GRADED if have(f"graded-{a}x{b}")]):
+            rules[label] = (np.where(near[..., None], img_n, base), np.where(near, rays_n, base_rays))
     for name, (_, r) in rules.items():
         rules[name] = (rules[name][0], float(r.mean()), float(r.max()), float(flag.mean()))
     return rules
@@ -141,7 +169,9 @@ def compare(stem):
     cm = json.loads(str(c["meta"]))
     m = masks(ref)
     probe = c["probe"]
-    result = {"meta": meta, "candidate_meta": cm, "mask_pixels": {k: int(v.sum()) for k, v in m.items()}, "sources": {}}
+    near = near_mask(meta)
+    result = {"meta": meta, "candidate_meta": cm, "mask_pixels": {k: int(v.sum()) for k, v in m.items()},
+              "near_critical_pixels": int(near.sum()), "sources": {}}
     methods = sorted({k.split("|")[0] for k in c.files if "|" in k})
     for source, freq in [(s, False) for s in "ACDEBFGH"] + [("F", True), ("G", True), ("H", True)]:
         r_img, r_per = reference_image(ref, source, freq)
@@ -155,7 +185,7 @@ def compare(stem):
                     rk = (r_per[:, :, k - 1] if k < 5 else r_per[:, :, 4:].sum(2)) @ LUMA
                     bias[f"order-{k}" if k < 5 else "order-5+"] = float(ck.sum() / max(rk.sum(), 1e-30) - 1) if rk.sum() > 0 else None
                 entry[method]["order_flux_bias"] = bias
-        for name, (img, rays_mean, rays_max, flagged) in adaptive(c, source, freq, probe).items():
+        for name, (img, rays_mean, rays_max, flagged) in adaptive(c, source, freq, probe, near).items():
             entry["rule " + name] = dict(metrics(img, r_img, m), rays_mean=rays_mean, rays_max=rays_max, flagged=flagged)
         if fine is not None:
             f_img, _ = reference_image(fine[0], source, freq)

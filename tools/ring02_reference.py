@@ -72,6 +72,22 @@ class Patch:
         return np.arctan2(np.hypot(v[..., 0], v[..., 1]), v[..., 2]), np.arctan2(v[..., 1], v[..., 0])
 
 
+class EquiPatch:
+    """A crop of the offline renderer's equirectangular frame (yaw 0, pitch 0: camera forward -z, right +x, up +y;
+    universe.glsl scene_ray): pixel (i, j) of the crop is frame column c0 + i and row-from-bottom r0 + j, and covers
+    x in [i - P/2, i - P/2 + 1], y in [j - P/2, j - P/2 + 1] of the crop's pixel coordinates."""
+
+    def __init__(self, width, height, c0, r0, pixels=32):
+        self.width, self.height, self.c0, self.r0, self.pixels = width, height, c0, r0, pixels
+
+    def angles(self, x, y):
+        x, y = np.asarray(x, float), np.asarray(y, float)
+        lon = ((self.c0 + self.pixels / 2 + x) / self.width - 0.5) * 2 * pi
+        lat = ((self.r0 + self.pixels / 2 + y) / self.height - 0.5) * pi
+        d = np.stack((np.sin(lon) * np.cos(lat), np.sin(lat), -np.cos(lon) * np.cos(lat)), -1)
+        return np.arctan2(np.hypot(d[..., 0], d[..., 1]), d[..., 2]), np.arctan2(d[..., 1], d[..., 0])
+
+
 class Reference:
     """Geometry of the reference integrals for one observer state and patch (no GPU: safe in worker processes)."""
 

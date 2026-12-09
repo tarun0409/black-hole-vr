@@ -78,10 +78,12 @@ def patch_definition(name, label):
 
 
 def row_records(args):
-    """Worker: the nodes of pixel row j and their source-independent data, grouped by term."""
+    """Worker: the nodes of pixel row j and their source-independent data, grouped by term. The patch is a
+    LENS-01/03 patch (alpha, psi) or, when alpha is a tuple, an equirectangular crop (width, height, c0, r0)."""
     r_obs, alpha, psi, pixels, j, quality = args
     import ring02_reference as rr
-    ref = rr.Reference(r_obs, rr.Patch(alpha, psi, pixels))
+    patch = rr.EquiPatch(*alpha, pixels=pixels) if isinstance(alpha, tuple) else rr.Patch(alpha, psi, pixels)
+    ref = rr.Reference(r_obs, patch)
     groups = {}
     nodes = 0
     for i in range(pixels):

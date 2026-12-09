@@ -49,7 +49,8 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
                         help="LENS-01/02: lens-aware pixel footprints (experimental).")
     parser.add_argument("--lens-disk", default="off",
                         choices=("off", "grad", "grad-iso", "line", "line-emission", "grad-smooth", "line-x", "line-emission-x",
-                                 "line-emission-exact", "line-emission-x-exact"),
+                                 "line-emission-exact", "line-emission-x-exact", "line-emission-xg-exact",
+                                 "line-emission-xg128-exact"),
                         help="LENS-01/03: lensed disk-plane pixel footprints (experimental).")
     parser.add_argument("--ring-view", default="off",
                         choices=("off", "normal", "classification", "critical", "order-map", "order-1", "order-2",

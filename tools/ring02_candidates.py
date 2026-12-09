@@ -9,7 +9,8 @@ channels F and G also with them on (H = F + G). Methods (rays per pixel n_x x n_
   aniso-AxB             line-emission-exact at A x B (anisotropic sub-footprints along alpha)
   point-2048x8          thin rays (production disk, footprints far below a texel), the RING-01/01 reference type
   graded-AxB            line-emission-exact at A x B, the A sub-samples along x graded geometrically in distance
-                        from the critical point (R3 on the GPU: cells from 1e-4 px outwards, each sub-sample's
+                        from the critical point (R3 on the GPU: cells from 1e-3 px outwards, seven eighths of them
+                        on the escaping side where the higher-order images are, each sub-sample's
                         footprint its own cell, results weighted by cell width)
 and the S1 probe of line-emission-exact (kappa_alpha, kappa_psi, order, edge straddle). Emulated from these:
   final[-exact]         the two-pass configuration: S1, flagged pixels (kappa > 0.03 or straddle > 0.02)
@@ -31,9 +32,9 @@ import ring02_orbit as orb
 
 OUT = REFS.parent / "candidates"
 SOURCES = "ACDEBFG"
-ISO = (2, 4, 8, 16, 32)
+ISO = (2, 3, 4, 6, 8, 16, 32)
 ANISO = ((16, 2), (32, 2), (64, 2), (128, 4), (256, 4), (512, 8))
-GRADED = ((32, 2), (64, 4), (128, 4), (256, 8))
+GRADED = ((32, 2), (64, 4), (128, 4), (128, 8), (256, 8), (256, 16))
 ORDER_METHODS = ("production", "economical-exact", "iso-4", "iso-16", "aniso-128x4", "graded-128x4")
 
 
@@ -69,7 +70,7 @@ def main(name, label):
                 for method, kw in method_args().items():
                     began = time.perf_counter()
                     if kw.get("graded"):
-                        kw = dict(kw, graded=(alpha_c, 1e-4))
+                        kw = dict(kw, graded=(alpha_c, 1e-3))
                     images[f"{method}|{tag}"] = scene.patch(state, source, *args, geometry_only=not freq, **kw)[0]
                     times[method] = times.get(method, 0.0) + time.perf_counter() - began
                     if method in ORDER_METHODS and (source == "A" or freq):

@@ -24,7 +24,14 @@ During iteration 10 review the owner requested a verbatim log of incoming detail
   - **Measured sensitivity:** per-pixel values change by at most about 5e-4 relative under 4x denser settings. The distant third-order patch takes 69 s.
   - **Candidate harness:** per-crossing output and graded sub-sampling (geometric in distance from the critical curve) added to `tools/lens03_disk.py`.
   - **In progress:** candidates, comparisons, fine references, second-order patches.
-- **Next action:** finish the measurements, then choose the integration method.
+- **Findings so far (partial):**
+  - **Reference uncertainty:** standard against fine differs by at most 0.4% p95 on third-order pixels (filaments at 60 r_g), at most 0.05% elsewhere, and at most 0.37 codes.
+  - **Detection failure in production:** the production configurations miss whole third-order pixels (up to 213 codes at 60 r_g, 14 r_g and the film end). The S1 rays never touch the line, so it is never flagged.
+  - **Dense sampling and graded:** dense lens-aware sampling and graded sub-sampling reach 0.1–7% per pixel.
+  - **Crossing 4:** matters locally, up to about 130 codes in the pixel column at the curve.
+  - **GPU geodesic floor:** float32 RK4 crossing radii are off by 2.5–10 texels at crossing 4, and by 80–190 texels inside the horizon.
+  - **Production graded mode:** written (`line-emission-xg-exact`); it compiles and is finite.
+- **Next action:** step-size test, candidate rerun, motion, 8K frames, adaptive cross-check, report.
 - **Remote:** `origin` = https://github.com/tarun0409/black-hole-vr.git (public). Push only when the owner asks.
 
 **Earlier status · RING-01/01 delivered (2026-12-09), since accepted as an audit.**

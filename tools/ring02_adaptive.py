@@ -25,8 +25,13 @@ G3x, G3w = np.polynomial.legendre.leggauss(3)
 G2x, G2w = np.polynomial.legendre.leggauss(2)
 
 
-def radiance(ref, emission, state, source, x, y, freq, sky):
-    """Thin-ray radiance (n, 3) at patch points: every crossing and the sky from one geometry evaluation."""
+def radiance(ref, emission, state, source, x, y, freq, sky, chunk=150000):
+    """Thin-ray radiance (n, 3) at patch points: every crossing and the sky from one geometry evaluation
+    (in chunks of bounded memory)."""
+    if x.size > chunk:
+        parts = [radiance(ref, emission, state, source, x[i:i + chunk], y[i:i + chunk], freq, sky, chunk)
+                 for i in range(0, x.size, chunk)]
+        return tuple(np.concatenate([p[k] for p in parts]) for k in range(3))
     a, p = ref.patch.angles(x, y)
     o, phis, r = ref.geometry(a, p)
     n, K = r.shape
@@ -120,9 +125,11 @@ def integrate(ref, emission, state, source, i, j, freq=False, sky=0.0, tol=1e-4,
             event = (changes | contains_c) & (hx > 1e-11)
             forced += int((event & ~(split_x | split_y)).sum())
             split_x |= event
-        tiny = hx < 1e-12
+        # A cell of area below 1e-9 pixel contributes at most 1e-9 of the brightest radiance: accepted (near the
+        # critical point every crossing's image keeps the error estimate comparable to the cell's own value).
+        tiny = (hx < 1e-12) | (hx * hy < 1e-9)
         split_x &= ~tiny
-        split_y &= (hy > 1e-9)
+        split_y &= (hy > 1e-3) & ~tiny
         done = ~(split_x | split_y)
         total += q33[done].sum(0)
         accepted += int(done.sum())
@@ -155,7 +162,7 @@ def main(name, label, source, freq, pixels):
         ref = rr.Reference(state["observer_radius"], rr.Patch(defn["alpha"], defn["psi"]))
         for i, j in pixels:
             for events in (False, True):
-                for tol in (1e-2, 1e-3, 1e-4):
+                for tol in ((1e-2, 1e-3, 1e-4) if source == "A" else (1e-2, 1e-3)):
                     began = time.perf_counter()
                     try:
                         total, info = integrate(ref, emission, state, source, i, j, freq, tol=tol, events=events)

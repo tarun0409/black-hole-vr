@@ -112,7 +112,7 @@ def main(names):
                                                            ("H", "FG", True, 0.0, None)):
                         for method, kw in (("production", {}), ("economical-exact", dict(disk="line-emission-exact")),
                                            ("iso-4", dict(disk="line-emission-exact", n=(8, 8))),
-                                           ("graded-128x4", dict(disk="line-emission-exact", n=(128, 4), graded=(ac, 1e-4)))):
+                                           ("graded-128x4", dict(disk="line-emission-exact", n=(128, 4), graded=(ac, 1e-3)))):
                             img = 0.0
                             for s in src:
                                 img = img + scene.patch(state, s, *args, sky=sky_mode, geometry_only=not freq, luminosity=lumi, **kw)[0]

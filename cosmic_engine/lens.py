@@ -7,7 +7,7 @@ the disk modes (DISK_MODES, shaders/lens_disk.glsl), also off by default and ind
 from functools import lru_cache
 from importlib.resources import files
 import json
-from math import log
+from math import atan2, log, sqrt
 
 import numpy as np
 
@@ -36,7 +36,12 @@ DISK_MODES = {
     "line-emission-x-exact": (3, 16, 2, 4),
     "line-x": (2, 16, 1, 4),          # line, nonlinear samples re-rendered as 4 x 4 sub-samples (two passes)
     "line-emission-x": (3, 16, 1, 4),
+    # RING-01/02 (experimental): as line-emission-x-exact, and samples within a few footprints of the critical
+    # curve integrated by graded sub-sampling (GRADED: strips across alpha x points per strip; lens_disk.glsl).
+    "line-emission-xg-exact": (3, 16, 2, 4),
+    "line-emission-xg128-exact": (3, 16, 2, 4),
 }
+GRADED = {"line-emission-xg-exact": (64, 2), "line-emission-xg128-exact": (128, 4)}
 
 
 def defines(mode: str, disk: str = "off") -> str:
@@ -59,6 +64,9 @@ def defines(mode: str, disk: str = "off") -> str:
         text += f"#define LENS_DISK {method}\n#define LENS_DISK_EDGE {edge}\n"
         if subdivision:
             text += f"#define LENS_DISK_EXCEPTIONAL\n#define LENS_DISK_SUBDIVISION {subdivision}\n"
+        if disk in GRADED:
+            u, v = GRADED[disk]
+            text += f"#define LENS_DISK_GRADED\n#define LENS_DISK_GRADED_U {u}\n#define LENS_DISK_GRADED_V {v}\n"
     return text
 
 
@@ -76,6 +84,17 @@ def disk_anisotropy(disk: str) -> float | None:
 def tables() -> dict:
     """Measured constants (tools/lens02_tables.py): the critical-curve offset C(r) and star means."""
     return json.loads(files("cosmic_engine").joinpath("data/lens_footprint.json").read_text(encoding="utf-8"))
+
+
+def critical_angle(radius: float, falling: bool = True) -> float:
+    """The critical (shadow-edge) launch angle alpha_c from the outward radial: the static observer's
+    (Perlick and Tsupko), aberrated for the radially falling one (LENS-01/01; RING-01/02 graded sub-sampling)."""
+    static = (3.0 - radius) * sqrt((radius + 6.0) / radius ** 3)
+    c = static
+    if falling:
+        k2, v = 27.0 / radius ** 2, sqrt(2.0 / radius)
+        c = (static - k2 * v) / (1.0 + k2 * v * v)
+    return atan2(sqrt(max(1.0 - c * c, 0.0)), c)
 
 
 def critical_offset(radius: float, falling: bool = True) -> float:
@@ -102,6 +121,8 @@ def set_uniforms(program, radius: float, falling: bool = True, seed: int = 42) -
     """Per-observer and per-catalogue constants; no effect on a program without the mode."""
     if "lens_critical_offset" in program:
         program["lens_critical_offset"].value = critical_offset(radius, falling)
+    if "lens_alpha_c" in program:      # RING-01/02 graded sub-sampling: the observer's critical angle
+        program["lens_alpha_c"].value = critical_angle(radius, falling)
     if "lens_star_mean1" not in program and "lens_star_mean2" not in program:
         return
     means = star_means(seed)
