@@ -255,6 +255,17 @@ class OfflineRenderer:
         program["resolution"].value = self.size
         self.frame = self.ctx.simple_framebuffer(self.size, components=4)
         self.frame.use()
+        # RING-01/01: the construction frame below is never shown, but it used to run with no camera
+        # (a zero basis, so normalize(0) gave non-finite rays: the 60000 frame behind the LENS-01/02 capture
+        # artefact). Give it a valid camera and observer.
+        for name, value in (("observer_radius", float(config.fall_start)), ("infalling", True),
+                            ("camera_forward", (0.0, 0.0, -1.0)), ("camera_right", (1.0, 0.0, 0.0)),
+                            ("camera_up", (0.0, 1.0, 0.0)), ("camera_position", (0.0, 0.0, 24.0))):
+            if name in program:
+                program[name].value = value
+        if config.lens_footprint != "off" or config.lens_disk != "off":
+            from .lens import set_uniforms
+            set_uniforms(program, float(config.fall_start), seed=config.star_seed)
         self.view.render_frame(self.size)       # allocates the display targets at this size
         self.scene, self.scene_texture = self.view.display.targets[0]
         self.accum = self.ctx.texture(self.size, 4, dtype="f4")
@@ -404,6 +415,8 @@ void main() {
             program["camera_" + name].value = basis
         program["camera_position"].value = camera.position
         program["infalling"].value = True
+        if not (np.isfinite(state["observer_radius"]) and state["observer_radius"] > 0.0):
+            raise ValueError(f"Invalid observer radius {state['observer_radius']}")
         program["observer_radius"].value = state["observer_radius"]
         if self.config.lens_footprint != "off":
             from .lens import set_uniforms
