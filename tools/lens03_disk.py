@@ -49,7 +49,44 @@ uniform ivec2 patch_origin;     // grid offset of this draw
 uniform float patch_jitter;     // 0: centred strata, else a hash seed
 uniform float patch_scale;      // ray footprint relative to the pixel, per axis (x)
 uniform float patch_scale_y;
+uniform int patch_graded;       // RING-01/02: 1 grades the x sub-samples geometrically towards alpha = alpha_c
+uniform float patch_alpha_c;
+uniform float patch_dmin;       // innermost graded distance from the critical point (pixels)
 layout(location = 1) out vec4 out_probe;
+
+float patch_alpha(float x, float y) {
+    vec3 v = normalize(patch_centre + x * patch_ax + y * patch_ay);
+    return atan(length(v.xy), v.z);
+}
+
+// Cell [lo, hi] (pixel x units) of graded sub-sample i of n in the pixel [x0, x0 + 1] whose critical point is xc:
+// edges at distances growing geometrically from patch_dmin, the innermost cell reaching the critical point
+// itself, cells allotted to the two sides in proportion to their logarithmic ranges.
+vec2 patch_graded_cell(float x0, float xc, int i, int n) {
+    float da = x0 - xc;
+    float db = x0 + 1.0 - xc;
+    if (da >= 0.0 || db <= 0.0) {
+        float s = da >= 0.0 ? 1.0 : -1.0;
+        float near = min(abs(da), abs(db));
+        float far = max(abs(da), abs(db));
+        float start = max(near, patch_dmin);
+        float e0 = i == 0 ? near : start * pow(far / start, float(i) / float(n));
+        float e1 = start * pow(far / start, float(i + 1) / float(n));
+        vec2 cell = vec2(xc + s * e0, xc + s * e1);
+        return s > 0.0 ? cell : cell.yx;
+    }
+    float la = log(max(-da, patch_dmin) / patch_dmin) + 1.0;
+    float lb = log(max(db, patch_dmin) / patch_dmin) + 1.0;
+    int na = clamp(int(floor(float(n) * la / (la + lb) + 0.5)), 1, n - 1);
+    bool left = i < na;
+    int m = left ? na : n - na;
+    int j = left ? na - 1 - i : i - na;            // 0 nearest the critical point
+    float far = left ? -da : db;
+    float start = min(patch_dmin, far);
+    float e0 = j == 0 ? 0.0 : start * pow(far / start, float(j) / float(m));
+    float e1 = start * pow(far / start, float(j + 1) / float(m));
+    return left ? vec2(xc - e1, xc - e0) : vec2(xc + e0, xc + e1);
+}
 
 uint patch_hash(uint x) {
     x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
@@ -66,8 +103,20 @@ void main() {
         jitter = vec2(float(h & 0xffffu), float(h >> 16)) / 65536.0;
     }
     vec2 xy = vec2(pix) - 0.5 * float(patch_pixels) + (vec2(sub) + jitter) / vec2(patch_n);
+    float graded_weight = 1.0;
+    float scale_x = patch_scale;
+    if (patch_graded == 1) {
+        float x0 = float(pix.x) - 0.5 * float(patch_pixels);
+        float a0 = patch_alpha(x0, xy.y);
+        float a1 = patch_alpha(x0 + 1.0, xy.y);
+        float xc = x0 + (patch_alpha_c - a0) / (a1 - a0);
+        vec2 cell = patch_graded_cell(x0, xc, sub.x, patch_n.x);
+        xy.x = 0.5 * (cell.x + cell.y);
+        scale_x = max(cell.y - cell.x, 0.0);
+        graded_weight = scale_x * float(patch_n.x);   // the pixel mean is then the width-weighted mean
+    }
     vec3 d = normalize(patch_centre + xy.x * patch_ax + xy.y * patch_ay);
-    vec3 px = patch_ax * patch_scale;
+    vec3 px = patch_ax * scale_x;
     vec3 py = patch_ay * patch_scale_y;
 #ifdef LENS_SENSITIVITY
     lens_pixel_x = px;
@@ -75,8 +124,16 @@ void main() {
 #endif
     float footprint = max(length(px), length(py));
     vec3 origin = center + vec3(0.0, 0.0, observer_radius * gravitational_radius);
+#ifdef RING_VIEW
+    ring_reset();
+#endif
     vec3 light = lensed_scene(origin, d, footprint);
-    fragment_color = vec4(light, 1.0);
+#ifdef RING_VIEW
+    // RING-01/02: one crossing's contribution (11-15: crossings 1-4 and 5+) or the sky's (21).
+    if (ring_view >= 11 && ring_view <= 15) light = ring_orders[ring_view - 11];
+    if (ring_view == 21) light = ring_sky;
+#endif
+    fragment_color = vec4(light * graded_weight, 1.0);
 #ifdef LENS_DISK_PROBE
     out_probe = vec4(lens_disk_linearity, lens_disk_probe2.z, lens_disk_edge);
 #else
@@ -141,6 +198,8 @@ class DiskScene:
                           "    return lens_disk_fetch(lens_radiance, point / flow_extent + 0.5, lens_disk_x / flow_extent,"
                           " lens_disk_y / flow_extent).rgb;\n")
         parts = [universe] + [read(n) for n in flow_sources(settings)[1:]] + [read("schwarzschild.glsl")]
+        if "#define RING_VIEW" in extra:      # RING-01/02: per-crossing output (cosmic_engine/shaders/ring_view.glsl)
+            parts.append(read("ring_view.glsl"))
         if lens_sky:
             parts += [lens_module(sky.split(":")[1])] + ([read("lens_disk.glsl")] if disk != "off" else [])
         elif disk != "off":
@@ -164,10 +223,12 @@ class DiskScene:
             self.flow.update(disk_time, force=True, tiles=4)
         else:
             size = self.flow.settings.size
-            s = analytic(source, size, self.flow.extent).astype(np.float32)
-            data = np.zeros((size, size, self.flow.components), np.float16)
-            data[..., 0] = s
-            self.flow.texture.write(data.tobytes())
+            cache = self.__dict__.setdefault("analytic_cache", {})
+            if source not in cache:          # RING-01/02: rasterise each analytic source once per process
+                data = np.zeros((size, size, self.flow.components), np.float16)
+                data[..., 0] = analytic(source, size, self.flow.extent).astype(np.float32)
+                cache[source] = data.tobytes()
+            self.flow.texture.write(cache[source])
             self.flow.texture.build_mipmaps()
             self.flow.time = None
         self.field = want
@@ -234,7 +295,7 @@ void main() {
 
     def patch(self, state, source, centre, ax, ay, n=(2, 2), pixels=32, disk="off", jitter=0.0, scale=None,
               geometry_only=False, probe=False, sky=0.0, anisotropy=None, extra="", band_rays=1 << 22,
-              luminosity=None):
+              luminosity=None, ring_view=None, graded=None):
         """Per-pixel mean radiance (pixels, pixels, 3) of a patch, and the per-pixel probe mean.
         centre, ax, ay: observer-frame direction and pixel-step vectors (+z outward radial)."""
         self.set_field(source, state["disk_time"])
@@ -250,6 +311,11 @@ void main() {
         sx, sy = (1.0 / nx, 1.0 / ny) if scale is None else scale
         values = dict(patch_centre=tuple(centre), patch_ax=tuple(ax), patch_ay=tuple(ay), patch_n=(nx, ny),
                       patch_pixels=pixels, patch_jitter=float(jitter), patch_scale=sx, patch_scale_y=sy)
+        if ring_view is not None:
+            values["ring_view"] = int(ring_view)
+        values["patch_graded"] = 0
+        if graded is not None:          # (alpha_c, innermost distance in pixels)
+            values.update(patch_graded=1, patch_alpha_c=float(graded[0]), patch_dmin=float(graded[1]))
         for name, value in values.items():
             if name in program:
                 program[name].value = value

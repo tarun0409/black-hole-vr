@@ -18,7 +18,13 @@ During iteration 10 review the owner requested a verbatim log of incoming detail
   The non-exact predecessors stay as regression references. The interactive default is unchanged.
 - **Not accepted:** deferring the third-order radiance integration to I10. The 59% at 32 x 32 shows convergence is improving, not that it is adequate. I3 stays open.
 - **Iteration 02 goal:** trustworthy reference integrals (uncertainty demonstrably below the measured errors) and an accurate higher-order integration method. Production optimization may wait for I10.
-- **Next action:** build the boundary-aware float64 reference on the RING-01/01 patches, then compare the candidates.
+- **Progress (partial, 2026-12-09):**
+  - **Reference geometry:** closed-form float64 Schwarzschild orbits (`tools/ring02_orbit.py`, own elliptic functions, numpy only). They agree with the quadrature solver and an RK4 integrator to RK4's accuracy, about 1e-11 relative at crossing 3.
+  - **Boundary-aware reference** (`tools/ring02_reference.py`, `ring02_patchref.py`): exact geometric breakpoints per line, quadrature in log-distance from the critical curve, and GPU-evaluated production emission per thin ray.
+  - **Measured sensitivity:** per-pixel values change by at most about 5e-4 relative under 4x denser settings. The distant third-order patch takes 69 s.
+  - **Candidate harness:** per-crossing output and graded sub-sampling (geometric in distance from the critical curve) added to `tools/lens03_disk.py`.
+  - **In progress:** candidates, comparisons, fine references, second-order patches.
+- **Next action:** finish the measurements, then choose the integration method.
 - **Remote:** `origin` = https://github.com/tarun0409/black-hole-vr.git (public). Push only when the owner asks.
 
 **Earlier status · RING-01/01 delivered (2026-12-09), since accepted as an audit.**
