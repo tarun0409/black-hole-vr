@@ -968,3 +968,20 @@ Owner accepted iteration 10 and authorized I2. Source checkpoint 9d819d2; RTX 30
 Both were mitigated as recorded in the report, section 13.
 
 **Owner feedback.** None yet. **Next authorized action.** Independent review.
+
+## 2026-12-09 · RING-01/01 in progress (checkpoint)
+
+**Committed.**
+- `e9db140`: I2 acceptance recorded, brief logged.
+- `6997540`: `ring_view` image-order diagnostic views (per-crossing disk light, sky, stars, diffuse, fate, critical curve, order map). The parts sum to the normal image (1e-4).
+- `49de56f`: the construction frame had non-finite rays from a zero camera basis; fixed.
+- `27c2894`: exact trapezoid inner-edge coverage mode; study tools.
+
+**Results so far.**
+- **Shadow:** 0 misclassified rays of about 2M per state for 9 falling and 4 static observers. Coverage error p99 is 0.4%; the shutter smear is at most 0.15 px at 8K.
+- **Float64 image geometry:** successive separations from the critical curve shrink by e^-pi = 0.0432 from order 3 on, at every radius including the interior.
+- **Image widths at 8K:** order 2 is resolved (3–20 px); order 3 is unresolved (0.13–0.43 px wide); order 4 is negligible.
+- **Flux by order (economical, 4K equirectangular):** order 3 is at most 2% of total flux, orders 4+ at most 0.03%; near and inside the horizon order 2 carries 33–38%.
+- **Bloom:** it widens the display ring to 3.3–5.2 degrees half-maximum at and inside the horizon, against 0.26–0.6 without bloom.
+
+**Running (chain3):** flicker with image-order masks (the first attempt mislabelled sky as order 5+ and was restarted), motion, the anisotropic third-order references, edge coverage, the per-pixel 8K study with sheets, and the point-strip 8K validation.

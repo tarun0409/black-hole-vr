@@ -51,6 +51,7 @@ CONFIGS = {
 CONTROLS = {"F0": "F0-8x8", "lens-point": "lens-point-8x8", "candidate": "candidate-8x8", "disk": "candidate-8x8",
             "candidate-strip": "candidate-8x8"}
 SHEET = ("F0", "F0-8x8", "lens-point", "lens-point-8x8", "disk", "candidate", "candidate-8x8")
+SCRIPT = __file__   # the script a child process runs (a wrapper with other configurations sets its own)
 
 
 def config(key, dense=False):
@@ -72,7 +73,7 @@ def render(key, t, shot, rects=None, size=(W, H), dense=False):
         out = Path(tmp) / "out.npz"
         spec.write_text(json.dumps(dict(key=key, t=t, shot=[shot.name, shot.start, shot.end], rects=rects,
                                         size=list(size), dense=dense)))
-        subprocess.run([sys.executable, "-u", __file__, "--one", str(spec), str(out)], check=True,
+        subprocess.run([sys.executable, "-u", SCRIPT, "--one", str(spec), str(out)], check=True,
                        cwd=Path(__file__).parent, stdout=subprocess.DEVNULL)
         with np.load(out) as data:   # closed before the folder is removed (Windows locks open files)
             return data["rgb"], data["linear"], json.loads(str(data["timing"]))   # linear kept as float16

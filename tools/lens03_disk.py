@@ -253,29 +253,36 @@ void main() {
         for name, value in values.items():
             if name in program:
                 program[name].value = value
-        w, h = pixels * nx, pixels * ny
-        light = self.ctx.texture((w, h), 4, dtype="f4")
-        probe_t = self.ctx.texture((w, h), 4, dtype="f4")
-        fbo = self.ctx.framebuffer([light, probe_t])
-        try:
-            fbo.use()
-            rows = max(ny, (band_rays // w) // ny * ny)
-            for y in range(0, h, rows):
-                fbo.scissor = (0, y, w, min(rows, h - y))
+        # Columns of pixels in groups whose texture stays within the GPU's size limit (RING-01/01: 2048 or
+        # more rays along x per pixel); patch_origin shifts each group's fragments to its place in the grid.
+        group = max(1, min(pixels, 16384 // nx))
+        h = pixels * ny
+        mean = np.zeros((pixels, pixels, 3), np.float64)
+        probe_mean = np.zeros((pixels, pixels, 4), np.float32)
+        for c0 in range(0, pixels, group):
+            cols = min(group, pixels - c0)
+            w = cols * nx
+            light = self.ctx.texture((w, h), 4, dtype="f4")
+            probe_t = self.ctx.texture((w, h), 4, dtype="f4")
+            fbo = self.ctx.framebuffer([light, probe_t])
+            try:
+                fbo.use()
+                rows = max(ny, (band_rays // w) // ny * ny)
                 if "patch_origin" in program:
-                    program["patch_origin"].value = (0, 0)
-                vao.render(vertices=3)
-                self.ctx.finish()
-            fbo.scissor = None
-            a = np.frombuffer(light.read(), np.float32).reshape(h, w, 4)[..., :3]
-            b = np.frombuffer(probe_t.read(), np.float32).reshape(h, w, 4)
-        finally:
-            fbo.release()
-            light.release()
-            probe_t.release()
-        mean = a.reshape(pixels, ny, pixels, nx, 3).mean((1, 3))
-        probe_mean = b.reshape(pixels, ny, pixels, nx, 4).max((1, 3))
-        return mean, probe_mean
+                    program["patch_origin"].value = (c0 * nx, 0)
+                for y in range(0, h, rows):
+                    fbo.scissor = (0, y, w, min(rows, h - y))
+                    vao.render(vertices=3)
+                    self.ctx.finish()
+                fbo.scissor = None
+                # Reduced per group: each pixel's mean radiance and its largest probe values.
+                mean[:, c0:c0 + cols] = np.frombuffer(light.read(), np.float32).reshape(pixels, ny, cols, nx, 4)[..., :3].mean((1, 3))
+                probe_mean[:, c0:c0 + cols] = np.frombuffer(probe_t.read(), np.float32).reshape(pixels, ny, cols, nx, 4).max((1, 3))
+            finally:
+                fbo.release()
+                light.release()
+                probe_t.release()
+        return mean.astype(np.float32), probe_mean
 
     def close(self):
         for program, vao in self.programs.values():
