@@ -19,6 +19,7 @@ During iteration 10 review the owner requested a verbatim log of incoming detail
   - κ-adaptive subdivision for orders 3+ in I10;
   - bloom to I6, spectra to I5.
 - **Next action:** send `renders/refinements/RING-01/01/independent-review.zip` for review. Stop before I4 or Phase 6. Disk space on C: is about 6 GB. [Report](docs/RING-01-01.md)
+- **Remote:** `origin` = https://github.com/tarun0409/black-hole-vr.git (public). It holds all 17 branches and the tag `phase5-baseline`, pushed at the owner's request on 2026-12-09. `main` there is still DISK-01/04 (`ea2fac5`), the GitHub default branch. `renders/` and the review ZIPs stay local. Push only when the owner asks.
 
 **Earlier status · RING-01/01 opened (2026-12-09).** I2 accepted. Configurations: previous (`point`, disk off), economical (`point-strip` + `line-emission`), final (`point-strip` + `line-emission-x`).
 
@@ -1007,4 +1008,26 @@ Both were mitigated as recorded in the report, section 13.
 - No driver resets.
 
 **Owner feedback.** None yet. **Next authorized action.** Independent review.
+
+## 2026-12-09 · Repository published to GitHub
+
+**Decision.** At the owner's request, a remote was added: `origin`, https://github.com/tarun0409/black-hole-vr.git, a public repository that was empty. All 17 branches and the tag `phase5-baseline` were pushed as they were. Previously all commits had stayed local.
+
+**Checks before the push.**
+- The history is linear; every branch is an ancestor of `ring-01-iteration-01`.
+- 204 tracked files; about 530 KB packed.
+- No keys, tokens, `.env` files, media or machine paths were tracked.
+
+**Owner decisions.**
+- Push to the public repository as is. The owner was told that the personal author email on 49 commits, and the briefs and review notes, become public.
+- `main` stays at DISK-01/04 (`ea2fac5`).
+- `PROJECT_CONTEXT.md` stays untracked.
+
+**Access.** HTTPS through the saved Git Credential Manager sign-in. No SSH key is registered with GitHub.
+
+**Kept local.** `renders/` (8.2 GB, git-ignored) and the review ZIPs; GitHub refuses files over 100 MB in git. The handover files in the parent folder are outside the repository.
+
+**Verification.** `git ls-remote` matched every local branch and the tag.
+
+**Next authorized action.** Unchanged: independent review of RING-01/01. Push only on the owner's request.
 
