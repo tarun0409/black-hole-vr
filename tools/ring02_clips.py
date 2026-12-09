@@ -16,7 +16,7 @@ lens03_motion.OUT = ROOT / "renders/refinements/RING-01/02/motion"
 lens03_motion.FLICKER = ROOT / "renders/refinements/RING-01/01/flicker"
 lens03_motion.SIDES = (("final-exact: point-strip + line-emission-x-exact", replace(BASE, lens_footprint="point-strip", lens_disk="line-emission-x-exact")),
                        ("graded: point-strip + line-emission-xg-exact", replace(BASE, lens_footprint="point-strip", lens_disk="line-emission-xg-exact")))
-VIEWS = ("photon-sphere", "horizon")
+VIEWS = ("photon-sphere",)   # horizon motion is reported from the strip measurements (tools/ring02_motion.py)
 
 
 def clip(view):
