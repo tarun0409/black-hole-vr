@@ -534,18 +534,21 @@ void main() {
         self.flags.use(location=FLAG_UNIT)
         program["lens_flags"].value = FLAG_UNIT
         program["lens_pass"].value = 1
-        self._bands(self.scene)
+        # RING-01/02: graded near-critical samples cost up to 1024 geodesics each; finer bands keep every draw of
+        # the second pass well inside the GPU watchdog where the ring runs along a band (its top and bottom).
+        from .lens import GRADED
+        self._bands(self.scene, LENS_BANDS * 8 if self.config.lens_disk in GRADED else LENS_BANDS)
         program["lens_pass"].value = 0
         self.no_flags.use(location=FLAG_UNIT)
 
-    def _bands(self, framebuffer):
+    def _bands(self, framebuffer, bands=None):
         # LENS-01/02: the experimental modes can take over a second per 8K pass; draw them in bands of
         # even height (2 x 2 derivative quads stay whole) so no single draw nears the GPU watchdog.
         # LENS-01/03: and wait for each band. During long 8K runs with several renderers per process
         # (VRAM near its 4 GB limit) the driver reset three times (nvlddmkm event 153) although no single
         # draw took more than 90 ms; waiting bounds the queued work. Output is unaffected.
         width, height = self.size
-        band = max(2, (height // LENS_BANDS + 1) // 2 * 2)
+        band = max(2, (height // (bands or LENS_BANDS) + 1) // 2 * 2)
         for y in range(0, height, band):
             framebuffer.scissor = (0, y, width, min(band, height - y))
             self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)

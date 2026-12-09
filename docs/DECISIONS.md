@@ -133,3 +133,25 @@ Rejected:
 
 **Not accepted.** Deferring the unresolved third-order radiance integration entirely to I10. I3 remains open: RING-01/02 must establish trustworthy references and an accurate higher-order integration method.
 
+## 2026-12-09 · RING-01/02 higher-order integration (recommendations, awaiting review)
+
+**Findings.**
+- **Reference.** A float64 boundary-aware reference (closed-form orbits, exact emitting intervals, quadrature in log|α − α_c|) is accurate to ≤ 0.4% per pixel.
+- **Detection failure.** The production configurations miss third-order lines entirely: radiance-based flagging never sees them. The result is up to 213 codes per patch.
+- **Graded sub-sampling** in the strong-deflection coordinate, with geometric detection from a per-observer reach table, cuts the worst patch error to 4–12 codes at 32 × 2 per S1 sample.
+- **Floor.** The remaining floor is the renderer's float32 geodesic: crossing 4 off by 2.5–10 texels, and 80–190 texels inside the horizon. It is not sampling.
+
+**Recommended for review:**
+- adopt `line-emission-xg-exact` as the final-quality higher-order method, with `line-emission-x-exact` kept as the regression reference;
+- build a per-frame float64 orbit table for crossings ≥ 4 and the interior;
+- schedule the graded band as bounded work (I10).
+
+**Rejected:**
+- radiance-based detection;
+- uniform κ-adaptive subdivision (lattice-dependent, misses crossing 4);
+- smaller RK4 steps and compensated summation (they do not reduce the floor);
+- integrated approximations for crossings ≥ 5;
+- artificial ring emission or widening.
+
+[Report](RING-01-02.md)
+

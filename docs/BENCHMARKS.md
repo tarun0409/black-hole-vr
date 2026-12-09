@@ -1,5 +1,22 @@
 # Benchmarks
 
+## RING-01 iteration 02
+
+RTX 3050 laptop GPU (`GL_RENDERER` checked), driver 576.28. 8K equirectangular normal view, production shutter and schedule, wall clock, warmed, one process per render (`tools/ring02_frames.py`).
+
+| State | Samples | final-exact | `line-emission-xg-exact` | `line-emission-xg-fine-exact` |
+| --- | ---: | ---: | ---: | ---: |
+| 14 r_g | 4 | 4.4 s | 9.7 s | 15.8 s |
+| Photon-sphere vicinity | 16 | 33.5 s | 86.9 s | 169.7 s |
+| Horizon | 16 | 36.1 s | 105.6 s | 215.3 s |
+| 1 r_g | 16 | 39.8 s | 138.3 s | 279.4 s |
+
+**Throughput.** Near-critical geodesics run at about 1 M rays/s, being maximum-length orbits with sensitivity terms. The first graded version, which re-integrated the sky in every sub-sample, took 23.8 s per single-sample frame at 14 r_g.
+
+**Offline reference cost.** One 32 × 32 boundary-aware reference patch takes 70–90 s (standard) or 165–245 s (fine) on six CPU workers plus GPU emission passes.
+
+**Stability.** No driver resets during RING-01/02. The graded second pass draws in 8× finer bands.
+
 ## RING-01 iteration 01
 
 RTX 3050 laptop GPU (`GL_RENDERER` checked), driver 576.28. Offline throughput per 8K equirectangular frame (7680 × 3840): wall clock, warmed, with synchronisation, production shutter and schedule (`tools/ring01_frames.py`, one process per render).

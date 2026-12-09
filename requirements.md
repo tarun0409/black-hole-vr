@@ -2310,7 +2310,7 @@ Stop for independent review before proceeding to I4 or resuming Phase 6.
 ## 2026-12-09 · RING-01 / 02 — Higher-order radiance integration and convergence
 
 - **Received:** 2026-12-09, pasted into the Claude Code session; work on branch `ring-01-iteration-02` from `7dcd236`.
-- **Status:** in progress.
+- **Status:** delivered on 2026-12-09; awaiting independent review. See [RING-01-02.md](docs/RING-01-02.md).
 
 ```text
 RING-01 / Iteration 02 — Higher-order radiance integration and convergence

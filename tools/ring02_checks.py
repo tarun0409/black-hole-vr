@@ -5,6 +5,7 @@ previous           the previous reference (point sky, disk off) against the LENS
 replay-economical  point-strip + line-emission-exact through the CLI: two runs, a single frame and a resumed segment
 replay-final       point-strip + line-emission-x-exact, the same
 seam-economical / seam-final   yaw 0 against 180 degrees, rolled; the eight seam columns and the eight pole rows
+appearance         exact-edge modes against their box-edge predecessors: display codes away from and near the curve
 finite             scene-linear frames of both configurations (and their non-exact predecessors) at four states,
                    every pixel finite and below the HDR clamp
 regression         the nine legacy presets and the accepted D09 stills
@@ -63,6 +64,40 @@ def finite():
     checks.record("finite", out)
 
 
+def appearance():
+    """Exact-edge modes against their box-edge predecessors (2048 x 1024, production shutter): display-code
+    differences away from the critical curve (> 6 px; the direct disk, sky) and near it."""
+    from lens02_frames import states
+    import ring02_orbit as orb
+    out = {}
+    pairs = (("economical", ("lens_footprint=point-strip", "lens_disk=line-emission"), ECONOMICAL),
+             ("final", ("lens_footprint=point-strip", "lens_disk=line-emission-x"), FINAL))
+    for name, before, after in pairs:
+        frames = {}
+        for tag, extra in (("box", before), ("exact", after)):
+            cfg = replace(PRESETS["D09-S1-R3"], width=2048, height=1024, **dict(x.split("=") for x in extra))
+            r = OfflineRenderer(cfg, "RTX 3050")
+            try:
+                for state in ("cut-14rg", "photon-sphere", "horizon", "interior"):
+                    t = states()[state]
+                    rgb, _ = r.render(t, Shot(state, t - 1.0, t + 1.0, 0.0, 0.0))
+                    frames[(tag, state)] = (rgb.astype(int), r.state(t)["observer_radius"])
+            finally:
+                r.close()
+        for state in ("cut-14rg", "photon-sphere", "horizon", "interior"):
+            a, radius = frames[("box", state)]
+            b, _ = frames[("exact", state)]
+            diff = np.abs(a - b).max(-1)
+            lon = ((np.arange(2048) + 0.5) / 2048 - 0.5) * 2 * np.pi
+            lat = (0.5 - (np.arange(1024) + 0.5) / 1024) * np.pi
+            lo, la = np.meshgrid(lon, lat)
+            alpha = np.arccos(np.clip(-np.cos(lo) * np.cos(la), -1, 1))
+            far = np.abs(alpha - orb.critical_alpha(radius)) / (np.pi / 1024) > 6
+            pct = lambda v: [float(np.percentile(v, 99)), float(v.max()), float((v > 4).mean())]
+            out[f"{name} {state}"] = dict(away_from_curve_p99_max_share_over_4=pct(diff[far]), near_curve_p99_max_share_over_4=pct(diff[~far]))
+    checks.record("appearance", out)
+
+
 def run(stage):
     if stage in ("baseline", "regression"):
         getattr(checks, stage)()
@@ -70,6 +105,8 @@ def run(stage):
         checks.lens_point()
     elif stage == "finite":
         finite()
+    elif stage == "appearance":
+        appearance()
     elif stage.startswith("seam-"):
         seam_and_poles(stage.split("-")[1])
     else:
@@ -88,5 +125,5 @@ def run(stage):
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ("baseline", "previous", "replay-economical", "replay-final", "seam-economical",
-                                 "seam-final", "finite", "regression"):
+                                 "seam-final", "finite", "appearance", "regression"):
         run(name)

@@ -122,7 +122,7 @@ def integrate(ref, emission, state, source, i, j, freq=False, sky=0.0, tol=1e-4,
             changes = (sig != sig[:, :1]).any(axis=(1, 2))
             xc = ref.critical_x(ys + 0.5 * hy)
             contains_c = np.isfinite(xc) & (xc > xs) & (xc < xs + hx)
-            event = (changes | contains_c) & (hx > 1e-11)
+            event = (changes | contains_c) & (hx > 1e-11) & (hx * hy >= 1e-9)   # bounded like the error splits
             forced += int((event & ~(split_x | split_y)).sum())
             split_x |= event
         # A cell of area below 1e-9 pixel contributes at most 1e-9 of the brightest radiance: accepted (near the

@@ -376,7 +376,21 @@ vec3 shifted_light(vec3 light, float frequency_ratio) {
     return light * tint * (g * g * g);
 }
 
+#ifdef LENS_DISK_GRADED
+// RING-01/02 graded pass: sub-samples integrate the disk and its transmission; the sky is integrated once over the
+// parent footprint by lens_background (LENS-01's near-critical sky) and weighted by their mean transmission.
+bool lens_graded_skip_sky = false;
+float lens_last_transmission = 0.0;
+float lens_last_escaped = 0.0;
+vec3 lens_last_sky = vec3(0.0);
+#endif
+
 vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
+#ifdef LENS_DISK_GRADED
+    lens_last_transmission = 0.0;
+    lens_last_escaped = 0.0;
+    lens_last_sky = vec3(0.0);
+#endif
     vec3 local = (origin - center) / gravitational_radius;
     float radius = infalling ? observer_radius : length(local);
     if (!infalling && radius <= 2.0) {
@@ -707,7 +721,17 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
 #endif
     }
 #ifdef LENS_FOOTPRINT
+#ifdef LENS_DISK_GRADED
+    lens_last_transmission = transmission;
+    lens_last_escaped = lens_exit.x;
+    if (lens_graded_skip_sky) {
+        return light;
+    }
+#endif
     vec3 lens_light = lens_background(origin, radial, tangent, cosine, sine, radius, infalling, lens_exit, footprint);
+#ifdef LENS_DISK_GRADED
+    lens_last_sky = infalling ? shifted_light(lens_light, 1.0 / energy) : lens_light;
+#endif
 #ifdef RING_VIEW
     ring_sky += transmission * (infalling ? shifted_light(lens_light, 1.0 / energy) : lens_light);
 #endif
@@ -781,6 +805,11 @@ void main() {
     // RING-01/02: near-critical samples, graded sub-sampling (lens_disk.glsl), weights exact, sum 1.
     if (graded) {
         LensGraded gf = lens_graded_frame(direction, base_x, base_y);
+        float escaped_transmission = 0.0;
+        float escaped_weight = 0.0;
+#ifdef LENS_FOOTPRINT
+        lens_graded_skip_sky = true;
+#endif
         vec3 axis_u = gf.uh.x * base_x + gf.uh.y * base_y;
         vec3 axis_v = gf.vh.x * base_x + gf.vh.y * base_y;
         for (int i = 0; i < LENS_DISK_GRADED_U; ++i) {
@@ -808,6 +837,8 @@ void main() {
                 ring_reset();
 #endif
                 light += weight * lensed_scene(origin, ray, footprint * max(wide, tall));
+                escaped_transmission += weight * lens_last_escaped * lens_last_transmission;
+                escaped_weight += weight * lens_last_escaped;
 #ifdef RING_VIEW
                 for (int k = 0; k < 5; ++k) {
                     ring_orders[k] = kept[k] + weight * ring_orders[k];
@@ -816,6 +847,24 @@ void main() {
 #endif
             }
         }
+#ifdef LENS_FOOTPRINT
+        // The sky over the whole footprint, once (the parent sample), weighted by the sub-samples' mean
+        // transmission over their escaping part.
+        lens_graded_skip_sky = false;
+        lens_pixel_x = base_x;
+        lens_pixel_y = base_y;
+#ifdef RING_VIEW
+        vec3 kept_orders[5] = ring_orders;
+        vec3 kept_ring_sky = ring_sky;
+#endif
+        lensed_scene(origin, direction, footprint);
+        float mean_transmission = escaped_weight > 0.0 ? escaped_transmission / escaped_weight : 0.0;
+        light += mean_transmission * lens_last_sky;
+#ifdef RING_VIEW
+        ring_orders = kept_orders;
+        ring_sky = kept_ring_sky + mean_transmission * lens_last_sky;
+#endif
+#endif
         parts = 1;
     } else
 #endif

@@ -36,8 +36,9 @@ void main() {
 HOOK = "                float disk_radius = 1.0 / u;\n"
 
 
-def main(step=None):
-    """step: optional largest RK4 step (rad) replacing the production 0.025, to separate truncation from rounding."""
+def main(step=None, kahan=False):
+    """step: optional largest RK4 step (rad) replacing the production 0.025, to separate truncation from rounding.
+    kahan: compensated (Kahan) summation of the orbit state and the accumulated orbit angle, the same RK4 otherwise."""
     from lens02_frames import states
     OUT.mkdir(parents=True, exist_ok=True)
     scene = DiskScene()
@@ -55,7 +56,31 @@ def main(step=None):
             assert source.count(body) == 1
             source = source.replace(body, f"    return min(accurate ? {step} : 0.12, 0.05 / max(abs(state.y), 0.05));")
             source = source.replace("int step_limit = accurate ? 1152 : 224;", f"int step_limit = accurate ? {int(1152 * 0.025 / step) + 1} : 224;")
+        if kahan:
+            loop_step = "        vec2 next = orbit_step(state, h, accurate);\n"
+            assert source.count(loop_step) == 1
+            source = source.replace(loop_step, """        vec2 next;
+        vec2 kahan_next;
+        {
+            vec2 k1 = orbit_derivative(state);
+            vec2 k2 = orbit_derivative(state + 0.5 * h * k1);
+            vec2 k3 = orbit_derivative(state + 0.5 * h * k2);
+            vec2 k4 = orbit_derivative(state + h * k3);
+            vec2 y = (h / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4) - kahan_c;
+            next = state + y;
+            kahan_next = (next - state) * kahan_one - y;    // uniform 1: keeps the compiler from folding it to 0
+        }
+""")
+            for old_line, new_line in (("        angle += h;\n        state = next;\n",
+                                        "        { float y = h - angle_c; float t = angle + y; angle_c = (t - angle) * kahan_one - y; angle = t; }\n"
+                                        "        state = next;\n        kahan_c = kahan_next;\n"),
+                                       ("    float angle = 0.0;\n", "    float angle = 0.0;\n    vec2 kahan_c = vec2(0.0);\n    float angle_c = 0.0;\n"),
+                                       ("float probe_radius = -1.0;\n", "float probe_radius = -1.0;\nuniform float kahan_one;\n")):
+                assert source.count(old_line) == 1, old_line
+                source = source.replace(old_line, new_line)
         program = scene.ctx.program(vertex_shader=read("preview.vert"), fragment_shader=source)
+        if kahan:
+            program["kahan_one"].value = 1.0
         vao = scene.ctx.vertex_array(program, [])
         rng = np.random.default_rng(5)
         for name in STATES:
@@ -108,10 +133,12 @@ def main(step=None):
                                               relative=pct(err / r64[on]) if err.size else None)
                 print(name, k, json.dumps(entry[f"crossing {k}"]), flush=True)
             result[name] = entry
-            (OUT / (f"geodesic-step-{step}.json" if step else "geodesic.json")).write_text(json.dumps(result, indent=1))
+            name_out = "geodesic" + (f"-step-{step}" if step else "") + ("-kahan" if kahan else "") + ".json"
+            (OUT / name_out).write_text(json.dumps(result, indent=1))
     finally:
         scene.close()
 
 
 if __name__ == "__main__":
-    main(float(sys.argv[1]) if len(sys.argv) > 1 else None)
+    args = [a for a in sys.argv[1:] if a != "kahan"]
+    main(float(args[0]) if args else None, "kahan" in sys.argv[1:])

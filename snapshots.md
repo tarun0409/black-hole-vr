@@ -4,35 +4,21 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · RING-01/02 in progress (2026-12-09).**
-- **Branch:** `ring-01-iteration-02` from `7dcd236`. The brief is logged verbatim in requirements.md.
-- **Accepted by independent review (RING-01/01, as a scientific and numerical audit):**
-  - the shadow geometry, the geodesic solver, the observer-frame transformations and horizon-crossing continuity;
-  - the interpretation of the ring structures, the higher-order image geometry and the asymptotic e^-pi narrowing;
-  - the image-order diagnostics, the combined point-strip configurations, the exact straight-edge coverage and unrestricted crossing evaluation;
-  - the construction-frame and observer-validation fixes.
-- **Preferred developmental configurations (subject to combined regression validation):**
-  - economical: D09-S1-R3 + `point-strip` + `line-emission-exact`;
-  - quality reference: D09-S1-R3 + `point-strip` + `line-emission-x-exact`.
+**Current status · RING-01/02 delivered, awaiting independent review (2026-12-09).**
+- **Branch:** `ring-01-iteration-02` from `7dcd236`. [Report](docs/RING-01-02.md)
+- **Reference:** float64 boundary-aware references (≤ 0.4% per pixel), confirmed by an independent adaptive integration (2e-5 on the uniform disk).
+- **Detection failure:** production misses third-order lines because its flags are radiance-based. Geometric detection (reach table) fixes it.
+- **Graded mode:** experimental `line-emission-xg-exact` (32 × 2 per S1 sample in the band) and `-xg-fine-exact` (64 × 4).
+  - **8K accuracy:** the worst disk-light error in critical-curve crops falls from 126–226 to 8–25 codes.
+  - **Cost:** 2.2–3.5× final-exact's frame time.
+  - **Flicker:** most critical-curve flicker removed.
+- **Floor:** float32 RK4 geodesics, at crossing 4 (2.5–10 texels outside the horizon, 80–190 inside) and crossing 5+. Smaller steps and compensated summation do not help.
+- **Recommended:** adopt `xg` as final-quality; build a per-frame float64 orbit table for crossings ≥ 4 and the interior; bounded scheduling of the graded band (I10).
+- **Checks:** production and the previous reference stay pixel-identical. The exact-edge configs pass replay, seam, poles and finite checks. Tests: CPU 109 passed (30 skipped), GL 139 passed.
+- **Next action:** send `renders/refinements/RING-01/02/independent-review.zip` for review. Stop before I4 or Phase 6.
+- **Remote:** `origin` (public GitHub). Push only when the owner asks.
 
-  The non-exact predecessors stay as regression references. The interactive default is unchanged.
-- **Not accepted:** deferring the third-order radiance integration to I10. The 59% at 32 x 32 shows convergence is improving, not that it is adequate. I3 stays open.
-- **Iteration 02 goal:** trustworthy reference integrals (uncertainty demonstrably below the measured errors) and an accurate higher-order integration method. Production optimization may wait for I10.
-- **Progress (partial, 2026-12-09):**
-  - **Reference geometry:** closed-form float64 Schwarzschild orbits (`tools/ring02_orbit.py`, own elliptic functions, numpy only). They agree with the quadrature solver and an RK4 integrator to RK4's accuracy, about 1e-11 relative at crossing 3.
-  - **Boundary-aware reference** (`tools/ring02_reference.py`, `ring02_patchref.py`): exact geometric breakpoints per line, quadrature in log-distance from the critical curve, and GPU-evaluated production emission per thin ray.
-  - **Measured sensitivity:** per-pixel values change by at most about 5e-4 relative under 4x denser settings. The distant third-order patch takes 69 s.
-  - **Candidate harness:** per-crossing output and graded sub-sampling (geometric in distance from the critical curve) added to `tools/lens03_disk.py`.
-  - **In progress:** candidates, comparisons, fine references, second-order patches.
-- **Findings so far (partial):**
-  - **Reference uncertainty:** standard against fine differs by at most 0.4% p95 on third-order pixels (filaments at 60 r_g), at most 0.05% elsewhere, and at most 0.37 codes.
-  - **Detection failure in production:** the production configurations miss whole third-order pixels (up to 213 codes at 60 r_g, 14 r_g and the film end). The S1 rays never touch the line, so it is never flagged.
-  - **Dense sampling and graded:** dense lens-aware sampling and graded sub-sampling reach 0.1–7% per pixel.
-  - **Crossing 4:** matters locally, up to about 130 codes in the pixel column at the curve.
-  - **GPU geodesic floor:** float32 RK4 crossing radii are off by 2.5–10 texels at crossing 4, and by 80–190 texels inside the horizon.
-  - **Production graded mode:** written (`line-emission-xg-exact`); it compiles and is finite.
-- **Next action:** step-size test, candidate rerun, motion, 8K frames, adaptive cross-check, report.
-- **Remote:** `origin` = https://github.com/tarun0409/black-hole-vr.git (public). Push only when the owner asks.
+**Earlier status · RING-01/02 opened (2026-12-09).** RING-01/01 accepted as an audit; exact-edge configurations preferred.
 
 **Earlier status · RING-01/01 delivered (2026-12-09), since accepted as an audit.**
 - **Branch:** `ring-01-iteration-01` from `0fac5dd`.
@@ -1073,4 +1059,26 @@ Both were mitigated as recorded in the report, section 13.
 - **Also required:** fourth and higher orders, worst-case pixels, the 1 r_g mechanism, critical-curve flicker attribution, exact-edge validation, and documentation corrections (crossing index vs image order; "photon-sphere vicinity" for 3.1 r_g).
 
 **Work started.** Branch `ring-01-iteration-02` from `7dcd236`.
+
+## 2026-12-09 · RING-01/02 delivered
+
+**Scope.** Higher-order radiance integration and convergence (the RING-01/02 brief).
+
+**Done.** `docs/RING-01-02.md`, `tools/ring02_*.py`, `tests/test_ring02.py`, `cosmic_engine/data/ring_graded.json`, the graded modes. Artefacts in `renders/refinements/RING-01/02/`.
+
+**Decisions taken during the iteration (experimental, for review):**
+- detection by geometry (reach table);
+- graded budget 32 × 2 per S1 sample (64 × 4 measured as the fine option);
+- the sky integrated once per graded sample (re-integrating it per sub-sample made frames about 20× slower);
+- the 8K second pass drawn in finer bands.
+
+**Rejected:** uniform κ-adaptive subdivision; smaller RK4 steps; compensated summation; integrated approximations for crossings ≥ 5.
+
+**Incidents.**
+- A worker out-of-memory error (chunked).
+- A main-process texture-switch bottleneck (batched).
+- Adaptive cubature not terminating at the critical point (documented as a finding).
+- No driver resets.
+
+**Owner feedback.** None yet. **Next authorized action.** Independent review.
 

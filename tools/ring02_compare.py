@@ -19,8 +19,8 @@ kappa_psi, the first contributing crossing, the inner-edge straddle):
   iso-adaptive      flagged pixels at K x K per S1 sample, K = 2^ceil(log2(kappa / 0.05)) within [4, 32]
   aniso-adaptive    flagged pixels at n_alpha x n_psi per pixel, n_alpha = 2^ceil(log2(2 kappa_alpha / 0.05))
                     within [16, 512], n_psi from the available budgets
-  near-*            pixels within 1.5 px of the critical point on the escaping side (0.5 px on the captured
-                    side), from geometry alone, at the named budget; elsewhere final-exact
+  near-*            pixels overlapping the third-order band (from the critical point to the tabulated reach on the
+                    escaping side, plus half a pixel), from geometry alone, at the named budget; elsewhere final-exact
 Rays per pixel are reported for each rule (the cost of an adaptive pass in rays, not GPU time).
 Run from the project venv: python tools/ring02_compare.py [state-patch ...]
 """
@@ -98,10 +98,16 @@ def metrics(img, ref, mask_sets):
     return out
 
 
-def near_mask(meta, escaping=1.5, captured=0.5):
-    """Pixels within `escaping` pixels of the critical point on the escaping side (x < x_c) or `captured` on the
-    captured side, on any of the pixel's lines: the geometric flag of graded sub-sampling (no radiance needed)."""
+def near_mask(meta, escaping=None, captured=0.5):
+    """Pixels overlapping the band from the critical point to the third-order reach on the escaping side (x < x_c),
+    plus half a pixel (`captured` on the captured side): the geometric flag of graded sub-sampling, as
+    shaders/lens_disk.glsl lens_graded_near with cosmic_engine.lens.graded_reach (no radiance needed)."""
     import ring02_reference as rr
+    from lens03_disk import PITCH
+    sys.path.insert(0, str(REFS.parents[4]))
+    from cosmic_engine.lens import graded_reach
+    if escaping is None:
+        escaping = graded_reach(meta["observer_radius"]) / PITCH + 0.5
     ref = rr.Reference(meta["observer_radius"], rr.Patch(meta["alpha"], meta["psi"]))
     mask = np.zeros((32, 32), bool)
     for j in range(32):

@@ -263,7 +263,8 @@ float lens_disk_coverage(float radius, float inner, float outer, float extent) {
 // lens_disk_trapezoid_cdf. Every sub-sample keeps a lens-aware footprint (its strip's width by the chord's
 // share), so line-emission filtering continues inside each strip.
 uniform float lens_alpha_c;                 // the observer's critical angle (cosmic_engine/lens.py)
-const float lens_graded_margin = 2.5;       // graded when the critical point is within this many footprints
+uniform float lens_graded_reach;            // how far third-order images reach from the curve (rad, falling observer)
+const float lens_graded_margin = 0.5;       // footprints of margin around that band
 const float lens_graded_dmin = 2e-3;        // innermost strip distance from u_c (footprint units, 1e-3 px at S1)
 
 struct LensGraded {
@@ -273,6 +274,7 @@ struct LensGraded {
     float b;
     float half_u;   // u in [-half_u, half_u]
     float uc;       // the critical point along u
+    float scale;    // d alpha per unit u
 };
 
 LensGraded lens_graded_frame(vec3 direction, vec3 base_x, vec3 base_y) {
@@ -288,11 +290,15 @@ LensGraded lens_graded_frame(vec3 direction, vec3 base_x, vec3 base_y) {
     f.b = abs(f.uh.y);
     f.half_u = 0.5 * (f.a + f.b);
     f.uc = (lens_alpha_c - atan(rho, d.z)) / gl;
+    f.scale = gl;
     return f;
 }
 
+// Graded when the footprint overlaps the band from the critical point to lens_graded_reach beyond it on the
+// escaping side (alpha < alpha_c, i.e. u < uc), with a margin: the third-order images all lie in that band.
 bool lens_graded_near(LensGraded f) {
-    return abs(f.uc) < f.half_u * (1.0 + 2.0 * lens_graded_margin);
+    float margin = lens_graded_margin * 2.0 * f.half_u;
+    return f.uc > -f.half_u - margin && f.uc - lens_graded_reach / f.scale < f.half_u + margin;
 }
 
 // Strip [lo', hi'] of graded strip i of n over u in [lo, hi] with critical point uc (as tools/lens03_disk.py's

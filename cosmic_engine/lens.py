@@ -39,9 +39,11 @@ DISK_MODES = {
     # RING-01/02 (experimental): as line-emission-x-exact, and samples within a few footprints of the critical
     # curve integrated by graded sub-sampling (GRADED: strips across alpha x points per strip; lens_disk.glsl).
     "line-emission-xg-exact": (3, 16, 2, 4),
-    "line-emission-xg128-exact": (3, 16, 2, 4),
+    "line-emission-xg-fine-exact": (3, 16, 2, 4),
 }
-GRADED = {"line-emission-xg-exact": (64, 2), "line-emission-xg128-exact": (128, 4)}
+# Strips x points per S1 sample (each S1 sample covers half a pixel per axis): 32 x 2 is 256 rays per pixel in the
+# graded band (tools/ring02_candidates.py graded-64x4), 64 x 4 is 1024 (graded-128x8).
+GRADED = {"line-emission-xg-exact": (32, 2), "line-emission-xg-fine-exact": (64, 4)}
 
 
 def defines(mode: str, disk: str = "off") -> str:
@@ -97,6 +99,19 @@ def critical_angle(radius: float, falling: bool = True) -> float:
     return atan2(sqrt(max(1.0 - c * c, 0.0)), c)
 
 
+@lru_cache(maxsize=1)
+def _graded_reach_table() -> np.ndarray:
+    data = json.loads(files("cosmic_engine").joinpath("data/ring_graded.json").read_text(encoding="utf-8"))
+    return np.asarray(data["reach"], float)
+
+
+def graded_reach(radius: float) -> float:
+    """How far (radians of launch angle) from the critical curve third-order disk images reach, for a falling
+    observer (RING-01/02 tools/ring02_reach.py, float64), interpolated in log r with a 10% margin."""
+    table = _graded_reach_table()
+    return 1.1 * float(np.interp(log(radius), np.log(table[:, 0]), table[:, 1]))
+
+
 def critical_offset(radius: float, falling: bool = True) -> float:
     """C in Phi ~ C - ln(alpha_c - alpha) near the critical direction, for an observer at radius."""
     table = np.asarray(tables()["critical_offset"]["falling" if falling else "static"])
@@ -123,6 +138,8 @@ def set_uniforms(program, radius: float, falling: bool = True, seed: int = 42) -
         program["lens_critical_offset"].value = critical_offset(radius, falling)
     if "lens_alpha_c" in program:      # RING-01/02 graded sub-sampling: the observer's critical angle
         program["lens_alpha_c"].value = critical_angle(radius, falling)
+    if "lens_graded_reach" in program:
+        program["lens_graded_reach"].value = graded_reach(radius)
     if "lens_star_mean1" not in program and "lens_star_mean2" not in program:
         return
     means = star_means(seed)

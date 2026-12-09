@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw
 
 import ring02_reference as rr
 from ring02_charts import font, TEXT
-from ring02_compare import EXPOSURE, adaptive, candidate, load_reference, reference_image
+from ring02_compare import EXPOSURE, adaptive, candidate, load_reference, near_mask, reference_image
 from ring02_candidates import OUT as CANDS
 from ring02_patchref import OUT as REFS, patch_definition
 from ring01_pixels import display
@@ -69,11 +69,12 @@ def overlay(base, name, label):
 
 def sheet(stem, method):
     name, label = stem.split("-k")[0], "k" + stem.split("-k")[1]
-    ref, _ = load_reference(stem)
+    ref, meta = load_reference(stem)
     c = np.load(CANDS / f"{stem}.npz")
     r_img, r_per = reference_image(ref, "H", True)
-    final = adaptive(c, "H", True, c["probe"])["final-exact"][0]
-    cand = adaptive(c, "H", True, c["probe"])[method[5:]][0] if method.startswith("rule ") else candidate(c, method, "H", True)
+    rules = adaptive(c, "H", True, c["probe"], near_mask(meta))
+    final = rules["final-exact"][0]
+    cand = rules[method[5:]][0] if method.startswith("rule ") else candidate(c, method, "H", True)
     codes = lambda v: display(v @ LUMA * EXPOSURE)
     panels = [("reference", show(r_img)), ("final-exact", show(final)), (method, show(cand)),
               ("final-exact - reference (codes)", diverging(codes(final) - codes(r_img))),

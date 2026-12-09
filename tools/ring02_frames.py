@@ -8,8 +8,8 @@ render (tools/ring01_frames.py's rule for this 4 GB GPU):
             32 x 32 crops at the curve's equator crossings
 The reference (tools/ring02_reference.py on the equirectangular crop, the complete D09 field with frequency
 factors) is computed for the same crops and actual state. Configurations: final-exact (point-strip +
-line-emission-x-exact), graded (point-strip + line-emission-xg-exact: near-critical samples at 64 x 2 graded
-sub-samples per S1 sample), graded-128 (line-emission-xg128-exact: 128 x 4).
+line-emission-x-exact), xg (point-strip + line-emission-xg-exact: samples in the third-order band at 32 x 2 graded
+sub-samples per S1 sample), xg-fine (line-emission-xg-fine-exact: 64 x 4).
 Run from the project venv: python tools/ring02_frames.py [state ...]
 """
 from dataclasses import replace
@@ -33,8 +33,10 @@ sys.path.insert(0, str(ROOT))
 OUT = REFS.parent / "frames"
 W, H, P = 7680, 3840, 32
 STATES = ("cut-14rg", "photon-sphere", "horizon", "interior")
-CONFIGS = {"final-exact": ("point-strip", "line-emission-x-exact"), "graded": ("point-strip", "line-emission-xg-exact"),
-           "graded-128": ("point-strip", "line-emission-xg128-exact")}
+# "graded"/"graded-128" outputs from before the parent-footprint sky (every sub-sample re-integrated the sky) are
+# kept beside these for their timing; "xg"/"xg-fine" are the current modes.
+CONFIGS = {"final-exact": ("point-strip", "line-emission-x-exact"), "xg": ("point-strip", "line-emission-xg-exact"),
+           "xg-fine": ("point-strip", "line-emission-xg-fine-exact")}
 
 
 def crops(r_obs):

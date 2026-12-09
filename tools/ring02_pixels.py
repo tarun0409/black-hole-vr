@@ -70,7 +70,7 @@ def profile_chart(name, label, i, j, scene, emission, state, defn):
     peak = max((v.max() for v in curves.values()), default=1.0)
     chart = Chart(1100, 520, f"{name} {label} pixel ({i}, {j}): thin-ray radiance of each disk crossing along the middle line",
                   "log10 distance from the critical point (pixels), escaping side", "radiance / peak",
-                  (lo, hi), (-0.45, 1.05))
+                  (lo, hi), (-0.45, 1.05), right=160)
     chart.axes(np.arange(np.ceil(lo), np.floor(hi) + 1), [0, 0.25, 0.5, 0.75, 1.0])
     for n, (k, v) in enumerate(sorted(curves.items())):
         chart.line(t, v / peak, SERIES[n % len(SERIES)], label=f"crossing {k}")
@@ -88,7 +88,7 @@ def profile_chart(name, label, i, j, scene, emission, state, defn):
             px, py = chart.xy(v, yy)
             if chart.box[0] <= px <= chart.box[2]:
                 chart.d.line([(px, py - 4), (px, py + 4)], fill=TEXT, width=1)
-        chart.d.text((chart.box[2] - 4, chart.xy(lo, yy)[1]), lab, fill=MUTED, font=chart.fs, anchor="rm")
+        chart.d.text((chart.box[2] + 8, chart.xy(lo, yy)[1]), lab, fill=MUTED, font=chart.fs, anchor="lm")
     chart.legend()
     return chart
 

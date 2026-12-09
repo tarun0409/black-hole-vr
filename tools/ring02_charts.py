@@ -20,10 +20,10 @@ def font(size=14):
 
 
 class Chart:
-    def __init__(self, width, height, title, xlabel, ylabel, xlim, ylim, xlog=False, ylog=False):
+    def __init__(self, width, height, title, xlabel, ylabel, xlim, ylim, xlog=False, ylog=False, right=20):
         self.img = Image.new("RGB", (width, height), SURFACE)
         self.d = ImageDraw.Draw(self.img)
-        self.box = (78, 46, width - 20, height - 58)
+        self.box = (78, 46, width - right, height - 58)
         self.xlim, self.ylim, self.xlog, self.ylog = xlim, ylim, xlog, ylog
         self.f, self.fs = font(15), font(12)
         self.d.text((self.box[0], 12), title, fill=TEXT, font=self.f)

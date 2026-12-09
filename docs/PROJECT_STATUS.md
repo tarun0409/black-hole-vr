@@ -1,12 +1,19 @@
 # Project status
 
-## RING-01 / 02 · 2026-12-09 (in progress)
+## RING-01 / 02 · 2026-12-09 (delivered, awaiting review)
 
 Independent review accepted RING-01/01 as a scientific and numerical audit. The exact-edge modes are now the preferred developmental configurations, subject to combined regression validation:
 - economical: `point-strip` + `line-emission-exact`;
 - quality reference: `point-strip` + `line-emission-x-exact`.
 
 I3 stays open. Iteration 02 must build higher-order references whose uncertainty is demonstrably below the measured errors, and find an accurate integration method for third and higher orders. [Brief](../requirements.md)
+
+**Delivered.**
+- **References.** Float64 boundary-aware references (≤ 0.4% uncertainty) for every third-order patch and state.
+- **Detection.** Production misses third-order lines (radiance-based flags); geometric detection fixes it.
+- **Graded mode.** Experimental modes `line-emission-xg-exact` / `-xg-fine-exact` cut the worst patch error from 66–213 to 4–12 codes. They also remove most critical-curve flicker.
+- **Remaining floor:** float32 geodesics for crossing 4+ and inside the horizon. The specified remedy is a float64 orbit table.
+- **Next:** review. Stop before I4 or Phase 6. [Report](RING-01-02.md)
 
 ## RING-01 / 01 · 2026-12-09
 

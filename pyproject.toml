@@ -16,7 +16,7 @@ test = ["pytest==8.4.2"]
 include = ["cosmic_engine"]
 
 [tool.setuptools.package-data]
-cosmic_engine = ["shaders/*.vert", "shaders/*.frag", "shaders/*.glsl", "*.ps1"]
+cosmic_engine = ["shaders/*.vert", "shaders/*.frag", "shaders/*.glsl", "*.ps1", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
