@@ -104,6 +104,8 @@ class RenderConfig:
     lens_footprint: str = "off"
     # LENS-01/03 experimental lensed disk footprints (cosmic_engine/lens.py DISK_MODES); "off" is production.
     lens_disk: str = "off"
+    # RING-01/01 image-order diagnostic views (cosmic_engine/ring.py); "off" is production.
+    ring_view: str = "off"
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -117,6 +119,8 @@ class RenderConfig:
             args += ["--lens-footprint", self.lens_footprint]
         if self.lens_disk != "off":
             args += ["--lens-disk", self.lens_disk]
+        if self.ring_view != "off":
+            args += ["--ring-view", self.ring_view]
         if self.disk_flow != "off":
             args += ["--disk-flow", self.disk_flow, "--disk-flow-size", str(self.field_size),
                      "--disk-flow-seed", str(self.flow_seed), "--disk-flow-mapping", self.mapping]
@@ -136,6 +140,8 @@ class RenderConfig:
             del data["lens_footprint"]   # keeps the digests of configurations that predate LENS-01/02
         if data["lens_disk"] == "off":
             del data["lens_disk"]        # and LENS-01/03
+        if data["ring_view"] == "off":
+            del data["ring_view"]        # and RING-01/01
         return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
 
     def with_overrides(self, items: list[str]) -> "RenderConfig":
@@ -402,6 +408,9 @@ void main() {
         if self.config.lens_footprint != "off":
             from .lens import set_uniforms
             set_uniforms(program, state["observer_radius"], seed=self.config.star_seed)
+        if self.config.ring_view != "off":
+            from .ring import set_view
+            set_view(program, self.config.ring_view)
         program["exposure"].value = 2 ** self.config.exposure
         program["resolution"].value = self.size
         self.view.set_animation_time(state["disk_time"])

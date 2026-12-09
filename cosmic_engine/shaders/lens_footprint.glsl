@@ -118,6 +118,11 @@ float lens_band(vec3 direction) {
 }
 
 vec3 lens_diffuse(vec3 origin, vec3 direction) {
+#ifdef RING_VIEW
+    if (ring_sky_part == 1) {
+        return vec3(0.0);
+    }
+#endif
     // sample_universe without its two star layers (same terms in the same order).
     float band = lens_band(direction);
     float mottling = noise(direction * 12.0) * noise(direction * 36.0);
@@ -210,6 +215,11 @@ vec3 lens_star_layer(vec3 source, vec3 axis_e, vec3 axis_n, vec2 stretch, float 
 }
 
 vec3 lens_stars(vec3 origin, vec3 source, vec3 axis_e, vec3 axis_n, vec2 stretch, float pixel) {
+#ifdef RING_VIEW
+    if (ring_sky_part == 2) {
+        return vec3(0.0);
+    }
+#endif
 #if LENS_STARS == 0
     return stars(source, pixel, 74.0, star_seed)
         + stars(source, pixel, 145.0, star_seed ^ 0x51ed270bu) * (0.16 + 0.24 * lens_band(source));

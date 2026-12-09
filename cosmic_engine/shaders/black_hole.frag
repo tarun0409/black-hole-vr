@@ -387,15 +387,25 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     float energy = infalling ? infall_energy(radius, cosine) : 1.0;
     // Exterior emitters require positive Killing energy for the reversed ray.
     if (energy <= 0.0) {
+#ifdef RING_VIEW
+        ring_fate = 3;
+#endif
         return vec3(0.0);
     }
     vec3 transverse = cross(cross(radial, direction), radial);
     float sine = length(transverse);
     if (sine < 1e-5) {
         if (cosine <= 0.0) {
+#ifdef RING_VIEW
+            ring_fate = 2;
+#endif
             return vec3(0.0);
         }
         vec3 sky = sample_universe(origin, radial, footprint);
+#ifdef RING_VIEW
+        ring_fate = 1;
+        ring_sky += infalling ? shifted_light(sky, 1.0 / energy) : sky;
+#endif
         return infalling ? shifted_light(sky, 1.0 / energy) : sky;
     }
     vec3 tangent = transverse / sine;
@@ -644,9 +654,15 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                     flow_path_probe.y += transmission * coverage * dot(emitted, flow_luma);
                     flow_path_probe.z += 1.0;
 #endif
+#ifdef RING_VIEW
+                    ring_add(crossing, transmission * coverage * emitted);
+#endif
                     light += transmission * coverage * emitted;
                     transmission *= 1.0 - coverage;
                     if (transmission < 0.001) {
+#ifdef RING_VIEW
+                        ring_fate = 4;
+#endif
                         return light;
                     }
                 }
@@ -661,14 +677,24 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
             float lens_f = state.x / (state.x - next.x);
             float lens_dphi = -mix(lens_w.x, lens_w_next.x, lens_f) / mix(state.y, next.y, lens_f);
             lens_exit = vec3(1.0, escape_angle, lens_dphi);
+#ifdef RING_VIEW
+            ring_fate = 1;
+#endif
             break;   // the sky is added once, after the loop, for escaped and captured samples alike
 #else
             vec3 background = sample_universe(origin, sky, footprint);
+#ifdef RING_VIEW
+            ring_fate = 1;
+            ring_sky += transmission * (infalling ? shifted_light(background, 1.0 / energy) : background);
+#endif
             return light + transmission * (infalling ? shifted_light(background, 1.0 / energy) : background);
 #endif
         }
         // An outward past-directed ray from the interior can cross into the exterior.
         if (next.x >= 0.5 && next.y >= 0.0) {
+#ifdef RING_VIEW
+            ring_fate = 2;
+#endif
             break;
         }
         angle += h;
@@ -682,6 +708,9 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     }
 #ifdef LENS_FOOTPRINT
     vec3 lens_light = lens_background(origin, radial, tangent, cosine, sine, radius, infalling, lens_exit, footprint);
+#ifdef RING_VIEW
+    ring_sky += transmission * (infalling ? shifted_light(lens_light, 1.0 / energy) : lens_light);
+#endif
     light += transmission * (infalling ? shifted_light(lens_light, 1.0 / energy) : lens_light);
 #endif
     return light;
@@ -709,6 +738,15 @@ void main() {
     vec3 direction = scene_ray();
     float footprint = max(length(dFdx(direction)), length(dFdy(direction))) * footprint_scale;
     vec3 origin = infalling ? center + vec3(0.0, 0.0, observer_radius * gravitational_radius) : camera_position;
+#ifdef RING_VIEW
+    // The view direction's angle from the outward radial and the critical angle, for the overlay.
+    vec3 ring_radial = infalling ? vec3(0.0, 0.0, 1.0) : normalize(origin - center);
+    float ring_alpha = atan(length(cross(ring_radial, direction)), dot(ring_radial, direction));
+    float ring_r = infalling ? observer_radius : length(origin - center) / gravitational_radius;
+    float ring_cos = ring_critical_cosine(ring_r, infalling);
+    float ring_alpha_c = atan(sqrt(max(1.0 - ring_cos * ring_cos, 0.0)), ring_cos);
+    float ring_alpha_step = 0.5 * fwidth(ring_alpha);
+#endif
 #ifdef LENS_SENSITIVITY
     lens_pixel_x = dFdx(direction) * footprint_scale;
     lens_pixel_y = dFdy(direction) * footprint_scale;
@@ -718,6 +756,10 @@ void main() {
     // flags those whose disk footprint is not linear; pass 1 runs on the flagged samples only, splitting
     // each into LENS_DISK_SUBDIVISION^2 sub-samples (first-order directions from the screen derivatives,
     // footprints divided accordingly). One lensed_scene call site serves both passes.
+#ifdef RING_VIEW
+    ring_reset();
+    ring_sky_part = ring_view == 22 ? 1 : (ring_view == 23 ? 2 : 0);
+#endif
     int parts = 1;
     if (lens_pass == 1) {
         if (texelFetch(lens_flags, ivec2(gl_FragCoord.xy), 0).r < 0.5) {
@@ -742,12 +784,25 @@ void main() {
         edge = max(edge, lens_disk_edge);
     }
     light /= float(parts * parts);
+#ifdef RING_VIEW
+    for (int k = 0; k < 5; ++k) {
+        ring_orders[k] /= float(parts * parts);
+    }
+    ring_sky /= float(parts * parts);
+#endif
     bool exceptional = nonlinear > lens_disk_limit || edge > lens_disk_edge_limit;
     lens_flag_output = vec4(exceptional ? 1.0 : 0.0, nonlinear, edge, 1.0);
 #else
+#ifdef RING_VIEW
+    ring_reset();
+    ring_sky_part = ring_view == 22 ? 1 : (ring_view == 23 ? 2 : 0);
+#endif
     vec3 light = lensing_mode == 0
         ? black_hole_scene(camera_position, direction, footprint)
         : lensed_scene(origin, direction, footprint);
+#endif
+#ifdef RING_VIEW
+    light = ring_select(light, ring_alpha, ring_alpha_c, ring_alpha_step);
 #endif
     vec3 exposed = exposure * light;
     fragment_color = render_hdr ? vec4(min(exposed, vec3(60000.0)), 1.0) : display_color(exposed);

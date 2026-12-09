@@ -50,6 +50,10 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--lens-disk", default="off",
                         choices=("off", "grad", "grad-iso", "line", "line-emission", "grad-smooth", "line-x", "line-emission-x"),
                         help="LENS-01/03: lensed disk-plane pixel footprints (experimental).")
+    parser.add_argument("--ring-view", default="off",
+                        choices=("off", "normal", "classification", "critical", "order-map", "order-1", "order-2",
+                                 "order-3", "order-4", "order-5+", "disk", "sky", "stars", "diffuse"),
+                        help="RING-01/01: image-order diagnostic views (non-default).")
     parser.add_argument("--lensing", choices=("off", "fast", "schwarzschild"), default="fast",
                         help="Ray tracing mode for the black hole scene.")
     parser.add_argument("--fall-rate", type=float, default=4.0,

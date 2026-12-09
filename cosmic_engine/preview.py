@@ -88,6 +88,11 @@ class ShaderPreview(moderngl_window.WindowConfig):
                     sources.insert(len(sources) - 1, "lens_footprint.glsl")
                     if lens_disk != "off":
                         sources.insert(len(sources) - 1, "lens_disk.glsl")
+                if getattr(self.argv, "ring_view", "off") != "off":
+                    # RING-01/01 diagnostic views, before the lens modules (they read ring_sky_part).
+                    defines += "#define RING_VIEW\n"
+                    at = sources.index("lens_footprint.glsl") if "lens_footprint.glsl" in sources else len(sources) - 1
+                    sources.insert(at, "ring_view.glsl")
             fragment_shader = "#version 330 core\n" + defines + "\n".join(
                 shaders.joinpath(name).read_text(encoding="utf-8")
                 for name in sources
