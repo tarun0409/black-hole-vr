@@ -227,7 +227,7 @@ vec3 lens_stars(vec3 origin, vec3 source, vec3 axis_e, vec3 axis_n, vec2 stretch
 #ifdef SKY_CATALOGUE
     // SKY-01: catalogue stars; the observer-plane kernel (presentation PSF or pixel integration) mapped by the
     // lens stretch, as the accepted point-star treatment.
-    return sky_stars(source, axis_e, axis_n, max(sky_psf, 0.62 * pixel) * stretch);
+    return sky_stars(source, axis_e, axis_n, max(sky_psf, 0.62 * max(pixel, sky_parent_footprint)) * stretch);
 #elif LENS_STARS == 0
     return stars(source, pixel, 74.0, star_seed)
         + stars(source, pixel, 145.0, star_seed ^ 0x51ed270bu) * (0.16 + 0.24 * lens_band(source));

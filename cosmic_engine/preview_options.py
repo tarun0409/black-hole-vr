@@ -54,7 +54,7 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
                                  "line-emission-xgt4-exact", "line-emission-xgt34-exact", "line-emission-xgt-q-exact",
                                  "line-emission-xgt-qq-exact"),
                         help="LENS-01/03: lensed disk-plane pixel footprints (experimental).")
-    parser.add_argument("--sky-model", default="s0", choices=("s0", "sky01", "sky01-geo"),
+    parser.add_argument("--sky-model", default="s0", choices=("s0", "sky01", "sky01-geo", "sky02", "sky02-geo"),
                         help="SKY-01: background universe; s0 is the production sky, sky01 the population-model sky (experimental).")
     parser.add_argument("--ring-view", default="off",
                         choices=("off", "normal", "classification", "critical", "order-map", "order-1", "order-2",

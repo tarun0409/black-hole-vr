@@ -21,7 +21,7 @@ from . import sky_model as SM
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "renders" / "cache" / "sky"
 SKY_UNIT = 16
-MODELS = ("s0", "sky01", "sky01-geo")
+MODELS = ("s0", "sky01", "sky01-geo", "sky02", "sky02-geo")
 SCALE_MEAN_LUMINANCE = 0.00264     # S0's all-sky mean luminance (SKY-01/01 audit): exposure parity with S0
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 
@@ -301,3 +301,15 @@ def assets_from_stars(d, rgb, teff=None, settings: SkySettings = SkySettings(), 
     stats = dict(stars=int(d.shape[0]), order=order.tolist() if d.shape[0] < 100 else None)
     return SkyAssets(settings, pos.reshape(rows, width, 4), rec.reshape(rows, width, 4), cells, np.asarray(diffuse, np.float32),
                      mean.astype(np.float32), tuple(sources), 1.0, stats)
+
+
+# Named skies (the sky_model option). sky01 is the accepted SKY-01/01 control and must not change; candidates are added
+# as new names. "-geo" variants share the assets (frequency factors off in the shader).
+SKY_PRESETS = {
+    "sky01": SkySettings(),
+    "sky02": SkySettings(),          # SKY-01/02 candidate (fields added as experiments justify them)
+}
+
+
+def preset(name: str) -> SkySettings:
+    return SKY_PRESETS[name.replace("-geo", "")]

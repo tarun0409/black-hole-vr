@@ -11,7 +11,7 @@ by the production shader (sky_universe / sky_stars) in three regimes:
 Cases: locations at a cube-face centre, a face edge, a cube corner, near a pole and two arbitrary directions;
 fluxes 1e-8, 1e-6, 1e-4 (scene units, spanning the catalogue); white, blue (25,000 K) and red (3,000 K) colours.
 Reported per case: rendered / catalogue flux (absolute accuracy) and its relative spread over sub-pixel offsets.
-Also the original SKY-01/01 test window reconstructed: the other catalogue stars inside it (background contamination).
+Every case for both mean-map encodings: sky01 (the control: radiance, GPU mipmaps) and sky02 (texel flux, conserving).
 Run from the project venv: python tools/sky02_isolated.py
 """
 import json
@@ -62,13 +62,14 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     results = {}
     sa_p = perspective_solid_angle(1024, 20.0)
-    for loc, d in LOCATIONS.items():
+    for preset in ("sky01", "sky02"):
+      for loc, d in LOCATIONS.items():
         for flux in FLUXES:
             for col in COLOURS:
                 if col != "white" and flux != 1e-6:
                     continue                                   # colours at one brightness
                 rgb = colour(col, flux)
-                assets = SC.assets_from_stars([d], [rgb])
+                assets = SC.assets_from_stars([d], [rgb], settings=SC.preset(preset))
                 lum = float(rgb @ SC.LUMA)
                 sky = G.CatalogueSky(assets, (1024, 1024), equirect=False, fov_deg=20.0)
                 entry = {}
@@ -93,7 +94,7 @@ def main():
                     entry["coarse_512_mean_map"] = float(((img @ SC.LUMA) * G.equirect_solid_angle(512, 256)).sum()) / lum
                 finally:
                     sky.close()
-                key = f"{loc} {flux:g} {col}"
+                key = f"{preset} {loc} {flux:g} {col}"
                 results[key] = entry
                 print(key, json.dumps({k: (round(v, 5) if isinstance(v, float) else {a: round(b, 5) for a, b in v.items()}) for k, v in entry.items()}), flush=True)
     (OUT / "isolated.json").write_text(json.dumps(results, indent=1))

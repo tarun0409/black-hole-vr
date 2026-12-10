@@ -858,6 +858,11 @@ void main() {
     }
     vec3 base_x = lens_pixel_x;
     vec3 base_y = lens_pixel_y;
+#ifdef SKY_PARENT_PSF
+    if (parts > 1) {
+        sky_parent_footprint = footprint;     // SKY-01/02: star kernels at the parent pixel's width
+    }
+#endif
     vec3 light = vec3(0.0);
     float nonlinear = 0.0;
     float edge = 0.0;

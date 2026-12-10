@@ -36,6 +36,12 @@ uniform vec3 sky_src_bulge_rgb[4];
 #define SKY_CELL_STARS_MAX 96
 #endif
 
+// SKY-01/02 (SKY_PARENT_PSF): the parent pixel's footprint while a flagged sample is subdivided, so every
+// sub-sample evaluates star kernels of the parent pixel's width (0 outside subdivision). Without it, sub-samples
+// evaluate kernels a factor `parts` narrower: the flagged pixel draws its stars concentrated while its unflagged
+// neighbours draw them spread, so flux is partly duplicated and a flag flipping at its threshold makes stars sparkle.
+float sky_parent_footprint = 0.0;
+
 ivec2 sky_cell(vec3 d) {
     // Cube face as the GL convention (+X, -X, +Y, -Y, +Z, -Z); equi-angular coordinates within the face.
     vec3 a = abs(d);
