@@ -36,10 +36,24 @@ class SkySettings:
     centre_angle_deg: float = 40.0       # galactic centre from the black hole's direction, within the plane
     sources: tuple = ()                   # extended sources (dicts), see default_sources()
     galaxy: SM.Galaxy = SM.Galaxy()
+    # SKY-01/02: 1 is SKY-01/01's generator (coarse-voxel selection, per-star line of sight, separate fine unresolved
+    # grid; a star pushed beyond the limit is dropped); 2 is sky_model.generate_v2 + split (one grid, one threshold,
+    # exact transfer of every candidate fainter than v_lim into the unresolved map).
+    accounting: int = 1
+    v_cand: float = 12.5
+    # SKY-01/02 extended sources: 1 is SKY-01/01's smooth disk + bulge (default_sources); 2 the structured galaxies
+    # (galaxy_sources_v2: physical size, distance, inclination, Freeman-law surface brightness, arms, dust, knots).
+    galaxy_model: int = 1
+    gal_inclination_deg: float = 70.0
+    gal_scale_kpc: float = 3.2
+    gal_distance_kpc: float = 400.0
+    gal_offset_deg: float = 18.0          # from the black hole's direction, toward the south galactic pole
 
     def key(self) -> str:
         data = dict(seed=self.seed, v_lim=self.v_lim, galaxy=asdict(self.galaxy),
                     types=[asdict(t) for t in SM.TYPES], grid=(256, 512, 160, 512, 1024), version=1)
+        if self.accounting != 1:                       # (the SKY-01/01 key is unchanged)
+            data.update(accounting=self.accounting, v_cand=self.v_cand, grid=(512, 1024, 160))
         return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -170,6 +184,10 @@ class SkyAssets:
         for k, v in values.items():
             if k in program:
                 program[k].value = v
+        if self.sources and self.sources[0].get("model") == 2:
+            if "sky_gal" in program:
+                program["sky_gal"].value = pack_galaxies(self.sources)
+            return
         # Uniform arrays are written whole (moderngl exposes them by their bare names), padded to 4.
         src = list(self.sources[:4])
         arrays = {"sky_src_centre": [tuple(map(float, s["centre"])) for s in src],
@@ -194,6 +212,16 @@ def model_catalogue(settings: SkySettings, progress=None):
     """The population model's catalogue and unresolved map (galactic frame), cached by the settings' key."""
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / f"model-{settings.key()}.npz"
+    if not path.exists() and settings.accounting == 2:
+        model = SM.SkyModel(settings.galaxy, seed=settings.seed)
+        cand_path = CACHE / f"candidates-{settings.key()}.npz"
+        cand, faint, extra = SM.generate_v2(model, v_cand=settings.v_cand, progress=progress)
+        np.savez_compressed(cand_path, **{k: getattr(cand, k) for k in ("direction", "v", "mv", "distance", "teff", "av", "kind", "rgb", "pixel")},
+                            faint=faint, expected=extra["expected"], omega=extra["omega"], dust_column_av=extra["dust_column_av"])
+        keep, unresolved = SM.split(cand, faint, extra["omega"], settings.v_lim)
+        np.savez_compressed(path, direction=cand.direction[keep], v=cand.v[keep], mv=cand.mv[keep], distance=cand.distance[keep],
+                            teff=cand.teff[keep], av=cand.av[keep], kind=cand.kind[keep], rgb=cand.rgb[keep], diffuse=unresolved,
+                            dust_column_av=extra["dust_column_av"])
     if not path.exists():
         model = SM.SkyModel(settings.galaxy, seed=settings.seed)
         cat, diffuse, extra = SM.generate(model, v_lim=settings.v_lim, n_lat=256, n_lon=512, diffuse_shape=(512, 1024),
@@ -260,6 +288,8 @@ def build(settings: SkySettings = SkySettings(), progress=None, with_sources: bo
     dj = np.clip(((tc_ / ma_) * 0.5 + 0.5) * settings.diffuse_face, 0, settings.diffuse_face - 1).astype(int)
     local = float(diffuse[f[0], dj[0], di[0]] @ LUMA) + float(mean.reshape(6, msize, msize, 3).mean((1, 2))[f[0]] @ LUMA)
     sources = tuple(default_sources(frame, local)) if with_sources else ()
+    if with_sources and settings.galaxy_model == 2:
+        sources = tuple(galaxy_sources_v2(settings, frame, scale, m["dust_column_av"]))
     stats = dict(stars=int(d.shape[0]), cells=6 * n * n, max_per_cell=int(counts.max()),
                  mean_per_cell=float(counts.mean()), p99_per_cell=float(np.percentile(counts, 99)),
                  scale=scale, key=settings.key(),
@@ -307,9 +337,94 @@ def assets_from_stars(d, rgb, teff=None, settings: SkySettings = SkySettings(), 
 # as new names. "-geo" variants share the assets (frequency factors off in the shader).
 SKY_PRESETS = {
     "sky01": SkySettings(),
-    "sky02": SkySettings(),          # SKY-01/02 candidate (fields added as experiments justify them)
+    "sky02": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0),   # SKY-01/02 candidate
 }
 
 
 def preset(name: str) -> SkySettings:
     return SKY_PRESETS[name.replace("-geo", "")]
+
+
+ARCSEC2_PER_SR = (180 / np.pi * 3600) ** 2          # 4.2545e10
+
+
+def surface_radiance(mu_v, rgb_unit, scale, a_v=0.0, teff=None):
+    """Radiance (scene units) of a surface brightness mu_v (V mag/arcsec^2) in the catalogue's photometric units
+    (a star's flux has luminance 10^(-0.4 V)), times the presentation scale; rgb_unit has luminance 1; foreground
+    extinction A_V of our galaxy (luminance factor 10^(-0.4 A_V), reddening by the model's extinction law)."""
+    lum = 10 ** (-0.4 * mu_v) * ARCSEC2_PER_SR * scale
+    rgb = np.asarray(rgb_unit, float) * lum
+    if a_v > 0 and teff is not None:
+        m = SM.SkyModel(seed=0, clumpy_dust=False)
+        t = m.colour_table(np.array([teff]), np.array([0.0, a_v]))[0]
+        rgb = rgb * (t[1] / np.maximum(t[0], 1e-30))
+    return rgb
+
+
+def chroma(teff):
+    from .flow import blackbody_rgb
+    c = blackbody_rgb(np.array([float(teff)]))[0]
+    return c / (c @ LUMA)
+
+
+def galaxy_sources_v2(settings, frame, scale, dust_column_galactic):
+    """SKY-01/02 structured galaxies. A neighbouring spiral (disk scale length gal_scale_kpc at gal_distance_kpc, inclined
+    gal_inclination_deg; Freeman-law central disk surface brightness mu_0 = 21.0 V mag/arcsec^2 (21.65 B, B - V = 0.6);
+    bulge R_e = 0.35 r_d with mu_e = 20.5; two log-spiral arms with 14 deg pitch at 2 r_d) and a dwarf companion
+    (scale 0.25 r_d, mu_0 = 22.8, irregular, no arms). Foreground extinction from the model's dust column toward each."""
+    bh = np.array([0.0, 0.0, -1.0])
+    north = frame[:, 2]
+    south = -north - (-north @ bh) * bh; south /= np.linalg.norm(south)
+    a = np.radians(settings.gal_offset_deg)
+    centre = np.cos(a) * bh + np.sin(a) * south
+    major = np.cross(centre, north); major /= np.linalg.norm(major)
+    rot = np.radians(35)
+    minor = np.cross(centre, major)
+    major = np.cos(rot) * major + np.sin(rot) * minor
+    def column(direction):
+        g = direction @ frame
+        b = np.arcsin(np.clip(g[2], -1, 1)); l = np.arctan2(g[1], g[0]) % (2 * np.pi)
+        h, w = dust_column_galactic.shape
+        return float(dust_column_galactic[min(h - 1, int((0.5 - b / np.pi) * h)), min(w - 1, int(l / (2 * np.pi) * w))])
+    out = []
+    specs = [("neighbour spiral", centre, major, settings.gal_inclination_deg, settings.gal_scale_kpc, settings.gal_distance_kpc,
+              21.0, 20.5, 0.35, 0.75, (np.radians(14.0), np.radians(4.0), 2.0, 0.4), (0.9, 0.38, 0.9, 0.10), 0.10, 0.65, 5.0, 17.0)]
+    off = np.cross(centre, major)
+    c2 = np.cos(np.radians(2.4)) * centre + np.sin(np.radians(2.4)) * off; c2 /= np.linalg.norm(c2)
+    m2 = np.cross(c2, north); m2 /= np.linalg.norm(m2)
+    specs.append(("dwarf companion", c2, m2, 50.0, 0.25 * settings.gal_scale_kpc, settings.gal_distance_kpc,
+                  22.8, 24.5, 0.5, 0.8, (np.radians(25.0), 0.0, 1.0, 0.0), (0.0, 1.0, 0.0, 0.18), 0.25, 0.4, 2.5, 29.0))
+    for (name, c, mj, inc, rd_kpc, dist, mu0, mue, re_frac, qb, arms, armp, grain, young_frac, knot, seed) in specs:
+        rd = rd_kpc / dist                                     # radians
+        ci = np.cos(np.radians(inc))
+        q = np.sqrt(ci * ci + (0.12 * np.sin(np.radians(inc))) ** 2)     # intrinsic thickness 0.12
+        av = column(c)
+        # Freeman's mu_0 is face-on; a transparent inclined disk is brighter by the path length 1/q (total light is
+        # independent of inclination), and the dust lanes' line-of-sight optical depth grows by 1/q (capped at 4).
+        disk = surface_radiance(mu0, chroma(5200.0), scale, av, 5200.0) / q
+        young = surface_radiance(mu0, chroma(11000.0), scale, av, 11000.0) * young_frac / q
+        armp = (armp[0], armp[1], min(armp[2] / q, 4.0), armp[3])
+        bulge = surface_radiance(mue, chroma(4300.0), scale, av, 4300.0)
+        out.append(dict(model=2, name=name, centre=c, major=mj, inclination_deg=inc, scale_length_kpc=rd_kpc, distance_kpc=dist,
+                        scale_length_deg=float(np.degrees(rd)), axis_ratio=float(q), bulge_re_deg=float(np.degrees(re_frac * rd)),
+                        bulge_axis_ratio=qb, mu0_v=mu0, mue_v=mue, foreground_av=av, arms=arms, arm_params=armp, grain=grain,
+                        knot_factor=knot, seed=seed, disk_rgb=disk, young_rgb=young, bulge_rgb=bulge,
+                        spectral=dict(disk_teff=5200.0, young_teff=11000.0, bulge_teff=4300.0, knots="H II emission (approximated as the young colour)"),
+                        max_radius_rad=float(8.0 * rd)))
+    return out
+
+
+def pack_galaxies(sources):
+    rows = []
+    for s in list(sources)[:4]:
+        rd = np.radians(s["scale_length_deg"])
+        rows += [(*map(float, s["centre"]), float(np.cos(s["max_radius_rad"]))),
+                 (*map(float, s["major"]), float(s["axis_ratio"])),
+                 (float(rd), float(np.radians(s["bulge_re_deg"])), float(s["bulge_axis_ratio"]), float(s["seed"])),
+                 tuple(map(float, s["arms"])),
+                 tuple(map(float, s["arm_params"])),
+                 (*map(float, s["disk_rgb"]), float(s["grain"])),
+                 (*map(float, s["young_rgb"]), float(s["knot_factor"])),
+                 (*map(float, s["bulge_rgb"]), 1.0)]
+    rows += [(0.0, 0.0, 1.0, 2.0)] * (32 - len(rows))     # unused: cos(max radius) 2 > 1 rejects every direction
+    return rows

@@ -37,20 +37,23 @@ void main() {
     if (component == 0) light = sample_universe(camera_position, direction, footprint);
     else if (component == 1) light = sky_stars(direction, e, n, vec2(sigma));
     else if (component == 2) light = textureLod(sky_diffuse, direction, 0.0).rgb;
-    else if (component == 3) light = sky_extended(direction);
+    else if (component == 3) light = sky_extended_any(direction);
     else light = textureLod(sky_mean, direction, 0.0).rgb;
     fragment_color = vec4(light, 1.0);
 }
 """
 
 
+SKY02_DEFINES = "#define SKY_PARENT_PSF\n#define SKY_GALAXY_V2\n"
+
+
 class CatalogueSky:
-    def __init__(self, assets, size, equirect=True, fov_deg=40.0):
+    def __init__(self, assets, size, equirect=True, fov_deg=40.0, defines=""):
         import moderngl
         self.ctx = moderngl.create_standalone_context(require=330)
         self.renderer = self.ctx.info["GL_RENDERER"]
         sh = ROOT / "cosmic_engine/shaders"
-        src = "#version 330 core\n#define SKY_CATALOGUE\n" + (sh / "sky_catalogue.glsl").read_text() + (sh / "universe.glsl").read_text() + MAIN
+        src = "#version 330 core\n#define SKY_CATALOGUE\n" + defines + (sh / "sky_catalogue.glsl").read_text() + (sh / "universe.glsl").read_text() + MAIN
         self.prog = self.ctx.program(vertex_shader="#version 330\nin vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }",
                                      fragment_shader=src)
         vbo = self.ctx.buffer(np.array([-1, -1, 3, -1, -1, 3], "f4").tobytes())

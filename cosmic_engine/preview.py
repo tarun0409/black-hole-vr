@@ -99,6 +99,7 @@ class ShaderPreview(moderngl_window.WindowConfig):
                 defines += "#define SKY_CATALOGUE\n"
                 if self.argv.sky_model.startswith("sky02"):
                     defines += "#define SKY_PARENT_PSF\n"      # SKY-01/02: sub-samples keep the parent's star kernel
+                    defines += "#define SKY_GALAXY_V2\n"       # SKY-01/02: structured galaxies
                 if self.argv.sky_model.endswith("-geo"):
                     defines += "#define GEOMETRY_ONLY\n"     # diagnostic: no frequency factors anywhere
                 sources.insert(0, "sky_catalogue.glsl")

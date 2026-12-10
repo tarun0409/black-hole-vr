@@ -343,3 +343,114 @@ def _normal_ppf(p):
     out = np.where(low, tail, mid)
     # tail is for the lower tail; mid is symmetric in q - 0.5
     return np.where(p < 0.5, out, -out)
+
+
+@dataclass
+class Candidates:
+    """SKY-01/02 accounting v2: every star brighter than v_cand, on the fine grid, with exact magnitudes."""
+    direction: np.ndarray
+    v: np.ndarray
+    mv: np.ndarray
+    distance: np.ndarray
+    teff: np.ndarray
+    av: np.ndarray
+    kind: np.ndarray
+    rgb: np.ndarray            # linear sRGB flux, luminance 10^(-0.4 V)
+    pixel: np.ndarray          # (row, column) of the fine grid the star belongs to
+
+
+def generate_v2(model: SkyModel, v_cand: float = 12.5, shape=(512, 1024), n_shell: int = 160, s_min: float = 1.0,
+                s_max: float = 30.0 * KPC, progress=None):
+    """Resolved/unresolved accounting with one grid and one threshold (SKY-01/02).
+
+    On the fine direction grid (shape) x n_shell logarithmic shells:
+      faint      stars with M_V > m_cand(voxel) = v_cand - mu - A_mid(voxel), integrated analytically (Gaussian tail of
+                 10^(-0.4 M)) into the faint map, with each voxel's extinction and reddening;
+      candidates stars with M_V <= m_cand(voxel), drawn by Poisson sampling with the same threshold, so faint + candidates
+                 is complete and disjoint in expectation; each candidate's extinction is the same line of sight's,
+                 interpolated to its exact distance, so its exact V can exceed v_cand slightly (it stays a candidate:
+                 classification against an operating limit v_lim <= v_cand is done by split()).
+      expected   the analytic total of all stars (no cut), for validation.
+    Returns (Candidates, faint (H, W, 3) radiance per steradian, extras)."""
+    rng = np.random.default_rng(np.random.SeedSequence([model.seed, 0x5702]))
+    teff_grid = np.geomspace(2500, 50000, 96)
+    av_grid = np.linspace(0, 12, 97)
+    table = model.colour_table(teff_grid, av_grid)
+
+    def rgb_of(teff, av):
+        it = np.clip(np.interp(np.log(teff), np.log(teff_grid), np.arange(teff_grid.size)), 0, teff_grid.size - 1.001)
+        ia = np.clip(av / av_grid[-1] * (av_grid.size - 1), 0, av_grid.size - 1.001)
+        i0, a0 = it.astype(int), ia.astype(int)
+        fi, fa = (it - i0)[..., None], (ia - a0)[..., None]
+        return ((1 - fi) * ((1 - fa) * table[i0, a0] + fa * table[i0, a0 + 1])
+                + fi * ((1 - fa) * table[i0 + 1, a0] + fa * table[i0 + 1, a0 + 1]))
+
+    shells = np.geomspace(s_min, s_max, n_shell + 1)
+    s_mid = np.sqrt(shells[:-1] * shells[1:])
+    ds = np.diff(shells)
+    h, w = shape
+    d, omega = direction_grid(h, w)
+    faint = np.zeros((h, w, 3))
+    expected = np.zeros((h, w, 3))
+    column = np.zeros((h, w))
+    ln10 = math.log(10)
+    cols = []
+    for row in range(h):
+        dr = d[row][:, None, :]
+        dust = model.dust_density(dr, s_mid[None, :])                 # (w, n_shell)
+        a_edge = np.concatenate([np.zeros((w, 1)), np.cumsum(dust * ds[None, :], axis=1)], 1)   # A at shell edges
+        a_mid = 0.5 * (a_edge[:, :-1] + a_edge[:, 1:])
+        column[row] = a_edge[:, -1]
+        vol = s_mid ** 2 * ds                                         # per steradian
+        mu = 5 * np.log10(s_mid / 10.0)
+        m_cand = v_cand - mu[None, :] - a_mid
+        for ti, t in enumerate(model.types):
+            dens = model.density(t, dr, s_mid[None, :]) * vol[None, :]          # stars per sr per voxel
+            c = 0.4 * ln10 * t.sigma
+            mean_l = 10 ** (-0.4 * t.mv) * math.exp(0.5 * c * c)
+            col = rgb_of(np.full(a_mid.shape, t.teff), a_mid)
+            to_obs = (10 ** (-0.4 * mu))[None, :]
+            tail = 1 - normal_cdf((m_cand - t.mv + c * t.sigma) / t.sigma)
+            faint[row] += ((dens * mean_l * tail * to_obs)[..., None] * col).sum(1)
+            expected[row] += ((dens * mean_l * to_obs)[..., None] * col).sum(1)
+            lam = dens * omega[row] * normal_cdf((m_cand - t.mv) / t.sigma)
+            n = rng.poisson(lam)
+            if not n.any():
+                continue
+            il, ish = np.nonzero(n)
+            reps = n[il, ish]
+            il, ish = np.repeat(il, reps), np.repeat(ish, reps)
+            k = il.size
+            b_edges = (0.5 - np.array([row, row + 1]) / h) * np.pi
+            sb = rng.uniform(np.sin(b_edges[1]), np.sin(b_edges[0]), k)
+            lon = (il + rng.uniform(0, 1, k)) / w * 2 * np.pi
+            cb = np.sqrt(1 - sb * sb)
+            direction = np.stack([cb * np.cos(lon), cb * np.sin(lon), sb], 1)
+            dist = np.cbrt(rng.uniform(shells[ish] ** 3, shells[ish + 1] ** 3))
+            frac = (dist - shells[ish]) / ds[ish]
+            av = a_edge[il, ish] + frac * (a_edge[il, ish + 1] - a_edge[il, ish])   # the voxel's line of sight
+            # M from the type's distribution truncated at the voxel threshold (the same one the faint integral uses).
+            p = rng.uniform(0, 1, k) * normal_cdf((m_cand[il, ish] - t.mv) / t.sigma)
+            mv = t.mv + t.sigma * _normal_ppf(np.clip(p, 1e-12, 1 - 1e-12))
+            teff = t.teff * np.exp(t.log_teff_sigma * ln10 * rng.standard_normal(k))
+            v = mv + 5 * np.log10(dist / 10.0) + av
+            cols.append((direction, v, mv, dist, teff, av, np.full(k, ti), np.stack([np.full(k, row), il], 1)))
+        if progress and row % 64 == 0:
+            progress(f"v2 row {row}/{h}: {sum(c[0].shape[0] for c in cols)} candidates")
+    direction, v, mv, dist, teff, av, kind, pixel = (np.concatenate([c[i] for c in cols]) for i in range(8))
+    rgb = rgb_of(teff, av) * (10 ** (-0.4 * (mv + 5 * np.log10(dist / 10.0))))[:, None]
+    cand = Candidates(direction, v, mv, dist, teff, av, kind, rgb, pixel)
+    return cand, faint, dict(expected=expected, dust_column_av=column, omega=omega, v_cand=v_cand)
+
+
+def split(cand: Candidates, faint, omega, v_lim: float):
+    """Classify candidates against an operating limit: resolved (V <= v_lim) and the unresolved map = faint + the
+    candidates fainter than v_lim, added at their own pixel (radiance = flux / pixel solid angle). Exact accounting:
+    every candidate's flux is in exactly one part."""
+    keep = cand.v <= v_lim
+    unresolved = faint.copy()
+    moved = ~keep
+    r, c = cand.pixel[moved, 0], cand.pixel[moved, 1]
+    for ch in range(3):
+        np.add.at(unresolved[:, :, ch], (r, c), cand.rgb[moved, ch] / omega[r])
+    return keep, unresolved

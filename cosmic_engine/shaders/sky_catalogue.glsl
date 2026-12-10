@@ -165,13 +165,108 @@ vec3 sky_extended(vec3 d) {
     return light;
 }
 
-vec3 sky_diffuse_at(vec3 d) {
-    return textureLod(sky_diffuse, d, 0.0).rgb + sky_extended(d);
-}
+
 
 vec3 sky_tangent(vec3 d) {
     vec3 helper = abs(d.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
     return normalize(cross(helper, d));
+}
+
+
+#ifdef SKY_GALAXY_V2
+// SKY-01/02 structured galaxies (sky02): radiance fields in each galaxy's own disk plane, de-projected from the fixed
+// sky orientation (line of nodes along `major`, inclination through the projected axis ratio). Per source, 8 vec4:
+//   0 centre.xyz, cos(maximum radius)          1 major.xyz, projected axis ratio of the disk
+//   2 disk scale r_d (rad), bulge R_e (rad), bulge axis ratio, seed
+//   3 arm pitch at 2 r_d (rad), pitch change per r_d (rad), arm count, arm phase
+//   4 arm contrast, arm width (fraction of a period), dust optical depth, star-forming knot rate
+//   5 disk central radiance rgb, small-scale variation amplitude
+//   6 young (arm) population radiance rgb, knot radiance factor
+//   7 bulge radiance at R_e rgb, near-side sign (+1/-1: which side of the minor axis faces the observer)
+uniform vec4 sky_gal[32];
+
+float sky_hash21(vec2 p, float seed) {
+    p = fract(p * vec2(0.1031, 0.1030) + seed * 0.0973);
+    p += dot(p, p.yx + 33.33);
+    return fract((p.x + p.y) * p.x);
+}
+
+float sky_vnoise(vec2 p, float seed) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = sky_hash21(i, seed), b = sky_hash21(i + vec2(1.0, 0.0), seed);
+    float c = sky_hash21(i + vec2(0.0, 1.0), seed), d = sky_hash21(i + vec2(1.0, 1.0), seed);
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+vec3 sky_galaxy(vec3 d, int k) {
+    vec4 p0 = sky_gal[8 * k], p1 = sky_gal[8 * k + 1], p2 = sky_gal[8 * k + 2], p3 = sky_gal[8 * k + 3];
+    vec4 p4 = sky_gal[8 * k + 4], p5 = sky_gal[8 * k + 5], p6 = sky_gal[8 * k + 6], p7 = sky_gal[8 * k + 7];
+    float cosine = dot(d, p0.xyz);
+    if (cosine < p0.w) {
+        return vec3(0.0);
+    }
+    vec3 minor = cross(p0.xyz, p1.xyz);
+    vec2 t = vec2(dot(d, p1.xyz), dot(d, minor)) / cosine;          // gnomonic sky offsets (rad)
+    vec2 g = vec2(t.x, t.y / p1.w) / p2.x;                          // disk plane, in scale lengths
+    float R = length(g);
+    float theta = atan(g.y, g.x);
+    float seed = p2.w;
+    // Small-scale stellar-density variation (two octaves, in the disk plane).
+    float grain = 1.0 + p5.w * ((sky_vnoise(g * 6.0, seed) - 0.5) + 0.5 * (sky_vnoise(g * 17.0, seed + 3.0) - 0.5));
+    // Logarithmic spiral arms with a pitch that changes with radius; phase along the arm from the integrated pitch.
+    float pitch = clamp(p3.x + p3.y * (R - 2.0), 0.12, 0.7);
+    float wind = log(max(R, 0.08)) / tan(pitch);
+    float phase = p3.z * (theta - wind - p3.w);
+    // Irregular arms: brightness and width modulated along each arm (noise in log R and arm index).
+    float arm_id = floor(fract((theta - wind - p3.w) / 6.2831853 * p3.z) * p3.z);
+    float along = sky_vnoise(vec2(log(max(R, 0.08)) * 3.0, arm_id * 7.1), seed + 11.0);
+    float width = p4.y * (0.7 + 0.6 * along);
+    float wave = 0.5 + 0.5 * cos(phase);
+    float arm = pow(wave, 1.0 / max(width, 0.05)) * (0.55 + 0.9 * along);
+    float arm_zone = smoothstep(0.6, 1.4, R) * (1.0 - smoothstep(3.5, 5.0, R));
+    // Dust lane on the concave (inner) edge of each arm: shifted phase, narrower.
+    float lane = pow(0.5 + 0.5 * cos(phase + 0.9), 1.0 / max(0.5 * width, 0.04));
+    float tau = p4.z * lane * arm_zone * exp(-0.35 * R) * (0.6 + 0.8 * sky_vnoise(g * 9.0, seed + 5.0));
+    // Star-forming knots: compact clumps along the arms.
+    float knot_field = sky_vnoise(g * 22.0, seed + 17.0);
+    float knots = smoothstep(1.0 - p4.w, 1.0, knot_field) * arm * arm_zone;
+    float disk = exp(-R) * grain * (R < 7.0 ? 1.0 : 0.0);
+    vec3 light = p5.rgb * disk * (1.0 + p4.x * arm * arm_zone) * exp(-tau);
+    light += p6.rgb * arm * arm_zone * exp(-R) * exp(-0.5 * tau);
+    light += p6.rgb * p6.w * knots * exp(-R * 0.8);
+    // de Vaucouleurs bulge (oblate, seen at the disk's inclination); the dust in the plane hides its far half
+    // where it lies behind the disk (the near side of the minor axis, p7.w).
+    float rb = length(vec2(t.x, t.y / max(p2.z, 0.05))) / p2.y;
+    float bulge = exp(-7.669 * (pow(max(rb, 1e-4), 0.25) - 1.0)) * (rb < 40.0 ? 1.0 : 0.0);
+    float behind = smoothstep(-0.2, 0.2, p7.w * t.y / max(p2.y, 1e-6));
+    light += p7.rgb * bulge * exp(-tau * behind);
+    return light;
+}
+
+vec3 sky_extended_v2(vec3 d) {
+    vec3 light = vec3(0.0);
+    for (int k = 0; k < 4; ++k) {
+        if (k >= sky_sources) {
+            break;
+        }
+        light += sky_galaxy(d, k);
+    }
+    return light;
+}
+#endif
+
+vec3 sky_extended_any(vec3 d) {
+#ifdef SKY_GALAXY_V2
+    return sky_extended_v2(d);
+#else
+    return sky_extended(d);
+#endif
+}
+
+vec3 sky_diffuse_at(vec3 d) {
+    return textureLod(sky_diffuse, d, 0.0).rgb + sky_extended_any(d);
 }
 
 vec3 sky_universe(vec3 direction, float footprint) {
@@ -181,6 +276,6 @@ vec3 sky_universe(vec3 direction, float footprint) {
     vec3 n = cross(direction, e);
     float sigma = max(sky_psf, 0.62 * footprint);
     float lod = log2(max(footprint / (0.5 * 1.5707963 / float(textureSize(sky_diffuse, 0).x)), 1.0));
-    return textureLod(sky_diffuse, direction, lod).rgb + sky_extended(direction)
+    return textureLod(sky_diffuse, direction, lod).rgb + sky_extended_any(direction)
          + sky_stars(direction, e, n, vec2(sigma));
 }
