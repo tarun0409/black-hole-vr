@@ -175,7 +175,7 @@ Rejected:
 
 **I3 remains open:** the float32 geodesic precision limitation is to be addressed by a focused follow-up (RING-01/03, orbit tables).
 
-## 2026-12-10 · RING-01/03 orbit tables (recommendations, awaiting review)
+## 2026-12-10 · RING-01/03 orbit tables (recommendations; accepted, see below)
 
 **Findings.**
 - **Accuracy.** A per-state float64 orbit table (256 × (1024 + 1024), split plain/sheared, 8 MB, 4–10 s to build) locates crossings 1–7 within 0.11 texel. That is 25× to 2,000× better than RK4.
@@ -203,3 +203,34 @@ Rejected:
 - the ordinary sampler's edge pixels outside the band.
 
 [Report](RING-01-03.md)
+
+## 2026-12-10 · RING-01/03 accepted; I3 complete; SKY-01 (I4) opened
+
+**Independent review.** RING-01/03 is accepted, and I3 is complete within the current scope, with documented residual limitations. Accepted:
+- float64 closed-form orbit geometry;
+- the split plain/sheared orbit table;
+- critical-relative coordinates;
+- H3;
+- geometric detection;
+- graded integration;
+- third- and fourth-crossing integration;
+- reference-based temporal stability in the tested composite scenes.
+
+**Preferred configurations** on D09-S1-R3 + `point-strip`:
+
+| Use | Configuration |
+| --- | --- |
+| Economical experiments | `line-emission-exact` |
+| Development | `line-emission-xgt-exact` |
+| Quality reference | `line-emission-xgt-qq-exact` (not yet the final production configuration) |
+
+All previous configurations and references are preserved, and the interactive default is unchanged.
+
+**Carried forward** (the review's list):
+- **Crossing 5+ at native 8K:** per-pixel p95 is 44–101% with `xgt-qq`. At the film end crossing 5+ is about 20% too bright: 0.002% of the crop's light, ≤ 1.4 codes. The harness–production discrepancy is unexplained. It stays an open engineering issue, with a reproducible failing case preserved for I10; its significance is to be revalidated after I5.
+- **Other numerics:** distant tangential sampling is imperfect, and the second-derivative channel is unreliable at extreme crossings.
+- **Edge pixels:** disk edges outside the graded band reach 5–25 codes.
+- **Not yet established or supplied:** temporal convergence of the full film, an orbit-table motion clip, and headset validation.
+
+**No further broad photon-ring iteration.** I4 (background universe) begins as SKY-01/01. [Brief](../requirements.md)
+

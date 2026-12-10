@@ -1,6 +1,10 @@
 # Project status
 
-## RING-01 / 03 · 2026-12-10 (delivered, awaiting review)
+## SKY-01 / 01 · 2026-12-10 (in progress)
+
+RING-01/03 is accepted and I3 is complete within the current scope; its residual limitations are recorded in DECISIONS. I4 begins with the background universe: an audit of the current sky, astronomical research, stellar population, colour, density, diffuse and extended-source experiments, point-star flux and disk-occultation validation, and full-sphere assessment. [Brief](../requirements.md)
+
+## RING-01 / 03 · 2026-12-10 (accepted; I3 complete)
 
 RING-01/02 is accepted. `point-strip` + `line-emission-xg-exact` is the preferred higher-order candidate, with `xg-fine` kept as a control. I3 stays open. Iteration 03 replaces the float32 geodesic in the graded band with a float64 orbit table. [Brief](../requirements.md)
 

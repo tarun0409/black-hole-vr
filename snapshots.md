@@ -4,7 +4,14 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · RING-01/03 delivered (2026-12-10), awaiting independent review.**
+**Current status · SKY-01/01 in progress (2026-12-10).**
+- **Context:** RING-01/03 is accepted and I3 is complete within scope. I4 (background universe) begins.
+- **Branch:** `sky-01-iteration-01` from `d0bc072`. Brief in requirements.md.
+- **Preferred configurations:** `line-emission-exact` (economical), `line-emission-xgt-exact` (development), `line-emission-xgt-qq-exact` (quality reference).
+- **Carried limitations:** recorded in DECISIONS. The crossing-5+ failing case is to be preserved for I10.
+- **Next action:** audit the current sky. Stop for review before I5 or Phase 6.
+
+**Earlier status · RING-01/03 delivered (2026-12-10), since accepted.**
 - **Branch:** `ring-01-iteration-03` from `6987a6b`. [Report](docs/RING-01-03.md)
 - **Bundle:** `renders/refinements/RING-01/03/independent-review.zip`.
 - **Orbit table:** float64, crossings within 0.11 texel, H3.
@@ -1186,4 +1193,17 @@ Both were mitigated as recorded in the report, section 13.
 **Owner decision.** Send RING-01/03 for independent review now, with the crossing-5+ finding at native 8K left open, rather than investigating it first. The finding is a +20% excess at the film end, 0.002% of the crop's light and ≤ 1.4 codes, with its cause not established; the report lists it as open (docs/RING-01-03.md, section 21, item 3).
 
 **Next:** await the review decision. Stop before I4 or Phase 6.
+
+## 2026-12-10 · RING-01/03 accepted; SKY-01/01 opened
+
+**Independent review.** RING-01/03 is accepted, and I3 is complete within the current scope, with documented residual limitations.
+- **Preferred configurations** on D09-S1-R3 + `point-strip`:
+  - economical experiments: `line-emission-exact`;
+  - development: `line-emission-xgt-exact`;
+  - quality reference: `line-emission-xgt-qq-exact` (not yet the final production configuration).
+- **Carried forward:** crossing 5+ at 8K (per-pixel 44–101%, about 20% excess at the film end), the unexplained harness–production discrepancy, distant tangential sampling, the second-derivative channel, ordinary edge errors of 5–25 codes, full-film temporal convergence, no orbit-table clip, and headset validation pending.
+- **The crossing-5+ issue** stays open for I10, with a reproducible failing case preserved.
+- **No further broad photon-ring iteration.**
+
+**Next.** SKY-01/01 begins on `sky-01-iteration-01`, with the brief logged verbatim in requirements.md.
 

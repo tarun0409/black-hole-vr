@@ -2711,7 +2711,7 @@ Stop for independent review before proceeding to I4 or resuming Phase 6.
 ## 2026-12-09 · RING-01 / 03 — High-precision orbit tables and final higher-order integration
 
 - **Received:** 2026-12-09, pasted into the Claude Code session; work on branch `ring-01-iteration-03` from `6987a6b`.
-- **Status:** delivered on 2026-12-10; awaiting independent review. I3 remains open. See [RING-01-03.md](docs/RING-01-03.md).
+- **Status:** delivered on 2026-12-10; accepted by the independent review (recorded in the SKY-01 / 01 brief below, section 1), which completes I3 within the current scope. See [RING-01-03.md](docs/RING-01-03.md).
 
 ```text
 RING-01 / Iteration 03 — High-precision orbit tables and final higher-order integration
@@ -3157,4 +3157,504 @@ Quality takes precedence over iteration count.
 There is no predetermined iteration limit.
 Do not continue experiments that cannot deliver meaningful progress.
 Stop for independent review before proceeding to I4 or resuming Phase 6.
+```
+
+## 2026-12-10 · SKY-01 / 01 — Astronomical background universe, stellar populations and extended sources
+
+- **Received:** 2026-12-10, pasted into the Claude Code session; work on branch `sky-01-iteration-01` from `d0bc072`.
+- **Status:** in progress.
+
+```text
+SKY-01 / Iteration 01 — Astronomical background universe, stellar populations and extended sources
+1. Independent review decision
+RING-01 iteration 03 is accepted.
+I3 — Shadow and photon ring — is complete within the current project scope, with explicitly documented residual limitations.
+Accepted:
+
+* Float64 closed-form Schwarzschild orbit geometry.
+* Split plain/sheared orbit-table representation.
+* Critical-relative coordinates.
+* H3 consistent evaluation of escaping graded orbits.
+* Geometric detection of unresolved higher-order images.
+* Graded radiance integration.
+* Third- and fourth-crossing integration.
+* Reference-based temporal stability in the tested composite scenes.
+
+Preferred configurations, on D09-S1-R3 + point-strip:
+
+* Economical experiments: line-emission-exact.
+* Development: line-emission-xgt-exact.
+* Quality reference: line-emission-xgt-qq-exact.
+
+Preserve all previous configurations and independent numerical references.
+The quality reference is not yet the final production configuration.
+Keep the interactive default unchanged.
+2. Record outstanding limitations
+Carry forward:
+
+* Native 8K crossing-5+ per-pixel errors remain 44–101% at p95 in the final-quality candidate.
+* The film-end crossing-5+ excess is approximately 20%, representing 0.002% of the tested crop's light and at most 1.4 display codes.
+* The discrepancy between the harness and production renderer remains unexplained.
+* Distant tangential sampling remains imperfect.
+* The second-derivative channel is unreliable in some extreme crossings.
+* Ordinary primary and secondary disk-edge errors outside the graded band reach 5–25 codes.
+* The complete film's temporal convergence has not been established.
+* No new orbit-table motion clip was supplied.
+* Final headset validation remains pending.
+
+The crossing-5+ discrepancy must remain an open engineering issue.
+Preserve a reproducible failing case for I10, including the production and harness configurations, reference data, actual observer state and affected pixels.
+Revalidate its significance after I5 and before final scientific acceptance.
+Do not initiate another broad photon-ring refinement iteration.
+3. Begin I4 — Background universe
+The objective is to create a convincing astronomical environment for a full-sphere VR experience.
+The background should provide:
+
+* Credible astronomical appearance.
+* Natural variation in stellar brightness, colour and density.
+* Coherent extended astronomical structures.
+* Recognisable celestial landmarks.
+* Physically motivated gravitational lensing.
+* Stable unresolved stellar images.
+* Correct spherical projection.
+* Convincing scale and isolation.
+* Compatibility with future spectral rendering.
+
+The universe must not merely look like a procedural noise texture populated with uniformly distributed stars.
+Do not use AI-generated video or AI-generated astronomical imagery as the primary implementation.
+Continue with procedural, code-driven rendering and appropriately licensed astronomical data where justified.
+4. Audit the existing background architecture
+Inspect all relevant implementation and documentation, including:
+
+* cosmic_engine/shaders/universe.glsl.
+* Star generation and catalogue logic.
+* Star-cell traversal.
+* Star radiance and colour.
+* Existing diffuse sky and galactic structures.
+* sample_universe().
+* point and point-strip lens modes.
+* Near-critical logarithmic sky integration.
+* Seed-specific radiance calibration.
+* Unresolved mean-radiance remainder.
+* Existing frequency transformations.
+* Disk transmission and sky compositing.
+* Offline spatial and temporal accumulation.
+
+Document the actual implementation.
+Determine:
+
+* How many stars exist effectively.
+* Their angular distribution.
+* Their brightness distribution.
+* Their colour distribution.
+* Their apparent rendering widths.
+* Whether their radiance is normalized.
+* The origin and scale of diffuse structures.
+* Whether the universe changes with observer translation.
+* Which quantities represent physical models and which are artistic approximations.
+
+Generate diagnostic outputs of each component independently.
+5. Research astronomical reference models
+Investigate authoritative astronomical references and appropriate public datasets.
+Relevant subjects include:
+
+* Stellar apparent magnitude.
+* Stellar colour and effective temperature.
+* Observed stellar number counts.
+* Galactic structure.
+* Stellar population distributions.
+* The Milky Way's diffuse appearance and dust lanes.
+* Extended astronomical source distributions.
+* Point-source image formation.
+* Astronomical sky maps.
+
+Investigate appropriate resources from Gaia, ESA, NASA, ESO and other authoritative astronomical archives where relevant.
+Record actual sources, dataset limitations, licences and attribution requirements.
+Do not assume every astronomical image or survey is unrestricted for commercial YouTube use.
+Distinguish scientific reference data from artistic visual reference material.
+Do not imply that our fictional black hole has a known actual position in the Milky Way.
+6. Define the fictional astronomical environment
+Investigate what background environment is appropriate for the current black hole scenario.
+The mass and observer trajectory may affect what constitutes a credible environment.
+Compare plausible environments rather than assuming a specific real celestial location.
+Possible directions:
+A. A relatively sparse stellar environment.
+B. A galaxy-associated sky with a recognisable galactic plane.
+C. A more distant extragalactic environment where extended sources contribute.
+D. A scientifically motivated fictional sky using procedural astronomical populations.
+These are research and visual-design alternatives, not mandatory final settings.
+Identify implications for the perceived scale of the black hole and the visual journey.
+Avoid making unsupported claims about the black hole's location or surrounding astrophysical population.
+Provide a recommended environment and rationale.
+7. Establish background visual references
+Generate matched references and comparison sheets for:
+
+* Ordinary unobstructed sky.
+* Dense stellar regions.
+* Sparse stellar regions.
+* Galactic plane.
+* Dark dust structures.
+* Bright and faint stellar populations.
+* Extended celestial objects.
+* Regions containing only diffuse emission.
+
+Identify visual characteristics worth reproducing.
+Avoid:
+
+* Excessive saturation.
+* Uniformly bright stars.
+* Dense colourful nebulae everywhere.
+* Obvious procedural repetition.
+* Artificial star streaks.
+* Decorative objects that undermine astronomical scale.
+* Backgrounds that compete excessively with the accretion disk.
+
+The goal is a cinematic but credible astronomical environment.
+8. Experiment S0 — Existing sky control
+Preserve the current production background exactly.
+Use it as the primary visual and numerical reference.
+Retain:
+
+* Its procedural seed.
+* Existing source radiance calibration.
+* point-strip integration.
+* Current diffuse background.
+* Existing frequency treatment.
+
+Do not change the accepted D09 accretion disk during background experiments.
+Initially disable spectral tint and frequency factors where necessary to evaluate the intrinsic background.
+Restore them in separate combined tests.
+9. Experiment S1 — Improved stellar population
+Investigate a more credible distribution of apparent stellar brightness.
+The astronomical magnitude relation is:
+F2/F1 = 10^(-0.4(m2-m1))
+Use this or an appropriately justified equivalent to construct brightness distributions.
+Do not assume that all stars have equal intrinsic luminosity or distance.
+Distinguish:
+
+* Apparent magnitude.
+* Absolute magnitude.
+* Physical source flux.
+* Displayed brightness.
+* Artificial point-spread width.
+
+Investigate the relationship between star counts and apparent magnitude.
+Compare the existing distribution against scientifically motivated alternatives.
+Preserve deterministic generation and stable stellar identity.
+Ensure increasing resolution does not randomly change which stars exist.
+10. Experiment S2 — Stellar colours
+Investigate physically motivated stellar colour distributions.
+Use appropriate stellar temperature or colour-index distributions.
+Do not assign arbitrary highly saturated colours to every star.
+Distinguish the intrinsic rest-frame stellar appearance from its relativistically shifted appearance.
+Full spectral transport belongs to I5.
+Nevertheless, design the source representation so that future spectral rendering can use it.
+Potential source parameters:
+
+* Apparent flux.
+* Effective temperature or representative spectral class.
+* Source direction.
+* Relevant extinction parameters.
+
+Avoid a representation that permanently collapses all source information into arbitrary RGB values.
+If RGB is used for now, document its limitations and preserve underlying physical parameters where practical.
+11. Experiment S3 — Large-scale stellar density
+Investigate nonuniform stellar distributions.
+Compare:
+
+* Uniform spherical distribution.
+* Galactic-plane concentration.
+* Multiple stellar population components.
+* Spatially correlated distributions.
+* Density modulation associated with dust or other justified astronomical structure.
+
+The distribution must remain coherent over the complete celestial sphere.
+Avoid dependence on the camera's current orientation.
+Do not regenerate stars as the observer turns.
+Investigate spherical catalogue structures, equal-area distributions and spatial indexing where appropriate.
+Measure angular density statistics and identify any visible grid or cell artifacts.
+12. Experiment S4 — Diffuse galactic background
+Investigate a coherent extended diffuse background that provides natural large-scale landmarks.
+Possible approaches:
+
+* Procedural galactic emission.
+* Multi-scale diffuse stellar light.
+* Dust-lane modulation.
+* Properly licensed astronomical sky maps.
+* Hybrid procedural and data-driven representations.
+
+Compare independently.
+Preserve genuinely dark regions.
+Ensure the diffuse component does not double-count light already represented by individually resolved stars.
+Investigate consistency between the faint-star population and the diffuse unresolved component.
+Avoid ordinary screen-space noise that changes when the camera rotates.
+Use a spherical radiance representation compatible with the accepted lens mapping.
+13. Experiment S5 — Extended astronomical sources
+Investigate a small number of physically and visually plausible extended sources.
+Examples might include distant galaxies or diffuse astronomical structures.
+Do not assume every such source belongs in the selected environment.
+Extended sources must be integrated as extended radiance fields, not as artificially stretched point stars.
+Investigate:
+
+* Surface-brightness profiles.
+* Angular dimensions.
+* Morphology.
+* Orientation.
+* Spectral parameters for future I5 use.
+* Coherent lens distortion.
+* Multiple-image appearance.
+
+The objective is to provide identifiable astronomical landmarks that demonstrate gravitational lensing.
+Do not populate the sky with oversized decorative galaxies.
+14. Investigate procedural versus data-driven catalogues
+Compare practical alternatives:
+A. Entirely procedural deterministic catalogue.
+B. Procedural catalogue calibrated against astronomical distributions.
+C. Actual astronomical catalogue with controlled orientation.
+D. Hybrid catalogue with procedural faint-source completion.
+Consider:
+
+* Scientific credibility.
+* Visual quality.
+* Data availability.
+* Catalogue completeness.
+* Licence and attribution.
+* Memory.
+* GPU lookup performance.
+* Determinism.
+* Support for future spectral modelling.
+* Suitability for a fictional observer location.
+
+Do not adopt a real catalogue simply because it contains more stars.
+Determine which approach best serves the current experience.
+If a real Earth-observed catalogue is used, do not misrepresent it as the exact sky around an unrelated fictional black hole.
+15. Preserve point-star flux correctness
+The accepted point-strip implementation substantially improved unresolved stellar flux stability.
+Any new stellar distribution must preserve those properties.
+Revalidate:
+
+* Integrated flux.
+* Image centroid.
+* Subpixel brightness stability.
+* Multiple-image consistency.
+* Stellar identity.
+* Caustic magnification.
+* Near-critical integration.
+* Seam and pole behaviour.
+* Mean radiance of unresolved contributions.
+
+The current mean-radiance constants depend on calibrated seeds.
+A nonuniform catalogue may require spatially varying unresolved-radiance statistics.
+Do not reuse uniform seed-specific constants where they are no longer valid.
+Investigate whether the current star-cell traversal remains appropriate for the new distribution.
+Preserve the accepted point-strip implementation as a reference.
+16. Point-spread function and visibility
+Investigate how unresolved stars should appear at different output resolutions.
+Distinguish:
+
+* Physical angular source extent.
+* Optical or artistic point-spread function.
+* Pixel integration.
+* Display resolution.
+* Bloom.
+* Video encoding.
+* Headset presentation.
+
+Do not enlarge stars merely to ensure visibility without preserving their integrated flux.
+Evaluate bright-star profiles, faint-star visibility and small-source stability.
+The point-spread function may legitimately depend on the intended presentation.
+Record the distinction between physical source radiance and display response.
+Full cinematic bloom refinement belongs to I6.
+17. Correct sky and disk compositing
+Investigate the outstanding centre-footprint transmission approximation.
+Currently, the lens-aware sky is integrated over a parent footprint and weighted by transmission estimated from disk sub-samples.
+This can be inaccurate when stellar radiance and disk transmission vary together within a pixel.
+Construct controlled tests with:
+
+* A single bright star crossing a disk edge.
+* A dense star field behind an opaque disk.
+* A diffuse source behind the inner disk boundary.
+* A source partially obscured by higher-order disk images.
+* Stars near the critical curve.
+* Stars inside the soft outer emission ramp.
+
+Compare against independent per-ray or boundary-aware compositing references.
+Measure:
+
+* Light leakage.
+* Missing stellar flux.
+* Incorrect occultation.
+* Partial pixel coverage.
+* Temporal stability.
+
+Correct meaningful defects without redesigning the accepted disk opacity model.
+Preserve physical front-to-back ordering.
+Do not treat the product of separately averaged sky radiance and transmission as universally equivalent to their correctly integrated product.
+18. Background representation and spatial scale
+Document whether the background is treated as a celestial sphere at infinity.
+That approximation is likely appropriate for distant astronomical sources over the current trajectory.
+However, it does not provide physical translation parallax for nearby objects.
+If nearby sources are introduced, investigate their distances and geometry separately.
+Do not use exaggerated background parallax merely to create a sense of forward motion.
+The existing gravitational lensing and aberration should provide meaningful optical evidence of the observer's motion.
+Preserve compatibility with future stereoscopic rendering without inventing artificial depth for an effectively infinite source sphere.
+19. Controlled lensing experiments
+Evaluate the candidate background in:
+
+* Ordinary weak-field regions.
+* Distant black hole view.
+* Intermediate approach.
+* Close approach.
+* Strong-field region.
+* Photon-sphere vicinity.
+* Horizon crossing.
+* Interior observer states.
+* Forward, lateral and rear-facing directions.
+
+Include controlled scenes showing:
+
+* Individually identifiable stars.
+* Multiple images of a selected star.
+* Extended astronomical structures.
+* A coherent large-scale galactic landmark.
+* Geometry-only lensing.
+* Lensing with existing frequency shifts.
+
+Do not redesign the accepted geodesic solver or orbit table.
+Preserve legitimate strong-field image distortion.
+Investigate how the extended structures communicate the optical effects to the viewer.
+20. Full-sphere VR assessment
+Generate equirectangular outputs and perspective crops from arbitrary directions.
+Evaluate:
+
+* Spherical continuity.
+* Seam wrapping.
+* Pole behaviour.
+* Star density at different latitudes.
+* Large-scale structural continuity.
+* Camera orientation independence.
+* Perceived visual repetition.
+* Background stability during observer motion.
+* Compatibility with future headset evaluation.
+
+Do not assess the universe exclusively through forward-facing black hole screenshots.
+The entire celestial sphere is part of the experience.
+21. Performance-aware experiment design
+The RING-01/03 final-quality renderer currently requires up to approximately 658 seconds per 8K frame including initial table construction.
+Do not render every background experiment with that configuration.
+Use a hierarchy:
+
+1. Background-only diagnostic modes.
+2. Ordinary perspective renders.
+3. Economical combined configurations.
+4. Development orbit-table configuration for selected strong-field tests.
+5. Final-quality configuration for necessary acceptance comparisons.
+
+Where disk integration is irrelevant to the experiment, disable it explicitly.
+Use native 8K regional crops rather than unnecessary full-frame renders.
+Preserve all accepted quality references.
+Measure background catalogue generation, memory, lookup cost and rendering cost independently where practical.
+Do not perform the full I10 scheduling redesign during this iteration.
+Record opportunities for:
+
+* GPU workload compaction.
+* CPU/GPU pipeline overlap.
+* More efficient source indexing.
+* Adaptive sampling.
+* Quality-preserving filtering.
+
+22. Scientific and visual scope
+Preserve:
+
+* Schwarzschild spacetime.
+* Existing observer trajectory.
+* Accepted geodesic solver and orbit table.
+* D09 material and plasma structure.
+* Existing disk clock.
+* Accepted higher-order image integration.
+* Existing frequency-shift approximation during controlled comparisons.
+
+Do not introduce:
+
+* Kerr spin.
+* New disk morphology.
+* Retarded emission time.
+* Speculative interior structures.
+* Arbitrary glowing photon rings.
+* A complete spectral redesign.
+* A broad cinematic post-processing redesign.
+
+The blue interior band's spectral appearance remains assigned to I5.
+Do not remove physically motivated frequency effects merely because they look unusual.
+23. Acceptance criteria
+A successful background candidate should demonstrate:
+
+* A meaningful visual improvement over the existing sky.
+* Credible stellar brightness and colour distributions.
+* Coherent large-scale celestial structure.
+* Deterministic source identities.
+* Preservation of point-star flux.
+* Correct extended-source radiance.
+* Correct gravitational lensing.
+* Stable unresolved sources.
+* No obvious procedural grids or repetition.
+* Correct spherical seams and poles.
+* Appropriate disk occultation.
+* Compatibility with future spectral rendering.
+* Documented source licences where applicable.
+* Practical memory and rendering requirements.
+
+Do not declare success merely because the sky contains more stars, more colours or more visual complexity.
+The background must serve the experience.
+24. Regression and engineering robustness
+Run complete CPU and GPU regression suites.
+Preserve:
+
+* Nine legacy presets.
+* D09 accepted references.
+* Accepted lens configurations.
+* RING-01/03 orbit-table modes.
+* Independent reference tools.
+* Existing image-order diagnostics.
+* Deterministic replay.
+* Resumability.
+* Finite-value checks.
+* GPU workload safeguards.
+
+Pay particular attention to texture-unit allocation.
+RING-01/03 identified an orbit-table binding conflict with the D09 textures. The corrected allocation must remain protected if new catalogue or background textures are introduced.
+Do not silently exceed supported texture units or GPU memory.
+25. Deliverables
+Create docs/SKY-01-01.md.
+Include:
+
+1. Existing background architecture audit.
+2. Astronomical research and references.
+3. Proposed astronomical environment.
+4. Stellar population experiments.
+5. Brightness and colour distribution studies.
+6. Large-scale density experiments.
+7. Diffuse galactic background experiments.
+8. Extended-source experiments.
+9. Procedural versus data-driven comparison.
+10. Point-star flux validation.
+11. Disk occultation diagnostics.
+12. Full-sphere visual comparisons.
+13. Representative gravitationally lensed views.
+14. Native-resolution crops.
+15. Motion samples where practical.
+16. Performance and memory measurements.
+17. Scientific and artistic limitations.
+18. Recommended development direction.
+
+Create a compact independent-review ZIP with the most informative evidence.
+Update PROJECT_CONTEXT.md, DECISION_LOG.md, CURRENT_STATE.md, PHYSICS.md and other applicable project documentation.
+26. Project philosophy
+Quality takes precedence over iteration count.
+There is no arbitrary iteration limit.
+Every iteration must deliver significant scientific, visual, architectural, numerical or diagnostic progress.
+Do not revisit resolved questions without new evidence.
+Do not introduce complexity for its own sake.
+The background universe should be designed with the final VR experience in mind, rather than optimised exclusively for attractive still images.
+Stop for independent review before proceeding to I5 or resuming Phase 6.
 ```
