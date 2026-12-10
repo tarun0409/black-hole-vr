@@ -369,9 +369,9 @@ def assets_from_stars(d, rgb, teff=None, settings: SkySettings = SkySettings(), 
 # as new names. "-geo" variants share the assets (frequency factors off in the shader).
 SKY_PRESETS = {
     "sky01": SkySettings(),
-    "sky02": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0),   # SKY-01/02 candidate
+    "sky02": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, gal_offset_deg=35.0),   # SKY-01/02 candidate
     # The same sky presented with the recommended developmental sky-to-disk ratio (+1.5 EV on the sky only).
-    "sky02g": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, sky_gain=2.83),
+    "sky02g": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, gal_offset_deg=35.0, sky_gain=2.83),
 }
 
 

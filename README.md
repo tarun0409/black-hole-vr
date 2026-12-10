@@ -151,6 +151,14 @@ Experimental, non-default (SKY-01/01): `--set sky_model=sky01` replaces the back
 
 [Background universe](docs/SKY-01-01.md)
 
+Experimental, non-default (SKY-01/02, under review): `--set sky_model=sky02` adds:
+- consistent resolved/unresolved accounting;
+- a structured neighbour spiral, placed clear of the galactic band;
+- exact evaluation of the 4,096 brightest stars near the critical curve;
+- stable star kernels in graded pixels.
+
+`sky02g` adds the developmental sky-to-disk ratio (×2.83, sky only). The bright-star hybrid costs 2.4–4.2× per 8K frame in the strong field. [Sky iteration 02](docs/SKY-01-02.md)
+
 ```powershell
 .\.venv\Scripts\python.exe -m cosmic_engine.offline --preset D09-S1-R3 --shot cut-14rg --out renders\film\cut-14rg --require-renderer "RTX 3050"
 ```

@@ -161,18 +161,26 @@ vec3 sky_bright_stars(vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma) {
         }
         float om = n_minor > 1 ? reach_minor * (2.0 * float(j) / float(n_minor - 1) - 1.0) : 0.0;
         vec3 row = cos(om) * source + sin(om) * minor_axis;
+        // Cell edges are great circles, so a row (a great-circle arc shorter than pi) crosses each convex cell once:
+        // within a row only consecutive repeats occur. Only cells of earlier rows need a search.
+        int row_start = count;
+        ivec2 previous = ivec2(-1);
         for (int i = 0; i < SKY_BRIGHT_STEPS; ++i) {
             if (i >= n_major || count >= 64) {
                 break;
             }
             float o = n_major > 1 ? reach_major * (2.0 * float(i) / float(n_major - 1) - 1.0) : 0.0;
             ivec2 c = sky_bright_cell(cos(o) * row + sin(o) * major);
+            if (c == previous) {
+                continue;
+            }
+            previous = c;
             bool repeated = false;
             for (int m = 0; m < 64; ++m) {
-                if (m >= count) {
+                if (m >= row_start || repeated) {
                     break;
                 }
-                repeated = repeated || seen[m] == c;
+                repeated = seen[m] == c;
             }
             if (repeated) {
                 continue;

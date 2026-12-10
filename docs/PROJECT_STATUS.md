@@ -1,8 +1,26 @@
 # Project status
 
-## SKY-01 / 02 · 2026-12-10 (in progress)
+## SKY-01 / 02 · 2026-12-10 (delivered; awaiting independent review)
 
-SKY-01/01 is accepted, and SKY-01 is the developmental background. Iteration 02 covers:
+Branch `sky-01-iteration-02` from `6dafdee`. [Report](SKY-01-02.md); bundle `renders/refinements/SKY-01/02/independent-review.zip`.
+- **Control:** SKY-01/01 frozen and reproduced bit-exactly.
+- **Accounting v2:** one grid and one threshold; every star counted once; threshold-invariant to 5.6e-16.
+- **Validation:** independent, against Tycho-2 latitude counts, the naked-eye count and the O/B fractions; not fitted.
+- **4.16% excess:** explained as neighbouring stars plus mean-map seam reconstruction of lone spikes.
+- **31-code orientation difference:** explained as sub-sample kernel widths; fixed by the parent PSF (×50–65 smaller).
+- **Bright stars near the critical curve:** exact with the 4,096-star hybrid; the control smeared them (peaks 3–61%).
+- **Galaxy:** a structured spiral (arms, dust lanes, knots, Freeman disk, inclination-correct), moved to 35° north of the hole (b = 24°, contrast 17× against 3.9×). Recognisable at normal presentation and visible along the whole trajectory.
+- **Presentation:** a sky-only ratio ×2.83 (`sky02g`) recommended for development; grading is I6's.
+- **Occultation:** no significant defect, so no correction.
+- **Temporal:** stable (flux within 0.07–0.15%).
+- **Encoding:** the HEVC master keeps 87–100% of point sources; streaming rates lose faint stars (encoder limit). A Quest 3 sample was produced.
+- **Spectral readiness:** five temperature bins per diffuse texel recommended for I5.
+- **Cost:** the exact hybrid costs 2.4–4.2× per 8K frame in the strong field (the open decision).
+- **Finding:** the presentation bloom under-samples point sources (pre-existing; separate improvement).
+- **Regression:** CPU 131 passed, GL 166 passed.
+- **Next:** review. Stop before closing I4 or starting I5.
+
+Iteration 02 covered:
 - the sky's visual identity (exposure and PSF experiments, star hierarchy, galactic band);
 - a recognisable neighbour galaxy;
 - resolved/unresolved accounting and threshold invariance;

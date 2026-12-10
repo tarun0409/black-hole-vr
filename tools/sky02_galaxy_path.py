@@ -124,7 +124,7 @@ def main():
             p = OUT / f"{state}-{mode}.npy"
             if not p.exists():
                 subprocess.run([sys.executable, __file__, *VARIANT_ARGS, "--render", state, mode, str(p)], check=True)
-            files[mode] = np.load(p)
+            files[mode] = np.load(p)[::-1]      # saved bottom-up (render() flips scene_linear); rows top-down here
         radius = json.loads(Path(str(OUT / f"{state}-with.npy") + ".json").read_text())["observer_radius"]
         gal = np.maximum(files["with"] - files["without"], 0.0)
         images = []

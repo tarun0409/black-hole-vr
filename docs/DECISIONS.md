@@ -303,3 +303,43 @@ S0 and SKY-01/01 are preserved as references, and the interactive default is unc
 
 [Brief](../requirements.md)
 
+
+## 2026-12-10 · SKY-01/02 sky candidate (recommendations; awaiting review)
+
+**Findings and fixes:**
+- **Control:** SKY-01/01 frozen and reproduced bit-exactly.
+- **Accounting v2:** one grid and one threshold; every star counted once; threshold-invariant to 5.6e-16.
+- **Validation:** independent, against Tycho-2 latitude counts, the naked-eye count and the O/B fractions; not fitted.
+- **4.16% excess:** explained as neighbouring stars plus mean-map seam reconstruction of lone spikes.
+- **31-code orientation difference:** explained as sub-sample kernel widths; fixed by the parent PSF (×50–65 smaller).
+- **Bright stars near the critical curve:** exact with the 4,096-star hybrid; the control smeared them (peaks 3–61%).
+- **Galaxy:** a structured spiral (arms, dust lanes, knots, Freeman disk, inclination-correct), moved to 35° north of the hole (b = 24°, contrast 17× against 3.9×). Recognisable at normal presentation and visible along the whole trajectory.
+- **Presentation:** a sky-only ratio ×2.83 (`sky02g`) recommended for development; grading is I6's.
+- **Occultation:** no significant defect, so no correction.
+- **Temporal:** stable (flux within 0.07–0.15%).
+- **Encoding:** the HEVC master keeps 87–100% of point sources; streaming rates lose faint stars (encoder limit). A Quest 3 sample was produced.
+- **Spectral readiness:** five temperature bins per diffuse texel recommended for I5.
+- **Cost:** the exact hybrid costs 2.4–4.2× per 8K frame in the strong field (the open decision).
+- **Finding:** the presentation bloom under-samples point sources (pre-existing; separate improvement).
+- **Regression:** CPU 131 passed, GL 166 passed.
+
+**Recommended for review:**
+- **Development background:** adopt `sky02` (or `sky02g` with the artistic ×2.83 sky-to-disk ratio) as the development background. S0 stays the default; sky01 stays the control.
+- **Galaxy:** north, 35° from the hole, 400 kpc, r_d 3.2 kpc, inclination 55°.
+- **Hybrid cost** (one of):
+  - keep the exact hybrid and accept its cost;
+  - restrict it to development and quality configurations;
+  - fund a significance criterion with an all-star mean map.
+- **Hand to I5:** star extinction packing (a parallel R16F texture, or packing into the record) and a five-bin diffuse spectral record.
+- **Hand to I6:** final grading of the sky ratio.
+- **Separate improvement:** the bloom downsample fix, which changes the D09 references.
+
+**Rejected:**
+- **Moving the galaxy closer** to make it recognisable: surface brightness is conserved, so contrast is set by placement.
+- **Exposure increases for sky presence:** they change the disk.
+- **A 3′ PSF:** it loses stars and draws a fallback boundary ring.
+- **A flux-encoded mean map:** it did not fix the seam errors.
+- **A step cap on the hybrid's walk:** it drops stars from long arcs.
+- **Coarser bright index cells:** no speed gain.
+
+[Report](SKY-01-02.md)

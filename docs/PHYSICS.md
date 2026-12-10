@@ -246,6 +246,33 @@ D09 (iteration 09) and its production sampling (`D09-S1-R3`, iteration 10) combi
 
 [Report](DISK-01-10.md)
 
+## SKY-01 / 02 sky candidate (experimental `sky_model=sky02` / `sky02g`; S0 default and the SKY-01/01 control unchanged)
+
+**Accounting v2.** Resolved and unresolved stars come from one fine grid (512 × 1024 directions × 160 shells) and one threshold per voxel, m_cand = v_cand − μ − A_mid (v_cand = 12.5):
+- the Gaussian tail of the luminosity function above it is integrated into the faint map;
+- the part below it is Poisson-sampled with the same truncation, each candidate taking extinction along its own voxel's sight line;
+- an operating limit V ≤ v_lim moves fainter candidates into the unresolved map at their own pixel, so every star is counted exactly once.
+
+Measured: threshold invariance to 5.6e-16; realised/expected 0.996.
+
+**Structured galaxies** are analytic surface-brightness fields, not images:
+- an exponential disk at Freeman's μ0 = 21.0 V mag/arcsec² and a de Vaucouleurs bulge (R_e = 0.35 r_d, μ_e = 20.5);
+- two logarithmic arms with varying pitch, plus dust lanes on their concave edges;
+- H II knots in a young (11,000 K) component;
+- foreground extinction from the model's own dust column.
+
+An inclined transparent disk is brighter by the path length 1/q, so the total light is independent of inclination. Dust optical depth also scales with 1/q, capped at 4. Surface brightness is conserved by distance and by lensing. A galaxy's contrast against the sky is therefore set by where it lies relative to our galaxy's band, not by its distance. The adopted neighbour is 35° from the hole toward the north galactic pole (b = 24°), at 400 kpc with r_d = 3.2 kpc. This is a fictional configuration, not a fit.
+
+**Bright stars in the lensed fallback.**
+- **Hybrid.** The 4,096 brightest stars are evaluated exactly wherever the cell probes give out: a coarse index walked along the kernel's major axis. The mean map then holds faint stars only.
+- **Parent PSF.** Sub-samples of a graded pixel use the parent's footprint for the star kernel, so sub-sample flags do not change star shapes.
+
+**Sky-to-disk ratio (`sky02g`).** An artistic radiance gain of 2.83 (+1.5 EV) on the sky only. It is labelled as presentation, is not intrinsic radiance, and its final grading belongs to I6.
+
+**Precision note.** The per-sample scene target is half float, with a maximum of 65,504. A star's peak radiance grows as 1/pitch², times the magnification. The brightest catalogue star has about 100× headroom at the 8K pitch, but synthetic stars about 10× brighter than any real one overflow at 8× finer pitch.
+
+[Report](SKY-01-02.md)
+
 ## SKY-01 / 01 background universe (experimental `sky_model=sky01`; the default S0 sky is unchanged)
 
 **S0 is artistic.** Its stars are one per cell of two cubic lattices, sampled on a sphere: about 180,000 effective stars. Their brightness spans 7 magnitudes (log N slope 0.12–0.14 dex/mag), and their colours run 5,100–7,400 K, uncorrelated with brightness.

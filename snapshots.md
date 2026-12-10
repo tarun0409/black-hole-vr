@@ -4,10 +4,13 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SKY-01/02 in progress (2026-12-10).**
+**Current status · SKY-01/02 delivered (2026-12-10), awaiting review.**
 - **Context:** SKY-01/01 is accepted as the developmental background. I4 stays open.
 - **Branch:** `sky-01-iteration-02` from `6dafdee`. Brief in requirements.md.
-- **Next action:** freeze the SKY-01/01 control, then the discrepancy diagnostics. Stop before closing I4 or starting I5.
+- **Done (commits to `d46938c`, plus uncommitted tools):** control frozen and reproduced; accounting v2 (threshold-invariant); structured galaxies; hybrid bright stars; parent PSF (orientation fix); sky-only gain preset `sky02g`; independent validation; galaxy along the trajectory.
+- **Galaxy placement finding:** the north 18° placement sat at b = 7°, behind A_V 1.2 on a sky 8× brighter than the median; moved to a 35° offset (b = 24°, local contrast 17 against 3.9), visible along the whole trajectory and recognisable at normal presentation. A pitch-sign error in the galaxy-path view directions was fixed (views only).
+- **Delivered:** [Report](docs/SKY-01-02.md); bundle `renders/refinements/SKY-01/02/independent-review.zip`.
+- **Next action:** independent review. Open decision: the hybrid's 2.4–4.2× strong-field frame cost. Stop before closing I4 or starting I5. Push only on request.
 
 **Earlier status · SKY-01/01 delivered (2026-12-10), since accepted.**
 - **Branch:** `sky-01-iteration-01` from `d0bc072`. [Report](docs/SKY-01-01.md)
@@ -1294,3 +1297,61 @@ S0 and SKY-01/01 are preserved as references, and the interactive default is unc
 
 **Next.** SKY-01/02 begins on `sky-01-iteration-02`, with the brief logged verbatim in requirements.md.
 
+
+## 2026-12-10 · SKY-01/02 in progress (checkpoint)
+
+**Completed and committed:**
+- control freeze;
+- accounting v2;
+- structured galaxies;
+- the bright-star hybrid;
+- the parent PSF;
+- the gain preset;
+- presentation matrix;
+- validation;
+- galaxy path (see the earlier commits).
+
+**This session's findings:**
+
+- **Galaxy recognisability.** The north 18° placement was not recognisable at normal presentation. The cause:
+  - it lies at galactic latitude 7.4° with foreground A_V 1.21;
+  - its local background is 22.4 mag/arcsec² against a sky median of 24.4;
+  - the disk centre is therefore only 3.9× the local sky.
+
+  Moving it closer enlarges it but cannot raise its surface brightness, which is conserved. A 35° offset (b = 24°, A_V 0.66, background 24.1, contrast 17×) makes the spiral recognisable in the sky02g 50° view at 60 r_g. It stays visible along the whole trajectory: total magnification 0.73 at 60 r_g, falling to 0.17 at the end, and a second image appears from 4.9 r_g.
+- **View-direction bug, fixed.** The galaxy-path tool computed view directions from bottom-up arrays with a top-down latitude formula, which inverted the pitch. Magnifications and angles from the hole were unaffected. Views were re-rendered for all three placements.
+- **Spectral readiness (CPU).** Under a frequency shift a blackbody stays a blackbody at gT.
+  - A single colour temperature per diffuse texel errs by 22–33% in luminance at g = 2–3 and by up to 92% at g = 0.3.
+  - Five temperature bins (10 numbers per texel) hold the error to 2–5% and Δxy ≤ 0.012 for g = 0.5–3.
+- **Bloom defect (pre-existing D09 presentation).** The horizontal pass samples the full-resolution scene with half-resolution offsets. A point star therefore blooms into side bars with a central dip, and its peak varies by −21%/+8% with sub-pixel phase. Downsampling first fixes this (±2–4%). Not changed here: it would alter the accepted D09 references. To be proposed as a separate improvement.
+- **CPU regression:** 131 passed, 35 skipped. New tests in `tests/test_sky02.py`.
+
+**In progress:** adopting the 35° placement; occultation, temporal, encoding, benchmark and deliverable tools; GL regression; report.
+
+## 2026-12-10 · SKY-01/02 delivered
+
+- **Control:** SKY-01/01 frozen and reproduced bit-exactly.
+- **Accounting v2:** one grid and one threshold; every star counted once; threshold-invariant to 5.6e-16.
+- **Validation:** independent, against Tycho-2 latitude counts, the naked-eye count and the O/B fractions; not fitted.
+- **4.16% excess:** explained as neighbouring stars plus mean-map seam reconstruction of lone spikes.
+- **31-code orientation difference:** explained as sub-sample kernel widths; fixed by the parent PSF (×50–65 smaller).
+- **Bright stars near the critical curve:** exact with the 4,096-star hybrid; the control smeared them (peaks 3–61%).
+- **Galaxy:** a structured spiral (arms, dust lanes, knots, Freeman disk, inclination-correct), moved to 35° north of the hole (b = 24°, contrast 17× against 3.9×). Recognisable at normal presentation and visible along the whole trajectory.
+- **Presentation:** a sky-only ratio ×2.83 (`sky02g`) recommended for development; grading is I6's.
+- **Occultation:** no significant defect, so no correction.
+- **Temporal:** stable (flux within 0.07–0.15%).
+- **Encoding:** the HEVC master keeps 87–100% of point sources; streaming rates lose faint stars (encoder limit). A Quest 3 sample was produced.
+- **Spectral readiness:** five temperature bins per diffuse texel recommended for I5.
+- **Cost:** the exact hybrid costs 2.4–4.2× per 8K frame in the strong field (the open decision).
+- **Finding:** the presentation bloom under-samples point sources (pre-existing; separate improvement).
+- **Regression:** CPU 131 passed, GL 166 passed.
+
+**Corrected during the work:**
+- **Galaxy views.** A pitch-sign error in the galaxy-path views.
+- **Synthetic star fluxes.** In the occultation and temporal tools they were 3× the brightest real star, which overflowed the half-float scene target at 8× pitch. Superseded data are kept in `*-overflow/`.
+- **Stale galaxy frames.** Three cached temporal frames came from an interrupted run at another radius.
+- **My process error.** One timing run overlapped a GPU job. The timing was discarded and the results were unaffected (renders are deterministic).
+
+**Artifacts:** `renders/refinements/SKY-01/02/` (one folder per study) and `independent-review.zip`.
+
+**Next:** independent review in a separate ChatGPT conversation. Stop before closing I4 or I5.

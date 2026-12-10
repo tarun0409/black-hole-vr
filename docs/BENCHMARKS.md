@@ -1,5 +1,24 @@
 # Benchmarks
 
+## SKY-01 iteration 02
+
+RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/sky02_bench.py`). The 8K frames use D09-S1-R3, point-strip + line-emission-exact, production shutter and schedule, and are timed warm (the frame rendered again in the same process).
+
+| Item | sky01 | sky02 (final) | sky02 (before the walk optimisation) |
+| --- | ---: | ---: | ---: |
+| 8K frame, 14 r_g (4 samples) | 1.79 s | 4.27 s | 4.91 s |
+| 8K frame, photon-sphere vicinity (16 samples) | 6.20 s | 26.0 s | 35.7 s |
+| Sky alone, 8192 × 4096 (GPU) | 39 ms | 81 ms | – |
+| Sky alone, without the bright hybrid | – | 34 ms | – |
+| GPU memory after upload | +274 MiB | +276 MiB | – |
+| Asset build from cache | 2.9 s | 3.1 s | – |
+
+**Notes:**
+- sky02g costs the same as sky02.
+- Accounting-v2 generation takes 525 s once per parameter set; the result is cached.
+- The added cost is entirely the bright-star walk in the lensed fallback: disabling it gives 0.70 s against sky01's 0.68 s at 1920 × 960.
+- The index resolution (8, 16 or 32 cells per face edge) does not change the time.
+
 ## SKY-01 iteration 01
 
 RTX 3050 (`GL_RENDERER` checked). The population-model sky (`sky_model=sky01`) against S0 (`tools/sky01_bench.py`). For the 8K frames: D09-S1-R3, point-strip + line-emission-exact, production shutter and schedule, warm.
