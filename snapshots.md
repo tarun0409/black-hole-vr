@@ -4,7 +4,9 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SKY-01/03 delivered (2026-12-10), awaiting review.** [Report](docs/SKY-01-03.md); bundle `renders/refinements/SKY-01/03/independent-review.zip`; branch `sky-01-iteration-03` from `b620635`. Next: independent review and the decision whether to close I4. Stop before I5. Push only on request.
+**Current status · LIGHT-01/01 in progress (2026-12-10).** I4 closed (SKY-01/03 accepted). I5, relativistic lighting, opened: spectral transport, HDR safety, source spectra and the accretion-disk scenario. Branch `light-01-iteration-01` from `a358706`; brief in requirements.md. Stop for review before LIGHT-01/02 or closing I5. Push only on request.
+
+**Earlier status · SKY-01/03 delivered (2026-12-10), since accepted.** [Report](docs/SKY-01-03.md); bundle `renders/refinements/SKY-01/03/independent-review.zip`; branch `sky-01-iteration-03` from `b620635`.
 
 **Earlier status · SKY-01/02 delivered (2026-12-10), since accepted.**
 - **Context:** SKY-01/01 is accepted as the developmental background. I4 stays open.
@@ -1436,3 +1438,11 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Artifacts:** `renders/refinements/SKY-01/03/`, one folder per study.
 
 **Next:** independent review in a separate ChatGPT conversation. Stop before I5.
+
+## 2026-12-10 · SKY-01/03 accepted; I4 complete; LIGHT-01/01 opened
+
+**Independent review (recorded separately from new findings).** SKY-01/03 is accepted, and I4 (background universe) is complete within its current scope. Accepted: the fictional environment, population generation and validation, accounting v2, the candidate cutoff, resolved/unresolved conservation, the parent PSF, the orientation correction, the structured galaxy (north 35°, 55° inclination, 400 kpc reference with 250 kpc as comparison), the residual mean map and the occultation approximation within its limits. Preferred configurations are unchanged (S0, sky01, sky02, sky02g); the exact 4,096-star hybrid stays the developmental reference. The reviewer verified the 21 s tour's metadata; headset feedback is still pending. The interactive default is unchanged.
+
+**Mandatory I10 work.** The 4,096 hybrid is not converged in strongly lensed regions: up to 137 codes against 65,536 stars, 162,382 pixels above 4 codes at the photon sphere, and 65,208 even at 32,768. P1 is rejected; P2 is accepted as a proof of concept. I10 takes forward mapping (or another converged architecture), branch enumeration, partial transmission, caustics, flux-normalised PSFs, temporal continuity, catalogue scalability, array-free traversal and occupancy skipping. The failing cases stay preserved.
+
+**Next.** I5 opens with LIGHT-01/01 (relativistic spectral transport and radiometric foundations) on `light-01-iteration-01` from `a358706`. Spectral sources must stay compatible with future forward mapping.

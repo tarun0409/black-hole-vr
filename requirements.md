@@ -4160,7 +4160,7 @@ Stop for independent review before closing I4 or proceeding to I5.
 ## 2026-12-10 · SKY-01 / 03 — Final background validation and significant stellar image integration
 
 - **Received:** 2026-12-10, pasted into the Claude Code session; work on branch `sky-01-iteration-03` from `b620635`.
-- **Status:** delivered on 2026-12-10; awaiting independent review. See [SKY-01-03.md](docs/SKY-01-03.md).
+- **Status:** delivered on 2026-12-10; accepted on 2026-12-10 (I4 complete within its current scope; see the LIGHT-01 / 01 entry). See [SKY-01-03.md](docs/SKY-01-03.md).
 
 ```text
 SKY-01 / Iteration 03 — Final background validation and significant stellar image integration
@@ -4534,4 +4534,672 @@ Actual headset feedback should inform the visual decisions where available, but 
 Do not initiate another iteration solely to reduce already negligible numerical discrepancies.
 Quality takes precedence over iteration count. Every additional experiment must deliver meaningful progress.
 Stop for independent review before closing I4 or proceeding to I5.
+```
+
+## 2026-12-10 · LIGHT-01 / 01 — Relativistic spectral transport and radiometric foundations
+
+- **Received:** 2026-12-10, pasted into the Claude Code session; work on branch `light-01-iteration-01` from `a358706`.
+- **Status:** in progress.
+
+```text
+LIGHT-01 / Iteration 01 — Relativistic spectral transport and radiometric foundations
+1. Independent review decision
+SKY-01 iteration 03 is accepted.
+I4 — Background universe — is complete within its current scope, with explicitly documented outstanding production requirements.
+Accepted:
+
+* Fictional astronomical environment.
+* Stellar population generation and validation.
+* Accounting-v2 architecture.
+* Candidate-generation cutoff.
+* Resolved/unresolved radiance conservation.
+* Parent-pixel PSF correction.
+* Original orientation regression correction.
+* Structured neighbouring galaxy.
+* North 35° placement and 55° inclination.
+* 400 kpc reference distance, with 250 kpc as a comparison alternative.
+* Residual mean-map representation for genuinely unresolved sources.
+* Existing occultation approximation within demonstrated limits.
+
+Preferred configurations:
+
+* S0: original unchanged reference.
+* sky01: frozen SKY-01/01 reference.
+* sky02: radiometric comparison reference.
+* sky02g: cinematic development configuration.
+
+Retain the exact 4,096-star hybrid as the developmental reference.
+The independent reviewer extracted and verified the metadata of the supplied 21-second 8K headset tour. Actual headset feedback remains pending.
+The interactive default remains unchanged.
+2. Mandatory outstanding I10 stellar rendering work
+The 4,096-star hybrid is not a converged stellar renderer in strongly lensed regions.
+The supplied deeper comparisons establish:
+
+* Maximum display differences of up to 137 codes against the 65,536-star comparison.
+* At the photon-sphere viewpoint, 162,382 pixels differ by more than four codes between 4,096 and 65,536 explicit stars.
+* Even 32,768 explicit stars differ from the deeper comparison in 65,208 pixels.
+* Aggregate radiance conservation does not establish correct individual stellar image structure.
+
+Preserve these failing cases.
+This is an outstanding production accuracy requirement, not merely an optional optimization.
+P1 is rejected: its significance bound is not strictly conservative and it provides no performance benefit.
+P2 forward mapping is accepted as a proof of concept, not a completed implementation.
+Assign the following to I10:
+
+* Forward-mapped stellar image integration or an alternative demonstrably converged architecture.
+* Robust enumeration of non-monotonic inverse-map branches.
+* Partial disk transmission.
+* Caustic treatment.
+* Flux-normalised observer-plane PSF integration.
+* Temporal continuity.
+* Scalability toward the full visible catalogue.
+* Array-free single-row traversal.
+* Hierarchical occupancy skipping.
+
+Do not implement the complete forward-mapping production pipeline during I5.
+Design the spectral source representation so that it remains compatible with future forward mapping.
+Revalidate stellar image significance after the spectral and cinematic transformations.
+3. Begin I5 — Relativistic lighting
+Primary objectives:
+A. Establish physically motivated source spectra.
+B. Replace approximate RGB frequency transformations with validated spectral transport.
+C. Establish a sufficiently accurate and efficient spectral representation.
+D. Eliminate silent HDR clipping.
+E. Investigate the physically observed colour and brightness of the accretion disk and astronomical background.
+F. Determine the significance of the existing frequency-shift cap.
+G. Preserve the accepted optical geometry and material structure.
+Do not treat the existing artistic colour palette as physical ground truth.
+Do not undertake final cinematic grading during this iteration.
+4. Audit the existing frequency implementation
+Inspect all relevant shader, CPU and offline rendering paths.
+Identify:
+
+* Frequency-shift calculations for the sky.
+* Frequency-shift calculations for disk intersections.
+* Observer-frame conventions.
+* Emitter four-velocity.
+* Photon four-momentum.
+* Coordinate systems.
+* Existing Keplerian circular emitter model.
+* Current intensity multipliers.
+* Approximate RGB hue transformations.
+* Frequency-factor clamping.
+* Scene radiance clamping.
+* Exposure.
+* Opacity and transmission.
+* Lens magnification.
+* Point-source PSF normalization.
+* Higher-order disk integration.
+* Ordinary and table-based orbit paths.
+
+Document the actual implementation rather than relying exclusively on existing documentation.
+Identify whether the same physical frequency conventions are used in:
+
+* Ordinary rays.
+* Lens-aware footprints.
+* Graded samples.
+* Orbit-table crossings.
+* Sky catalogue integration.
+* Explicit significant-star integration.
+
+Preserve the existing approximate frequency implementation as a reproducible control.
+5. Scientific references
+Investigate authoritative references on:
+
+* General-relativistic radiative transfer.
+* Invariance of I_nu / nu^3.
+* Frequency shifts from photon four-momentum and observer/emitter four-velocities.
+* Bolometric versus band-limited radiance.
+* Planck spectra.
+* Stellar photometry.
+* Extinction and reddening.
+* CIE colour matching.
+* Relativistic accretion disk emission.
+* Optically thick and optically thin emission.
+* Thin-disk temperature profiles.
+* Doppler beaming.
+* Observed black hole images.
+
+Relevant starting references include:
+
+* Lindquist, Relativistic Transport Theory.
+* Modern general-relativistic radiative transfer literature.
+* Skylight: a new code for general-relativistic ray-tracing and radiative transfer in arbitrary space-times.
+* James et al., the DNGR paper.
+* Novikov–Thorne and related thin-disk models.
+* Official CIE 1931 colour-matching datasets.
+* Existing references in PHYSICS.md.
+
+Record the actual equations, sources and assumptions inspected.
+Distinguish scientifically established transformations from artistic source-model choices.
+6. Validate the frequency-shift geometry
+Use the invariant frequency ratio:
+g = (-p · u_obs) / (-p · u_em).
+Preserve consistent future-directed versus past-directed photon conventions.
+Validate against independently derived analytic or float64 reference calculations.
+Required cases:
+
+* Flat-spacetime stationary emitter and observer.
+* Special-relativistic approaching and receding sources.
+* Static Schwarzschild observers outside the horizon.
+* Gravitational frequency shifts.
+* Radially infalling observer.
+* Keplerian disk emitter.
+* Combined gravitational and Doppler effects.
+* Direct disk images.
+* Higher-order disk images.
+* Photon-sphere vicinity.
+* Horizon crossing.
+* Interior observer states.
+
+For circular emitters, validate the existing disk velocity model and its domain of validity.
+Do not assume circular stable orbits exist inside the Schwarzschild ISCO.
+The accepted disk lies at approximately 6–18 r_g; preserve its geometry.
+Account for the ray direction in the emitter's frame.
+Ensure ordinary and orbit-table paths reproduce consistent frequency shifts.
+Measure numerical errors and continuity.
+Do not redesign the validated geodesic architecture unless specific new evidence implicates it.
+7. Establish the actual frequency-shift distribution
+SKY-01/03 measured the uncapped sky range as approximately g = 0.38–8.22.
+Reproduce and extend this investigation.
+Measure separately for:
+
+* Background diffuse sky.
+* Ordinary individual stars.
+* Explicit significant stars.
+* Extended galaxies.
+* Direct disk images.
+* Second-order disk images.
+* Third-order disk images.
+* Fourth and higher-order contributions.
+
+Use the actual observer trajectory and film clock.
+Report:
+
+* Minimum and maximum g.
+* Percentile distributions.
+* Solid-angle-weighted distribution.
+* Radiance-weighted distribution.
+* Frequency-shift maps.
+* Fraction affected by the existing cap.
+* Worst-case sample values.
+
+Do not assume the sky's measured frequency range also bounds all disk frequency factors.
+Use actual observer states, not only rounded radius labels.
+8. HDR safety before spectral implementation
+The existing per-sample scene target is RGBA16F.
+Its finite upper limit is 65,504, and the driver may clamp excessive values without generating Inf.
+SKY-01/03 measured headroom as low as 2.9× inside the horizon under the current capped approximation.
+Implement an optional RGBA32F scene-linear reference path.
+Inspect and measure:
+
+* Values before render-target conversion.
+* Values before exposure, where possible.
+* Intermediate accumulation.
+* Maximum RGB and luminance values.
+* Clipping and saturation.
+* Non-finite values.
+* Extreme stellar magnification.
+* Strong blueshift.
+* Higher-resolution reference renders.
+
+Compare:
+A. Existing half-float scene target.
+B. Float32 reference target.
+C. Carefully scaled half-float representation, if justified.
+Any scaling must be consistently reversed or accounted for before display processing.
+Do not alter physical radiance relationships simply to fit the numerical representation.
+Measure complete peak VRAM allocation, bandwidth and frame time on the RTX 3050.
+Finite stored pixels alone are not evidence of correct HDR handling.
+Establish explicit clipping diagnostics.
+9. Construct the independent spectral reference
+Implement a CPU float64 spectral reference.
+For vacuum transport:
+I_nu,obs(nu) = g^3 I_nu,em(nu/g).
+Verify separately that bolometric radiance transforms as g^4.
+When operating in wavelength coordinates, apply the corresponding wavelength-space transformation consistently.
+Validate the equivalence between frequency-space and wavelength-space calculations.
+Do not mix their spectral-density units.
+For a blackbody, demonstrate the identity between the correctly shifted spectrum and a blackbody at temperature gT.
+Do not multiply that shifted blackbody by g^3 a second time.
+Distinguish:
+
+* Absolute blackbody surface radiance.
+* Normalised spectral shape.
+* Band-integrated radiance.
+* Apparent point-source flux.
+* Geometric magnification.
+* Photometric normalization.
+
+Use appropriate spectral integration tolerances and reference wavelength sampling.
+Preserve this reference independently of the optimized GPU representation.
+10. Colour science
+Investigate official CIE 1931 colour-matching functions and their appropriate use.
+Implement:
+
+* Spectral integration into XYZ.
+* A documented linear display-RGB conversion.
+* Explicit handling of white point and gamut.
+* Scene-linear HDR storage.
+* Final display transformation only after physical radiance accumulation.
+
+Compare the existing analytic colour-matching-function approximation with tabulated data.
+Measure:
+
+* Luminance error.
+* Chromaticity error.
+* Spectral-line response where relevant.
+* Behaviour at extreme temperatures.
+* Out-of-gamut colours.
+* Numerical convergence.
+
+Do not clamp negative RGB components independently before accumulating physically valid spectra without investigating the resulting colour error.
+Distinguish gamut mapping from physical emission.
+Preserve the existing display curve and bloom for controlled comparisons. If temporary diagnostic display transformations are necessary, label them clearly.
+11. Individual stellar spectra
+The accepted catalogue retains:
+
+* Apparent magnitude.
+* Absolute magnitude.
+* Effective temperature.
+* Extinction A_V.
+* Stellar type.
+* Direction.
+* Distance.
+
+Develop a physically motivated spectral source model.
+Start with blackbody spectra as a controlled approximation.
+Investigate whether representative stellar atmosphere spectra would materially improve the visible shifted results.
+Do not require an unnecessarily complex stellar atmosphere model without measured benefit.
+Normalize spectra consistently with the catalogue's photometry.
+The current catalogue approximates V-band flux as luminance Y.
+Investigate the consequences of this approximation and preserve the existing normalization as a comparison reference.
+Where a photometrically calibrated model is introduced, define the exact bandpass and normalization.
+Do not inadvertently normalize shifted stellar spectra back to their original observed brightness.
+The source spectrum's normalization must remain fixed before applying the frequency transformation.
+12. Extinction and reddening
+The current stellar catalogue uses an approximate optical extinction law.
+Investigate:
+
+* Wavelength-dependent extinction.
+* Appropriate optical and near-infrared source-frame coverage.
+* Validity of extrapolation at the emitted wavelengths accessed by extreme shifts.
+* Stellar temperatures and extinction mixtures.
+* Foreground extinction for the neighbouring galaxy.
+
+Apply extinction before the frequency transformation in the existing distant-source model.
+State the approximation that the astronomical background and its extinction are treated as an effective distant source spectrum.
+Do not pretend that this represents a fully distributed relativistic dust-transfer model.
+Avoid applying extinction twice to already reddened RGB values.
+Evaluate the proposed R16F extinction texture and bit-packed record alternatives.
+Measure precision, memory, texture-unit allocation and performance.
+Preserve compatibility with explicit significant-star records and future forward mapping.
+13. Unresolved and diffuse stellar spectra
+The diffuse sky is unresolved starlight, not an independently emitting nebula.
+SKY-01/02 established that a single effective colour temperature is insufficient to represent a stellar population under substantial frequency shifts.
+Investigate:
+
+* One effective temperature as the control.
+* Three-bin representation.
+* Five-bin representation.
+* Six to eight bins.
+* Additional bins where justified.
+* Alternative spectral basis representations.
+* Temperature and extinction mixtures.
+
+Validate over the actual sky frequency range, initially g = 0.38–8.22.
+Extend the domain if the independent geometry validation establishes a need.
+Use the complete twelve-population mixture as the reference.
+Include:
+
+* Galactic centre.
+* Anticentre.
+* Galactic poles.
+* Dust lanes.
+* Low-extinction fields.
+* High-extinction fields.
+* Different catalogue seeds where relevant.
+
+Measure luminance and chromaticity errors separately.
+Ensure the faint resolved-star mean map and genuinely unresolved population retain their appropriate spectral information.
+Do not double-count individually rendered stars.
+Preserve consistency between explicit-source and mean-map representations after spectral shifting.
+Investigate spatial interpolation and mip filtering of the spectral representation.
+Do not assume that averaging effective temperatures preserves the average shifted spectrum.
+Choose the simplest representation that meets justified accuracy requirements.
+14. Extended galaxy spectra
+Preserve the accepted galaxy geometry.
+Use the existing physically interpretable components:
+
+* Stellar disk.
+* Young population.
+* Central bulge.
+* Dust lanes.
+* Foreground extinction.
+* Companion, where present.
+
+Evaluate their shifted spectra independently.
+Investigate whether the H II knots require a simple emission-line component or whether their existing young-star approximation is sufficient for the intended resolution.
+Measure the galaxy's appearance through the actual lens mapping.
+Do not independently change its morphology, source placement or angular size to compensate for spectral effects.
+Retain both 400 kpc and 250 kpc configurations.
+15. Accretion disk physical scenario
+This is a central objective of I5.
+The accepted D09 disk has a procedurally evolving material field, but its temperature scale and golden palette remain artistic.
+Establish which physical accretion scenario the current film is intended to approximate.
+Inspect the existing black hole mass assumptions and narrative.
+If a physical mass or accretion rate is not established, do not silently select one.
+Compare scientifically plausible scenarios, including where appropriate:
+
+* Stellar-mass black hole with a hot disk.
+* Supermassive black hole with an optically thick accretion disk.
+* Cooler, lower-accretion-rate supermassive black hole.
+
+Record implications for:
+
+* Effective temperature.
+* Spectral energy distribution.
+* Visible versus ultraviolet or X-ray emission.
+* Disk luminosity.
+* Optical depth.
+* Consistency with the fictional observer journey.
+* Relative brightness of the astronomical background.
+
+Do not introduce a fully new black hole scenario without documenting the consequences.
+Recommend a coherent physical scenario for independent review.
+The observer's survival is a separate narrative assumption; do not imply that a physically intense accretion environment would be safe.
+16. Disk emission experiments
+Preserve the D09 morphology, temporal field and geometric annulus.
+Compare physically motivated emission models.
+Potential candidates:
+D0. Existing artistic palette and frequency approximation.
+D1. Blackbody surface emission with a justified radial temperature profile.
+D2. Thermal emission with local temperature variations derived consistently from the accepted material field.
+D3. A physically motivated colour-corrected thermal spectrum.
+D4. A documented phenomenological combination of thermal and other emission components, only if justified.
+Do not assume optically thin synchrotron emission is interchangeable with an optically thick thermal photosphere.
+Investigate the consistency between the selected spectrum and the existing opacity model.
+For a thermalized surface, investigate the relationship between local emitted flux and effective temperature:
+F = sigma T_eff^4.
+If the existing D09 field modulates emissivity rather than bolometric flux, distinguish those interpretations.
+Do not count the same brightness modulation twice through both the temperature and an independent emission multiplier.
+Preserve the broad and intermittent structures accepted during DISK-01.
+If the physical spectrum changes the visibility of those structures, document the mechanism rather than immediately redesigning the material.
+17. Disk velocity and relativistic brightness asymmetry
+Generate controlled comparisons showing:
+
+* Geometry only.
+* Gravitational frequency shift only, with a clearly defined control frame.
+* Emitter motion effects.
+* Observer motion effects.
+* Complete invariant frequency ratio.
+* Existing RGB approximation.
+* Physically shifted spectra.
+
+These decompositions are diagnostic; the combined invariant transformation remains the physical result.
+Investigate the observed brightness and colour asymmetry between approaching and receding disk regions.
+Evaluate:
+
+* Face-on views.
+* Edge-on views.
+* Intermediate inclinations.
+* Close approach.
+* Photon-sphere vicinity.
+* Horizon.
+* Interior.
+
+Do not introduce an arbitrary bright-side multiplier.
+Do not assume that visually dramatic brightness asymmetry is automatically evidence of correctness.
+18. Correct radiance integration across footprints
+The existing lens-aware integration generally uses a centre-ray frequency factor across a mapped footprint.
+That approximation may be inadequate in the strong-field and higher-order regions.
+The spectral transformation is nonlinear in g and source temperature.
+Investigate:
+
+* Centre-ray spectrum transformation.
+* Per-tap frequency evaluation.
+* Per-subsample spectral evaluation.
+* Frequency-aware source prefiltering.
+* Boundary-aware reference integration.
+
+Measure errors in:
+
+* Direct disk images.
+* Higher-order disk images.
+* Critical-curve regions.
+* Extended galaxy images.
+* Highly stretched stellar footprints.
+
+Do not average RGB or temperature before applying a nonlinear transformation unless the resulting approximation has been validated.
+Retain the accepted RING-01/03 orbit-table and graded integration architecture.
+Revisit the preserved crossing-5+ case and measure whether its composite visual significance increases under the new spectrum.
+Full numerical and performance redesign remains I10, unless the spectral study reveals an immediate blocker.
+19. Point-source flux and surface radiance
+Keep these quantities distinct.
+Extended-source surface radiance is transformed according to relativistic radiative transfer.
+Its observed image flux is obtained through integration over observer solid angle.
+For point stars, the accepted geometric lens magnification already accounts for the angular mapping.
+Derive the correct combination of:
+
+* Source spectral flux.
+* Frequency transformation.
+* Observer-frame geometric magnification.
+* PSF normalization.
+* Disk transmission.
+
+Do not apply the geometric magnification twice.
+Do not independently apply an additional aberration factor if it is already contained in the observer-frame Jacobian.
+Use controlled point-source and extended-source tests to establish consistency.
+Preserve the ability to transfer this formulation into the future forward-mapping renderer.
+20. Spectral opacity and compositing
+The existing disk opacity is an accepted approximation.
+Investigate whether the proposed source spectra remain compatible with it.
+For the initial controlled experiments, retain grey opacity where appropriate.
+Document that assumption.
+If wavelength-dependent opacity is scientifically necessary for a selected model, investigate it separately.
+Preserve correct front-to-back ordering of disk intersections.
+Do not transform already composited light using one frequency factor when the contributing emitters have different four-velocities.
+Apply the appropriate spectral transformation to each contributing source.
+Do not introduce full volumetric GR radiative transfer unless required by the selected physical model and demonstrated visual objectives.
+21. Frequency cap investigation
+The current sky renderer caps g at 4.
+The actual sky frequency-shift range reaches approximately 8.22.
+Compare:
+
+* Existing capped RGB approximation.
+* Existing RGB approximation without cap, using safe HDR diagnostics.
+* Physically shifted spectra with the same cap.
+* Physically shifted spectra without the cap.
+
+Identify which differences originate from:
+
+* Removing the cap.
+* Correct spectral redistribution.
+* Correct intensity transformation.
+* Improved numerical storage.
+* Display processing.
+
+Use safe float32 reference targets.
+Do not merely replace the current cap with a larger arbitrary cap.
+If a computational approximation imposes a finite domain, establish a justified domain and document behaviour outside it.
+Measure the actual effect on the interior blue band and rear-facing sky.
+22. GPU spectral implementation
+Investigate practical approaches:
+
+* Direct spectral quadrature as a reference.
+* Precomputed temperature-dependent lookup tables.
+* Shifted blackbody lookup tables.
+* Temperature/extinction/frequency-dependent lookup tables.
+* Low-rank spectral bases.
+* Compact population-mixture representations.
+
+Measure interpolation accuracy across the complete required parameter domain.
+Include extreme g and temperature combinations.
+Validate against the independent float64 spectral reference.
+Separate source spectral normalization from frequency-dependent observed colour and intensity.
+Preserve deterministic rendering.
+Do not introduce hundreds of per-ray wavelength samples into the production shader if a validated compact representation provides equivalent accuracy.
+23. Visual comparison requirements
+Produce matched comparisons for:
+
+* S0/legacy RGB control.
+* sky02 radiometric reference.
+* sky02g cinematic reference.
+* Physically shifted individual stars.
+* Physically shifted diffuse sky.
+* Extended galaxy spectra.
+* Disk emission candidates.
+* Combined scene.
+
+Include:
+
+* Native-resolution crops.
+* Scene-linear luminance maps.
+* Chromaticity maps.
+* Frequency-factor maps.
+* HDR clipping diagnostics.
+* Bloom-off controls.
+* Existing bloom-on presentation.
+* Matched exposure.
+* Separately labelled diagnostic exposure comparisons.
+
+Use representative observer states from distant approach through the film end.
+Include forward, lateral and rear-facing views.
+Do not select the scientific model exclusively by which render looks most cinematic.
+24. Temporal and spherical consistency
+Generate short deterministic motion comparisons using the actual film clock.
+Investigate:
+
+* Colour changes as stars move through strong frequency gradients.
+* Brightness changes of unresolved images.
+* Disk filament appearance.
+* Higher-order ring brightness.
+* Horizon-crossing continuity.
+* Temporal lookup-table interpolation.
+* Sky/disk compositing.
+* Spherical seams and poles.
+
+Distinguish genuine physical brightness variation from numerical instability.
+Full temporal convergence remains I7.
+Do not introduce an artificial visual transition at the event horizon.
+25. Performance and memory
+Use the economical disk renderer for routine experiments.
+Use the accepted development and quality configurations for selected acceptance comparisons.
+Measure separately:
+
+* Spectral reference cost.
+* GPU spectral lookup cost.
+* Additional texture memory.
+* Float32 scene-target cost.
+* Ordinary sky evaluation.
+* Significant-star evaluation.
+* Disk emission evaluation.
+* Higher-order integration.
+* Native 8K frame cost.
+
+Do not perform a full final-film render.
+Preserve the existing performance findings for I10.
+Do not sacrifice spectral correctness solely to retain existing frame times.
+Conversely, avoid computational complexity that provides no meaningful scientific or visual improvement.
+26. Proposed acceptance measurements
+Establish numerical objectives using:
+
+* Independent reference uncertainty.
+* Frequency-shift error.
+* Absolute radiance error.
+* Relative luminance error.
+* Chromaticity error.
+* Integrated point-source flux.
+* Native-resolution display consequences.
+* Temporal stability.
+
+For spectral lookup and compact mixture experiments, begin with engineering objectives of approximately 1–2% luminance error and small chromaticity discrepancies in ordinary cases.
+Derive appropriate tolerances for extreme shifts and low-radiance regions.
+Do not allow relative errors in nearly dark pixels to dominate the entire assessment.
+Record absolute errors and visual consequences.
+These are initial engineering objectives, not universal perceptual thresholds.
+Do not manipulate exposure or normalization to conceal spectral inaccuracies.
+27. Preserve scope
+Preserve:
+
+* Schwarzschild spacetime.
+* Existing observer trajectory.
+* Accepted D09 material.
+* Accepted disk geometry.
+* Orbit tables.
+* Graded photon-ring integration.
+* Frozen astronomical catalogues.
+* Existing film clock.
+* Previous accepted configurations.
+
+Do not introduce:
+
+* Kerr spin.
+* New plasma morphology.
+* Speculative interior emission.
+* New galaxy environment.
+* Artificial photon-ring emission.
+* Artificial star streaks.
+* Retarded-time rendering.
+* Full GPU scheduling redesign.
+* Final cinematic grading.
+
+The mandatory bloom correction remains assigned to I6.
+Record any spectral consequences for that correction.
+28. Regression
+Run the complete CPU and OpenGL regression suites.
+Verify:
+
+* Legacy and frozen references.
+* D09 reproducibility.
+* SKY-01/01 and SKY-01/02 frozen configurations.
+* Accepted lensing and orbit-table modes.
+* Existing frequency approximation when selected.
+* Deterministic spectral lookup generation.
+* Frequency invariance tests.
+* HDR headroom.
+* Absence of silent clipping in the reference path.
+* Finite scene-linear values.
+* Spherical seams and poles.
+* Resume functionality.
+* Texture-unit allocation.
+* GPU stability.
+
+Preserve the I10 crossing-5+ and strong-field stellar convergence cases.
+29. Deliverables
+Create docs/LIGHT-01-01.md and a compact independent-review ZIP.
+Include:
+
+1. Existing implementation audit.
+2. Scientific derivations and references.
+3. Independent frequency-shift validation.
+4. Actual frequency distributions.
+5. HDR clipping and memory investigation.
+6. Independent CPU spectral reference.
+7. Colour-science validation.
+8. Individual stellar spectrum experiments.
+9. Diffuse population spectral representation.
+10. Extended galaxy spectral experiments.
+11. Proposed physical accretion scenario.
+12. Disk emission candidates.
+13. Relativistic brightness asymmetry comparisons.
+14. Frequency-aware footprint integration.
+15. Frequency-cap investigation.
+16. Native visual comparisons.
+17. Motion comparisons.
+18. Performance and memory measurements.
+19. Regression logs.
+20. Recommended next iteration.
+
+Update PROJECT_CONTEXT.md, DECISION_LOG.md, CURRENT_STATE.md, PHYSICS.md, BENCHMARKS.md and other applicable project records.
+Record independent I4 acceptance separately from new experimental findings.
+30. Project philosophy
+Quality takes precedence over iteration count.
+There is no arbitrary iteration limit.
+Every iteration must deliver meaningful scientific, visual, numerical, architectural or diagnostic progress.
+Do not mistake physically accurate frequency transformation for physically accurate source emission: both must be investigated.
+Do not confuse visible brightness with bolometric luminosity.
+Do not preserve artistic colours at the expense of scientific correctness merely because they are familiar.
+Do not sacrifice visual coherence by making undocumented physical assumptions.
+Stop for independent review before proceeding to LIGHT-01/02 or closing I5.
 ```
