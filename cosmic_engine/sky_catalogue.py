@@ -266,3 +266,38 @@ def build(settings: SkySettings = SkySettings(), progress=None, with_sources: bo
                  bytes=int(pos.nbytes + rec.nbytes + cells.nbytes + diffuse.size * 2 * 4 // 3 + mean.size * 2 * 4 // 3))
     return SkyAssets(settings, pos.reshape(rows, width, 4), rec.reshape(rows, width, 4), cells, diffuse,
                      mean.astype(np.float32), sources, scale, stats)
+
+
+def assets_from_stars(d, rgb, teff=None, settings: SkySettings = SkySettings(), diffuse=None, sources=()) -> SkyAssets:
+    """SKY-01/02 diagnostics: GPU assets for an explicit star list (world directions d (N, 3), linear-sRGB flux rgb
+    (N, 3) in scene units), packed exactly as build() packs the catalogue (same cube cells, records and mean map).
+    diffuse: optional (6, D, D, 3) cube map (zero by default). No presentation scale is applied."""
+    d = np.asarray(d, np.float64)
+    d = d / np.linalg.norm(d, axis=1, keepdims=True)
+    rgb = np.asarray(rgb, np.float64)
+    teff = np.full(d.shape[0], 5800.0) if teff is None else np.asarray(teff, np.float64)
+    n = settings.cell_n
+    cell = star_cells(d, n)
+    order = np.argsort(cell, kind="stable")
+    cell, d, rgb, teff = cell[order], d[order], rgb[order], teff[order]
+    lum = rgb @ LUMA
+    counts = np.bincount(cell, minlength=6 * n * n)
+    starts = np.concatenate([[0], np.cumsum(counts)[:-1]])
+    cells = np.stack([starts, counts], -1).astype(np.uint32).reshape(6 * n, n, 2)
+    width = 4096
+    rows = max(1, -(-d.shape[0] // width))
+    pos = np.zeros((rows * width, 4), np.float32); pos[: d.shape[0], :3] = d; pos[: d.shape[0], 3] = lum
+    rec = np.zeros((rows * width, 4), np.float32); rec[: d.shape[0], :3] = rgb; rec[: d.shape[0], 3] = teff
+    if diffuse is None:
+        diffuse = np.zeros((6, 16, 16, 3), np.float32)
+    msize = settings.mean_face
+    face, sc, tc, ma = cube_face_coords(d)
+    i = np.clip(((sc / ma) * 0.5 + 0.5) * msize, 0, msize - 1).astype(int)
+    j = np.clip(((tc / ma) * 0.5 + 0.5) * msize, 0, msize - 1).astype(int)
+    mean = np.zeros((6, msize, msize, 3))
+    for c in range(3):
+        np.add.at(mean[:, :, :, c], (face, j, i), rgb[:, c])
+    mean /= cube_texel_solid_angle(msize)[None, :, :, None]
+    stats = dict(stars=int(d.shape[0]), order=order.tolist() if d.shape[0] < 100 else None)
+    return SkyAssets(settings, pos.reshape(rows, width, 4), rec.reshape(rows, width, 4), cells, np.asarray(diffuse, np.float32),
+                     mean.astype(np.float32), tuple(sources), 1.0, stats)
