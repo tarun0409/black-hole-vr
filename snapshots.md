@@ -1180,3 +1180,10 @@ Both were mitigated as recorded in the report, section 13.
 - CPU 116 passed (31 skipped); with OpenGL 146 passed.
 
 **Next:** independent review. Stop before I4 or Phase 6.
+
+## 2026-12-10 · RING-01/03 sent for independent review
+
+**Owner decision.** Send RING-01/03 for independent review now, with the crossing-5+ finding at native 8K left open, rather than investigating it first. The finding is a +20% excess at the film end, 0.002% of the crop's light and ≤ 1.4 codes, with its cause not established; the report lists it as open (docs/RING-01-03.md, section 21, item 3).
+
+**Next:** await the review decision. Stop before I4 or Phase 6.
+
