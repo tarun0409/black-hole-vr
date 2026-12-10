@@ -42,6 +42,15 @@ uniform vec3 sky_src_bulge_rgb[4];
 // neighbours draw them spread, so flux is partly duplicated and a flag flipping at its threshold makes stars sparkle.
 float sky_parent_footprint = 0.0;
 
+// SKY-01/02 (SKY_GAIN): an artistic background-to-disk radiance ratio, applied to the sky only. It is not an observer
+// exposure (which scales the disk too) and not a property of the population; 1 is the presentation-scale parity.
+#ifdef SKY_GAIN
+uniform float sky_gain;
+#define SKY_G(x) ((x) * sky_gain)
+#else
+#define SKY_G(x) (x)
+#endif
+
 ivec2 sky_cell(vec3 d) {
     // Cube face as the GL convention (+X, -X, +Y, -Y, +Z, -Z); equi-angular coordinates within the face.
     vec3 a = abs(d);
@@ -370,7 +379,7 @@ vec3 sky_extended_any(vec3 d) {
 }
 
 vec3 sky_diffuse_at(vec3 d) {
-    return textureLod(sky_diffuse, d, 0.0).rgb + sky_extended_any(d);
+    return SKY_G(textureLod(sky_diffuse, d, 0.0).rgb + sky_extended_any(d));
 }
 
 vec3 sky_universe(vec3 direction, float footprint) {
@@ -380,6 +389,6 @@ vec3 sky_universe(vec3 direction, float footprint) {
     vec3 n = cross(direction, e);
     float sigma = max(sky_psf, 0.62 * footprint);
     float lod = log2(max(footprint / (0.5 * 1.5707963 / float(textureSize(sky_diffuse, 0).x)), 1.0));
-    return textureLod(sky_diffuse, direction, lod).rgb + sky_extended_any(direction)
-         + sky_stars(direction, e, n, vec2(sigma));
+    return SKY_G(textureLod(sky_diffuse, direction, lod).rgb + sky_extended_any(direction)
+         + sky_stars(direction, e, n, vec2(sigma)));
 }
