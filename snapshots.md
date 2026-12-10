@@ -1446,3 +1446,22 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Mandatory I10 work.** The 4,096 hybrid is not converged in strongly lensed regions: up to 137 codes against 65,536 stars, 162,382 pixels above 4 codes at the photon sphere, and 65,208 even at 32,768. P1 is rejected; P2 is accepted as a proof of concept. I10 takes forward mapping (or another converged architecture), branch enumeration, partial transmission, caustics, flux-normalised PSFs, temporal continuity, catalogue scalability, array-free traversal and occupancy skipping. The failing cases stay preserved.
 
 **Next.** I5 opens with LIGHT-01/01 (relativistic spectral transport and radiometric foundations) on `light-01-iteration-01` from `a358706`. Spectral sources must stay compatible with future forward mapping.
+
+## 2026-12-10 · LIGHT-01/01 in progress (checkpoint)
+
+**Done (commit `a66774d`):**
+- **Reference.** A float64 spectral reference (`cosmic_engine/spectral.py`): Planck in ν and λ, the g³ / g⁵ transport, the official CIE 1931 table (downloaded with the owner's approval, md5 verified), CCM89/O'Donnell extinction, the legacy controls. The blackbody identity holds to 3e-16 and the bolometric g⁴ to 1e-13.
+- **Frequency validation.** An independent Painlevé–Gullstrand tracer: the renderer's sky and disk g agree with the covariant g to about 1e-10 at every order from 60 r_g to the film end.
+- **Film distributions.** The cap at g = 4 binds inside the horizon for 99% of lensed star images and for the disk's higher orders (up to g = 8.2).
+- **CPU studies:**
+  - the legacy RGB approximation is wrong by factors up to 10⁴;
+  - atmospheres (Pickles, downloaded with approval) matter only for g < 0.7;
+  - compact temperature-bin records fail in dusty fields (line-of-sight extinction), so the population is tabulated per direction instead;
+  - every thin-disk scenario is blue-white.
+- **Experimental GPU path.**
+  - Spectral skies: `sky02s`, `sky02gs`.
+  - Thermal disk models: D1–D3.
+  - A float32 scene target and a clipping flag.
+  - The frozen references still reproduce exactly.
+
+**Next:** HDR study, cap study, disk candidates and asymmetry, footprint g, comparisons, performance, regression, report.
