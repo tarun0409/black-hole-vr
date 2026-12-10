@@ -108,6 +108,15 @@ class RenderConfig:
     ring_view: str = "off"
     # SKY-01 background universe: "s0" is production; "sky01" the experimental population-model sky.
     sky_model: str = "s0"
+    # LIGHT-01/01 experiments (defaults are production and are left out of the digest).
+    disk_spectral: str = "off"        # off (D0, the accepted palette) | D1 | D2 | D3 thermal models
+    disk_t_peak: float = 2.0e4        # K, the Page-Thorne profile's maximum effective temperature
+    disk_fcol: float = 1.0            # D3 colour-correction factor
+    disk_spec_scale: float = 0.0      # scene units per cd m^-2 (0: matched to D0's mean rest luminance)
+    spectral_g_cap: float = 0.0       # > 0: cap g in the spectral tables (the frequency-cap experiment)
+    legacy_g_cap: float = 4.0         # the RGB approximation's cap (production 4)
+    scene_f32: bool = False           # float32 scene target without the 60,000 clamp (the HDR reference path)
+    scene_scale: float = 1.0          # scene-linear scale before the render target, reversed in accumulation
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -125,6 +134,15 @@ class RenderConfig:
             args += ["--ring-view", self.ring_view]
         if self.sky_model != "s0":
             args += ["--sky-model", self.sky_model]
+        if self.disk_spectral != "off":
+            args += ["--disk-spectral", self.disk_spectral, "--disk-t-peak", str(self.disk_t_peak), "--disk-fcol", str(self.disk_fcol),
+                     "--disk-spec-scale", str(self.disk_spec_scale)]
+        if self.spectral_g_cap > 0:
+            args += ["--spectral-g-cap", str(self.spectral_g_cap)]
+        if self.legacy_g_cap != 4.0:
+            args += ["--legacy-g-cap", str(self.legacy_g_cap)]
+        if self.scene_f32:
+            args.append("--scene-f32")
         if self.disk_flow != "off":
             args += ["--disk-flow", self.disk_flow, "--disk-flow-size", str(self.field_size),
                      "--disk-flow-seed", str(self.flow_seed), "--disk-flow-mapping", self.mapping]
@@ -148,6 +166,9 @@ class RenderConfig:
             del data["ring_view"]        # and RING-01/01
         if data["sky_model"] == "s0":
             del data["sky_model"]        # and SKY-01
+        for key, default in LIGHT_DEFAULTS.items():   # and LIGHT-01
+            if data[key] == default:
+                del data[key]
         return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
 
     def with_overrides(self, items: list[str]) -> "RenderConfig":
@@ -171,6 +192,9 @@ class RenderConfig:
                 changes[key] = value
         return replace(self, **changes)
 
+
+LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, disk_spec_scale=0.0, spectral_g_cap=0.0,
+                      legacy_g_cap=4.0, scene_f32=False, scene_scale=1.0)
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -438,6 +462,10 @@ void main() {
             set_view(program, self.config.ring_view)
         program["exposure"].value = 2 ** self.config.exposure
         program["resolution"].value = self.size
+        if "scene_scale" in program:
+            program["scene_scale"].value = float(self.config.scene_scale)
+        if "spec_g_cap" in program:
+            program["spec_g_cap"].value = float(self.config.spectral_g_cap)
         self.view.set_animation_time(state["disk_time"])
 
     def _prebuild_orbit_tables(self, times):
@@ -504,7 +532,7 @@ void main() {
         times, shift = self.exposure_times(t, shot)
         self._prebuild_orbit_tables(times)
         offsets = self.offsets()
-        weight = 1.0 / (len(times) * len(offsets))
+        weight = 1.0 / (len(times) * len(offsets)) / self.config.scene_scale     # LIGHT-01/01: scene_scale reversed
         program = self.view.program
         sync = self.ctx.finish if self.profile else (lambda: None)
         timing = {"synchronized": self.profile, "field_s": 0.0, "field_updates": 0, "scene_s": 0.0,

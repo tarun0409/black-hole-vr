@@ -7,7 +7,7 @@ class CinematicDisplay:
     """Render linear HDR, filter highlights at half resolution, then present SDR."""
 
     def __init__(self, context: moderngl.Context, vertex_shader: str, bloom: float, *, panorama: bool = False,
-                 tone_curve: int = 0):
+                 tone_curve: int = 0, scene_dtype: str = "f2"):
         self.context = context
         shaders = files("cosmic_engine").joinpath("shaders")
         self.blur = self.context.program(
@@ -26,6 +26,7 @@ class CinematicDisplay:
         self.present["tone_curve"].value = tone_curve
         self.blur["panorama"].value = panorama
         self.panorama = panorama
+        self.scene_dtype = scene_dtype    # LIGHT-01/01: "f4" gives a float32 scene target (the reference path)
         self.size = None
         self.targets = ()
 
@@ -36,7 +37,8 @@ class CinematicDisplay:
                 target.release()
                 texture.release()
             half_size = tuple(max(1, (dimension + 1) // 2) for dimension in size)
-            textures = [self.context.texture(dimensions, 4, dtype="f2") for dimensions in (size, half_size, half_size)]
+            textures = [self.context.texture(dimensions, 4, dtype=dtype)
+                        for dimensions, dtype in ((size, self.scene_dtype), (half_size, "f2"), (half_size, "f2"))]
             for texture in textures:
                 texture.filter = moderngl.LINEAR, moderngl.LINEAR
                 texture.repeat_x = self.panorama

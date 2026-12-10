@@ -51,6 +51,33 @@ uniform float sky_gain;
 #define SKY_G(x) (x)
 #endif
 
+// LIGHT-01/01 (SKY_SPECTRAL): every source's colour comes from its rest-frame luminance and its spectral parameters,
+// transported to the sample's frequency ratio sky_spec_g (light_spectral.glsl); the legacy RGB records are not used.
+vec3 sky_record_colour(sampler2D rgb_tex, ivec2 at, float lum) {
+#ifdef SKY_SPECTRAL
+    vec2 ta = spec_unpack(texelFetch(rgb_tex, at, 0).w);
+    return lum * spec_source(ta.x, ta.y, sky_spec_g);
+#else
+    return texelFetch(rgb_tex, at, 0).rgb;
+#endif
+}
+
+vec3 sky_mean_rgb(vec3 d, float lod) {
+#ifdef SKY_SPECTRAL
+    return spec_luma(textureLod(sky_mean, d, lod).rgb) * spec_pop(spec_pop_mean, d, sky_spec_g);
+#else
+    return textureLod(sky_mean, d, lod).rgb;
+#endif
+}
+
+vec3 sky_diffuse_rgb(vec3 d, float lod) {
+#ifdef SKY_SPECTRAL
+    return spec_luma(textureLod(sky_diffuse, d, lod).rgb) * spec_pop(spec_pop_diffuse, d, sky_spec_g);
+#else
+    return textureLod(sky_diffuse, d, lod).rgb;
+#endif
+}
+
 ivec2 sky_cell(vec3 d) {
     // Cube face as the GL convention (+X, -X, +Y, -Y, +Z, -Z); equi-angular coordinates within the face.
     vec3 a = abs(d);
@@ -84,7 +111,7 @@ vec3 sky_cell_sum(ivec2 cell, vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma)
         vec2 t = vec2(dot(offset, axis_e), dot(offset, axis_n));
         float q = t.x * t.x * inv.x + t.y * t.y * inv.y;
         if (q < 18.0) {
-            sum += texelFetch(sky_star_rgb, at, 0).rgb * (norm * exp(-0.5 * q));
+            sum += sky_record_colour(sky_star_rgb, at, pos.w) * (norm * exp(-0.5 * q));
         }
     }
     return sum;
@@ -127,7 +154,8 @@ vec3 sky_bright_cell_sum(ivec2 cell, vec3 source, vec3 axis_e, vec3 axis_n, vec2
         }
         int index = int(range.x) + k;
         ivec2 at = ivec2(index % sky_bright_width, index / sky_bright_width);
-        vec3 star = texelFetch(sky_bright_pos, at, 0).xyz;
+        vec4 star_pos = texelFetch(sky_bright_pos, at, 0);
+        vec3 star = star_pos.xyz;
         if (dot(star, source) < 0.5) {
             continue;
         }
@@ -135,7 +163,7 @@ vec3 sky_bright_cell_sum(ivec2 cell, vec3 source, vec3 axis_e, vec3 axis_n, vec2
         vec2 t = vec2(dot(offset, axis_e), dot(offset, axis_n));
         float q = t.x * t.x * inv.x + t.y * t.y * inv.y;
         if (q < 18.0) {
-            sum += texelFetch(sky_bright_rgb, at, 0).rgb * (norm * exp(-0.5 * q));
+            sum += sky_record_colour(sky_bright_rgb, at, star_pos.w) * (norm * exp(-0.5 * q));
         }
     }
     return sum;
@@ -260,13 +288,14 @@ vec3 sky_stars(vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma) {
     if (sky_solo >= 0) {
         // Diagnostic: the one selected star's kernel, evaluated directly (exact at any kernel size).
         ivec2 at = ivec2(sky_solo % sky_rec_width, sky_solo / sky_rec_width);
-        vec3 star = texelFetch(sky_star_pos, at, 0).xyz;
+        vec4 star_pos = texelFetch(sky_star_pos, at, 0);
+        vec3 star = star_pos.xyz;
         if (dot(star, source) < 0.5) {
             return vec3(0.0);     // the tangent-plane test is only valid near the star (not at its antipode)
         }
         vec3 offset = star - source;
         vec2 t = vec2(dot(offset, axis_e), dot(offset, axis_n)) / sigma;
-        return texelFetch(sky_star_rgb, at, 0).rgb * exp(-0.5 * dot(t, t)) / (6.283185307179586 * sigma.x * sigma.y);
+        return sky_record_colour(sky_star_rgb, at, star_pos.w) * exp(-0.5 * dot(t, t)) / (6.283185307179586 * sigma.x * sigma.y);
     }
     float cell = 1.5707963 / float(sky_cell_n) * 0.70;
     vec2 reach = 3.0 * sigma;
@@ -327,13 +356,13 @@ vec3 sky_stars(vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma) {
         }
         return coverage * total + (1.0 - coverage) * (faint_mean + bright);
 #else
-        return coverage * total + (1.0 - coverage) * (textureLod(sky_mean, source, lod_b).rgb + sky_bright_stars(source, axis_e, axis_n, sigma));
+        return coverage * total + (1.0 - coverage) * (sky_mean_rgb(source, lod_b) + sky_bright_stars(source, axis_e, axis_n, sigma));
 #endif
     }
 #endif
     // The converged value: the resolved mean filtered over the kernel's extent.
     float lod = log2(max(2.5 * max(sigma.x, sigma.y) / sky_mean_texel, 1.0));
-    return coverage * total + (1.0 - coverage) * textureLod(sky_mean, source, lod).rgb;
+    return coverage * total + (1.0 - coverage) * sky_mean_rgb(source, lod);
 }
 
 vec3 sky_extended(vec3 d) {
@@ -380,6 +409,19 @@ vec3 sky_tangent(vec3 d) {
 //   6 young (arm) population radiance rgb, knot radiance factor
 //   7 bulge radiance at R_e rgb, near-side sign (+1/-1: which side of the minor axis faces the observer)
 uniform vec4 sky_gal[32];
+#ifdef SKY_SPECTRAL
+uniform vec4 sky_gal_spec[4];          // LIGHT-01/01: per source T_eff of the disk, young and bulge populations; foreground A_V
+#endif
+
+vec3 sky_gal_colour(vec3 rest_rgb, int k, int component) {
+#ifdef SKY_SPECTRAL
+    vec4 sp = sky_gal_spec[k];
+    float t = component == 0 ? sp.x : (component == 1 ? sp.y : sp.z);
+    return spec_luma(rest_rgb) * spec_source(t, sp.w, sky_spec_g);
+#else
+    return rest_rgb;
+#endif
+}
 
 float sky_hash21(vec2 p, float seed) {
     p = fract(p * vec2(0.1031, 0.1030) + seed * 0.0973);
@@ -429,15 +471,17 @@ vec3 sky_galaxy(vec3 d, int k) {
     float knot_field = sky_vnoise(g * 22.0, seed + 17.0);
     float knots = smoothstep(1.0 - p4.w, 1.0, knot_field) * arm * arm_zone;
     float disk = exp(-R) * grain * (R < 7.0 ? 1.0 : 0.0);
-    vec3 light = p5.rgb * disk * (1.0 + p4.x * arm * arm_zone) * exp(-tau);
-    light += p6.rgb * arm * arm_zone * exp(-R) * exp(-0.5 * tau);
-    light += p6.rgb * p6.w * knots * exp(-R * 0.8);
+    vec3 c_disk = sky_gal_colour(p5.rgb, k, 0);
+    vec3 c_young = sky_gal_colour(p6.rgb, k, 1);
+    vec3 light = c_disk * disk * (1.0 + p4.x * arm * arm_zone) * exp(-tau);
+    light += c_young * arm * arm_zone * exp(-R) * exp(-0.5 * tau);
+    light += c_young * p6.w * knots * exp(-R * 0.8);
     // de Vaucouleurs bulge (oblate, seen at the disk's inclination); the dust in the plane hides its far half
     // where it lies behind the disk (the near side of the minor axis, p7.w).
     float rb = length(vec2(t.x, t.y / max(p2.z, 0.05))) / p2.y;
     float bulge = exp(-7.669 * (pow(max(rb, 1e-4), 0.25) - 1.0)) * (rb < 40.0 ? 1.0 : 0.0);
     float behind = smoothstep(-0.2, 0.2, p7.w * t.y / max(p2.y, 1e-6));
-    light += p7.rgb * bulge * exp(-tau * behind);
+    light += sky_gal_colour(p7.rgb, k, 2) * bulge * exp(-tau * behind);
     return light;
 }
 
@@ -462,7 +506,7 @@ vec3 sky_extended_any(vec3 d) {
 }
 
 vec3 sky_diffuse_at(vec3 d) {
-    return SKY_G(textureLod(sky_diffuse, d, 0.0).rgb + sky_extended_any(d));
+    return SKY_G(sky_diffuse_rgb(d, 0.0) + sky_extended_any(d));
 }
 
 vec3 sky_universe(vec3 direction, float footprint) {
@@ -472,6 +516,6 @@ vec3 sky_universe(vec3 direction, float footprint) {
     vec3 n = cross(direction, e);
     float sigma = max(sky_psf, 0.62 * footprint);
     float lod = log2(max(footprint / (0.5 * 1.5707963 / float(textureSize(sky_diffuse, 0).x)), 1.0));
-    return SKY_G(textureLod(sky_diffuse, direction, lod).rgb + sky_extended_any(direction)
+    return SKY_G(sky_diffuse_rgb(direction, lod) + sky_extended_any(direction)
          + sky_stars(direction, e, n, vec2(sigma)));
 }

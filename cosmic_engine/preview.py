@@ -106,7 +106,20 @@ class ShaderPreview(moderngl_window.WindowConfig):
                     defines += "#define SKY_SIGNIFICANCE\n"    # SKY-01/03 P1: radiative significance criterion
                 if self.argv.sky_model.endswith("-geo"):
                     defines += "#define GEOMETRY_ONLY\n"     # diagnostic: no frequency factors anywhere
+                if self.argv.sky_model in ("sky02s", "sky02gs"):
+                    defines += "#define SKY_SPECTRAL\n"       # LIGHT-01/01: spectral transport of the sky
                 sources.insert(0, "sky_catalogue.glsl")
+            disk_spectral = getattr(self.argv, "disk_spectral", "off")
+            if self.has_black_hole and disk_spectral != "off":
+                if not self.flow_settings:
+                    raise ValueError("--disk-spectral needs the flow disk (--disk-flow)")
+                defines += "#define SPECTRAL_DISK\n"          # LIGHT-01/01: thermal disk emission models
+            if self.has_black_hole and getattr(self.argv, "legacy_g_cap", 4.0) != 4.0:
+                defines += f"#define LEGACY_G_CAP {float(self.argv.legacy_g_cap):.1f}\n"
+            if getattr(self.argv, "scene_f32", False):
+                defines += "#define SCENE_F32\n"
+            if "SKY_SPECTRAL" in defines or "SPECTRAL_DISK" in defines:
+                sources.insert(0, "light_spectral.glsl")
             fragment_shader = "#version 330 core\n" + defines + "\n".join(
                 shaders.joinpath(name).read_text(encoding="utf-8")
                 for name in sources
@@ -120,6 +133,12 @@ class ShaderPreview(moderngl_window.WindowConfig):
             from .sky_catalogue import build, preset
             self.sky = build(preset(self.argv.sky_model), progress=lambda m: print("sky model:", m, flush=True)).upload(self.ctx)
             self.sky.bind(self.program)
+        self.disk_spectral = None
+        if self.has_black_hole and getattr(self.argv, "disk_spectral", "off") != "off":
+            from .spectral_gpu import disk_textures, set_disk_uniforms
+            self.disk_spectral = disk_textures(self.ctx)
+            self.disk_spectral.bind(self.program)
+            set_disk_uniforms(self.program, self.argv)
         if self.flow_settings:
             self.flow = FlowField(self.ctx, vertex_shader, self.flow_settings, 6.0, self.argv.disk_outer_radius)
             if getattr(self.argv, "lens_disk", "off") != "off":
@@ -132,7 +151,8 @@ class ShaderPreview(moderngl_window.WindowConfig):
             from .postprocess import CinematicDisplay
 
             self.display = CinematicDisplay(self.ctx, vertex_shader, self.argv.bloom, panorama=self.panorama,
-                                            tone_curve=TONE_CURVES.index(getattr(self.argv, "tone_curve", "phase5")))
+                                            tone_curve=TONE_CURVES.index(getattr(self.argv, "tone_curve", "phase5")),
+                                            scene_dtype="f4" if getattr(self.argv, "scene_f32", False) else "f2")
         self.score = None
         if self.fall and self.argv.audio:
             from .ambient import AmbientScore
@@ -180,6 +200,8 @@ class ShaderPreview(moderngl_window.WindowConfig):
             self.program["disk_luminosity"].value = self.argv.disk_luminosity
             self.program["exposure"].value = 2 ** self.argv.exposure
             self.program["render_hdr"].value = self.cinematic
+            if "scene_scale" in self.program:
+                self.program["scene_scale"].value = 1.0
             if self.plasma:
                 for field in PLASMA_OPTIONS:
                     self.program[f"plasma_{field}"].value = getattr(self.plasma, field)

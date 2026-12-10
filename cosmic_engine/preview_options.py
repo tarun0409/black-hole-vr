@@ -54,8 +54,18 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
                                  "line-emission-xgt4-exact", "line-emission-xgt34-exact", "line-emission-xgt-q-exact",
                                  "line-emission-xgt-qq-exact"),
                         help="LENS-01/03: lensed disk-plane pixel footprints (experimental).")
-    parser.add_argument("--sky-model", default="s0", choices=("s0", "sky01", "sky01-geo", "sky02", "sky02-geo", "sky02g", "sky02g-geo", "sky02p", "sky02p-geo"),
+    parser.add_argument("--sky-model", default="s0", choices=("s0", "sky01", "sky01-geo", "sky02", "sky02-geo", "sky02g", "sky02g-geo", "sky02p", "sky02p-geo",
+                                                            "sky02s", "sky02gs"),
                         help="SKY-01: background universe; s0 is the production sky, sky01 the population-model sky (experimental).")
+    # LIGHT-01/01 experimental spectral transport and HDR reference (non-default).
+    parser.add_argument("--disk-spectral", default="off", choices=("off", "D1", "D2", "D3"),
+                        help="LIGHT-01/01: thermal disk emission models (experimental).")
+    parser.add_argument("--disk-t-peak", type=float, default=2.0e4, help=argparse.SUPPRESS)
+    parser.add_argument("--disk-fcol", type=float, default=1.0, help=argparse.SUPPRESS)
+    parser.add_argument("--disk-spec-scale", type=float, default=0.0, help=argparse.SUPPRESS)
+    parser.add_argument("--spectral-g-cap", type=float, default=0.0, help=argparse.SUPPRESS)
+    parser.add_argument("--legacy-g-cap", type=float, default=4.0, help=argparse.SUPPRESS)
+    parser.add_argument("--scene-f32", action="store_true", help="LIGHT-01/01: float32 scene-linear target (reference).")
     parser.add_argument("--ring-view", default="off",
                         choices=("off", "normal", "classification", "critical", "order-map", "order-1", "order-2",
                                  "order-3", "order-4", "order-5+", "disk", "sky", "stars", "diffuse"),

@@ -60,6 +60,9 @@ class SkySettings:
     # SKY-01/03 experiment P1: radiative significance threshold epsilon for the hybrid walk (SKY_SIGNIFICANCE shaders);
     # 0 disables (the exact hybrid). Not in the cache key.
     significance: float = 0.0
+    # LIGHT-01/01 experiment: spectral transport (SKY_SPECTRAL shaders): records pack T_eff and A_V, and the population
+    # tables are built. Not in the cache key (the catalogue is the same).
+    spectral: bool = False
 
     def key(self) -> str:
         data = dict(seed=self.seed, v_lim=self.v_lim, galaxy=asdict(self.galaxy),
@@ -168,6 +171,7 @@ class SkyAssets:
     bright_mean: np.ndarray | None = None   # SKY-01/03 P1: (6, M, M, 3) mean radiance of the explicit set
     bright_max: np.ndarray | None = None    # SKY-01/03 P1: (192, 63) R32F atlas, max luminance flux per cube texel, 6 levels
     significance: float = 0.0               # SKY-01/03 P1: epsilon (SKY_SIGNIFICANCE shaders only)
+    spectral: dict | None = None            # LIGHT-01/01: source and population tables, galaxy spectral uniforms
 
     def upload(self, ctx):
         import moderngl
@@ -194,6 +198,9 @@ class SkyAssets:
             t["bright_cells"] = ctx.texture((bc.shape[1], bc.shape[0]), 2, bc.tobytes(), dtype="u4")
             for k in ("bright_pos", "bright_rgb", "bright_cells"):
                 t[k].filter = (moderngl.NEAREST, moderngl.NEAREST)
+        if self.spectral is not None:
+            from .spectral_gpu import SpectralTextures
+            t["spectral"] = SpectralTextures(ctx, self.spectral["source"], self.spectral["diffuse"], self.spectral["mean"])
         if self.bright_max is not None:
             bm = np.ascontiguousarray(self.bright_max, np.float32)
             t["bright_max"] = ctx.texture((bm.shape[1], bm.shape[0]), 1, bm.tobytes(), dtype="f4")
@@ -224,6 +231,11 @@ class SkyAssets:
         for k, v in values.items():
             if k in program:
                 program[k].value = v
+        if "spectral" in t:
+            t["spectral"].bind(program)
+            if "sky_gal_spec" in program:
+                gal = list(self.spectral["galaxy"][:4])
+                program["sky_gal_spec"].value = gal + [(5800.0, 5800.0, 5800.0, 0.0)] * (4 - len(gal))
         if self.sources and self.sources[0].get("model") == 2:
             if "sky_gal" in program:
                 program["sky_gal"].value = pack_galaxies(self.sources)
@@ -246,6 +258,9 @@ class SkyAssets:
         for tex in self.textures.values():
             tex.release()
         self.textures.clear()
+
+    def nbytes_spectral(self):
+        return self.textures["spectral"].nbytes() if "spectral" in self.textures else {}
 
 
 def model_catalogue(settings: SkySettings, progress=None):
@@ -304,13 +319,20 @@ def build(settings: SkySettings = SkySettings(), progress=None, with_sources: bo
     cell = star_cells(d, n)
     order = np.argsort(cell, kind="stable")
     cell, d, rgb, lum, teff = cell[order], d[order], rgb[order], lum[order], m["teff"][order]
+    av = m["av"][order]
+    if settings.spectral:
+        # LIGHT-01/01: the record's fourth channel carries T_eff and A_V packed (spectral_gpu.pack_t_a); the legacy
+        # reddened RGB stays (unused by SKY_SPECTRAL shaders), so the record layout and size are unchanged.
+        from .spectral_gpu import pack_t_a
+        packed = pack_t_a(teff, av)
     counts = np.bincount(cell, minlength=6 * n * n)
     starts = np.concatenate([[0], np.cumsum(counts)[:-1]])
     cells = np.stack([starts, counts], -1).astype(np.uint32).reshape(6 * n, n, 2)
     width = 4096
     rows = -(-d.shape[0] // width)
     pos = np.zeros((rows * width, 4), np.float32); pos[: d.shape[0], :3] = d; pos[: d.shape[0], 3] = lum
-    rec = np.zeros((rows * width, 4), np.float32); rec[: d.shape[0], :3] = rgb; rec[: d.shape[0], 3] = teff
+    rec = np.zeros((rows * width, 4), np.float32); rec[: d.shape[0], :3] = rgb
+    rec[: d.shape[0], 3] = packed if settings.spectral else teff
     # Cube maps.
     diffuse = (_resample_equirect_to_cube(diffuse_eq, settings.diffuse_face, frame) * scale).astype(np.float32)
     msize = settings.mean_face
@@ -322,7 +344,8 @@ def build(settings: SkySettings = SkySettings(), progress=None, with_sources: bo
     for c in range(3):
         np.add.at(mean[:, :, :, c], (face, j, i), rgb[~bright][:, c])
     mean /= cube_texel_solid_angle(msize)[None, :, :, None]
-    bright_index = _bright_index(d[bright], rgb[bright], teff[bright], settings.bright_cells) if settings.bright_n else None
+    bright_index = _bright_index(d[bright], rgb[bright], (packed if settings.spectral else teff)[bright],
+                                 settings.bright_cells) if settings.bright_n else None
     # Local sky background (luminance) at the spiral's position: unresolved light plus the resolved mean.
     probe = default_sources(frame)[0]["centre"]
     f, sc_, tc_, ma_ = cube_face_coords(probe[None, :])
@@ -340,10 +363,27 @@ def build(settings: SkySettings = SkySettings(), progress=None, with_sources: bo
                        mean.astype(np.float32), sources, scale, stats)
     assets.bright = bright_index
     assets.gain = settings.sky_gain
+    if settings.spectral:
+        assets.spectral = _spectral_tables(settings, frame, d[~bright], lum[~bright], teff[~bright], av[~bright], sources)
     if settings.bright_n and settings.significance > 0:
         assets.bright_mean, assets.bright_max = _significance_maps(d[bright], rgb[bright], msize)
         assets.significance = settings.significance
     return assets
+
+
+def _spectral_tables(settings, frame, d, lum, teff, av, sources):
+    """LIGHT-01/01: the source table, the diffuse and mean population tables (mean: the stars of the mean map, i.e.
+    the resolved stars outside the explicit set, at their rest luminance in scene units) and the galaxies' spectral
+    parameters."""
+    from . import spectral_gpu as SG
+    source = SG.cached_source()
+    diffuse, mean = SG.build_population_tables(settings, d, lum, teff, av, frame, progress=lambda m: print(m, flush=True))
+    galaxy = []
+    for src in sources:
+        sp = src.get("spectral", {})
+        galaxy.append((float(sp.get("disk_teff", 5200.0)), float(sp.get("young_teff", 11000.0)), float(sp.get("bulge_teff", 4300.0)),
+                       float(src.get("foreground_av", 0.0))))
+    return dict(source=source, diffuse=diffuse, mean=mean, galaxy=galaxy)
 
 
 def _significance_maps(d, rgb, msize):
@@ -416,6 +456,10 @@ SKY_PRESETS = {
     # SKY-01/03 experiment P1: sky02g with the radiative significance criterion (shaders SKY_SIGNIFICANCE).
     "sky02p": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, gal_offset_deg=35.0, sky_gain=2.83,
                           significance=0.1),
+    # LIGHT-01/01 experiments: sky02 and sky02g with spectral transport (shaders SKY_SPECTRAL).
+    "sky02s": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, gal_offset_deg=35.0, spectral=True),
+    "sky02gs": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, gal_offset_deg=35.0, sky_gain=2.83,
+                           spectral=True),
 }
 
 

@@ -8,6 +8,25 @@ uniform bool infalling;
 uniform float observer_radius;
 uniform float footprint_scale;  // DISK-01/10: sub-pixel footprint for spatial supersampling; 1 by default
 uniform bool render_hdr;
+uniform float scene_scale;      // LIGHT-01/01: scene-linear scale before the render target (reversed in accumulation); 1
+#ifdef SPECTRAL_DISK
+// LIGHT-01/01 disk emission models (experimental): 1 D1 blackbody at the radial profile with the material field as an
+// emissivity; 2 D2 blackbody whose temperature carries the field as local flux (T ~ F^1/4); 3 D3 D2 colour-corrected
+// (I = f^-4 B(f T)). disk_spec_scale maps luminance (cd m^-2) to scene units (one constant per configuration).
+uniform int disk_spec_model;
+uniform float disk_spec_t_peak;     // K, the profile's maximum effective temperature
+uniform float disk_spec_fcol;
+uniform float disk_spec_scale;
+uniform float disk_spec_tprof[64];  // T / T_max on [disk_spec_r.x, disk_spec_r.y] (Page-Thorne)
+uniform vec2 disk_spec_r;
+float spec_disk_g = 1.0;            // the current crossing's frequency ratio
+
+float disk_spec_profile(float radius) {
+    float u = clamp((radius - disk_spec_r.x) / (disk_spec_r.y - disk_spec_r.x), 0.0, 1.0) * 63.0;
+    int i = int(min(floor(u), 62.0));
+    return mix(disk_spec_tprof[i], disk_spec_tprof[i + 1], u - float(i));
+}
+#endif
 
 const vec3 center = vec3(0.0, 0.0, -24.0);
 const float gravitational_radius = 0.8;
@@ -109,6 +128,9 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
             temperature_factor = exp(sigma * flow_params.z * z);
         }
     }
+#ifdef SPECTRAL_DISK
+    float spec_modulation = modulation;        // mean one (before the legacy texture normalisation)
+#endif
     modulation *= flow_norm;
 
     // Legacy radial flux profile and palette. The tracer does not tint the color
@@ -151,6 +173,21 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
         spectrum = tint * (emitted_y / dot(tint, weights));
     }
     vec3 emission = spectrum * (disk_luminosity * 4.0 * flux * modulation);
+#ifdef SPECTRAL_DISK
+    {
+        // Thermal surface: the observed spectrum is B(g T) (D3: f^-4 B(g f T)); the field enters once, either as an
+        // emissivity (D1) or through the local flux, F ~ T^4 (D2, D3), never both.
+        float t_local = disk_spec_t_peak * disk_spec_profile(radius);
+        float emissivity = 1.0;
+        if (disk_spec_model == 1) {
+            emissivity = spec_modulation;
+        } else {
+            t_local *= pow(max(spec_modulation, 1e-6), 0.25);
+        }
+        float f = disk_spec_model == 3 ? disk_spec_fcol : 1.0;
+        emission = (disk_luminosity * disk_spec_scale * emissivity / (f * f * f * f)) * spec_blackbody(spec_g(spec_disk_g) * f * t_local);
+    }
+#endif
 #ifdef FLOW_DIAGNOSTICS
     if (!flow_first_seen) {
         flow_first_seen = true;
@@ -373,10 +410,29 @@ vec3 shifted_light(vec3 light, float frequency_ratio) {
 #endif
     // The input is an artistic RGB palette. Approximate the color shift and
     // apply the specific-intensity factor within a bounded preview range.
-    float g = min(frequency_ratio, 4.0);
+#ifndef LEGACY_G_CAP
+#define LEGACY_G_CAP 4.0
+#endif
+    float g = min(frequency_ratio, LEGACY_G_CAP);
     float shift = clamp(log2(max(g, 0.01)), -2.0, 2.0);
     vec3 tint = exp2(vec3(-0.65, -0.15, 0.65) * shift);
     return light * tint * (g * g * g);
+}
+
+vec3 sky_shift(vec3 light, float frequency_ratio) {
+#ifdef SKY_SPECTRAL
+    return light;     // LIGHT-01/01: the sky was transported per source at sky_spec_g
+#else
+    return shifted_light(light, frequency_ratio);
+#endif
+}
+
+vec3 disk_shift(vec3 light, float frequency_ratio) {
+#ifdef SPECTRAL_DISK
+    return light;     // LIGHT-01/01: the disk spectrum was evaluated at spec_disk_g
+#else
+    return shifted_light(light, frequency_ratio);
+#endif
 }
 
 #ifdef LENS_DISK_GRADED
@@ -402,6 +458,9 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     vec3 radial = infalling ? vec3(0.0, 0.0, 1.0) : local / radius;
     float cosine = dot(radial, direction);
     float energy = infalling ? infall_energy(radius, cosine) : 1.0;
+#ifdef SKY_SPECTRAL
+    sky_spec_g = energy > 0.0 ? 1.0 / energy : 1.0;
+#endif
     // Exterior emitters require positive Killing energy for the reversed ray.
     if (energy <= 0.0) {
 #ifdef RING_VIEW
@@ -421,9 +480,9 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
         vec3 sky = sample_universe(origin, radial, footprint);
 #ifdef RING_VIEW
         ring_fate = 1;
-        ring_sky += infalling ? shifted_light(sky, 1.0 / energy) : sky;
+        ring_sky += infalling ? sky_shift(sky, 1.0 / energy) : sky;
 #endif
-        return infalling ? shifted_light(sky, 1.0 / energy) : sky;
+        return infalling ? sky_shift(sky, 1.0 / energy) : sky;
     }
     vec3 tangent = transverse / sine;
     vec2 state = infalling
@@ -647,6 +706,17 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                 if (coverage > 0.0) {
                     vec3 outward = orbit_direction(radial, tangent, crossing);
                     vec3 point = disk_radius * outward;
+#ifdef SPECTRAL_DISK
+                    spec_disk_g = 1.0;
+                    if (infalling) {
+                        vec3 ray_tangent = orbit_direction(tangent, -radial, crossing);
+                        vec3 disk_velocity = normalize(cross(disk_normal, outward));
+                        float speed = inversesqrt(disk_radius - 2.0);
+                        float gamma = inversesqrt(1.0 - speed * speed);
+                        spec_disk_g = 1.0 / max(gamma * (energy * inversesqrt(1.0 - 2.0 / disk_radius)
+                            + speed * angular_momentum / disk_radius * dot(ray_tangent, disk_velocity)), 1e-6);
+                    }
+#endif
 #ifdef FLOW_ANISOTROPIC
                     {
                         // Photon direction in the orbital plane: proportional to -u' r_hat + u t_hat
@@ -702,7 +772,7 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                         float emitted_frequency = gamma * (
                             energy * inversesqrt(1.0 - 2.0 / disk_radius)
                             + speed * angular_momentum / disk_radius * dot(ray_tangent, disk_velocity));
-                        emitted = shifted_light(emitted, 1.0 / max(emitted_frequency, 1e-6));
+                        emitted = disk_shift(emitted, 1.0 / max(emitted_frequency, 1e-6));
                     }
 #ifdef FLOW_DIAGNOSTICS
                     flow_path_probe.x += transmission * coverage * dot(rest_emitted, flow_luma);
@@ -752,9 +822,9 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
             vec3 background = sample_universe(origin, sky, footprint);
 #ifdef RING_VIEW
             ring_fate = 1;
-            ring_sky += transmission * (infalling ? shifted_light(background, 1.0 / energy) : background);
+            ring_sky += transmission * (infalling ? sky_shift(background, 1.0 / energy) : background);
 #endif
-            return light + transmission * (infalling ? shifted_light(background, 1.0 / energy) : background);
+            return light + transmission * (infalling ? sky_shift(background, 1.0 / energy) : background);
 #endif
         }
 #ifdef LENS_ORBIT_TABLE
@@ -790,12 +860,12 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
 #endif
     vec3 lens_light = lens_background(origin, radial, tangent, cosine, sine, radius, infalling, lens_exit, footprint);
 #ifdef LENS_DISK_GRADED
-    lens_last_sky = infalling ? shifted_light(lens_light, 1.0 / energy) : lens_light;
+    lens_last_sky = infalling ? sky_shift(lens_light, 1.0 / energy) : lens_light;
 #endif
 #ifdef RING_VIEW
-    ring_sky += transmission * (infalling ? shifted_light(lens_light, 1.0 / energy) : lens_light);
+    ring_sky += transmission * (infalling ? sky_shift(lens_light, 1.0 / energy) : lens_light);
 #endif
-    light += transmission * (infalling ? shifted_light(lens_light, 1.0 / energy) : lens_light);
+    light += transmission * (infalling ? sky_shift(lens_light, 1.0 / energy) : lens_light);
 #endif
     return light;
 }
@@ -983,7 +1053,17 @@ void main() {
     light = ring_select(light, ring_alpha, ring_alpha_c, ring_alpha_step);
 #endif
     vec3 exposed = exposure * light;
-    fragment_color = render_hdr ? vec4(min(exposed, vec3(60000.0)), 1.0) : display_color(exposed);
+    // LIGHT-01/01: the stored scene value is exposed * scene_scale (scene_scale 1 by default; reversed by the offline
+    // accumulation). The half-float target holds at most 65,504: values above 60,000 are clamped there, and alpha
+    // carries an explicit clipping flag (1 + clipped), accumulated with the samples. SCENE_F32 (float32 target): no clamp.
+    vec3 stored = exposed * scene_scale;
+#ifdef SCENE_F32
+    float clipped = 0.0;
+#else
+    float clipped = any(greaterThan(stored, vec3(60000.0))) ? 1.0 : 0.0;
+    stored = min(stored, vec3(60000.0));
+#endif
+    fragment_color = render_hdr ? vec4(stored, 1.0 + clipped) : display_color(exposed);
 #ifdef FLOW_DIAGNOSTICS
     flow_first_output = flow_first_probe;
     flow_path_output = flow_path_probe;
