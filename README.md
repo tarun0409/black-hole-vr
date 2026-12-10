@@ -142,6 +142,8 @@ Diagnostic and non-default (RING-01/01): `--set ring_view=order-2` (or `order-1`
 
 Experimental, non-default (RING-01/02): `--set lens_footprint=point-strip lens_disk=line-emission-xg-exact` integrates samples within the third-order band of the critical curve by graded sub-sampling (32 x 2 per S1 sample; `line-emission-xg-fine-exact` 64 x 4). It is slower near the hole. [Higher-order integration](docs/RING-01-02.md)
 
+Experimental, non-default (RING-01/03): `lens_disk=line-emission-xgt-exact` uses the same graded sub-samples, but takes each escaping sub-sample's disk crossings from a per-frame float64 orbit table instead of the float32 geodesic. `line-emission-xgt-qq-exact` (64 x 16 per S1 sample) is the recommended final-quality budget, at 1.4–4.2× `xg`'s frame time. The tables are built in parallel on the CPU, about 30 s per 16-sample frame. [Orbit tables](docs/RING-01-03.md)
+
 ```powershell
 .\.venv\Scripts\python.exe -m cosmic_engine.offline --preset D09-S1-R3 --shot cut-14rg --out renders\film\cut-14rg --require-renderer "RTX 3050"
 ```

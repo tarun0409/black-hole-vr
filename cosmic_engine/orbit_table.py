@@ -209,6 +209,8 @@ def build(r, n_l=TABLE["n_l"], n_p=TABLE["n_p"], n_s=TABLE["n_s"], delta_min=TAB
     """The orbit table of observer radius r: one float32 array (n_p + n_s, n_l, 4) - plain rows (y = phi, for
     phi < phi_end / 2, the incoming leg) then sheared rows (y = phi + l, the departing leg) - the float32
     phi_end (n_l,), the grid (l0, dl, yp0, dyp, ys0, dys) and the CPU seconds."""
+    if not (np.isfinite(r) and r > 0.0):
+        raise ValueError(f"Invalid observer radius {r}")
     began = time.perf_counter()
     alpha_c = critical_alpha(r)
     l = np.linspace(np.log(delta_min), np.log(delta_max), n_l)

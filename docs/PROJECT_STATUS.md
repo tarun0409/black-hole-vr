@@ -1,6 +1,19 @@
 # Project status
 
-## RING-01 / 02 · 2026-12-09 (delivered, awaiting review)
+## RING-01 / 03 · 2026-12-10 (delivered, awaiting review)
+
+RING-01/02 is accepted. `point-strip` + `line-emission-xg-exact` is the preferred higher-order candidate, with `xg-fine` kept as a control. I3 stays open. Iteration 03 replaces the float32 geodesic in the graded band with a float64 orbit table. [Brief](../requirements.md)
+
+**Delivered.**
+- **Orbit table:** `cosmic_engine/orbit_table.py`; crossings 1–7 within 0.11 texel.
+- **Table modes (H3):** `line-emission-xgt-exact` (32 × 2 per S1 sample), `-xgt-fine-exact`, `-xgt-q-exact` and `-xgt-qq-exact` (64 × 16).
+- **Harness results:** `xgt-qq` meets ≤ 2 codes and p99 ≤ 1 at all seven states.
+- **8K graded band:** 2.2–5.0 codes with `xgt-qq`, against `xg`'s 3.8–26.
+- **Temporal error** (full D09): ≤ 3.9 codes with the table, 0.6–1.5 with `xgt-qq`.
+- **Fixed:** a texture-unit clash.
+- **Next:** review. Stop before I4 or Phase 6. [Report](RING-01-03.md)
+
+## RING-01 / 02 · 2026-12-09 (accepted)
 
 Independent review accepted RING-01/01 as a scientific and numerical audit. The exact-edge modes are now the preferred developmental configurations, subject to combined regression validation:
 - economical: `point-strip` + `line-emission-exact`;

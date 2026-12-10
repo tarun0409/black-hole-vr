@@ -4,7 +4,27 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · RING-01/03 in progress (2026-12-09).** RING-01/02 accepted. The preferred higher-order candidate is `point-strip` + `line-emission-xg-exact`; `xg-fine` is preserved as a control. I3 open. Branch `ring-01-iteration-03` from `6987a6b`. Goal: a float64 orbit table, u(φ, log|α − α_c|), for near-critical graded samples, replacing float32 RK4 geometry there. Brief in requirements.md.
+**Current status · RING-01/03 delivered (2026-12-10), awaiting independent review.**
+- **Branch:** `ring-01-iteration-03` from `6987a6b`. [Report](docs/RING-01-03.md)
+- **Bundle:** `renders/refinements/RING-01/03/independent-review.zip`.
+- **Orbit table:** float64, crossings within 0.11 texel, H3.
+- **Recommended:**
+  - final quality: `line-emission-xgt-qq-exact`;
+  - development: `line-emission-xgt-exact`;
+  - controls: `xg` and `xg-fine`.
+- **Evidence:**
+  - harness ≤ 2 codes and p99 ≤ 1;
+  - 8K band 2.2–5 codes;
+  - crossings 3 and 4 meet the flux and pixel targets at 8K;
+  - temporal error ≤ 1.5 codes;
+  - regression all pass;
+  - CPU tests 116 passed, GL 146 passed.
+- **Open:**
+  - crossing 5+ at 8K: slow convergence and a +20% excess of a 0.009% component at the film end, cause not established;
+  - the 60 r_g tangential deficit;
+  - the curvature channel at crossings 1, 6 and 7;
+  - ordinary-sampler edge pixels.
+- **Next action:** independent review. Stop before I4 or Phase 6. Push only on request.
 
 **Earlier status · RING-01/02 delivered (2026-12-09), since accepted.**
 - **Branch:** `ring-01-iteration-02` from `7dcd236`. [Report](docs/RING-01-02.md)
@@ -1084,3 +1104,79 @@ Both were mitigated as recorded in the report, section 13.
 
 **Owner feedback.** None yet. **Next authorized action.** Independent review.
 
+## 2026-12-09 · RING-01/03 in progress (checkpoint)
+
+**Implemented (commits `ac4497e`, `09dde44`, `f38c7f7`):**
+- **The table.** A float64 closed-form orbit table: u, ∂u/∂φ, ∂u/∂l and ∂²u/∂l² over l = ln(α_c − α) for escaping rays.
+  - **Layout:** a plain block for the incoming leg and a sheared block, y = φ + l, for the departing leg.
+  - **Lookup:** bilinear, in float32 arithmetic.
+  - **Precision of δ:** δ comes from the graded strip's own critical distance, so there is no α − α_c cancellation.
+- **H3 modes.** `line-emission-xgt-exact` (32 × 2 per S1 sample), `-xgt-fine-exact` (64 × 4), `-xgt-q-exact` (32 × 8) and `-xgt-qq-exact` (64 × 16) take every crossing of an escaping graded sub-sample from the table.
+- **H1 and H2** (`-xgt4-exact`, `-xgt34-exact`) are kept for comparison.
+- **Tables per frame.** Each frame's tables are built in six processes, deterministically, and cached by (radius, parameters).
+
+**Bug found and fixed.** The D09 field binds its record and index textures to units 4–12 after the camera setup. In the renderer this overwrote the table at units 10/11, so the graded pixels of every table mode lost their disk light at 8K: up to 250 codes, flux −5% to −18%. The harness was unaffected, because it binds the table last.
+- **Fix:** the table moved to units 13/14, and a test guards the unit.
+- **Evidence kept:** the affected outputs are in `renders/refinements/RING-01/03/frames/superseded-unit-clash/`.
+
+**Measured so far:**
+- **Lookup accuracy:** within 0.11 texel p95 and 0.22 max for crossings 1–7 at eleven radii, with no termination disagreements.
+- **Reach coverage:** a 9–11% margin at 240 radii.
+- **Harness convergence:**
+  - at a fixed budget the table is neutral outside the horizon;
+  - inside the horizon and at the film end it removes the geometric error;
+  - the remaining error is sampling across ψ, and 128 × 32 (`xgt-qq`) gives ≤ 2 codes and p99 ≤ 1 at all seven states.
+- **8K graded band, worst pixel:**
+  - film end: `xg` 26 codes against `xgt` 3.4;
+  - `xgt-qq` gives 2.2–5.0 codes, with p99 1.2–1.6.
+- **8K pixels outside the band:** ordinary-sampler edges at 9–17 px from the curve reach 8–25 codes in every mode. These are outside RING-01/03's scope and will be reported.
+- **Regression so far:**
+  - the table-off modes (`final-exact`, `xg`) are bit-identical to RING-01/02's 8K crops;
+  - CPU tests: 115 passed, 31 skipped.
+
+**Next:** temporal strips, per-crossing 8K, the GL suite, the 1080p and sustained benchmarks, then the report and ZIP. Stop for review.
+
+## 2026-12-10 · RING-01/03 delivered
+
+**Objective.** Replace float32 RK4 geometry in the graded higher-order band with a float64 orbit table, then repeat RING-01/02's convergence, 8K and temporal experiments (brief in requirements.md).
+
+**Implemented:**
+- `cosmic_engine/orbit_table.py`;
+- the H3 table modes `line-emission-xgt-exact`, `-xgt-fine-exact`, `-xgt-q-exact` and `-xgt-qq-exact`;
+- the H1/H2 comparison modes;
+- parallel per-frame builds and caching;
+- texture units 13/14;
+- the invalid-radius guard.
+
+**Tools:** `tools/ring03_*.py`. **Tests:** `tests/test_ring03.py`.
+
+**Results** (docs/RING-01-03.md):
+- **Table accuracy:** 0.11 texel p95 for crossings 1–7 at eleven radii. du/dα is accurate to 10⁻⁵ at crossings 2–5; d²u/dα² is unreliable at crossings 1, 6 and 7.
+- **H3 against H1/H2:** H3 is best; H1/H2 make 1 r_g worse.
+- **Sampling, not geometry, remains.** With exact geometry the remaining error is sampling, mostly across ψ. `xgt-qq` meets ≤ 2 codes and p99 ≤ 1 in the harness at seven states.
+- **8K graded band:**
+  - `xgt-qq` 2.2–5.0 codes, against `xg` 3.8–26;
+  - film end: 26 → 3.4 codes with `xgt`;
+  - crossing 3 within 0.2% flux and ≤ 5% p95, crossing 4 within 1.6%, no missing pixels.
+- **Temporal, full D09:** ≤ 3.9 codes with the table, 0.6–1.5 with `xgt-qq`. RK4 reached 11.3; its crossing-5+ flicker of up to 40 codes falls to about 4.
+- **The 1 r_g crossing-4 temporal outlier** is a 27% error on 0.3% of one pixel's light at crossing 3's disk edge, 0.00 codes in the composite.
+- **Cost:** `xgt` costs 0.87–0.97× `xg` warm, plus 7.7–31 s of table builds per frame. `xgt-qq` costs 1.4–4.2× `xg`.
+- **Latency bound:** at 1080p the graded pass takes 50–83% of its 8K time, because each fragment works through its sub-samples serially (an I10 matter).
+
+**Bug fixed.** The D09 field textures overwrote the table units. The affected outputs are kept in `frames/superseded-unit-clash/`.
+
+**Interruption.** A clean OS restart at 23:02 on 2026-12-09 interrupted the temporal strips. They were resumed for the remaining states; no driver resets occurred.
+
+**Open for review:**
+- crossing 5+ at native 8K: slow per-pixel convergence and a +20% excess at the film end (0.002% of the crop's light, ≤ 1.4 codes), cause not established;
+- the 60 r_g tangential deficit;
+- the curvature channel at crossings 1, 6 and 7;
+- ordinary-sampler edge pixels outside the band.
+
+**Regression:**
+- nine legacy presets, the D09 archives and the stills pixel-identical;
+- table-off modes bit-identical to RING-01/02;
+- replay, resume, seam, poles and finite checks pass;
+- CPU 116 passed (31 skipped); with OpenGL 146 passed.
+
+**Next:** independent review. Stop before I4 or Phase 6.

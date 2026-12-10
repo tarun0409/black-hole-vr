@@ -84,6 +84,12 @@ def test_table_crossings_match_the_independent_closed_form(built):
     assert checked > 1000
 
 
+def test_invalid_observer_is_rejected():
+    for r in (0.0, -1.0, float("nan"), float("inf")):
+        with pytest.raises(ValueError):
+            orbit_table.build(r)
+
+
 def test_table_modes_are_registered():
     from cosmic_engine import lens
     for mode in ("line-emission-xgt-exact", "line-emission-xgt-fine-exact", "line-emission-xgt4-exact",

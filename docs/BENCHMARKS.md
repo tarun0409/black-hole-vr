@@ -1,5 +1,38 @@
 # Benchmarks
 
+## RING-01 iteration 03
+
+RTX 3050 laptop GPU (`GL_RENDERER` checked), driver 576.28. D09-S1-R3, `point-strip`, production shutter and schedule, one process per configuration and state. Warm = the frame rendered again in the same process (tables cached). End to end, a film frame also pays its table build (shown separately). Details and cold timings are in [RING-01-03.md](RING-01-03.md) section 18.
+
+**8K equirectangular (7680 × 3840), warm frame** (`tools/ring03_frames.py`):
+
+| State | Samples | final-exact | `xg` | `xgt` | `xgt-q` | `xgt-qq` | Table build (wall, 6 processes) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 14 r_g | 4 | 4.5 s | 10.0 s | 9.1 s | 10.3 s | 15.0 s | 7.7 s |
+| Photon-sphere vicinity | 16 | 34.0 s | 88.0 s | 76.6 s | 84.8 s | 119.6 s | 28–29 s |
+| Horizon | 16 | 36.9 s | 106.4 s | 103.3 s | 164.0 s | 412.4 s | 30–31 s |
+| 1 r_g | 16 | 40.0 s | 138.7 s | 134.1 s | 220.7 s | 576.8 s | about 30 s |
+| Film end | 16 | 40.9 s | 154.8 s | 149.7 s | 241.6 s | 625.0 s | about 30 s |
+
+**1080p (1920 × 960), warm frame** (`tools/ring03_bench.py`):
+
+| State | Samples | final-exact | `xg` | `xgt` | `xgt-q` | `xgt-qq` | Table build |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 14 r_g | 4 | 1.3 s | 8.2 s | 7.0 s | 7.6 s | 10.4 s | 7.7 s |
+| Photon-sphere vicinity | 16 | 7.4 s | 69.0 s | 54.5 s | 58.7 s | 75.5 s | 27.3 s |
+| Horizon | 16 | 8.2 s | 82.8 s | 71.0 s | 96.7 s | 214.4 s | 28.3 s |
+| 1 r_g | 16 | 9.9 s | 113.1 s | 98.8 s | 133.2 s | 292.2 s | 28.3 s |
+
+**Table cost.** One 256 × (1024 + 1024) table takes 4.2–10 s of CPU time alone, 7–10 s inside the six-process build. Upload is 3 ms, and each table occupies 8 MB of GPU memory.
+
+**Latency bound.** The graded pass loops over sub-samples serially per fragment and is drawn in 128 synchronised bands. At 1080p it therefore takes 50–83% of its 8K time.
+
+**Memory.** GPU memory in use is 310 MiB, +34 to +130 MiB with tables. The rendering process's peak working set is about 1.17 GB.
+
+**Sustained.** 24 consecutive 1080p film frames at 60 FPS through the horizon passage with `xgt` (`tools/ring03_bench.py --sustained`): 16 fresh tables per frame, 384 in total; 99.0–101.2 s per frame (mean 99.9 s, no drift); scene-linear output finite; GPU memory 440–632 MiB while the 48-table cache fills; no driver-reset events (`nvlddmkm` 153/4101) in the system log.
+
+**Stability.** No driver resets during RING-01/03. One clean OS restart (event 13) interrupted a background run, which was resumed.
+
 ## RING-01 iteration 02
 
 RTX 3050 laptop GPU (`GL_RENDERER` checked), driver 576.28. 8K equirectangular normal view, production shutter and schedule, wall clock, warmed, one process per render (`tools/ring02_frames.py`).

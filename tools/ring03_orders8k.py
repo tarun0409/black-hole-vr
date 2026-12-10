@@ -6,7 +6,9 @@ at the exact disk time), rendered per image order with the production ring views
 tools/ring02_frames.reference, crossings kept apart). Per crossing: crop flux bias, relative pixel error p95/p99
 over pixels above 1% of the crossing's reference maximum, and missing-image pixels (reference above 1% of its
 maximum, render below 1% of the reference value).
-Run from the project venv: python tools/ring03_orders8k.py [state ...]
+--fine <state>: the same reference at the "fine" quadrature (twice the nodes per decade and across the pixel), to
+check that the standard references resolve crossings 5+; every configuration is re-scored against it.
+Run from the project venv: python tools/ring03_orders8k.py [state ...] | --fine <state>
 """
 from dataclasses import replace
 import json
@@ -47,7 +49,7 @@ def render(name, config, view):
         r.close()
 
 
-def reference(name, pool):
+def reference(name, pool, quality="standard", suffix=""):
     """Reference crops per crossing (keys left-k, right-k)."""
     import ring02_reference as rr
     from lens03_disk import DiskScene
@@ -61,7 +63,7 @@ def reference(name, pool):
         result = {}
         for key, (c0, r0) in F.crops(r_obs).items():
             img = np.zeros((rr.KMAX, F.P, F.P, 3))
-            jobs = [(r_obs, (F.W, F.H, c0, r0), None, F.P, j, "standard") for j in range(F.P)]
+            jobs = [(r_obs, (F.W, F.H, c0, r0), None, F.P, j, quality) for j in range(F.P)]
             for j, groups, _ in pool.imap_unordered(row_records, jobs):
                 for k, rec in groups.items():
                     if k == 0:
@@ -72,15 +74,15 @@ def reference(name, pool):
                     np.add.at(img[k - 1, j], pix, rec["weight"][:, None] * rr.shifted(e, rec["g"].astype(float)))
             for k in range(rr.KMAX):
                 result[f"{key}-{k + 1}"] = img[k]
-        np.savez_compressed(OUT / f"{name}-reference-orders.npz", **result, observer_radius=r_obs)
+        np.savez_compressed(OUT / f"{name}-reference-orders{suffix}.npz", **result, observer_radius=r_obs)
     finally:
         emission.close()
         scene.close()
 
 
-def score(name):
+def score(name, suffix=""):
     from ring02_compare import LUMA
-    ref = np.load(OUT / f"{name}-reference-orders.npz")
+    ref = np.load(OUT / f"{name}-reference-orders{suffix}.npz")
     kmax = max(int(k.split("-")[1]) for k in ref.files if k.startswith("left-"))
     out = {}
     for config in CONFIGS:
@@ -125,5 +127,25 @@ def main(names):
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--render":
         render(*sys.argv[2:5])
+    elif len(sys.argv) > 2 and sys.argv[1] == "--fine":
+        state = sys.argv[2]
+        if not (OUT / f"{state}-reference-orders-fine.npz").exists():
+            with Pool(6) as pool:
+                reference(state, pool, "fine", "-fine")
+        fine = score(state, "-fine")
+        path = OUT / "orders8k-fine.json"
+        out = json.loads(path.read_text()) if path.exists() else {}
+        out[state] = fine
+        path.write_text(json.dumps(out, indent=1))
+        a, b = np.load(OUT / f"{state}-reference-orders.npz"), np.load(OUT / f"{state}-reference-orders-fine.npz")
+        from ring02_compare import LUMA
+        for ks, label in (((3,), "crossing 3"), ((4,), "crossing 4"), (tuple(range(5, 11)), "crossing 5+")):
+            sa = sum(sum(a[f"{side}-{k}"] for k in ks) @ LUMA for side in ("left", "right"))
+            sb = sum(sum(b[f"{side}-{k}"] for k in ks) @ LUMA for side in ("left", "right"))
+            m = sb > 0.01 * sb.max()
+            print(state, label, "standard vs fine: flux", f"{sa.sum() / sb.sum() - 1:+.4f}",
+                  "pixel p95", f"{np.percentile(np.abs(sa[m] - sb[m]) / sb[m], 95):.4f}", flush=True)
+        for k, v in fine.items():
+            print(state, "vs fine", k, json.dumps({a2: (round(b2, 4) if isinstance(b2, float) else b2) for a2, b2 in v.items()}), flush=True)
     else:
         main(sys.argv[1:])

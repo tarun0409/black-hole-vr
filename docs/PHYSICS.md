@@ -28,6 +28,22 @@ RING-01/02 higher-order radiance integration (experimental; references and the n
 - **Renderer precision.** The float32 RK4 geodesic (h ≤ 0.025) places crossing-4 radii to 2.5–10 texels outside the horizon, and crossing-3/4 radii to 4–10 / 80–190 texels inside it. The error is rounding inside the step, amplified by e^π per half-turn: smaller steps increase it and compensated summation of the state and angle leaves it unchanged.
 - **Graded sub-sampling** (`lens_disk=line-emission-xg-exact`). Samples within the third-order band (from α_c to a tabulated reach, 1.6–4 px at 8K, `cosmic_engine/data/ring_graded.json`) are integrated by strips spaced geometrically from the critical point, with exact trapezoid weights. The sky is integrated once over the parent footprint and weighted by the strips' mean transmission. [Report](RING-01-02.md)
 
+RING-01/03 float64 orbit tables (experimental; the non-default `line-emission-xgt*-exact` modes).
+- **What the table is.** A numerical representation of the same Schwarzschild orbits, not a new approximation.
+- **Coordinates.** For each observer state, u = 1/r and three derivatives are tabulated over l = ln δ, where δ = α_c − α > 0 on the escaping side. They are:
+  - ∂u/∂φ;
+  - ∂u/∂l, giving du/dα = −(∂u/∂l)/δ;
+  - ∂²u/∂l², giving d²u/dα² = (∂²u/∂l² − ∂u/∂l)/δ².
+  - **The rows:** a plain block, φ, for the incoming leg, and a sheared block, φ + l, for the departing leg, where strong deflection makes u a function of φ + ln δ.
+- **Source.** Entries come from the closed-form float64 orbit (central differences of it for the derivatives), are stored as float32, and are read with bilinear float32 weights.
+- **Termination.** φ_end(l) is tabulated separately, so no cell spans an escape.
+- **Precision of δ.** δ is taken from each graded strip's distance to the critical point, never from a float32 α − α_c difference.
+- **Measured accuracy** at eleven radii:
+  - crossing radii within 0.11 disk texel at p95 for crossings 1–7;
+  - du/dα within 10⁻⁵ at crossings 2–5;
+  - d²u/dα² unreliable at crossing 1 (true value about 0) and at crossings 6–7, whose images are below 10⁻⁵ px.
+- **Scope.** Only escaping graded sub-samples use the table, with H3: all their crossings. Captured rays keep RK4. With the table on, captured graded sub-samples stop once inside 5 r_g moving inward, where no counted crossing remains. [Report](RING-01-03.md)
+
 Iteration 09 separates the artistic intermittent share from the intended radial flux law. The component means are estimated once per seed. Annular and time-averaged flux can differ from the intended profile. Mean matching supplies a brightness convention. Radiative equilibrium, vertical transport and retarded emission times are outside this model. The shutter integrates scene-linear radiance over an observer exposure in film time. [Measurements](DISK-01-09.md)
 
 Phase 0 waves are a procedural graphics demonstration. Their center, radius and color are artistic functions of pixel position and elapsed time. They carry no physical units or astronomical interpretation.

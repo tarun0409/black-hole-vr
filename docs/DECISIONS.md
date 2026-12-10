@@ -175,3 +175,31 @@ Rejected:
 
 **I3 remains open:** the float32 geodesic precision limitation is to be addressed by a focused follow-up (RING-01/03, orbit tables).
 
+## 2026-12-10 · RING-01/03 orbit tables (recommendations, awaiting review)
+
+**Findings.**
+- **Accuracy.** A per-state float64 orbit table (256 × (1024 + 1024), split plain/sheared, 8 MB, 4–10 s to build) locates crossings 1–7 within 0.11 texel. That is 25× to 2,000× better than RK4.
+- **Where it matters.** With the table, geometry is no longer the limit. It removes the inside-horizon and film-end errors: film end at 8K, band worst pixel 26 → 3.4 codes; crossing-4 flux −10% → −2%. It removes RK4's crossing-5+ flicker: up to 40 → about 4 codes.
+- **What remains** is sampling, mostly across ψ.
+- **A renderer bug.** The D09 field's textures overwrote the table's texture units. Fixed by moving the table to units 13/14, with a test.
+
+**Recommended for review:**
+- **Final quality:** `line-emission-xgt-qq-exact` (64 × 16 per S1 sample, H3).
+- **Development:** `line-emission-xgt-exact` (32 × 2, about `xg`'s cost).
+- **Kept as controls:** `xg` and `xg-fine`.
+- **The 10⁻³ px critical-distance cutoff is kept.**
+- **Exact per-sub-frame tables are kept:** the frame-centre table costs up to 0.44 texel.
+
+**Rejected:**
+- **H1/H2** (table only for later crossings). Mixing representations within one orbit made 1 r_g worse: 19 codes against 12.
+- **Linear blending of tables across radii.** Neighbouring tables are tabulated about different α_c.
+- **A smaller inner cutoff.** It coarsens the outer cells and does not improve flux.
+- **`xgt-q`.** No gain in the equatorial 8K crops.
+
+**Open for the reviewer:**
+- the 60 r_g tangential deficit;
+- crossing 5+ at native 8K: slow per-pixel convergence and a +20% excess at the film end (0.002% of the crop's light, ≤ 1.4 codes), cause not established;
+- d²u/dα² accuracy at crossings 1, 6 and 7;
+- the ordinary sampler's edge pixels outside the band.
+
+[Report](RING-01-03.md)
