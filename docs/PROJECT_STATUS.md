@@ -1,6 +1,17 @@
 # Project status
 
-## SKY-01 / 01 · 2026-12-10 (delivered, awaiting review)
+## SKY-01 / 02 · 2026-12-10 (in progress)
+
+SKY-01/01 is accepted, and SKY-01 is the developmental background. Iteration 02 covers:
+- the sky's visual identity (exposure and PSF experiments, star hierarchy, galactic band);
+- a recognisable neighbour galaxy;
+- resolved/unresolved accounting and threshold invariance;
+- the isolated-star flux and orientation discrepancies;
+- significant stars near the critical curve;
+- bright-source occultation;
+- encoding. [Brief](../requirements.md)
+
+## SKY-01 / 01 · 2026-12-10 (accepted)
 
 RING-01/03 is accepted and I3 is complete within the current scope; its residual limitations are recorded in DECISIONS. I4 begins with the background universe. [Brief](../requirements.md)
 

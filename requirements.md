@@ -3162,7 +3162,7 @@ Stop for independent review before proceeding to I4 or resuming Phase 6.
 ## 2026-12-10 · SKY-01 / 01 — Astronomical background universe, stellar populations and extended sources
 
 - **Received:** 2026-12-10, pasted into the Claude Code session; work on branch `sky-01-iteration-01` from `d0bc072`.
-- **Status:** delivered on 2026-12-10; awaiting independent review. See [SKY-01-01.md](docs/SKY-01-01.md).
+- **Status:** delivered on 2026-12-10; accepted by the independent review (recorded in the SKY-01 / 02 brief below, section 1). I4 remains open. See [SKY-01-01.md](docs/SKY-01-01.md).
 
 ```text
 SKY-01 / Iteration 01 — Astronomical background universe, stellar populations and extended sources
@@ -3657,4 +3657,502 @@ Do not revisit resolved questions without new evidence.
 Do not introduce complexity for its own sake.
 The background universe should be designed with the final VR experience in mind, rather than optimised exclusively for attractive still images.
 Stop for independent review before proceeding to I5 or resuming Phase 6.
+```
+
+## 2026-12-10 · SKY-01 / 02 — Astronomical visual identity, extended landmarks and stellar integration
+
+- **Received:** 2026-12-10, pasted into the Claude Code session; work on branch `sky-01-iteration-02` from `6dafdee`.
+- **Status:** in progress.
+
+```text
+SKY-01 / Iteration 02 — Astronomical visual identity, extended landmarks and stellar integration
+1. Independent review decision
+SKY-01 iteration 01 is accepted.
+The independent reviewer approves adopting SKY-01 as the developmental background universe.
+Accepted foundations:
+
+* Fictional disk-galaxy environment.
+* Scientifically motivated procedural stellar populations.
+* Twelve approximate stellar population types.
+* Magnitude, temperature, distance and extinction representation.
+* Thin disk, thick disk, halo and bulge.
+* Clumpy interstellar dust.
+* Direction-dependent celestial sphere.
+* Equi-angular cube indexing.
+* Spatially varying unresolved stellar radiance.
+* Flux-normalised stellar kernels.
+* Existing gravitational lens mapping.
+* Extended radiance-field representation.
+* Texture-unit allocation and regression safeguards.
+
+Preserve S0 as the original reference.
+Preserve SKY-01/01 as an explicit reproducible baseline before implementing new candidates.
+Keep the interactive default unchanged.
+I4 remains open.
+2. Independent visual findings
+The reviewer inspected the supplied comparison sheets, native 8K crops, individual perspective renders and both decoded motion clips.
+The principal findings:
+
+* SKY-01 is substantially more astronomically convincing than S0.
+* The native 8K lensed stellar arcs are a particularly successful improvement.
+* S0's lattice-axis artefacts are unacceptable for full-sphere VR.
+* SKY-01's galactic band has insufficient visual presence at the current presentation settings.
+* The stellar field lacks a sufficiently pronounced hierarchy between bright and faint stars in several cinematic views.
+* The neighbouring galaxy appears primarily as a faint smooth elliptical glow, even in its magnified 8x exposure diagnostic.
+* The neighbouring galaxy does not yet provide the intended recognisable optical landmark.
+* The rear-facing motion sample is extremely dark in both configurations.
+* The existing frequency-shift approximation contributes to this darkness and must not be arbitrarily overridden.
+* The accepted accretion disk appearance is preserved.
+
+Both motion clips decoded successfully: 180 frames each at 60 FPS.
+The independent reviewer measured approximately 93.1% and 91.1% of the first decoded rear-facing frame's pixels at grayscale codes 0–2, for S0 and SKY-01 respectively.
+In the top fifth of the first forward-facing comparison frame, SKY-01 had greater mean grayscale brightness but weaker high-percentile bright-star peaks. The presentation problem is therefore not necessarily solved by globally increasing exposure.
+3. Primary objectives
+A. Establish a visually compelling astronomical background without compromising its scientific foundation.
+B. Improve the recognisability of the neighbouring galaxy.
+C. Develop a stronger natural hierarchy of stellar brightness and visual structure.
+D. Correct or bound inconsistencies in resolved/unresolved radiance accounting.
+E. Investigate individually significant stars in strongly lensed footprints.
+F. Resolve the outstanding isolated-star flux and orientation-invariance discrepancies.
+G. Determine whether targeted sky/disk occultation correction is necessary.
+Do not redesign the entire astronomical population unless the experiments establish a specific defect.
+4. Preserve the accepted control
+Create an explicit SKY-01/01 control.
+Record:
+
+* Population seed.
+* Model parameters.
+* Generated catalogue.
+* Resolved and unresolved maps.
+* Extended-source parameters.
+* Presentation scale.
+* PSF.
+* Renderer configuration.
+* Numerical and visual references.
+
+All candidates must be compared against matched controls.
+Preserve the accepted D09 material and RING-01/03 geometry.
+5. Preliminary exposure and PSF experiments
+Final cinematic grading belongs to I6.
+However, preliminary presentation experiments are necessary now to determine whether the astronomical environment itself is visually suitable.
+Compare SKY-01/01 against controlled variants of:
+
+* Exposure.
+* Background-to-disk radiance scale.
+* Flux-preserving stellar PSF.
+* Bright-star presentation.
+* Display highlight compression.
+* Diffuse background contrast.
+
+Investigate exposure offsets such as 0, +1, +2 and +3 EV where useful.
+Distinguish:
+
+* Changes to the intrinsic scene radiance.
+* Changes to the overall observer exposure.
+* Changes to the stellar point-spread function.
+* Changes to the artistic background-to-disk brightness ratio.
+
+These operations are not physically equivalent.
+Do not silently treat an independent sky brightness multiplier as a physical camera exposure.
+Do not make all stars equally visible.
+Preserve the natural magnitude hierarchy.
+Do not enlarge faint stars solely to guarantee their visibility.
+Do not introduce arbitrary per-star brightness boosts.
+Retain the intrinsic stellar catalogue and radiance as independent references.
+Assess whether the new sky's subdued appearance is caused by the actual population, its presentation, video compression or an interaction of these factors.
+6. Preliminary VR presentation tests
+Generate matched perspective views using the same spherical environment.
+Include:
+
+* Galactic centre.
+* Galactic anticentre.
+* Galactic poles.
+* Dust lanes.
+* Neighbouring galaxy.
+* Forward approach.
+* Lateral directions.
+* Rear-facing directions.
+* Photon-sphere vicinity.
+* Horizon and interior.
+
+Use representative viewport fields of view, including 60° and wider headset-like views.
+Compare native 8K angular sampling and realistic reduced viewport sampling.
+Do not assess the complete equirectangular image as if it were the headset viewport.
+Investigate:
+
+* Bright-star visibility.
+* Faint-star visibility.
+* Galactic-band recognition.
+* Contrast after resampling.
+* Visibility of dust structure.
+* Interaction with the bright accretion disk.
+* Whether the sky remains visually coherent when the viewer turns.
+
+If possible, provide a short encoded 360° diagnostic suitable for direct Quest 3 evaluation.
+Use the economical renderer where appropriate.
+A full final-quality film render is not required.
+7. Extended-source morphology
+Preserve the existing smooth exponential-disk and central-bulge galaxy as the control.
+Investigate more structured procedural galaxy models.
+Potential components:
+
+* Exponential stellar disk.
+* Central bulge.
+* Logarithmic spiral arms.
+* Irregular arm widths and brightness.
+* Radial variation in pitch angle.
+* Dust extinction lanes.
+* Diffuse star-forming regions.
+* Small-scale stellar-density variation.
+* Asymmetry between arms.
+* A faint companion galaxy.
+
+Use procedural, code-driven radiance fields.
+Do not introduce generative AI imagery.
+Do not reproduce a particular real galaxy image.
+Investigate authoritative astronomical morphology references.
+Record the physical interpretation and artistic approximations of each component.
+Avoid treating visible galaxies as flat decorative sprites whose orientation changes with the camera.
+Their spherical source orientation must remain fixed.
+8. Galaxy orientation and angular extent
+Compare plausible galaxy inclinations.
+For example:
+
+* Nearly face-on.
+* Moderately inclined.
+* Existing 70° inclination.
+* More edge-on.
+
+Investigate which morphology best serves the lensing demonstration.
+Compare the existing angular extent against smaller and somewhat larger physically plausible alternatives.
+Connect the angular extent to a plausible physical galaxy size and distance.
+Do not assume that every nearby galaxy would be visible through the selected dust column.
+Preserve the current fictional environment.
+Do not exaggerate galaxy size simply to make it visually impressive.
+The intended result is a credible extended source that can be recognised before and during gravitational distortion.
+9. Galaxy landmark placement
+The current spiral is approximately 18° from the hole's direction.
+Determine how this placement affects its appearance along the actual observer trajectory.
+Generate a sequence of controlled observer states showing:
+
+* The original source position.
+* Primary lensed image.
+* Secondary lensed images where present.
+* Magnification.
+* Stretching and compression.
+* Partial occultation.
+* Changes in apparent orientation.
+
+Compare alternative source alignments only where they provide a more informative visual journey.
+Do not independently animate the galaxy or make it move in response to the camera.
+Its apparent motion must originate from the observer trajectory and lens mapping.
+10. Resolved and unresolved radiance accounting
+The current resolved/unresolved split contains a known inconsistency.
+A star may be selected as resolved using the voxel's mean extinction, then fall below the magnitude threshold after its individual extinction is calculated. Its light is then dropped rather than transferred explicitly.
+The opposite classification error may also be possible: stars initially classified as unresolved may be individually bright enough along lower-extinction directions.
+Investigate both directions.
+Establish the expected and measured radiance lost, duplicated or incorrectly classified.
+Use consistent statistical treatment of the extinction distribution.
+Possible approaches:
+
+* Improved voxel-level extinction integration.
+* Conditional sampling using a distribution of extinction.
+* Conservative candidate generation followed by exact classification.
+* Explicit radiance transfer between components.
+* Other justified methods.
+
+Do not generate billions of individual stars unnecessarily.
+11. Magnitude-threshold invariance
+Compare magnitude thresholds of approximately V = 10, 11 and 12.
+Where practical, include a deeper threshold as a reference.
+Measure:
+
+* Total expected stellar radiance.
+* Total realised stellar radiance.
+* Resolved fraction.
+* Unresolved fraction.
+* Angular radiance distribution.
+* Latitude-dependent flux.
+* Colour distribution.
+* Memory and generation costs.
+
+Changing the threshold should principally redistribute light between resolved and unresolved representations, rather than changing the underlying expected sky brightness.
+Account for Monte Carlo population variance.
+Use coupled seeds or matched population realisations where practical.
+Preserve stellar identities within overlapping magnitude ranges if the generation architecture supports it.
+Do not recalibrate every variant to exposure parity before measuring intrinsic radiance conservation.
+12. Independent population validation
+The current population matches the whole-sky V < 6 and V < 10 calibration anchors reasonably well.
+These matches do not independently validate its spatial and spectral distributions.
+Investigate additional published measurements of:
+
+* Stellar counts by galactic latitude.
+* Stellar counts by magnitude.
+* Bright-star spectral types.
+* Colour distributions.
+* Integrated surface brightness.
+* Differences between the galactic centre and anticentre.
+* Dust extinction distributions.
+
+Use observed data as calibration and validation references, not as an assertion that the fictional sky must reproduce the Milky Way exactly.
+Distinguish data used for fitting from independently tested quantities.
+Investigate multiple seeds to determine sensitivity to individual bright stars.
+Do not overfit a fictional galaxy to Earth-based astronomical measurements.
+13. Individual-star flux discrepancy
+The independent reviewer inspected data/gpu/gpu.json.
+The isolated-star test reports:
+
+* rendered_flux_rel_spread = 0.00250967.
+* rendered_over_catalogue = 1.04157426.
+
+The latter corresponds to an approximately 4.16% apparent flux excess.
+The report discusses the subpixel spread but does not explain the absolute discrepancy.
+Investigate whether this originates from:
+
+* Background contamination in the test.
+* Incomplete subtraction of unresolved radiance.
+* Kernel normalization.
+* Angular integration weights.
+* Projection.
+* Interpolation.
+* Half-precision storage.
+* Sampling or numerical error.
+
+Construct a genuinely isolated single-star test.
+Measure both absolute flux accuracy and variation across subpixel positions.
+Use multiple stellar brightnesses, locations and colours.
+Do not infer individual-source accuracy from whole-catalogue flux conservation.
+14. Orientation-invariance discrepancy
+The supplied seam-sky01.json reports:
+
+* Whole-frame p99: 0 codes.
+* Whole-frame maximum: 31 codes.
+* Seam maximum: 2 codes.
+* Pole maximum: 0 codes.
+
+Locate the pixels responsible for the 31-code difference.
+Determine their associated stars or source structures.
+Investigate:
+
+* Cube-face transitions.
+* Spatial index boundaries.
+* Star-kernel truncation.
+* Changes in sampling lattice.
+* Direction-coordinate precision.
+* Lensing Jacobian variation.
+* Different subpixel footprint positions.
+* Display transformation sensitivity.
+
+Distinguish an exact aligned spherical roll from a rotation that legitimately changes the pixel integration footprint.
+Do not describe the discrepancy as float rounding without establishing the mechanism.
+Correct meaningful defects or quantify why they are acceptable.
+15. Individually significant stars near the critical curve
+The current renderer substitutes a spatially varying mean radiance when the mapped stellar footprint becomes too large to traverse.
+This is reasonable for a statistically dense faint population.
+It may suppress individually important stellar images.
+Construct controlled scenes with:
+
+* One very bright star.
+* One moderately bright star.
+* Several nearby stars of different magnitudes.
+* A dense faint population.
+* The complete SKY-01 catalogue.
+
+Evaluate the existing mean fallback as the control.
+Measure:
+
+* Integrated flux.
+* Individual image visibility.
+* Image location.
+* Image width.
+* Magnification.
+* Multiple-image consistency.
+* Temporal stability.
+* Transition into and out of the mean approximation.
+
+Include both sides of the relevant lens mapping where physically appropriate.
+Evaluate 4K and 8K spherical resolutions.
+16. Hybrid stellar integration experiment
+Only if the preceding diagnostics establish a meaningful limitation, investigate separating the catalogue into classes based on individual radiative significance.
+Potential architecture:
+A. Explicitly evaluated bright sources.
+B. Existing cube-index integration for ordinary sources.
+C. Spatially varying statistical radiance for unresolved faint populations.
+Class boundaries need not be fixed magnitude thresholds. They may depend on expected image contribution and mapped footprint geometry.
+Ensure that every source contribution is accounted for exactly once.
+If a bright source is explicitly evaluated, remove its contribution from the corresponding mean fallback.
+Investigate smooth transitions between explicit and statistical integration.
+Do not allow stars to disappear or reappear abruptly when a kernel crosses a traversal threshold.
+Preserve deterministic source identity.
+Do not implement a new expensive architecture merely to solve a visually negligible case.
+17. Sky/disk occultation
+The current approximation separately averages sky radiance and disk transmission.
+The desired quantity is the average of their product.
+The existing experiments establish small composite errors for the tested ordinary fields, but do not exhaust deliberately difficult bright-source cases.
+Construct controlled experiments involving:
+
+* Bright stars crossing the primary disk's inner edge.
+* Bright stars crossing its outer ramp.
+* Bright stars behind higher-order disk images.
+* A compact luminous galaxy core.
+* A structured extended source partly occulted by the disk.
+* Sources near the critical curve.
+* Source images moving across disk boundaries.
+
+Compare against independently converged visibility and radiance integration.
+Measure both isolated sky errors and their consequences in the complete image.
+If significant defects exist, investigate targeted correction.
+Potential approaches:
+
+* Explicit visibility for individually significant stars.
+* Event-aware integration of bright sources.
+* Selective sub-sample sky evaluation.
+* Boundary-aware integration.
+* More accurate correlation between sky radiance and transmission.
+
+Do not enable the expensive per-sub-sample sky integration globally without measured justification.
+18. Spectral readiness
+Preserve stellar effective temperature, extinction and flux.
+Check whether all parameters necessary for a future spectral treatment can be retrieved efficiently during rendering.
+The current GPU representation retains effective temperature, while additional parameters exist in the CPU catalogue.
+Investigate how I5 could access extinction without rebuilding unrelated geometry.
+For diffuse populations, investigate retaining sufficient population or spectral information to reconstruct an approximate spectrum rather than merely shifting an already collapsed RGB colour.
+For extended sources, retain physically interpretable spectral parameters where practical.
+Do not implement the complete I5 spectral redesign.
+Do not change the accepted frequency-shift approximation during controlled SKY-01 comparisons.
+19. Temporal and encoding validation
+The previous motion clips are qualitative.
+Generate additional controlled motion tests where relevant.
+Investigate:
+
+* Bright-star movement across pixel boundaries.
+* Transition between explicit and mean radiance.
+* Bright-source occultation.
+* Galaxy deformation.
+* Fine stellar patterns under motion.
+* Cube-face and projection transitions.
+
+Measure reference-based temporal error for selected difficult stellar cases.
+Do not assume that the previous point-strip temporal validation automatically establishes equivalent behaviour for the new catalogue and fallback architecture.
+Encode representative samples using realistic video settings.
+Compare pre-encoding and decoded frames.
+Measure:
+
+* Faint-star retention.
+* Bright-star peak retention.
+* Temporal instability.
+* Compression-induced disappearance.
+* Banding in diffuse structures.
+* Dark-region quantization.
+
+Distinguish renderer defects from encoding limitations.
+Full-film temporal validation remains assigned to I7.
+20. Performance-aware implementation
+The current sky-only rendering cost is approximately 39 ms at 8K.
+Preserve this efficient architecture wherever practical.
+Measure the cost of:
+
+* Richer extended sources.
+* Additional stellar parameters.
+* Bright-source integration.
+* Improved mean radiance.
+* Occultation corrections.
+* Population-accounting changes.
+
+Use background-only and economical rendering configurations for most experiments.
+Use the RING-01/03 development or quality reference only where needed.
+Avoid unnecessarily expensive full-frame comparisons.
+Do not sacrifice scientific or visual quality merely to maintain the current 39 ms benchmark.
+Likewise, do not introduce expensive complexity without measurable benefit.
+21. Required visual deliverables
+Produce matched comparisons of:
+
+* S0.
+* Accepted SKY-01/01.
+* Exposure and PSF candidates.
+* Galactic-band variants where justified.
+* Extended-source morphology candidates.
+* Different galaxy inclinations.
+* Galaxy images along the actual observer trajectory.
+* Bright-source lensing diagnostics.
+* Resolved versus unresolved radiance.
+* Sky/disk occultation tests.
+* Native 8K crops.
+* Representative headset-like perspective views.
+* Encoded motion samples.
+
+Use identical viewpoints and clearly labelled presentation settings.
+Include normal presentation images, not only magnified or exposure-enhanced diagnostics.
+The intended galaxy landmark must be recognisable in the actual cinematic presentation.
+22. Scientific and engineering scope
+Preserve:
+
+* Schwarzschild spacetime.
+* Accepted observer trajectory.
+* D09 material.
+* Existing orbit table.
+* Existing higher-order integration.
+* Current disk opacity.
+* Current film clock.
+* The existing frequency approximation for controlled comparisons.
+* All accepted numerical reference tools.
+
+Do not introduce:
+
+* Kerr spin.
+* New accretion disk morphology.
+* Speculative interior structures.
+* Artificial photon-ring emission.
+* Arbitrary star streaks.
+* Decorative nearby dust clouds.
+* Artificial depth or parallax.
+* A full spectral redesign.
+* Final cinematic grading.
+
+Preserve the reproducible I10 crossing-5+ failing case.
+23. Acceptance criteria
+The iteration should establish:
+
+* A more visually compelling sky without sacrificing the accepted astronomical model.
+* Recognisable extended astronomical landmarks.
+* Consistent resolved/unresolved radiance accounting.
+* Justified stellar population validation.
+* Explained or corrected individual-star flux discrepancies.
+* Explained orientation-invariance discrepancies.
+* A justified treatment of significant stars in strongly lensed regions.
+* Appropriate bright-source occultation.
+* Stable temporal presentation.
+* Practical memory and performance.
+
+Do not declare success merely because the sky is brighter or the galaxy is larger.
+If an experiment shows that an existing approximation is sufficient, document the evidence and retain the simpler implementation.
+24. Regression and documentation
+Run complete CPU and OpenGL regression suites.
+Preserve:
+
+* S0.
+* SKY-01/01.
+* Nine legacy presets.
+* D09 references.
+* Accepted I2 configurations.
+* RING-01/03 orbit-table modes.
+* I10 crossing-5+ case.
+* Deterministic replay and resume.
+* Finite-value checks.
+* Seam and pole behaviour.
+* Texture-unit allocation safeguards.
+* Bounded GPU submissions.
+
+Create docs/SKY-01-02.md.
+Update PROJECT_CONTEXT.md, DECISION_LOG.md, CURRENT_STATE.md, PHYSICS.md and other applicable project records.
+Create an independent-review ZIP containing the report, relevant JSON measurements, comparison images, regression logs and motion samples.
+Include the numerical data required to reproduce any claimed acceptance measurement.
+25. Project philosophy
+Quality takes precedence over iteration count.
+Every iteration must deliver meaningful scientific, visual, numerical, architectural or diagnostic progress.
+Do not introduce complexity for its own sake.
+Do not confuse astronomical realism with a visually uninteresting presentation.
+Do not confuse visual spectacle with astronomical credibility.
+The objective is a convincing immersive universe in which the extraordinary appearance of the black hole emerges naturally from the underlying physics.
+Stop for independent review before closing I4 or proceeding to I5.
 ```

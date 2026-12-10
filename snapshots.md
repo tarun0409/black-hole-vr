@@ -4,7 +4,12 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SKY-01/01 delivered (2026-12-10), awaiting independent review.**
+**Current status · SKY-01/02 in progress (2026-12-10).**
+- **Context:** SKY-01/01 is accepted as the developmental background. I4 stays open.
+- **Branch:** `sky-01-iteration-02` from `6dafdee`. Brief in requirements.md.
+- **Next action:** freeze the SKY-01/01 control, then the discrepancy diagnostics. Stop before closing I4 or starting I5.
+
+**Earlier status · SKY-01/01 delivered (2026-12-10), since accepted.**
 - **Branch:** `sky-01-iteration-01` from `d0bc072`. [Report](docs/SKY-01-01.md)
 - **Bundle:** `renders/refinements/SKY-01/01/independent-review.zip`.
 - **S0 audited:** lattice bullseyes at the six axes, a 7-magnitude brightness range, near-field dust.
@@ -1256,4 +1261,36 @@ Both were mitigated as recorded in the report, section 13.
 - latitude-resolved calibration.
 
 **Next.** Review. Stop before I5 or Phase 6.
+
+## 2026-12-10 · SKY-01/01 accepted; SKY-01/02 opened
+
+**Independent review.** SKY-01/01 is accepted, and SKY-01 is approved as the developmental background universe. The accepted foundations:
+- the fictional disk-galaxy environment;
+- the procedural stellar populations (twelve types);
+- the magnitude, temperature, distance and extinction representation;
+- thin disk, thick disk, halo and bulge;
+- clumpy dust;
+- a direction-only celestial sphere;
+- equi-angular cube indexing;
+- spatially varying unresolved radiance;
+- flux-normalised kernels and the existing lens mapping;
+- extended radiance fields;
+- texture-unit safeguards.
+
+S0 and SKY-01/01 are preserved as references, and the interactive default is unchanged. I4 remains open.
+
+**Reviewer's findings.** SKY-01 is more convincing than S0, and its native 8K lensed arcs are a success; S0's lattice artefacts are unacceptable for VR. However:
+- the galactic band lacks visual presence;
+- the bright/faint star hierarchy is weak;
+- the neighbour galaxy reads as a faint smooth glow, not a recognisable landmark;
+- the rear-facing samples are very dark, partly through the frequency approximation, which must not be overridden.
+
+**Open questions raised:**
+- the isolated-star flux excess (4.16%);
+- the 31-code orientation difference;
+- resolved/unresolved accounting;
+- significant stars under the mean fallback;
+- bright-source occultation.
+
+**Next.** SKY-01/02 begins on `sky-01-iteration-02`, with the brief logged verbatim in requirements.md.
 

@@ -238,7 +238,7 @@ All previous configurations and references are preserved, and the interactive de
 
 **No further broad photon-ring iteration.** I4 (background universe) begins as SKY-01/01. [Brief](../requirements.md)
 
-## 2026-12-10 · SKY-01/01 background universe (recommendations, awaiting review)
+## 2026-12-10 · SKY-01/01 background universe (recommendations; accepted, see below)
 
 **Findings.**
 - **S0 is artistic.**
@@ -270,4 +270,36 @@ All previous configurations and references are preserved, and the interactive de
 - **Background parallax for a sense of motion.**
 
 [Report](SKY-01-01.md)
+
+## 2026-12-10 · SKY-01/01 accepted; SKY-01/02 opened
+
+**Independent review.** SKY-01/01 is accepted, and SKY-01 is approved as the developmental background universe. The accepted foundations:
+- the fictional disk-galaxy environment;
+- the procedural stellar populations (twelve types);
+- the magnitude, temperature, distance and extinction representation;
+- thin disk, thick disk, halo and bulge;
+- clumpy dust;
+- a direction-only celestial sphere;
+- equi-angular cube indexing;
+- spatially varying unresolved radiance;
+- flux-normalised kernels and the existing lens mapping;
+- extended radiance fields;
+- texture-unit safeguards.
+
+S0 and SKY-01/01 are preserved as references, and the interactive default is unchanged. I4 remains open.
+
+**Reviewer's findings.** SKY-01 is more convincing than S0, and its native 8K lensed arcs are a success; S0's lattice artefacts are unacceptable for VR. However:
+- the galactic band lacks visual presence;
+- the bright/faint star hierarchy is weak;
+- the neighbour galaxy reads as a faint smooth glow, not a recognisable landmark;
+- the rear-facing samples are very dark, partly through the frequency approximation, which must not be overridden.
+
+**Open questions raised:**
+- the isolated-star flux excess (4.16%);
+- the 31-code orientation difference;
+- resolved/unresolved accounting;
+- significant stars under the mean fallback;
+- bright-source occultation.
+
+[Brief](../requirements.md)
 
