@@ -238,3 +238,36 @@ All previous configurations and references are preserved, and the interactive de
 
 **No further broad photon-ring iteration.** I4 (background universe) begins as SKY-01/01. [Brief](../requirements.md)
 
+## 2026-12-10 · SKY-01/01 background universe (recommendations, awaiting review)
+
+**Findings.**
+- **S0 is artistic.**
+  - Its lattice stars leave bullseye holes and rings at the six axis directions.
+  - Brightness spans only 7 magnitudes (log N slope 0.12–0.14).
+  - Colours are uncorrelated with brightness.
+  - Its dust clouds are near-field and change 3–4.5× during the fall.
+- **SKY-01, a population model of a fictional disk galaxy seen from inside its disk,** reproduces the anchors:
+  - whole-sky counts of 5,202 at V < 6 and 403,887 at V < 10 (references about 5,000 and 380,000), slope 0.47;
+  - naked-eye colours of 3,600–13,500 K;
+  - plane concentration and dust lanes;
+  - unresolved light from the same model, with no double counting.
+- **On the GPU it keeps the point-star treatment:**
+  - flux conserved to 0.03%;
+  - lensed magnification within 0.15% of the float64 closed form;
+  - correct disk occultation;
+  - 121 MB of textures and no frame-cost increase.
+- **Sky × transmission at disk-image edges.** Separately averaged, it errs per pixel (12–39% p95 in the transmitted sky) but is invisible (≤ 2.3 codes) and unbiased over whole fields.
+
+**Recommended for review:**
+- **Environment:** a fictional disk galaxy seen from inside (B built as D), with no real location and no real catalogue.
+- **Development background:** adopt SKY-01 as the `sky_model=sky01` option. S0 stays the default.
+- **Hand to I6:** presentation PSF and exposure. **Hand to I5:** spectral rendering from the stored Teff.
+
+**Rejected:**
+- **A real Earth-observed catalogue** (Gaia, Tycho). It would place the hole at the Sun with Earth's constellations, and its commercial terms are unconfirmed.
+- **Licensed survey sky maps.** Licence terms, and the real-sky implication.
+- **Uniform seed-calibrated star means** for a non-uniform sky.
+- **Background parallax for a sense of motion.**
+
+[Report](SKY-01-01.md)
+

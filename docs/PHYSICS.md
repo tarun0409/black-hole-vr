@@ -245,3 +245,34 @@ D09 (iteration 09) and its production sampling (`D09-S1-R3`, iteration 10) combi
 | Not modelled | Finite thickness, optical depth and vertical structure, limb darkening or brightening, polarization, Kerr spin, disk self-irradiation, retarded time, tidal effects on the observer. | — |
 
 [Report](DISK-01-10.md)
+
+## SKY-01 / 01 background universe (experimental `sky_model=sky01`; the default S0 sky is unchanged)
+
+**S0 is artistic.** Its stars are one per cell of two cubic lattices, sampled on a sphere: about 180,000 effective stars. Their brightness spans 7 magnitudes (log N slope 0.12–0.14 dex/mag), and their colours run 5,100–7,400 K, uncorrelated with brightness.
+- **Bullseyes.** The lattice leaves holes and concentric rings around its six axes.
+- **Near-field dust.** Its three dust clouds are evaluated from the observer's position at black-hole-scale distances, so their light changes 3–4.5× during the fall.
+
+**SKY-01 is a stellar population model of a fictional disk galaxy** seen from inside its disk (`cosmic_engine/sky_model.py`). It is not the Milky Way, and no real location is implied.
+- **Structure:**
+  - twelve stellar types (absolute magnitude M_V with a Gaussian spread, effective temperature, local space density, scale height), with solar-neighbourhood-scale values;
+  - an exponential thin disk (type-dependent scale heights), a thick disk, a flattened halo and a bulge;
+  - a 3D dust density: an exponential layer times a log-normal clumpy field with a Kolmogorov-like spectrum.
+- **Photometry:** apparent magnitude V = M_V + 5 log₁₀(d / 10 pc) + A_V, and flux ∝ 10^(-0.4 V). V is identified with luminance Y.
+- **Colour:** a blackbody at the star's temperature, reddened by A_λ/A_V = (λ / 551 nm)^-1.3 (an optical power-law approximation), converted with the CIE 1931 fit used for the disk.
+- **Resolved stars:** those with V ≤ 11 are drawn by Poisson sampling of a direction × distance grid, with each star's extinction integrated along its own line of sight.
+- **Unresolved light:** fainter stars are integrated analytically from the same densities and dust into the unresolved light (Gaussian tail of 10^(-0.4 M)), so the two parts never double count.
+- **Calibration:** whole-sky counts of 5,202 at V < 6 and 403,887 at V < 10, against about 5,000 and 380,000; log N slope 0.47 dex/mag.
+- **Presentation:** one presentation constant matches S0's all-sky mean luminance.
+
+**Rendering.** The background is a celestial sphere at infinity: radiance depends on direction only, so there is no parallax, and observer motion acts through aberration and lensing.
+- **Stars** are unresolved point sources: flux-normalised Gaussian kernels whose observer-plane width is pixel integration (σ = 0.62 px) or a presentation PSF, mapped to the source plane by the lens Jacobian. An image therefore carries μF, as in the accepted point-strip treatment.
+- **The converged mean.** Where a kernel exceeds the cell-probe window, the resolved stars' mean radiance (a mip-mapped cube map) replaces it. That mean varies over the sky, unlike the seed-calibrated S0 constants.
+- **Extended sources** are analytic surface-brightness profiles: exponential disk plus de Vaucouleurs bulge.
+- **Validation:**
+  - flux conserved to 0.03% at three resolutions;
+  - lensed total magnification of a single star within 0.15% of the float64 closed form at three states.
+- **Approximations:**
+  - no binaries, clusters, variables, proper motions or scattering nebulae;
+  - RGB blackbody colours (Teff is kept per star for I5);
+  - the sky × transmission product at disk-image edges (section 11 of the report). [Report](SKY-01-01.md)
+

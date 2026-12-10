@@ -1,5 +1,20 @@
 # Benchmarks
 
+## SKY-01 iteration 01
+
+RTX 3050 (`GL_RENDERER` checked). The population-model sky (`sky_model=sky01`) against S0 (`tools/sky01_bench.py`). For the 8K frames: D09-S1-R3, point-strip + line-emission-exact, production shutter and schedule, warm.
+
+| Item | S0 | SKY-01 |
+| --- | ---: | ---: |
+| 8K frame, 14 r_g (4 samples) | 1.87 s | 1.78 s |
+| 8K frame, photon-sphere vicinity (16 samples) | 7.18 s | 6.09 s |
+| Sky alone, 8192 × 4096 (GPU) | – | 39 ms |
+| Renderer start-up | 3.2 s | 6.6 s (asset build 2.9 s, upload 0.2 s) |
+| GPU memory in use | 1,280 MiB | 1,354 MiB (121 MB of sky textures) |
+| Host peak working set | 1.18 GB | 1.64 GB |
+
+**Model generation:** 450–570 s on one CPU process, once per parameter set; the result is cached in `renders/cache/sky/`.
+
 ## RING-01 iteration 03
 
 RTX 3050 laptop GPU (`GL_RENDERER` checked), driver 576.28. D09-S1-R3, `point-strip`, production shutter and schedule, one process per configuration and state. Warm = the frame rendered again in the same process (tables cached). End to end, a film frame also pays its table build (shown separately). Details and cold timings are in [RING-01-03.md](RING-01-03.md) section 18.

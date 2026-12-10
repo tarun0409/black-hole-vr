@@ -3162,7 +3162,7 @@ Stop for independent review before proceeding to I4 or resuming Phase 6.
 ## 2026-12-10 · SKY-01 / 01 — Astronomical background universe, stellar populations and extended sources
 
 - **Received:** 2026-12-10, pasted into the Claude Code session; work on branch `sky-01-iteration-01` from `d0bc072`.
-- **Status:** in progress.
+- **Status:** delivered on 2026-12-10; awaiting independent review. See [SKY-01-01.md](docs/SKY-01-01.md).
 
 ```text
 SKY-01 / Iteration 01 — Astronomical background universe, stellar populations and extended sources

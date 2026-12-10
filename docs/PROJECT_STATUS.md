@@ -1,8 +1,20 @@
 # Project status
 
-## SKY-01 / 01 · 2026-12-10 (in progress)
+## SKY-01 / 01 · 2026-12-10 (delivered, awaiting review)
 
-RING-01/03 is accepted and I3 is complete within the current scope; its residual limitations are recorded in DECISIONS. I4 begins with the background universe: an audit of the current sky, astronomical research, stellar population, colour, density, diffuse and extended-source experiments, point-star flux and disk-occultation validation, and full-sphere assessment. [Brief](../requirements.md)
+RING-01/03 is accepted and I3 is complete within the current scope; its residual limitations are recorded in DECISIONS. I4 begins with the background universe. [Brief](../requirements.md)
+
+**Delivered.**
+- **Audit of S0:** an artistic sky with lattice bullseye artefacts, a narrow brightness range and near-field dust.
+- **SKY-01:** a population-model sky of a fictional disk galaxy (`cosmic_engine/sky_model.py`, `sky_catalogue.py`, `sky_catalogue.glsl`; `sky_model=sky01`).
+  - Calibrated counts, colours and structure, and dust lanes.
+  - Unresolved light from the same model.
+  - An extended neighbour galaxy.
+  - Point-star flux and lensed magnification validated.
+  - Sky/disk compositing measured.
+  - No added frame cost.
+- **Default unchanged:** S0 stays the default, and all regression checks pass.
+- **Next:** review. Stop before I5 or Phase 6. [Report](SKY-01-01.md)
 
 ## RING-01 / 03 · 2026-12-10 (accepted; I3 complete)
 

@@ -4,12 +4,23 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SKY-01/01 in progress (2026-12-10).**
-- **Context:** RING-01/03 is accepted and I3 is complete within scope. I4 (background universe) begins.
-- **Branch:** `sky-01-iteration-01` from `d0bc072`. Brief in requirements.md.
-- **Preferred configurations:** `line-emission-exact` (economical), `line-emission-xgt-exact` (development), `line-emission-xgt-qq-exact` (quality reference).
-- **Carried limitations:** recorded in DECISIONS. The crossing-5+ failing case is to be preserved for I10.
-- **Next action:** audit the current sky. Stop for review before I5 or Phase 6.
+**Current status · SKY-01/01 delivered (2026-12-10), awaiting independent review.**
+- **Branch:** `sky-01-iteration-01` from `d0bc072`. [Report](docs/SKY-01-01.md)
+- **Bundle:** `renders/refinements/SKY-01/01/independent-review.zip`.
+- **S0 audited:** lattice bullseyes at the six axes, a 7-magnitude brightness range, near-field dust.
+- **SKY-01:** a population model of a fictional disk galaxy seen from inside its disk (`sky_model=sky01`).
+  - Counts match the anchors: 5,202 at V < 6 and 404,000 at V < 10.
+  - Colours, plane concentration and dust lanes.
+  - Unresolved light from the same model.
+  - A neighbour galaxy.
+- **Measured:**
+  - flux conserved to 0.03%;
+  - lensed magnification within 0.15% of the closed form;
+  - compositing invisible (≤ 2.3 codes);
+  - no added frame cost; 121 MB of textures.
+- **Regression:** all checks pass; CPU 124 passed, GL 157 passed.
+- **I10 failing case** preserved in `tools/data/i10_cross5/`.
+- **Next:** review. Stop before I5 or Phase 6. Push only on request.
 
 **Earlier status · RING-01/03 delivered (2026-12-10), since accepted.**
 - **Branch:** `ring-01-iteration-03` from `6987a6b`. [Report](docs/RING-01-03.md)
@@ -1206,4 +1217,43 @@ Both were mitigated as recorded in the report, section 13.
 - **No further broad photon-ring iteration.**
 
 **Next.** SKY-01/01 begins on `sky-01-iteration-01`, with the brief logged verbatim in requirements.md.
+
+## 2026-12-10 · SKY-01/01 delivered
+
+**Objective.** Begin I4: a credible astronomical background for the full-sphere experience (brief in requirements.md).
+
+**Done.**
+- **Records.** The RING-01/03 acceptance and its limitations are recorded.
+- **I10 failing case.** The crossing-5+ case is preserved with a bit-exact check (`tools/i10_cross5_case.py`).
+- **Audit of S0.** An exact numpy port of its star layers shows lattice bullseyes, a narrow brightness range, uncorrelated colours and near-field dust.
+- **Research.** Count anchors and licences: Gaia free with credit (commercial terms unconfirmed), ESA CC BY-SA 3.0 IGO, ESO CC BY 4.0, NASA generally free of US copyright.
+- **Environment.** A fictional disk galaxy seen from inside its disk, built procedurally.
+- **SKY-01** (`cosmic_engine/sky_model.py`, `sky_catalogue.py`, `shaders/sky_catalogue.glsl`; experimental `sky_model=sky01`, default S0 unchanged):
+  - twelve stellar types, thin and thick disk, halo, bulge and 3D clumpy dust;
+  - 1.06 M stars to V = 11, with the unresolved light from the same model;
+  - an equi-angular cube index and flux-normalised kernels mapped by the lens Jacobian;
+  - a spatially varying mean map;
+  - two extended galaxies.
+
+**Validation.**
+- **Counts** match the anchors.
+- **Flux** is conserved to 0.03%.
+- **Lensed magnification** is within 0.15% of the float64 closed form at three states, with the disk occulting correctly.
+- **Compositing.** At disk edges the per-pixel transmitted-sky error is 12–39% p95, but invisible (≤ 2.3 codes); whole fields are unbiased.
+- **No artefacts** in arbitrary directions, seams or poles.
+- **Cost:** 8K frames 5–15% faster than S0; 121 MB of textures.
+- **Regression:** the presets, archives, stills, replay, resume, seam and finite checks all pass. CPU 124 passed (33 skipped); GL 157 passed.
+
+**Bugs found and fixed during the work** (none affects production):
+- **Uniform arrays.** The extended-source arrays were not being set.
+- **Two GL contexts.** The sheet tool interleaved two contexts.
+- **Single-star diagnostic.** It drew a false antipodal image, which the closed-form check exposed, and it had no fallback for large kernels.
+
+**Open for review:**
+- the presentation PSF and sky exposure (I6);
+- the landmark's design;
+- the per-sub-sample sky × transmission correction (deferred);
+- latitude-resolved calibration.
+
+**Next.** Review. Stop before I5 or Phase 6.
 

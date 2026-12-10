@@ -144,6 +144,13 @@ Experimental, non-default (RING-01/02): `--set lens_footprint=point-strip lens_d
 
 Experimental, non-default (RING-01/03): `lens_disk=line-emission-xgt-exact` uses the same graded sub-samples, but takes each escaping sub-sample's disk crossings from a per-frame float64 orbit table instead of the float32 geodesic. `line-emission-xgt-qq-exact` (64 x 16 per S1 sample) is the recommended final-quality budget, at 1.4–4.2× `xg`'s frame time. The tables are built in parallel on the CPU, about 30 s per 16-sample frame. [Orbit tables](docs/RING-01-03.md)
 
+Experimental, non-default (SKY-01/01): `--set sky_model=sky01` replaces the background with a population-model sky.
+- **What it is:** a fictional disk galaxy seen from inside its disk, with 1.06 million catalogue stars, unresolved light, dust lanes and a neighbouring galaxy, treated as a celestial sphere at infinity.
+- **First use** generates and caches the model, which takes about 8 minutes.
+- **`sky01-geo`** turns frequency factors off, for diagnostics.
+
+[Background universe](docs/SKY-01-01.md)
+
 ```powershell
 .\.venv\Scripts\python.exe -m cosmic_engine.offline --preset D09-S1-R3 --shot cut-14rg --out renders\film\cut-14rg --require-renderer "RTX 3050"
 ```
