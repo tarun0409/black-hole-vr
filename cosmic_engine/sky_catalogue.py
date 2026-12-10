@@ -57,6 +57,9 @@ class SkySettings:
     # SKY-01/02 presentation: the artistic sky-to-disk radiance ratio (SKY_GAIN shaders). Not an observer exposure and
     # not part of the population; 1 is the S0 mean-luminance parity. Not in the cache key.
     sky_gain: float = 1.0
+    # SKY-01/03 experiment P1: radiative significance threshold epsilon for the hybrid walk (SKY_SIGNIFICANCE shaders);
+    # 0 disables (the exact hybrid). Not in the cache key.
+    significance: float = 0.0
 
     def key(self) -> str:
         data = dict(seed=self.seed, v_lim=self.v_lim, galaxy=asdict(self.galaxy),
@@ -162,6 +165,9 @@ class SkyAssets:
     solo: int = -1             # diagnostic: render only this record
     force_mean: bool = False   # diagnostic: the resolved mean everywhere
     gain: float = 1.0          # SKY-01/02 artistic sky-to-disk ratio (SKY_GAIN shaders only)
+    bright_mean: np.ndarray | None = None   # SKY-01/03 P1: (6, M, M, 3) mean radiance of the explicit set
+    bright_max: np.ndarray | None = None    # SKY-01/03 P1: (192, 63) R32F atlas, max luminance flux per cube texel, 6 levels
+    significance: float = 0.0               # SKY-01/03 P1: epsilon (SKY_SIGNIFICANCE shaders only)
 
     def upload(self, ctx):
         import moderngl
@@ -173,7 +179,7 @@ class SkyAssets:
         t["cells"] = ctx.texture((n, 6 * n), 2, self.cells.tobytes(), dtype="u4")
         for k in ("pos", "rgb", "cells"):
             t[k].filter = (moderngl.NEAREST, moderngl.NEAREST)
-        for name, data in (("diffuse", self.diffuse), ("mean", self.mean)):
+        for name, data in (("diffuse", self.diffuse), ("mean", self.mean)) + ((("mean_bright", self.bright_mean),) if self.bright_mean is not None else ()):
             size = data.shape[1]
             rgba = np.concatenate([data, np.zeros(data.shape[:-1] + (1,), np.float32)], -1).astype("f2")
             cube = ctx.texture_cube((size, size), 4, rgba.tobytes(), dtype="f2")
@@ -188,6 +194,10 @@ class SkyAssets:
             t["bright_cells"] = ctx.texture((bc.shape[1], bc.shape[0]), 2, bc.tobytes(), dtype="u4")
             for k in ("bright_pos", "bright_rgb", "bright_cells"):
                 t[k].filter = (moderngl.NEAREST, moderngl.NEAREST)
+        if self.bright_max is not None:
+            bm = np.ascontiguousarray(self.bright_max, np.float32)
+            t["bright_max"] = ctx.texture((bm.shape[1], bm.shape[0]), 1, bm.tobytes(), dtype="f4")
+            t["bright_max"].filter = (moderngl.NEAREST, moderngl.NEAREST)
         return self
 
     def bind(self, program):
@@ -199,6 +209,12 @@ class SkyAssets:
                 t[k].use(location=SKY_UNIT + unit)
             for k, v in dict(sky_bright_pos=SKY_UNIT + 5, sky_bright_rgb=SKY_UNIT + 6, sky_bright_cells=SKY_UNIT + 7,
                              sky_bright_n=self.settings.bright_cells, sky_bright_width=self.bright[0].shape[1]).items():
+                if k in program:
+                    program[k].value = v
+        if "mean_bright" in t:
+            t["mean_bright"].use(location=SKY_UNIT + 8)
+            t["bright_max"].use(location=SKY_UNIT + 9)
+            for k, v in dict(sky_mean_bright=SKY_UNIT + 8, sky_bright_max=SKY_UNIT + 9, sky_sig_eps=float(self.significance)).items():
                 if k in program:
                     program[k].value = v
         values = dict(sky_star_pos=SKY_UNIT, sky_star_rgb=SKY_UNIT + 1, sky_cells=SKY_UNIT + 2, sky_diffuse=SKY_UNIT + 3,
@@ -324,7 +340,32 @@ def build(settings: SkySettings = SkySettings(), progress=None, with_sources: bo
                        mean.astype(np.float32), sources, scale, stats)
     assets.bright = bright_index
     assets.gain = settings.sky_gain
+    if settings.bright_n and settings.significance > 0:
+        assets.bright_mean, assets.bright_max = _significance_maps(d[bright], rgb[bright], msize)
+        assets.significance = settings.significance
     return assets
+
+
+def _significance_maps(d, rgb, msize):
+    """SKY-01/03 P1: the explicit set's own mean map (binned exactly as the faint mean map, so faint + bright mean is the
+    all-star mean) and an atlas of the maximum luminance flux per GL cube texel at 32, 16, 8, 4, 2, 1 texels per face
+    edge (level L at columns 64 - (64 >> L), rows face * 32 + j)."""
+    face, sc, tc, ma = cube_face_coords(d)
+    i = np.clip(((sc / ma) * 0.5 + 0.5) * msize, 0, msize - 1).astype(int)
+    j = np.clip(((tc / ma) * 0.5 + 0.5) * msize, 0, msize - 1).astype(int)
+    mean = np.zeros((6, msize, msize, 3))
+    for c in range(3):
+        np.add.at(mean[:, :, :, c], (face, j, i), rgb[:, c])
+    mean /= cube_texel_solid_angle(msize)[None, :, :, None]
+    lum = rgb @ LUMA
+    atlas = np.zeros((6 * 32, 63), np.float32)
+    for level in range(6):
+        n = 32 >> level
+        off = 64 - (64 >> level)
+        ii = np.clip(((sc / ma) * 0.5 + 0.5) * n, 0, n - 1).astype(int)
+        jj = np.clip(((tc / ma) * 0.5 + 0.5) * n, 0, n - 1).astype(int)
+        np.maximum.at(atlas, (face * 32 + jj, off + ii), lum.astype(np.float32))
+    return mean.astype(np.float32), atlas
 
 
 def assets_from_stars(d, rgb, teff=None, settings: SkySettings = SkySettings(), diffuse=None, sources=()) -> SkyAssets:
@@ -372,6 +413,9 @@ SKY_PRESETS = {
     "sky02": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, gal_offset_deg=35.0),   # SKY-01/02 candidate
     # The same sky presented with the recommended developmental sky-to-disk ratio (+1.5 EV on the sky only).
     "sky02g": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, gal_offset_deg=35.0, sky_gain=2.83),
+    # SKY-01/03 experiment P1: sky02g with the radiative significance criterion (shaders SKY_SIGNIFICANCE).
+    "sky02p": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, gal_offset_deg=35.0, sky_gain=2.83,
+                          significance=0.1),
 }
 
 

@@ -102,6 +102,8 @@ class ShaderPreview(moderngl_window.WindowConfig):
                     defines += "#define SKY_GALAXY_V2\n"       # SKY-01/02: structured galaxies
                     defines += "#define SKY_BRIGHT\n"          # SKY-01/02: explicit bright stars in the fallback
                     defines += "#define SKY_GAIN\n"            # SKY-01/02: artistic sky-to-disk ratio (default 1)
+                if self.argv.sky_model.startswith("sky02p"):
+                    defines += "#define SKY_SIGNIFICANCE\n"    # SKY-01/03 P1: radiative significance criterion
                 if self.argv.sky_model.endswith("-geo"):
                     defines += "#define GEOMETRY_ONLY\n"     # diagnostic: no frequency factors anywhere
                 sources.insert(0, "sky_catalogue.glsl")

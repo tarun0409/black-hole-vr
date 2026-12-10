@@ -194,6 +194,65 @@ vec3 sky_bright_stars(vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma) {
 }
 #endif
 
+#if defined(SKY_BRIGHT) && defined(SKY_SIGNIFICANCE)
+// SKY-01/03 P1: radiative significance. An upper bound on any explicit star's flux within the walk's reach, from an
+// atlas of per-texel maxima (GL cube texels at 32 >> L per face edge), sampled along the walk's own rows at a level
+// whose smallest texel (about a third of the face-centre texel) is at least twice the sample spacing.
+uniform samplerCube sky_mean_bright;    // the explicit set's mean radiance (faint + bright mean = all-star mean)
+uniform sampler2D sky_bright_max;       // R32F atlas (63 x 192)
+uniform float sky_sig_eps;              // significance threshold on peak / local mean radiance
+
+float sky_bright_max_at(vec3 d, int level) {
+    vec3 a = abs(d);
+    int face;
+    float sc, tc, ma;
+    if (a.x >= a.y && a.x >= a.z) {
+        face = d.x > 0.0 ? 0 : 1; ma = a.x; sc = d.x > 0.0 ? -d.z : d.z; tc = -d.y;
+    } else if (a.y >= a.z) {
+        face = d.y > 0.0 ? 2 : 3; ma = a.y; sc = d.x; tc = d.y > 0.0 ? d.z : -d.z;
+    } else {
+        face = d.z > 0.0 ? 4 : 5; ma = a.z; sc = d.z > 0.0 ? d.x : -d.x; tc = -d.y;
+    }
+    int n = 32 >> level;
+    ivec2 ij = clamp(ivec2(floor((vec2(sc, tc) / ma * 0.5 + 0.5) * float(n))), ivec2(0), ivec2(n - 1));
+    return texelFetch(sky_bright_max, ivec2(64 - (64 >> level) + ij.x, face * 32 + ij.y), 0).r;
+}
+
+float sky_bright_bound(vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma) {
+    bool radial = sigma.x >= sigma.y;
+    vec3 major = radial ? axis_e : axis_n;
+    vec3 minor_axis = radial ? axis_n : axis_e;
+    float reach_major = min(3.0 * max(sigma.x, sigma.y), 1.4);
+    float reach_minor = min(3.0 * min(sigma.x, sigma.y), 1.4);
+    int level = 0;
+    for (; level < 5; ++level) {
+        float tmin = 0.6667 / float(32 >> level);
+        if (2.0 * reach_major <= 6.0 * tmin && reach_minor <= 0.5 * tmin) {
+            break;
+        }
+    }
+    float tmin = 0.6667 / float(32 >> level);
+    int n_major = min(int(ceil(2.0 * reach_major / (0.5 * tmin))) + 1, 13);
+    int n_minor = reach_minor > 0.25 * tmin ? 3 : 1;
+    float m = 0.0;
+    for (int j = 0; j < 3; ++j) {
+        if (j >= n_minor) {
+            break;
+        }
+        float om = n_minor > 1 ? reach_minor * (2.0 * float(j) / float(n_minor - 1) - 1.0) : 0.0;
+        vec3 row = cos(om) * source + sin(om) * minor_axis;
+        for (int i = 0; i < 13; ++i) {
+            if (i >= n_major) {
+                break;
+            }
+            float o = n_major > 1 ? reach_major * (2.0 * float(i) / float(n_major - 1) - 1.0) : 0.0;
+            m = max(m, sky_bright_max_at(cos(o) * row + sin(o) * major, level));
+        }
+    }
+    return m;
+}
+#endif
+
 vec3 sky_stars(vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma) {
     // Sum the kernels of the stars in every cell the kernel's 3-sigma box touches. The box is probed at half
     // the smallest cell size (equi-angular cells are within a factor 1.4 of each other), so no touched cell is
@@ -253,7 +312,23 @@ vec3 sky_stars(vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma) {
     // so individually significant images keep their position, width and peak where the cell probes give out.
     if (coverage < 1.0) {
         float lod_b = log2(max(2.5 * max(sigma.x, sigma.y) / sky_mean_texel, 1.0));
+#ifdef SKY_SIGNIFICANCE
+        // P1: walk only where some explicit star could stand out against the local mean (soft switch, so the
+        // representation changes gradually); elsewhere the explicit set enters through its own mean map. Every star
+        // is in exactly one of the faint mean, the explicit walk or the explicit set's mean (weights w and 1 - w).
+        vec3 faint_mean = textureLod(sky_mean, source, lod_b).rgb;
+        vec3 bright_mean = textureLod(sky_mean_bright, source, lod_b).rgb;
+        float peak = sky_bright_bound(source, axis_e, axis_n, sigma) / (6.283185307179586 * sigma.x * sigma.y);
+        float local = max(dot(faint_mean + bright_mean, vec3(0.2126, 0.7152, 0.0722)), 1e-30);
+        float w = smoothstep(0.5 * sky_sig_eps, 2.0 * sky_sig_eps, peak / local);
+        vec3 bright = (1.0 - w) * bright_mean;
+        if (w > 0.0) {
+            bright += w * sky_bright_stars(source, axis_e, axis_n, sigma);
+        }
+        return coverage * total + (1.0 - coverage) * (faint_mean + bright);
+#else
         return coverage * total + (1.0 - coverage) * (textureLod(sky_mean, source, lod_b).rgb + sky_bright_stars(source, axis_e, axis_n, sigma));
+#endif
     }
 #endif
     // The converged value: the resolved mean filtered over the kernel's extent.

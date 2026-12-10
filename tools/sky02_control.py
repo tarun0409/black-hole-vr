@@ -135,7 +135,10 @@ def main(mode, name="sky01"):
         if name != "sky01":
             keys += ("candidates_sha256", "bright_index_sha256", "sky_gain", "settings_full")
         for k in keys:
-            if json.loads(json.dumps(out[k])) != ref[k]:
+            got = json.loads(json.dumps(out[k]))
+            if k == "settings_full":          # fields added later (at their defaults) are not part of the frozen record
+                got = {kk: got.get(kk) for kk in ref[k]}
+            if got != ref[k]:
                 diffs.append(k)
         label = "control" if name == "sky01" else name
         print(f"{label} reproduced exactly" if not diffs else f"{label} differences: {diffs}")
