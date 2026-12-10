@@ -416,3 +416,43 @@ The 2.83 gain is an explicitly artistic sky-to-disk ratio. The exact 4,096-star 
 - **A deeper candidate cutoff:** no effect at V ≤ 11.
 
 [Report](SKY-01-03.md)
+
+## 2026-12-10 · SKY-01/03 accepted; I4 complete; LIGHT-01/01 opened
+
+**Independent review (recorded separately from LIGHT-01's findings).**
+- SKY-01/03 is accepted, and I4 is complete within its current scope.
+- Preferred configurations are unchanged: S0, sky01, sky02, sky02g, with the exact 4,096 hybrid as the developmental reference.
+- The 4,096 hybrid is not converged in strongly lensed regions (up to 137 codes against 65,536 stars). The mandatory stellar work is assigned to I10: forward mapping or another converged architecture, branch enumeration, partial transmission, caustics, flux-normalised PSFs, temporal continuity, catalogue scalability, array-free traversal and occupancy skipping.
+- P1 is rejected. P2 is accepted as a proof of concept.
+
+## 2026-12-10 · LIGHT-01/01 relativistic spectral transport (recommendations; awaiting review)
+
+**Findings:**
+- **Frequency conventions:** correct. The renderer's sky and disk g agree with an independent covariant trace to about 1e-10.
+- **RGB approximation:** inadequate. Against shifted spectra it errs by factors of 0.03–10⁴.
+- **The g = 4 cap:** binds inside the horizon for 99% of lensed star images and all of the disk's higher orders (film maximum g = 8.2).
+- **HDR:** no clipping in any measured state. Production headroom falls to 2.9×; the spectral path's minimum is 4.9×.
+- **Compact representation:**
+  - the source table (T, A_V, g), 6.5 MiB, at most 1.2% in Y;
+  - the diffuse population tabulated per direction, because temperature bins fail on the line-of-sight extinction spread.
+- **Physical disk:** blue-white for every thin-disk scenario. The golden palette is artistic.
+
+**Recommendations (not adopted; owner decisions):**
+1. **Scenario:** a supermassive black hole of about 10⁹ M☉ at 3% Eddington. Thin, optically thick Page–Thorne disk, T_max ≈ 29,000 K.
+2. **Disk model D2:** a thermal photosphere with the D09 field as local flux, counted once. D1 and D3 are documented alternatives.
+3. **Development configuration:** the spectral sky (`sky02gs`), D2 and a float32 scene target, with no frequency cap (table domain g ∈ [0.25, 12]).
+4. **Keep:** blackbody sources, with atmosphere templates next. Extinction is CCM/O'Donnell in the emitted frame, records packed (T, A_V) in the existing channel.
+
+**Rejected:**
+- a larger cap;
+- compact bin records for the diffuse light;
+- an emission-line component for the galaxy at the current resolution;
+- wavelength-dependent disk opacity;
+- per-tap g everywhere: ≤ 1.3% except at the inner edge, which is handed to I10.
+
+**Revisit if:**
+- the owner chooses a cooler scenario (filament contrast, inner-edge g);
+- the rear sky's atmosphere effect is visible (atmosphere templates);
+- I6 changes the display (white balance, gamut, bloom buffers).
+
+Reference: `docs/LIGHT-01-01.md`, branch `light-01-iteration-01`.

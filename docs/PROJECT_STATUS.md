@@ -1,6 +1,21 @@
 # Project status
 
-## SKY-01 / 03 · 2026-12-10 (delivered; awaiting independent review)
+## LIGHT-01 / 01 · 2026-12-10 (delivered; awaiting independent review)
+
+Branch `light-01-iteration-01` from `a358706`. [Report](LIGHT-01-01.md); bundle `renders/refinements/LIGHT-01/01/independent-review.zip`.
+- **I4 closed:** SKY-01/03 accepted (I4 complete within scope). The mandatory stellar convergence work is assigned to I10.
+- **Frequency shifts:** the renderer's g is correct: an independent covariant trace agrees to about 1e-10 at every image order from 60 r_g to the film end.
+- **RGB approximation:** inadequate (factors of 0.03–10⁴ against shifted spectra). The cap at g = 4 binds inside the horizon for 99% of lensed star images and the disk's higher orders (film maximum 8.2).
+- **HDR:** no clipping at any state. Production headroom is at least 2.9×; the spectral path's is at least 4.9×. A float32 scene path (+225 MiB at 8K) and an explicit clip flag were added.
+- **Spectral path (experimental):** `sky02s` / `sky02gs` and the thermal disks D1–D3.
+  - Source table, 6.5 MiB, at most 1.2% in Y.
+  - Per-direction population tables, because compact temperature bins fail on line-of-sight extinction.
+  - In-renderer point-source check: 0.09%.
+- **Scenario (proposed):** a thin disk around about 10⁹ M☉ at 3% Eddington, T_max ≈ 29,000 K, model D2. Every thin disk is blue-white; the golden palette is artistic.
+- **Production and frozen references:** unchanged and bit-exact.
+- **Next:** review, and owner decisions on the scenario and disk model. Stop before LIGHT-01/02 or closing I5.
+
+## SKY-01 / 03 · 2026-12-10 (accepted; I4 complete)
 
 Branch `sky-01-iteration-03` from `b620635`. [Report](SKY-01-03.md); bundle `renders/refinements/SKY-01/03/independent-review.zip`. SKY-01/02 is accepted: sky02 is the radiometric reference, sky02g the cinematic development configuration and the exact hybrid the quality reference.
 - **Freeze:** sky02 and sky02g are frozen (`tools/data/sky02_freeze/`) and regenerate from scratch bit-exactly.

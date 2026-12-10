@@ -159,7 +159,14 @@ Experimental, non-default (SKY-01/02, under review): `--set sky_model=sky02` add
 
 `sky02g` adds the developmental sky-to-disk ratio (×2.83, sky only). The bright-star hybrid costs 2.4–4.2× per 8K frame in the strong field. [Sky iteration 02](docs/SKY-01-02.md)
 
-SKY-01/03 (under review) froze sky02 and sky02g (`tools/sky02_control.py verify sky02`) and validated them. `sky02p` is a non-default experiment, a significance-gated hybrid that was not adopted. [Sky iteration 03](docs/SKY-01-03.md)
+SKY-01/03 (accepted; I4 complete) froze sky02 and sky02g (`tools/sky02_control.py verify sky02`) and validated them. `sky02p` is a non-default experiment, a significance-gated hybrid that was not adopted. [Sky iteration 03](docs/SKY-01-03.md)
+
+Experimental, non-default (LIGHT-01/01, under review): spectral transport.
+- `--set sky_model=sky02gs` (or `sky02s`) shifts every sky source as a reddened blackbody through compact spectral tables, instead of the RGB approximation.
+- `--set disk_spectral=D2 disk_t_peak=29000` gives a thermal Page–Thorne disk.
+- `--set scene_f32=true` gives a float32 scene target.
+
+[Spectral transport](docs/LIGHT-01-01.md)
 
 ```powershell
 .\.venv\Scripts\python.exe -m cosmic_engine.offline --preset D09-S1-R3 --shot cut-14rg --out renders\film\cut-14rg --require-renderer "RTX 3050"

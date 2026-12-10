@@ -20,7 +20,7 @@ KEEP_PNG = ("__crop.png", "-g.png")
 README = """LIGHT-01 / iteration 01 - relativistic spectral transport and radiometric foundations
 =====================================================================================
 
-Start with LIGHT-01-01.md (the report): the summary table first, section 12 the proposed physical scenario, section 22
+Start with LIGHT-01-01.md (the report): the summary table first, section 12 the proposed physical scenario, section 23
 the recommended next iteration. Production is unchanged; everything new is an experimental option (sky02s / sky02gs,
 disk_spectral D1-D3, scene_f32, spectral_g_cap, legacy_g_cap, disk_g_mode).
 

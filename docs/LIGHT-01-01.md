@@ -210,7 +210,7 @@ The "> 4" fractions are the share affected by the production cap. Order 4 and hi
 - **Normalised shape.** `source_xyz(normalise="y0")`, per unit rest Y: the stars, explicit set, galaxy and populations.
 - **Band integrals.** Y against bolometric.
 - **Point-source flux.** μ × shape × rest flux.
-- **Magnification.** μ is the geometry's, and is not changed by the spectra (§17).
+- **Magnification.** μ is the geometry's, and is not changed by the spectra (§16).
 - **Photometric normalisation.** Fixed once, at g = 1, in the source frame.
 
 ## 7. Colour science (section 10)
@@ -535,7 +535,112 @@ The texture-unit test caps the sky at 31, and the units in use are now 0–29 (R
 
 **Opacity (section 20).** Grey opacity is kept. For an optically thick thermal photosphere the emitted spectrum is the photosphere's. Wavelength-dependent opacity would matter only for a semi-transparent layer or a colour-corrected atmosphere (D3 treats the latter phenomenologically); it is not needed for the recommended scenario. Front-to-back ordering is unchanged, and each crossing's emitter is transformed with its own g.
 
-## 20. Consequences for I6 (bloom), recorded (section 27)
+## 17. Native visual comparisons (section 23)
+
+`tools/light01_compare.py` (sets `main`, `cap`, `asym`, `scenario`) and `tools/light01_sheets.py`, in `sheets/`. Region metrics are in `sheets/metrics.json`.
+
+**Setup.**
+- **Renders:** float32 scene, one sample, the economical lensing, exposure −0.5 EV for all (matched), the accepted tone curve.
+- **Two framings per view:**
+  - a 2048 × 1024 equirectangular overview;
+  - a 1024² perspective crop at 48°, which is the 8K equirectangular pixel pitch: a native-resolution crop.
+- **Presentation:** each is presented with the accepted bloom (0.16) and without it (`-nobloom`). The diagnostic maps are labelled as such: log₁₀ luminance on one scale per sheet, chromaticity at unit luminance, and log₂ luminance ratio against the first panel.
+- **Views:** the distant start (60 r_g); 14 r_g forward, lateral and rear; the photon sphere at the shot orientation and rear; the horizon; the interior forward and rear; the film end forward and rear.
+- **Frequency maps:** the `frequency/distribution/*-g.png` maps (sky and each disk order, per state) are the matching g maps.
+- **Clipping:** the HDR diagnostics are §5; none of the comparison renders exceeds 65,504 or holds a non-finite value (per-render JSON).
+- **Configurations:** S0 (original), sky02 and sky02g (the legacy RGB controls), the spectral sky with the D0 disk, D1, D2 and D3 (29,000 K), and the spectral sky at radiometric gain 1 with D2. The cap, asymmetry and scenario sets are §13 and §15.
+
+**What the comparisons show.** Hemisphere mean luminance is measured on the yaw-0 overviews (forward means toward the hole).
+- **The sky at g ≈ 1** (60 r_g) is preserved: rear-hemisphere mean 0.0034 (legacy) against 0.0029 (spectral). The 15% difference is the physical redshift at g ≈ 0.85 against the legacy g³·tint.
+- **The rear sky is darker** in the spectral model at every state, 15–20% below the legacy's 0.0044 at the film end. Inside the horizon, at g ≈ 0.4–0.6, it is 6× darker in the motion clips' rear view (0.00016 against 0.00097). A redshifted stellar population loses visible light faster than g³.
+- **The blue band near the critical curve is brighter and whiter** in the spectral model: +32% forward at the film end with the disk unchanged. A warm patch appears near the galactic-centre direction, where heavily obscured starlight is shifted out of the infrared.
+- **The thermal disks are blue-white** (periwinkle on the accepted display). Their filaments are visibly lower in contrast in D2 and D3 than in D0 (§13), and the approaching/receding asymmetry is weaker than in the legacy look.
+- **The neighbouring galaxy** is warm at rest. Along the trajectory, where g rises from 1.2 to 6, it turns white-blue, and the bulge gains relative to the arms (§11).
+- **The model is not chosen by appearance.** The recommendation (§12) rests on the scenario analysis and the validation. The legacy golden look is more familiar but is not a physical colour for any thin disk.
+
+## 18. Motion comparisons (section 24)
+
+`tools/light01_motion.py` (`motion/motion.json`).
+
+**Setup.**
+- **Clips:** 1 s at 60 FPS on the film clock, 960 × 540 perspective, for four segments: the photon-sphere approach, the horizon crossing, the interior rear view and the film end. Each is the full D09-S1-R3 sample schedule (2 × 2 spatial, 180° shutter, 16 temporal samples near the hole, adaptive field reuse) on the float32 scene.
+- **Comparison:** accepted (sky02g + D0) against the spectral candidate (sky02gs + D2, 29,000 K).
+- **Previews:** side by side as H.264 (`motion/<clip>.mp4`; left accepted, right spectral).
+- **Statistic:** the high-frequency part is the frame mean's deviation from a 9-frame running mean. It separates flicker from genuine evolution.
+
+| Clip | Configuration | Frame mean, first → last | Largest frame-to-frame step | HF RMS (frame) | HF RMS (p99.9 luminance) |
+| --- | --- | --- | --- | --- | --- |
+| photon-sphere approach | accepted | 0.1739 → 0.1766 | 0.08% | 0.012% | 0.42% |
+|  | spectral | 0.1072 → 0.1081 | 0.04% | 0.004% | 0.23% |
+| horizon crossing (239.5–240.5 s) | accepted | 0.5561 → 0.5555 | 0.04% | 0.024% | 0.41% |
+|  | spectral | 0.2515 → 0.2509 | 0.02% | 0.004% | 0.16% |
+| interior, rear | accepted | 0.00097 → 0.00096 | 0.03% | 0.002% | 0.96% |
+|  | spectral | 0.00016 → 0.00015 | 0.05% | 0.005% | 1.09% |
+| film end (299–300 s, yaw 66°, pitch 5°) | accepted | 0.2444 → 0.2436 | 0.14% | 0.039% | 0.43% |
+|  | spectral | 0.1551 → 0.1569 | 0.06% | 0.016% | 0.31% |
+
+The film-end clip was first rendered facing the hole. Inside the horizon that 65° view holds only the excluded (black) directions, so it was re-rendered at the late-shot orientation.
+
+**Findings.**
+- **Stability.** The spectral path is temporally as stable as the accepted look or better. The table interpolation (g and temperature) introduces no frame-to-frame instability, and nothing changes discontinuously at the horizon: the crossing at 240 s is continuous in both, with no artificial transition.
+- **Highlights.** The p99.9 fluctuations (0.2–1%) are the bright, moving star images and filaments: genuine motion, not flicker.
+- **Colour and ring brightness.** These were not measured separately. The statistics cover luminance only: the frame, the centre and the p99.9 highlights. The side-by-side clips are provided for a visual check of colour changes near the critical curve and of the higher-order ring; I have not reviewed them frame by frame.
+- **Scope.** Full temporal convergence remains I7.
+
+## 19. Performance and memory (section 25)
+
+`tools/light01_bench.py` (`bench/bench.json`). RTX 3050 (GL_RENDERER checked), 7680 × 3840, D09-S1-R3 economical lensing with the production sample schedule, warm frames, end to end.
+
+| Configuration | 14 r_g (4 samples) | Photon sphere (16) | Film end (16) | GPU memory (renderer, 8K) |
+| --- | ---: | ---: | ---: | ---: |
+| accepted (sky02g, D0, half float) | 4.32 s | 26.0 s | 31.3 s | 1,356 MiB |
+| float32 scene target | 4.52 s | 24.8 s | 28.7 s | 1,581 MiB |
+| spectral sky (sky02gs), D0, half float | 4.62 s | 28.1 s | 33.7 s | 1,430 MiB |
+| spectral sky + D2 disk, half float | 4.64 s | 28.0 s | 33.7 s | 1,430 MiB |
+| candidate: spectral sky + D2 + float32 | 4.81 s | 26.7 s | 31.0 s | 1,655 MiB |
+
+**Notes.**
+- **Spectral cost.** On the same target, the spectral sky costs +7–8% (one 3D texture fetch per star kernel, per diffuse or mean sample and per galaxy component). The spectral disk costs nothing beyond that (one 1D fetch per crossing part).
+- **float32 target.** It measured 4.6% slower at 4 samples and 5–9% faster at 16. That is within the run-to-run and run-order variation of these warm single-frame timings, so the float32 target shows no measurable time cost. Its memory cost is +225 MiB.
+- **Tables.**
+
+  | Table | GPU memory | CPU build (once, then cached) |
+  | --- | --- | --- |
+  | Source | 6.2 MiB | 30 s |
+  | Two population tables | 24 MiB each | 129 s together |
+  | Blackbody | 24 KiB | 0.015 s |
+
+  Total GPU memory for the tables: 55 MiB.
+- **Not measured separately:** the higher-order integration and the significant-star walk. Their code is unchanged; their spectral cost is the per-star lookup counted above.
+- **Interactive frame interval:** not measured. The interactive default is unchanged.
+
+**Other costs.**
+- **Float64 reference** (CPU): 0.16 ms per spectrum at 1 nm (52 µs each when batched).
+- **Independent tracer:** 115,200 directions in 61–120 s per state (CPU).
+- **Section 7 distribution** (ten states): about 17 minutes of tracing.
+- **Performance findings for I10:** SKY-01/03's are unchanged and preserved. The hybrid walk's cost dominates near the hole, and the spectral lookups add a fixed fraction of it.
+
+## 20. Regression (section 28)
+
+Logs are in `regression/`.
+
+| Check | Result |
+| --- | --- |
+| CPU suite | 145 passed, 37 skipped (the GL tests); SKY-01/03 had 135 and 36. The 10 new CPU tests are in `tests/test_light01.py`. |
+| GL suite (`COSMIC_TEST_OPENGL=1`) | 182 passed (SKY-01/03: 171), including the GLSL decode test against the float64 reference |
+| Frozen references after the final shaders (`tools/sky02_control.py verify`) | sky01 control, sky02 and sky02g reproduced exactly |
+| Legacy and D09 configuration digests | unchanged (the new fields leave the digest at their defaults; test) |
+| Existing frequency approximation when selected | bit-exact (frozen references); `legacy_g_cap` only for the cap study |
+| Deterministic spectral tables | identical regeneration (test); cached by content key |
+| Frequency invariance and conventions | g³, g⁵, g⁴ and the blackbody identity; the renderer's sky and disk g against the covariant trace (tests) |
+| HDR headroom; no silent clipping on the reference path; finite values | §5: no clipping, no non-finite values at 8K at any state; the explicit flag on the half-float path |
+| Spherical seams and poles | The equirectangular population tables wrap in longitude and clamp in latitude. Their seam (world +z) falls on the yaw-0 overview's edges. Across it, the spectral-to-legacy log-luminance ratio jumps 0.0001–0.005, below the median jump between neighbouring columns (0.002–0.014), at 60 r_g, 14 r_g and the film end. Pole rows are smooth to 6e-4. The cube-map sources are unchanged. |
+| Resume | `render_segment` skip logic unchanged; the digests of the new configurations include their LIGHT fields (test) |
+| Texture units | 26–29 added to the experimental paths, within the 32-unit limit; the units test passes |
+| GPU stability | the RTX 3050 (GL_RENDERER checked in every tool) completed every render, 8K runs one process per render, with no failed or non-finite frame. The driver event log was not inspected. |
+| Preserved I10 cases | the strong-field stellar convergence cases (SKY-01/03) and `tools/data/i10_cross5/` are unchanged |
+
+## 21. Consequences for I6 (bloom), recorded (section 27)
 
 The mandatory bloom correction stays in I6. The spectral work adds four consequences to it:
 1. **Bloom buffers.** The two half-resolution bloom buffers remain half float even with the float32 scene target. Spectral peaks reach 13,000 (film end), so a prefilter above 65,504 would clamp. The correction should use float32 or scaled bloom buffers.
@@ -543,7 +648,7 @@ The mandatory bloom correction stays in I6. The spectral work adds four conseque
 3. **Negative components.** The spectral path keeps negative (out-of-gamut) components in scene-linear radiance. Bloom and the tone curve should define their gamut handling explicitly rather than rely on clamping inside a blur.
 4. **Lower peak contrast.** The spectral path's peaks are 2–5× lower than the legacy path's at the photon sphere and horizon (the hot disk's visible response is about g^1.3), so the bloom's strength calibration (0.16, set on the legacy look) should be re-evaluated on the chosen scenario.
 
-## 21. Known limitations and potential regressions
+## 22. Known limitations and potential regressions
 
 **Limitations.**
 - **Atmospheres.** Stellar spectra are blackbodies. Atmospheres differ by more than 25% only at g < 0.7 (the rear sky inside the horizon); that region's visible significance was not measured separately, and atmosphere templates are recommended (§8).
@@ -567,7 +672,7 @@ The mandatory bloom correction stays in I6. The spectral work adds four conseque
 - **Units.** Texture units 26–29 are now used by the experimental paths.
 - **Disk.** The `D2-g*` decomposition modes are diagnostics only.
 
-## 22. Recommended next iteration (LIGHT-01/02)
+## 23. Recommended next iteration (LIGHT-01/02)
 
 1. **Owner decisions:**
    - the physical scenario (recommended: about 10⁹ M☉, 3% of Eddington, T_max ≈ 29,000 K);
@@ -585,11 +690,11 @@ The mandatory bloom correction stays in I6. The spectral work adds four conseque
 - an emission-line component for the galaxy at the current resolution;
 - wavelength-dependent opacity for the thermal disk.
 
-## 23. Restoring the accepted baseline
+## 24. Restoring the accepted baseline
 
 Nothing in production changed. Running without the experimental options (`sky_model` other than `sky02s`/`sky02gs`, `disk_spectral=off`, `scene_f32=False`, `legacy_g_cap=4`) is the accepted SKY-01/03 baseline, bit-exact. To remove the iteration entirely, check out `a358706` (or revert the LIGHT-01/01 commits). The new modules (`spectral.py`, `spectral_gpu.py`, `light_spectral.glsl`) are only loaded by the experimental options.
 
-## 24. Files
+## 25. Files
 
 **Engine:**
 - New: `cosmic_engine/spectral.py`, `cosmic_engine/spectral_gpu.py`, `cosmic_engine/shaders/light_spectral.glsl`.

@@ -4,7 +4,7 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · LIGHT-01/01 in progress (2026-12-10).** I4 closed (SKY-01/03 accepted). I5, relativistic lighting, opened: spectral transport, HDR safety, source spectra and the accretion-disk scenario. Branch `light-01-iteration-01` from `a358706`; brief in requirements.md. Stop for review before LIGHT-01/02 or closing I5. Push only on request.
+**Current status · LIGHT-01/01 delivered (2026-12-10), awaiting review.** [Report](docs/LIGHT-01-01.md); bundle `renders/refinements/LIGHT-01/01/independent-review.zip`; branch `light-01-iteration-01` from `a358706`. I4 is closed (SKY-01/03 accepted). Next: independent review and the owner's decisions on the disk scenario and model. Stop before LIGHT-01/02 or closing I5. Push only on request.
 
 **Earlier status · SKY-01/03 delivered (2026-12-10), since accepted.** [Report](docs/SKY-01-03.md); bundle `renders/refinements/SKY-01/03/independent-review.zip`; branch `sky-01-iteration-03` from `b620635`.
 
@@ -1465,3 +1465,38 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
   - The frozen references still reproduce exactly.
 
 **Next:** HDR study, cap study, disk candidates and asymmetry, footprint g, comparisons, performance, regression, report.
+
+## 2026-12-10 · LIGHT-01/01 delivered
+
+- **Frequency shifts:** the renderer's g is correct. An independent Painlevé–Gullstrand four-momentum trace agrees with the sky and disk g to about 1e-10, every order, 60 r_g to the film end.
+- **RGB approximation:** inadequate (0.03–10⁴× against shifted spectra).
+- **Cap:** g = 4 binds inside the horizon for 99% of lensed star images and the disk's higher orders. The film maximum is 8.2 for both sky and disk.
+- **HDR:**
+  - no clipping at any state at 8K;
+  - headroom at least 2.9× (production) and 4.9× (spectral);
+  - an explicit clip flag in half float and an optional float32 scene target (+225 MiB, no measurable time).
+- **Spectral path (experimental):**
+  - `sky02s` / `sky02gs`: a source table in (T, A_V, g), 6.2 MiB, at most 1.2% in Y; per-direction population tables, because temperature bins fail on line-of-sight extinction; T and A_V packed in the existing record channel;
+  - the disk models D1–D3 (Page–Thorne profile);
+  - in-renderer point-source check: 0.09%;
+  - cost: +7–8% at 8K.
+- **Scenario (proposed, not adopted):** about 10⁹ M☉ at 3% Eddington, T_max ≈ 29,000 K, D2. Every thin disk is blue-white; the golden palette is artistic. Under D2 the D09 filaments' visible contrast falls (m^~0.35), and the asymmetry is weaker than in the legacy look (2.5× against 5.1× at 14 r_g). Both are documented mechanisms.
+- **Regression:**
+  - CPU: 145 passed, 37 skipped;
+  - GL: 182 passed;
+  - sky01, sky02 and sky02g reproduce exactly;
+  - production unchanged.
+
+**Owner-approved downloads:** the CIE 1931 table (tracked, md5-verified) and 11 Pickles spectra (untracked).
+
+**Corrected during the work:**
+- the tracer's handling of rays into the past horizon;
+- the unfair first diffuse-bin weighting;
+- the scaled-target clip readout;
+- the GL test's row selector;
+- the film-end motion clip's orientation;
+- the Skylight citation.
+
+**Artifacts:** `renders/refinements/LIGHT-01/01/`.
+
+**Next:** independent review in a separate ChatGPT conversation. Owner decisions: scenario, disk model, and whether the golden palette stays as an artistic alternative.

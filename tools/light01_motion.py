@@ -1,7 +1,7 @@
 """LIGHT-01/01 section 24: short deterministic motion comparisons on the actual film clock.
 
 Clips (60 fps, 1 s each): photon-sphere approach (yaw 48, pitch 4), horizon crossing (forward, centred on the crossing
-at 240 s), interior rear view (yaw 180), film end (forward, the last second). Configurations: sky02g + D0 (the accepted
+at 240 s), interior rear view (yaw 180), film end (the last second, yaw 66 and pitch 5 as the late shot: facing the hole inside the horizon only the excluded black cone is in view). Configurations: sky02g + D0 (the accepted
 look, legacy RGB approximation capped at g = 4) and sky02gs + D2 at T_max 29,000 K (spectral candidate). Each frame is the
 full D09-S1-R3 sample schedule (2 x 2 spatial, shutter 180 degrees, 4 -> 16 temporal samples near the hole, adaptive field
 reuse) with the economical lensing (point-strip, line-emission-exact), 960 x 540 perspective (65 degrees), float32 scene.
@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 OUT = ROOT / "renders/refinements/LIGHT-01/01/motion"
 CLIPS = {"photon-sphere": (lambda S: S["photon-sphere"][0] - 0.5, 48.0, 4.0), "horizon": (lambda S: 239.5, 0.0, 0.0),
-         "interior-rear": (lambda S: S["interior"][0] - 0.5, 180.0, 0.0), "end": (lambda S: 299.0, 0.0, 0.0)}
+         "interior-rear": (lambda S: S["interior"][0] - 0.5, 180.0, 0.0), "end": (lambda S: 299.0, 66.0, 5.0)}
 CONFIGS = {"accepted": dict(sky_model="sky02g"), "spectral": dict(sky_model="sky02gs", disk_spectral="D2", disk_t_peak=2.9e4)}
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 

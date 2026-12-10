@@ -4539,7 +4539,7 @@ Stop for independent review before closing I4 or proceeding to I5.
 ## 2026-12-10 · LIGHT-01 / 01 — Relativistic spectral transport and radiometric foundations
 
 - **Received:** 2026-12-10, pasted into the Claude Code session; work on branch `light-01-iteration-01` from `a358706`.
-- **Status:** in progress.
+- **Status:** delivered on 2026-12-10; awaiting independent review. See [LIGHT-01-01.md](docs/LIGHT-01-01.md).
 
 ```text
 LIGHT-01 / Iteration 01 — Relativistic spectral transport and radiometric foundations

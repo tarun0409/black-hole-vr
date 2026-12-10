@@ -1,5 +1,34 @@
 # Benchmarks
 
+## LIGHT-01 iteration 01
+
+RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/light01_bench.py`). D09-S1-R3 economical lensing (point-strip, line-emission-exact), production shutter, schedule and adaptive field reuse, 7680 × 3840 equirectangular, warm frames, end to end (scene time within 0.5–0.7 s of it).
+
+| Configuration | 14 r_g (4 samples) | Photon sphere (16) | Film end (16) | GPU memory (renderer, 8K) |
+| --- | ---: | ---: | ---: | ---: |
+| accepted (sky02g, D0, half float) | 4.32 s | 26.0 s | 31.3 s | 1,356 MiB |
+| float32 scene target | 4.52 s | 24.8 s | 28.7 s | 1,581 MiB |
+| spectral sky (sky02gs), D0, half float | 4.62 s | 28.1 s | 33.7 s | 1,430 MiB |
+| spectral sky + D2 disk, half float | 4.64 s | 28.0 s | 33.7 s | 1,430 MiB |
+| candidate: spectral sky + D2 + float32 | 4.81 s | 26.7 s | 31.0 s | 1,655 MiB |
+
+**Notes.**
+- **Spectral cost.** On the same target, the spectral sky costs +7–8% (one 3D texture fetch per star kernel, per diffuse or mean sample and per galaxy component). The spectral disk costs nothing beyond that (one 1D fetch per crossing part).
+- **float32 target.** It measured 4.6% slower at 4 samples and 5–9% faster at 16. That is within the run-to-run and run-order variation of these warm single-frame timings, so the float32 target shows no measurable time cost. Its memory cost is +225 MiB.
+- **Tables.**
+
+  | Table | GPU memory | CPU build (once, then cached) |
+  | --- | --- | --- |
+  | Source | 6.2 MiB | 30 s |
+  | Two population tables | 24 MiB each | 129 s together |
+  | Blackbody | 24 KiB | 0.015 s |
+
+  Total GPU memory for the tables: 55 MiB.
+- **Not measured separately:** the higher-order integration and the significant-star walk. Their code is unchanged; their spectral cost is the per-star lookup counted above.
+- **Interactive frame interval:** not measured. The interactive default is unchanged.
+
+One-sample frames (`tools/light01_hdr.py`, the HDR study) took 0.36–0.67 s at 8K in every configuration.
+
 ## SKY-01 iteration 03
 
 RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/sky03_bench.py`). D09-S1-R3 economical, production shutter, schedule and adaptive field reuse, sky02g gain, warm frames.
