@@ -232,5 +232,9 @@ All previous configurations and references are preserved, and the interactive de
 - **Edge pixels:** disk edges outside the graded band reach 5–25 codes.
 - **Not yet established or supplied:** temporal convergence of the full film, an orbit-table motion clip, and headset validation.
 
+**Preserved failing case for I10:** `tools/i10_cross5_case.py`, with data in `tools/data/i10_cross5/` (tracked).
+- **Contents:** the film-end and horizon observer states, the production and harness configurations, standard and fine references, the `xg`/`xgt`/`xgt-qq` crossing-5+ crops and the 64 affected pixels per state.
+- **Reproduction:** `check` re-renders the production crops bit for bit and confirms the failure persists. Verified 2026-12-10.
+
 **No further broad photon-ring iteration.** I4 (background universe) begins as SKY-01/01. [Brief](../requirements.md)
 
