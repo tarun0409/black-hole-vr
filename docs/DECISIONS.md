@@ -380,3 +380,39 @@ The 2.83 gain is an explicitly artistic sky-to-disk ratio. The exact 4,096-star 
 - the I6 bloom record.
 
 [Brief](../requirements.md)
+
+## 2026-12-10 · SKY-01/03 final I4 validation (recommendations; awaiting review)
+
+**Findings:**
+- **Freeze:** sky02 and sky02g are frozen (`tools/data/sky02_freeze/`) and regenerate from scratch bit-exactly.
+- **Cutoff:** no star is lost from the resolved range at V ≤ 11; at v_lim 12, 2 in 2.7 million. The generator is retained.
+- **Orientation:** the original regression (sky01 31 / 27 / 246) becomes max 4 codes, 0 pixels above 4 and 5 above 1 with sky02.
+- **Capacity:** in strong-field fallback zones, stars beyond the explicit set remain individually visible. 4,096 against 16,384 differs by up to 82–131 codes over 1–4% of a 60° view, with flux exact. Convergence is slow, and the result holds across seeds.
+- **Mean map:** sufficient for faint sources (flux 0.1%, mip bias at most 2% at edges and corners, invisible seams).
+- **P1 significance criterion:** implemented but no gain, and its bound is not strictly conservative. Not adopted.
+- **P2 forward mapping:** feasible (0.11 px, 0.2% flux, occultation exact, about 1 s CPU per radius). Integration is assigned to I10.
+- **Performance:** the exact 4,096 hybrid is retained. Its cost is the walk's length and per-thread array, which gives concrete I10 foundations.
+- **HDR:** headroom before the half-float target falls to 2.9× inside the horizon, a risk for I5.
+- **Headset:** six 8K segments and a 21 s tour (HEVC CRF 16, spherical tags). Not viewed in a headset.
+- **Handovers:** the I5 handover (film g range 0.38–8.2) and the I6 bloom correction are recorded.
+- **Regression:** CPU 135 passed, GL 171 passed.
+
+**Recommended final I4 configurations:**
+- S0: the original reference.
+- sky01: frozen.
+- sky02: frozen, the radiometric reference.
+- sky02g: frozen, cinematic development.
+- The exact 4,096 hybrid as the quality reference; `bright_n=16384` optionally for quality renders (+27% at the photon sphere).
+- The galaxy as accepted.
+
+**Handed on:**
+- **I10:** forward mapping and the walk-cost foundations (an array-free single-row path, occupancy skipping).
+- **I5:** extinction packing, a validated diffuse spectral record over g = 0.38–8.2, and float32 scene headroom.
+- **I6:** the bloom correction.
+
+**Rejected:**
+- **P1:** no saving.
+- **Reduced capacities:** they lose visible stars.
+- **A deeper candidate cutoff:** no effect at V ≤ 11.
+
+[Report](SKY-01-03.md)

@@ -246,6 +246,18 @@ D09 (iteration 09) and its production sampling (`D09-S1-R3`, iteration 10) combi
 
 [Report](DISK-01-10.md)
 
+## SKY-01 / 03 final I4 validation (the accepted sky02 / sky02g unchanged)
+
+**Cutoff.** The accounting-v2 candidate cutoff is exact in expectation at the operating limit. With the generator's linear-in-shell extinction, a faint-integral star can be resolved only if extinction rises by more than V_cand − v_lim across a shell, which happens for 2 stars in 2.7 million at v_lim 12 and none at 11.
+
+**Strong-field fallback zones.** The pixel footprint maps to a long, narrow strip of the source sky. Each star in it forms a separate PSF-sized image carrying μF (μ < 1 there), so the correct appearance is a speckle of point images. The explicit set renders its members exactly. Fainter stars enter through the mean map with exact aggregate flux but without their points, and stars down to V ≈ 9 are visible in sky02g.
+
+**Forward mapping.** Schwarzschild symmetry reduces the inverse map to Φ(α) per observer radius. Images of a source at (Φ_s, ψ_s) solve Φ(α) = Φ_s + 2πk (azimuth ψ_s) or 2π(k + 1) − Φ_s (ψ_s + π), with point magnification μ = sin α / (|sin Φ_s| |dΦ/dα|). μ diverges on the axis, where an Einstein ring forms and the inverse kernel or a source-size model must be used. Validated against the renderer within 0.11 px and 0.2%.
+
+**HDR.** Per-sample scene radiance is written to a half-float target (maximum 65,504, clamped). The maxima are bright magnified, blueshifted star images near the critical curve, leaving 135× headroom at 60 r_g and 2.9× at 1 r_g.
+
+**Galaxy.** 0.46° is the disk scale length; the disk meets the local sky at 2.8 r_d (2.6° major axis). The total-light independence of inclination belongs to the adopted transparent-disk normalisation, not to dusty galaxies in general. [Report](SKY-01-03.md)
+
 ## SKY-01 / 02 sky candidate (experimental `sky_model=sky02` / `sky02g`; S0 default and the SKY-01/01 control unchanged)
 
 **Accounting v2.** Resolved and unresolved stars come from one fine grid (512 × 1024 directions × 160 shells) and one threshold per voxel, m_cand = v_cand − μ − A_mid (v_cand = 12.5):

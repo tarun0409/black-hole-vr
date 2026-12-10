@@ -1,5 +1,33 @@
 # Benchmarks
 
+## SKY-01 iteration 03
+
+RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/sky03_bench.py`). D09-S1-R3 economical, production shutter, schedule and adaptive field reuse, sky02g gain, warm frames.
+
+| Candidate | Photon sphere 1920 × 960 | 14 r_g 1920 × 960 | Photon sphere 8K | 14 r_g 8K |
+| --- | ---: | ---: | ---: | ---: |
+| sky01 (SKY-01/02) | 0.68 s | – | 6.20 s | 1.79 s |
+| capacity 0 (hybrid code, empty set) | 4.37 s | 0.99 s | 22.8 s | 4.05 s |
+| exact 1,024 | 4.76 s | 1.03 s | – | – |
+| exact 4,096 (reference) | 5.50 s | 1.14 s | 26.1 s | 4.31 s |
+| exact 16,384 | 8.37 s | 1.52 s | 33.2 s | 4.86 s |
+| P1 4,096 (ε 0.1) | 5.56 s | 1.12 s | – | – |
+
+**Sky only** (8192 × 4096): 81–82 ms for every hybrid candidate, against 34 ms without the hybrid code.
+
+**Timing-only shader variants** (photon sphere, 1920 × 960):
+
+| Variant | Time |
+| --- | ---: |
+| exact | 5.50 s |
+| walk capped at 8 cells | 2.23 s |
+| plus an 8-entry duplicate array | 1.08 s |
+| no walk | 0.70 s |
+
+**Forward mapping:** 0.95–1.3 s of Python per observer radius for 4,096 stars.
+
+**8K stills and segments** (headset): about 4 s per frame at 14 r_g, 27 s at the photon sphere.
+
 ## SKY-01 iteration 02
 
 RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/sky02_bench.py`). The 8K frames use D09-S1-R3, point-strip + line-emission-exact, production shutter and schedule, and are timed warm (the frame rendered again in the same process).

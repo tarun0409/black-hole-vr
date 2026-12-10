@@ -4,7 +4,7 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SKY-01/03 in progress (2026-12-10).** SKY-01/02 accepted; branch `sky-01-iteration-03` from `b620635`; brief in requirements.md. Stop before closing I4 or starting I5.
+**Current status · SKY-01/03 delivered (2026-12-10), awaiting review.** [Report](docs/SKY-01-03.md); bundle `renders/refinements/SKY-01/03/independent-review.zip`; branch `sky-01-iteration-03` from `b620635`. Next: independent review and the decision whether to close I4. Stop before I5. Push only on request.
 
 **Earlier status · SKY-01/02 delivered (2026-12-10), since accepted.**
 - **Context:** SKY-01/01 is accepted as the developmental background. I4 stays open.
@@ -1392,3 +1392,47 @@ The 2.83 gain is an explicitly artistic sky-to-disk ratio. The exact 4,096-star 
 - a headset diagnostic;
 - the I5 handover;
 - the I6 bloom record.
+
+## 2026-12-10 · SKY-01/03 in progress (checkpoint)
+
+**Done:**
+- **Freeze.** sky02 and sky02g are frozen (`tools/data/sky02_freeze/`) and regenerate from scratch bit-exactly.
+- **Cutoff.** No stars are promoted into the resolved range at V ≤ 11; at v_lim 12, 2 of 2.7 million. The generator is retained.
+- **Orientation.** The original regression reproduces sky01's 31 / 27 / 246 exactly. sky02 gives max 4 codes, 0 pixels above 4 and 5 above 1, which is ordinary sampling.
+- **P2 forward mapping.** Images are predicted within 0.11 px and 0.2% in flux, and the occulted images are exactly those crossing the disk annulus. About 1 s of CPU per radius for 4,096 stars. Integration is architectural (I10).
+- **I5 frequency range.** g = 0.38–8.2 inside the horizon; the cap of 4 binds on 4–5% of the visible sky.
+
+**Key finding, capacity.** In the strong-field fallback zones (the compressed sky beside the shadow, the tangential arcs above the disk), stars beyond the 4,096th (V 5.8–7) remain individually visible after demagnification. 4,096 against 16,384 differs by up to 82–131 codes, though flux is conserved. The reference's own convergence (to 65,536) is running.
+
+**Running:**
+- P1 (sky02p, significance-gated walk);
+- deep capacity;
+- the horizon and 1 r_g capacity views;
+- HDR headroom (float32 scene target);
+- seed 11.
+
+The headset diagnostic (`tools/sky03_headset.py`) follows.
+
+## 2026-12-10 · SKY-01/03 delivered
+
+- **Freeze:** sky02 and sky02g are frozen (`tools/data/sky02_freeze/`) and regenerate from scratch bit-exactly.
+- **Cutoff:** no star is lost from the resolved range at V ≤ 11; at v_lim 12, 2 in 2.7 million. The generator is retained.
+- **Orientation:** the original regression (sky01 31 / 27 / 246) becomes max 4 codes, 0 pixels above 4 and 5 above 1 with sky02.
+- **Capacity:** in strong-field fallback zones, stars beyond the explicit set remain individually visible. 4,096 against 16,384 differs by up to 82–131 codes over 1–4% of a 60° view, with flux exact. Convergence is slow, and the result holds across seeds.
+- **Mean map:** sufficient for faint sources (flux 0.1%, mip bias at most 2% at edges and corners, invisible seams).
+- **P1 significance criterion:** implemented but no gain, and its bound is not strictly conservative. Not adopted.
+- **P2 forward mapping:** feasible (0.11 px, 0.2% flux, occultation exact, about 1 s CPU per radius). Integration is assigned to I10.
+- **Performance:** the exact 4,096 hybrid is retained. Its cost is the walk's length and per-thread array, which gives concrete I10 foundations.
+- **HDR:** headroom before the half-float target falls to 2.9× inside the horizon, a risk for I5.
+- **Headset:** six 8K segments and a 21 s tour (HEVC CRF 16, spherical tags). Not viewed in a headset.
+- **Handovers:** the I5 handover (film g range 0.38–8.2) and the I6 bloom correction are recorded.
+- **Regression:** CPU 135 passed, GL 171 passed.
+
+**Corrected during the work:**
+- the freeze comparison's JSON round-trip and its shadowed variable;
+- the first P1 cost measurement, which was dominated by per-sample disk-field updates; redone with the production schedule;
+- the benchmark's texture-size call.
+
+**Artifacts:** `renders/refinements/SKY-01/03/`, one folder per study.
+
+**Next:** independent review in a separate ChatGPT conversation. Stop before I5.
