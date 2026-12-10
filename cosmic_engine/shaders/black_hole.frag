@@ -19,6 +19,11 @@ uniform float disk_spec_fcol;
 uniform float disk_spec_scale;
 uniform float disk_spec_tprof[64];  // T / T_max on [disk_spec_r.x, disk_spec_r.y] (Page-Thorne)
 uniform vec2 disk_spec_r;
+// Diagnostic decomposition (section 17), exterior observers only: g = D_obs G_grav D_em with static observers at both
+// ends as the control frames: G_grav = sqrt(1 - 2/r_e) / sqrt(1 - 2/r_o), D_obs = sqrt(1 - 2/r_o) / E (the observer's
+// motion), D_em = (E / sqrt(1 - 2/r_e)) / (-p.u_em) (the emitter's motion). 0: the full g; 1: g = 1 (geometry only);
+// 2: G_grav; 3: D_em; 4: D_obs; 5: G_grav D_em (as a static observer at r_o would see).
+uniform int disk_g_mode;
 float spec_disk_g = 1.0;            // the current crossing's frequency ratio
 
 float disk_spec_profile(float radius) {
@@ -715,6 +720,13 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                         float gamma = inversesqrt(1.0 - speed * speed);
                         spec_disk_g = 1.0 / max(gamma * (energy * inversesqrt(1.0 - 2.0 / disk_radius)
                             + speed * angular_momentum / disk_radius * dot(ray_tangent, disk_velocity)), 1e-6);
+                        if (disk_g_mode != 0 && radius > 2.0) {
+                            float g_grav = sqrt(1.0 - 2.0 / disk_radius) / sqrt(1.0 - 2.0 / radius);
+                            float d_obs = sqrt(1.0 - 2.0 / radius) / energy;
+                            float d_em = spec_disk_g / (g_grav * d_obs);
+                            spec_disk_g = disk_g_mode == 1 ? 1.0 : (disk_g_mode == 2 ? g_grav : (disk_g_mode == 3 ? d_em
+                                        : (disk_g_mode == 4 ? d_obs : g_grav * d_em)));
+                        }
                     }
 #endif
 #ifdef FLOW_ANISOTROPIC

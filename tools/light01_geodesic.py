@@ -91,7 +91,8 @@ def initial(r_obs, view, observer="raindrop", mass=1.0, boost=None):
 
 def disk_gfactor(x, p, pt, n_d, mass=1.0):
     r = np.linalg.norm(x, axis=-1)
-    ut = 1.0 / np.sqrt(1.0 - 3.0 * mass / r)
+    with np.errstate(invalid="ignore", divide="ignore"):         # no circular orbits inside r = 3 (nan there)
+        ut = 1.0 / np.sqrt(1.0 - 3.0 * mass / r)
     omega = np.sqrt(mass) * r ** -1.5
     rot = np.cross(np.broadcast_to(n_d, x.shape), x)
     return 1.0 / (-ut * (pt + omega * np.sum(p * rot, -1)))

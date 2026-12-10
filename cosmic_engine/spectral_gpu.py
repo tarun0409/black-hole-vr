@@ -441,7 +441,8 @@ def set_disk_uniforms(program, argv):
     scale = argv.disk_spec_scale if argv.disk_spec_scale > 0 else disk_scale_auto(model, argv.disk_t_peak, argv.disk_fcol)
     values = dict(disk_spec_model=("D1", "D2", "D3").index(model) + 1, disk_spec_t_peak=float(argv.disk_t_peak),
                   disk_spec_fcol=float(argv.disk_fcol), disk_spec_scale=float(scale), disk_spec_tprof=[float(v) for v in prof],
-                  disk_spec_r=(float(r[0]), float(r[-1])), spec_g_cap=float(getattr(argv, "spectral_g_cap", 0.0)))
+                  disk_spec_r=(float(r[0]), float(r[-1])), spec_g_cap=float(getattr(argv, "spectral_g_cap", 0.0)),
+                  disk_g_mode=int(getattr(argv, "disk_g_mode", 0)))
     for k, v in values.items():
         if k in program:
             program[k].value = v

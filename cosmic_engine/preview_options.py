@@ -65,6 +65,7 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--disk-spec-scale", type=float, default=0.0, help=argparse.SUPPRESS)
     parser.add_argument("--spectral-g-cap", type=float, default=0.0, help=argparse.SUPPRESS)
     parser.add_argument("--legacy-g-cap", type=float, default=4.0, help=argparse.SUPPRESS)
+    parser.add_argument("--disk-g-mode", type=int, default=0, help=argparse.SUPPRESS)
     parser.add_argument("--scene-f32", action="store_true", help="LIGHT-01/01: float32 scene-linear target (reference).")
     parser.add_argument("--ring-view", default="off",
                         choices=("off", "normal", "classification", "critical", "order-map", "order-1", "order-2",

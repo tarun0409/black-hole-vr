@@ -246,6 +246,36 @@ D09 (iteration 09) and its production sampling (`D09-S1-R3`, iteration 10) combi
 
 [Report](DISK-01-10.md)
 
+## LIGHT-01 / 01 relativistic spectral transport (experimental `sky02s` / `sky02gs`, `disk_spectral` D1–D3; production unchanged)
+
+**Established transformations (not choices).**
+- Frequency ratio g = (−p·u_obs)/(−p·u_em) with p the future-directed photon momentum (the renderer traces the reversed ray). For the raindrop observer and a static source at infinity, g = 1/E with E = 1 + √(2/r) cos α (α from the outward radial). For a Keplerian disk emitter (r ≥ 6), −p·u_em = γ(E/√(1 − 2/r) − v p_φ̂), v = 1/√(r − 2). Both match an independent Painlevé–Gullstrand four-momentum trace to about 1e-10 at every image order, from 60 r_g to the film end (LIGHT-01-01 §3).
+- Vacuum transport conserves I_ν/ν³: I_ν,obs(ν) = g³ I_ν,em(ν/g), I_λ,obs(λ) = g⁵ I_λ,em(gλ), bolometric g⁴. A shifted blackbody is exactly a blackbody at gT, with no additional factor.
+- Band-limited (visible) radiance does not scale as g³ or g⁴. A 5,000 K surface brightens as g^2.5–8 across g = 0.4–8; a 10⁵ K surface as g^1.1–1.2 (Rayleigh–Jeans).
+- Point sources: F_ν,obs(ν) = μ g³ F_ν,em(ν/g), with μ the observer-frame Jacobian (aberration included), applied once. Extended sources: radiance transformed, flux by integration over the observer's solid angle.
+
+**Model choices (assumptions).**
+- **Stars and galaxy components:** blackbodies at the catalogue T_eff, reddened in the emitted frame, then shifted. The background is an effective distant source spectrum (not distributed relativistic dust transfer).
+- **Extinction:** CCM89 with O'Donnell 1994, R_V = 3.1, applied in the emitted frame. It is extrapolated beyond 3.3 µm (A_λ/A_V < 0.03 there) and held below 100 nm.
+- **Normalisation:** the rest-frame luminance stays the catalogue's (V ≈ Y, with Y now the defined band). The spectra are normalised once in the source frame, never after the shift.
+- **Colour:** the CIE 1931 2° table (official 1 nm data); linear sRGB/D65 with no chromatic adaptation; negative components kept through accumulation.
+- **Disk:** an optically thick thermal surface with the Page–Thorne (Novikov–Thorne, Schwarzschild, zero-torque) profile, T ∝ F^1/4, peaking at r ≈ 9.5. The D09 field enters once, either as emissivity (D1) or as local flux, T = T(r)·m^1/4 (D2). D3 adds a colour correction f^−4 B(fT). Grey opacity is unchanged.
+- **Presentation:** the disk constant (scene units per cd m⁻²) and the sky gain are presentation choices; the physical disk-to-starlight ratio is about 10¹⁴.
+
+**Scenario (proposed for review).** A thin disk around a supermassive black hole: M ~ 10⁹ M☉ at 3% Eddington, T_max ≈ 29,000 K.
+- Every physically plausible thin disk at 6–18 r_g is blue-white (x, y ≈ 0.24–0.27). The golden palette is artistic.
+- Stellar-mass disks peak near 10⁷ K and would be lethal: about 2×10⁸ m s⁻² of tidal stretching across 2 m at the horizon.
+- Below about 1% Eddington the flow is not a thin disk.
+- The observer's survival is a narrative assumption.
+
+**Approximations in the spectral path.**
+- **Tables:** compact lookup tables in (T, A_V, g) and in (direction, g), validated against the float64 reference: p99 0.4% and maximum 1.2% in luminance, Δu'v' ≤ 0.002.
+- **Population tables:** they hold the exact twelve-type mixture with per-shell extinction at 2.8° resolution.
+- **Disk crossings:** the centre ray's g with per-part emission. Across 8K pixels this agrees with per-sub-ray transport to within about 1% (up to 6% at the inner edge on the cool stress case).
+- **Domain:** g within [0.25, 12], clamped outside. The film reaches 0.38–8.2.
+
+[Report](LIGHT-01-01.md)
+
 ## SKY-01 / 03 final I4 validation (the accepted sky02 / sky02g unchanged)
 
 **Cutoff.** The accounting-v2 candidate cutoff is exact in expectation at the operating limit. With the generator's linear-in-shell extinction, a faint-integral star can be resolved only if extinction rises by more than V_cand − v_lim across a shell, which happens for 2 stars in 2.7 million at v_lim 12 and none at 11.
