@@ -152,7 +152,8 @@ class ShaderPreview(moderngl_window.WindowConfig):
         self.camera = Camera()
         if self.has_camera:
             self.program["equirectangular"].value = self.panorama
-            self.program["star_seed"].value = self.argv.seed
+            if "star_seed" in self.program:     # unused (optimised out) with the SKY-01 catalogue sky
+                self.program["star_seed"].value = self.argv.seed
             self.program["tan_half_fov"].value = tan(radians(self.argv.fov) / 2)
             # DISK-01/10 spatial sampling hooks: whole-pixel rays by default (offline renderer sets them).
             if "footprint_scale" in self.program:
