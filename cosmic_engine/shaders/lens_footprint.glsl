@@ -123,6 +123,9 @@ vec3 lens_diffuse(vec3 origin, vec3 direction) {
         return vec3(0.0);
     }
 #endif
+#ifdef SKY_CATALOGUE
+    return sky_diffuse_at(direction);
+#else
     // sample_universe without its two star layers (same terms in the same order).
     float band = lens_band(direction);
     float mottling = noise(direction * 12.0) * noise(direction * 36.0);
@@ -135,6 +138,7 @@ vec3 lens_diffuse(vec3 origin, vec3 direction) {
     light += dust_cloud(origin, direction, vec3(-9.0, -4.0, -25.0), 11.0, vec3(0.007, 0.008, 0.015));
     light += dust_cloud(origin, direction, vec3(-6.0, 2.0, 14.0), 6.0, vec3(0.011, 0.006, 0.008));
     return light;
+#endif
 }
 
 vec3 lens_cell_star(ivec3 cell, uint seed, vec3 point, vec3 axis_e, vec3 axis_n, vec2 stretch, float pixel_cells) {
@@ -220,7 +224,11 @@ vec3 lens_stars(vec3 origin, vec3 source, vec3 axis_e, vec3 axis_n, vec2 stretch
         return vec3(0.0);
     }
 #endif
-#if LENS_STARS == 0
+#ifdef SKY_CATALOGUE
+    // SKY-01: catalogue stars; the observer-plane kernel (presentation PSF or pixel integration) mapped by the
+    // lens stretch, as the accepted point-star treatment.
+    return sky_stars(source, axis_e, axis_n, max(sky_psf, 0.62 * pixel) * stretch);
+#elif LENS_STARS == 0
     return stars(source, pixel, 74.0, star_seed)
         + stars(source, pixel, 145.0, star_seed ^ 0x51ed270bu) * (0.16 + 0.24 * lens_band(source));
 #else

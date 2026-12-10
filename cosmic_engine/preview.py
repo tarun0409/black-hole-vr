@@ -93,6 +93,11 @@ class ShaderPreview(moderngl_window.WindowConfig):
                     defines += "#define RING_VIEW\n"
                     at = sources.index("lens_footprint.glsl") if "lens_footprint.glsl" in sources else len(sources) - 1
                     sources.insert(at, "ring_view.glsl")
+            self.sky = None
+            if getattr(self.argv, "sky_model", "s0") != "s0":
+                # SKY-01: the population-model sky, before universe.glsl (whose sample_universe calls it).
+                defines += "#define SKY_CATALOGUE\n"
+                sources.insert(0, "sky_catalogue.glsl")
             fragment_shader = "#version 330 core\n" + defines + "\n".join(
                 shaders.joinpath(name).read_text(encoding="utf-8")
                 for name in sources
@@ -102,6 +107,10 @@ class ShaderPreview(moderngl_window.WindowConfig):
         vertex_shader = shaders.joinpath("preview.vert").read_text(encoding="utf-8")
         self.program = self.ctx.program(vertex_shader=vertex_shader, fragment_shader=fragment_shader)
         self.triangle = self.ctx.vertex_array(self.program, [])
+        if getattr(self, "sky", None) is None and getattr(self.argv, "sky_model", "s0") != "s0":
+            from .sky_catalogue import build
+            self.sky = build(progress=lambda m: print("sky model:", m, flush=True)).upload(self.ctx)
+            self.sky.bind(self.program)
         if self.flow_settings:
             self.flow = FlowField(self.ctx, vertex_shader, self.flow_settings, 6.0, self.argv.disk_outer_radius)
             if getattr(self.argv, "lens_disk", "off") != "off":

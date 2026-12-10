@@ -109,6 +109,10 @@ vec3 dust_cloud(vec3 origin, vec3 ray, vec3 center, float radius, vec3 tint) {
 }
 
 vec3 sample_universe(vec3 origin, vec3 direction, float footprint) {
+#ifdef SKY_CATALOGUE
+    // SKY-01: the population-model sky (sky_catalogue.glsl), a celestial sphere at infinity.
+    return sky_universe(direction, footprint);
+#else
     vec3 band_normal = normalize(vec3(0.28, 0.92, 0.18));
     float latitude = abs(dot(direction, band_normal));
     float band = exp(-latitude * latitude * 42.0);
@@ -124,6 +128,7 @@ vec3 sample_universe(vec3 origin, vec3 direction, float footprint) {
     light += dust_cloud(origin, direction, vec3(-9.0, -4.0, -25.0), 11.0, vec3(0.007, 0.008, 0.015));
     light += dust_cloud(origin, direction, vec3(-6.0, 2.0, 14.0), 6.0, vec3(0.011, 0.006, 0.008));
     return light;
+#endif
 }
 
 vec4 display_color(vec3 linear_color) {

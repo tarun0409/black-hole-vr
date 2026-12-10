@@ -1,0 +1,264 @@
+"""SKY-01: GPU assets of the population-model sky (shaders/sky_catalogue.glsl), built from cosmic_engine.sky_model.
+
+build() returns SkyAssets (numpy): star records sorted into equi-angular cube cells, the cell table, the unresolved
+light and the resolved stars' mean radiance as GL-convention cube maps, the extended sources, and the presentation
+scale. The model catalogue is cached (renders/cache/sky/, not tracked) by a key of every parameter.
+SkyAssets.upload() creates the textures on a moderngl context; bind() binds them at SKY_UNIT .. SKY_UNIT + 4 and
+sets the uniforms. Texture units: 0-3 field and blackbody, 4-12 the D09 field records and index, 13-14 the
+RING-01/03 orbit table, 15 the LENS-01/03 flags, 16-20 the sky.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+from . import sky_model as SM
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / "renders" / "cache" / "sky"
+SKY_UNIT = 16
+MODELS = ("s0", "sky01")
+SCALE_MEAN_LUMINANCE = 0.00264     # S0's all-sky mean luminance (SKY-01/01 audit): exposure parity with S0
+LUMA = np.array([0.2126, 0.7152, 0.0722])
+
+
+@dataclass(frozen=True)
+class SkySettings:
+    seed: int = 7
+    v_lim: float = 11.0
+    cell_n: int = 256
+    diffuse_face: int = 1024
+    mean_face: int = 512
+    centre_angle_deg: float = 40.0       # galactic centre from the black hole's direction, within the plane
+    sources: tuple = ()                   # extended sources (dicts), see default_sources()
+    galaxy: SM.Galaxy = SM.Galaxy()
+
+    def key(self) -> str:
+        data = dict(seed=self.seed, v_lim=self.v_lim, galaxy=asdict(self.galaxy),
+                    types=[asdict(t) for t in SM.TYPES], grid=(256, 512, 160, 512, 1024), version=1)
+        return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def galactic_frame(centre_angle_deg: float = 40.0) -> np.ndarray:
+    """Columns: galactic x (toward the centre), y, z (north) in world coordinates. The galactic north pole is S0's
+    band normal; the centre lies in the plane centre_angle_deg from the black hole's direction (-z)."""
+    north = np.array([0.28, 0.92, 0.18]); north /= np.linalg.norm(north)
+    bh = np.array([0.0, 0.0, -1.0])
+    c = bh - (bh @ north) * north; c /= np.linalg.norm(c)
+    side = np.cross(north, c)
+    a = np.radians(centre_angle_deg)
+    centre = np.cos(a) * c + np.sin(a) * side
+    return np.stack([centre, np.cross(north, centre), north], 1)
+
+
+# --- cube-map geometry (identical to sky_catalogue.glsl and the GL cube-map convention) ----------------------
+def cube_face_coords(d):
+    """GL face index and (sc, tc, ma) for unit vectors d (N, 3)."""
+    a = np.abs(d)
+    face = np.where((a[:, 0] >= a[:, 1]) & (a[:, 0] >= a[:, 2]), np.where(d[:, 0] > 0, 0, 1),
+                    np.where(a[:, 1] >= a[:, 2], np.where(d[:, 1] > 0, 2, 3), np.where(d[:, 2] > 0, 4, 5)))
+    sc = np.select([face == 0, face == 1, face == 2, face == 3, face == 4], [-d[:, 2], d[:, 2], d[:, 0], d[:, 0], d[:, 0]], -d[:, 0])
+    tc = np.select([face == 0, face == 1, face == 2, face == 3, face == 4], [-d[:, 1], -d[:, 1], d[:, 2], -d[:, 2], -d[:, 1]], -d[:, 1])
+    ma = np.select([face < 2, face < 4], [a[:, 0], a[:, 1]], a[:, 2])
+    return face, sc, tc, ma
+
+
+def star_cells(d, n):
+    face, sc, tc, ma = cube_face_coords(d)
+    u = np.arctan(sc / ma) * (4 / np.pi); v = np.arctan(tc / ma) * (4 / np.pi)
+    i = np.clip(np.floor((u * 0.5 + 0.5) * n), 0, n - 1).astype(np.int64)
+    j = np.clip(np.floor((v * 0.5 + 0.5) * n), 0, n - 1).astype(np.int64)
+    return face * n * n + j * n + i                          # row-major in the (n, 6n) table: row face*n + j
+
+
+def cube_directions(size):
+    """Unit vectors at the texel centres of a GL cube map (6, size, size, 3), rows t = 0 .. 1 (first row t = 0)."""
+    s = (np.arange(size) + 0.5) / size * 2 - 1
+    sc, tc = np.meshgrid(s, s, indexing="xy")                # tc varies along rows
+    one = np.ones_like(sc)
+    faces = [np.stack([one, -tc, -sc], -1), np.stack([-one, -tc, sc], -1), np.stack([sc, one, tc], -1),
+             np.stack([sc, -one, -tc], -1), np.stack([sc, -tc, one], -1), np.stack([-sc, -tc, -one], -1)]
+    out = np.stack(faces)
+    return out / np.linalg.norm(out, axis=-1, keepdims=True)
+
+
+def cube_texel_solid_angle(size):
+    s = np.arange(size + 1) / size * 2 - 1
+    x, y = np.meshgrid(s, s, indexing="xy")
+    f = np.arctan2(x * y, np.sqrt(x * x + y * y + 1))
+    return (f[1:, 1:] - f[:-1, 1:] - f[1:, :-1] + f[:-1, :-1])     # (size, size), same on every face
+
+
+def default_sources(frame, local_sky=None):
+    """Extended sources (S5): a neighbouring spiral galaxy seen at about 70 degrees inclination (disk scale length
+    0.45 deg, visible over about 3 deg) with a small dwarf companion. Placed 18 degrees from the black hole's
+    direction toward the south galactic pole (galactic latitude about -28 deg, clear of the dusty plane, where real
+    background galaxies are hidden), so the hole lenses it during the approach. Surface brightness is set relative to
+    the local sky background (local_sky, luminance): disk centre 2.5x, bulge at its effective radius 6x."""
+    bh = np.array([0.0, 0.0, -1.0])
+    north = frame[:, 2]
+    south = -north - (-north @ bh) * bh; south /= np.linalg.norm(south)
+    a = np.radians(18.0)
+    centre = np.cos(a) * bh + np.sin(a) * south
+    major = np.cross(centre, north); major /= np.linalg.norm(major)
+    rot = np.radians(35)
+    minor = np.cross(centre, major)
+    major = np.cos(rot) * major + np.sin(rot) * minor
+    off = np.cross(centre, major)
+    c2 = np.cos(np.radians(2.4)) * centre + np.sin(np.radians(2.4)) * off
+    c2 /= np.linalg.norm(c2)
+    m2 = np.cross(c2, north); m2 /= np.linalg.norm(m2)
+    sky = 0.0008 if local_sky is None else float(local_sky)
+    disk = np.array([0.93, 0.97, 1.08]); bulge = np.array([1.12, 0.98, 0.80])     # luminance 1 (Rec.709 weights)
+    disk /= disk @ LUMA; bulge /= bulge @ LUMA
+    return (
+        dict(name="neighbour spiral", centre=centre, major=major, disk_scale_deg=0.45, axis_ratio=0.34,
+             bulge_re_deg=0.09, disk_sb=tuple(2.5 * sky * disk), bulge_sb=tuple(6.0 * sky * bulge)),
+        dict(name="dwarf companion", centre=c2, major=m2, disk_scale_deg=0.08, axis_ratio=0.75,
+             bulge_re_deg=0.03, disk_sb=tuple(0.8 * sky * disk), bulge_sb=tuple(0.8 * sky * bulge)),
+    )
+
+
+@dataclass
+class SkyAssets:
+    settings: SkySettings
+    pos: np.ndarray            # (rows, width, 4) float32
+    rgb: np.ndarray
+    cells: np.ndarray          # (6n, n, 2) uint32
+    diffuse: np.ndarray        # (6, D, D, 3) float32
+    mean: np.ndarray           # (6, M, M, 3) float32
+    sources: tuple
+    scale: float
+    stats: dict = field(default_factory=dict)
+    textures: dict = field(default_factory=dict)
+
+    def upload(self, ctx):
+        import moderngl
+        h, w, _ = self.pos.shape
+        t = self.textures
+        t["pos"] = ctx.texture((w, h), 4, self.pos.tobytes(), dtype="f4")
+        t["rgb"] = ctx.texture((w, h), 4, self.rgb.tobytes(), dtype="f4")
+        n = self.settings.cell_n
+        t["cells"] = ctx.texture((n, 6 * n), 2, self.cells.tobytes(), dtype="u4")
+        for k in ("pos", "rgb", "cells"):
+            t[k].filter = (moderngl.NEAREST, moderngl.NEAREST)
+        for name, data in (("diffuse", self.diffuse), ("mean", self.mean)):
+            size = data.shape[1]
+            rgba = np.concatenate([data, np.zeros(data.shape[:-1] + (1,), np.float32)], -1).astype("f2")
+            cube = ctx.texture_cube((size, size), 4, rgba.tobytes(), dtype="f2")
+            cube.build_mipmaps()
+            cube.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
+            t[name] = cube
+        ctx.enable_direct(0x884F)                 # GL_TEXTURE_CUBE_MAP_SEAMLESS
+        return self
+
+    def bind(self, program):
+        t = self.textures
+        for k, unit in (("pos", 0), ("rgb", 1), ("cells", 2), ("diffuse", 3), ("mean", 4)):
+            t[k].use(location=SKY_UNIT + unit)
+        values = dict(sky_star_pos=SKY_UNIT, sky_star_rgb=SKY_UNIT + 1, sky_cells=SKY_UNIT + 2, sky_diffuse=SKY_UNIT + 3,
+                      sky_mean=SKY_UNIT + 4, sky_cell_n=self.settings.cell_n, sky_rec_width=self.pos.shape[1],
+                      sky_mean_texel=float(np.pi / 2 / self.mean.shape[1]), sky_psf=0.0, sky_sources=len(self.sources))
+        for k, v in values.items():
+            if k in program:
+                program[k].value = v
+        # Uniform arrays are written whole (moderngl exposes them by their bare names), padded to 4.
+        src = list(self.sources[:4])
+        arrays = {"sky_src_centre": [tuple(map(float, s["centre"])) for s in src],
+                  "sky_src_major": [tuple(map(float, s["major"])) for s in src],
+                  "sky_src_shape": [(float(np.radians(s["disk_scale_deg"])), float(s["axis_ratio"]),
+                                     float(np.radians(s["bulge_re_deg"])), 0.0) for s in src],
+                  "sky_src_rgb": [tuple(map(float, s["disk_sb"])) for s in src],
+                  "sky_src_bulge_rgb": [tuple(map(float, s["bulge_sb"])) for s in src]}
+        pad = {"sky_src_shape": (1.0, 1.0, 1.0, 0.0)}
+        for k, v in arrays.items():
+            if k in program:
+                fill = pad.get(k, (0.0, 0.0, 1.0) if k in ("sky_src_centre", "sky_src_major") else (0.0, 0.0, 0.0))
+                program[k].value = v + [fill] * (4 - len(v))
+
+    def release(self):
+        for tex in self.textures.values():
+            tex.release()
+        self.textures.clear()
+
+
+def model_catalogue(settings: SkySettings, progress=None):
+    """The population model's catalogue and unresolved map (galactic frame), cached by the settings' key."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path = CACHE / f"model-{settings.key()}.npz"
+    if not path.exists():
+        model = SM.SkyModel(settings.galaxy, seed=settings.seed)
+        cat, diffuse, extra = SM.generate(model, v_lim=settings.v_lim, n_lat=256, n_lon=512, diffuse_shape=(512, 1024),
+                                          progress=progress)
+        np.savez_compressed(path, direction=cat.direction, v=cat.v, mv=cat.mv, distance=cat.distance, teff=cat.teff,
+                            av=cat.av, kind=cat.kind, rgb=cat.rgb, diffuse=diffuse, dust_column_av=extra["dust_column_av"])
+    return dict(np.load(path))
+
+
+def _resample_equirect_to_cube(eq, size, frame):
+    """Bilinear lookup of a galactic equirectangular map (H, W, 3) at the texel centres of a world cube map."""
+    d = cube_directions(size).reshape(-1, 3) @ frame        # galactic components
+    hd, wd, _ = eq.shape
+    b = np.arcsin(np.clip(d[:, 2], -1, 1)); l = np.arctan2(d[:, 1], d[:, 0]) % (2 * np.pi)
+    u = l / (2 * np.pi) * wd - 0.5; v = (0.5 - b / np.pi) * hd - 0.5
+    u0 = np.floor(u).astype(int); v0 = np.floor(v).astype(int); fu = (u - u0)[:, None]; fv = (v - v0)[:, None]
+    v0c, v1c = np.clip(v0, 0, hd - 1), np.clip(v0 + 1, 0, hd - 1)
+    u0w, u1w = u0 % wd, (u0 + 1) % wd
+    out = (1 - fv) * ((1 - fu) * eq[v0c, u0w] + fu * eq[v0c, u1w]) + fv * ((1 - fu) * eq[v1c, u0w] + fu * eq[v1c, u1w])
+    return out.reshape(6, size, size, 3)
+
+
+def build(settings: SkySettings = SkySettings(), progress=None, with_sources: bool = True) -> SkyAssets:
+    m = model_catalogue(settings, progress)
+    frame = galactic_frame(settings.centre_angle_deg)
+    d = m["direction"] @ frame.T                              # world frame
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    rgb = m["rgb"]
+    diffuse_eq = m["diffuse"]
+    # Presentation scale: the sky's all-sky mean luminance equals S0's.
+    hd = diffuse_eq.shape[0]
+    lat = (0.5 - (np.arange(hd) + 0.5) / hd) * np.pi
+    sa = (np.cos(lat) * (2 * np.pi / diffuse_eq.shape[1]) * (np.pi / hd))[:, None]
+    total = float(((diffuse_eq @ LUMA) * sa).sum() + (rgb @ LUMA).sum())
+    scale = SCALE_MEAN_LUMINANCE * 4 * np.pi / total
+    rgb = rgb * scale
+    lum = rgb @ LUMA
+    # Records sorted by cell.
+    n = settings.cell_n
+    cell = star_cells(d, n)
+    order = np.argsort(cell, kind="stable")
+    cell, d, rgb, lum, teff = cell[order], d[order], rgb[order], lum[order], m["teff"][order]
+    counts = np.bincount(cell, minlength=6 * n * n)
+    starts = np.concatenate([[0], np.cumsum(counts)[:-1]])
+    cells = np.stack([starts, counts], -1).astype(np.uint32).reshape(6 * n, n, 2)
+    width = 4096
+    rows = -(-d.shape[0] // width)
+    pos = np.zeros((rows * width, 4), np.float32); pos[: d.shape[0], :3] = d; pos[: d.shape[0], 3] = lum
+    rec = np.zeros((rows * width, 4), np.float32); rec[: d.shape[0], :3] = rgb; rec[: d.shape[0], 3] = teff
+    # Cube maps.
+    diffuse = (_resample_equirect_to_cube(diffuse_eq, settings.diffuse_face, frame) * scale).astype(np.float32)
+    msize = settings.mean_face
+    face, sc, tc, ma = cube_face_coords(d)
+    i = np.clip(((sc / ma) * 0.5 + 0.5) * msize, 0, msize - 1).astype(int)
+    j = np.clip(((tc / ma) * 0.5 + 0.5) * msize, 0, msize - 1).astype(int)
+    mean = np.zeros((6, msize, msize, 3))
+    for c in range(3):
+        np.add.at(mean[:, :, :, c], (face, j, i), rgb[:, c])
+    mean /= cube_texel_solid_angle(msize)[None, :, :, None]
+    # Local sky background (luminance) at the spiral's position: unresolved light plus the resolved mean.
+    probe = default_sources(frame)[0]["centre"]
+    f, sc_, tc_, ma_ = cube_face_coords(probe[None, :])
+    di = np.clip(((sc_ / ma_) * 0.5 + 0.5) * settings.diffuse_face, 0, settings.diffuse_face - 1).astype(int)
+    dj = np.clip(((tc_ / ma_) * 0.5 + 0.5) * settings.diffuse_face, 0, settings.diffuse_face - 1).astype(int)
+    local = float(diffuse[f[0], dj[0], di[0]] @ LUMA) + float(mean.reshape(6, msize, msize, 3).mean((1, 2))[f[0]] @ LUMA)
+    sources = tuple(default_sources(frame, local)) if with_sources else ()
+    stats = dict(stars=int(d.shape[0]), cells=6 * n * n, max_per_cell=int(counts.max()),
+                 mean_per_cell=float(counts.mean()), p99_per_cell=float(np.percentile(counts, 99)),
+                 scale=scale, key=settings.key(),
+                 bytes=int(pos.nbytes + rec.nbytes + cells.nbytes + diffuse.size * 2 * 4 // 3 + mean.size * 2 * 4 // 3))
+    return SkyAssets(settings, pos.reshape(rows, width, 4), rec.reshape(rows, width, 4), cells, diffuse,
+                     mean.astype(np.float32), sources, scale, stats)

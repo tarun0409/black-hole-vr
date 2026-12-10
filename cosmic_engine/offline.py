@@ -106,6 +106,8 @@ class RenderConfig:
     lens_disk: str = "off"
     # RING-01/01 image-order diagnostic views (cosmic_engine/ring.py); "off" is production.
     ring_view: str = "off"
+    # SKY-01 background universe: "s0" is production; "sky01" the experimental population-model sky.
+    sky_model: str = "s0"
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -121,6 +123,8 @@ class RenderConfig:
             args += ["--lens-disk", self.lens_disk]
         if self.ring_view != "off":
             args += ["--ring-view", self.ring_view]
+        if self.sky_model != "s0":
+            args += ["--sky-model", self.sky_model]
         if self.disk_flow != "off":
             args += ["--disk-flow", self.disk_flow, "--disk-flow-size", str(self.field_size),
                      "--disk-flow-seed", str(self.flow_seed), "--disk-flow-mapping", self.mapping]
@@ -142,6 +146,8 @@ class RenderConfig:
             del data["lens_disk"]        # and LENS-01/03
         if data["ring_view"] == "off":
             del data["ring_view"]        # and RING-01/01
+        if data["sky_model"] == "s0":
+            del data["sky_model"]        # and SKY-01
         return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
 
     def with_overrides(self, items: list[str]) -> "RenderConfig":
@@ -425,6 +431,8 @@ void main() {
         from .lens import ORBIT_TABLE
         if self.config.lens_disk in ORBIT_TABLE:
             self._bind_orbit_table(program, state["observer_radius"])
+        if getattr(self.view, "sky", None) is not None:
+            self.view.sky.bind(program)       # SKY-01: units 16-20
         if self.config.ring_view != "off":
             from .ring import set_view
             set_view(program, self.config.ring_view)
@@ -624,6 +632,8 @@ void main() {
             item.release()
         if getattr(self, "_orbit_pool", None) is not None:
             self._orbit_pool.shutdown()
+        if getattr(self.view, "sky", None) is not None:
+            self.view.sky.release()
         for tex, end, *_ in getattr(self, "orbit_tables", {}).values():
             tex.release()
             end.release()
