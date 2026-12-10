@@ -48,6 +48,7 @@ class SkySettings:
     gal_scale_kpc: float = 3.2
     gal_distance_kpc: float = 400.0
     gal_offset_deg: float = 18.0          # from the black hole's direction, toward the south galactic pole
+    gal_side: float = 1.0                 # +1 toward the south galactic pole (SKY-01/01's side), -1 toward the north
     # SKY-01/02 hybrid stellar integration: the bright_n most luminous stars are also indexed in a coarse cube
     # (bright_cells per face) and evaluated explicitly where the cell probes give out; the mean map then holds the
     # other stars only. 0 keeps SKY-01/01's mean-only fallback.
@@ -368,9 +369,9 @@ def assets_from_stars(d, rgb, teff=None, settings: SkySettings = SkySettings(), 
 # as new names. "-geo" variants share the assets (frequency factors off in the shader).
 SKY_PRESETS = {
     "sky01": SkySettings(),
-    "sky02": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096),   # SKY-01/02 candidate
+    "sky02": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0),   # SKY-01/02 candidate
     # The same sky presented with the recommended developmental sky-to-disk ratio (+1.5 EV on the sky only).
-    "sky02g": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, sky_gain=2.83),
+    "sky02g": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, sky_gain=2.83),
 }
 
 
@@ -409,7 +410,7 @@ def galaxy_sources_v2(settings, frame, scale, dust_column_galactic):
     north = frame[:, 2]
     south = -north - (-north @ bh) * bh; south /= np.linalg.norm(south)
     a = np.radians(settings.gal_offset_deg)
-    centre = np.cos(a) * bh + np.sin(a) * south
+    centre = np.cos(a) * bh + np.sin(a) * settings.gal_side * south
     major = np.cross(centre, north); major /= np.linalg.norm(major)
     rot = np.radians(35)
     minor = np.cross(centre, major)
