@@ -3662,7 +3662,7 @@ Stop for independent review before proceeding to I5 or resuming Phase 6.
 ## 2026-12-10 · SKY-01 / 02 — Astronomical visual identity, extended landmarks and stellar integration
 
 - **Received:** 2026-12-10, pasted into the Claude Code session; work on branch `sky-01-iteration-02` from `6dafdee`.
-- **Status:** delivered on 2026-12-10; awaiting independent review. See [SKY-01-02.md](docs/SKY-01-02.md).
+- **Status:** delivered on 2026-12-10; accepted by the independent review (recorded in the SKY-01 / 03 brief below, section 1). I4 remains open. See [SKY-01-02.md](docs/SKY-01-02.md).
 
 ```text
 SKY-01 / Iteration 02 — Astronomical visual identity, extended landmarks and stellar integration
@@ -4154,5 +4154,384 @@ Do not introduce complexity for its own sake.
 Do not confuse astronomical realism with a visually uninteresting presentation.
 Do not confuse visual spectacle with astronomical credibility.
 The objective is a convincing immersive universe in which the extraordinary appearance of the black hole emerges naturally from the underlying physics.
+Stop for independent review before closing I4 or proceeding to I5.
+```
+
+## 2026-12-10 · SKY-01 / 03 — Final background validation and significant stellar image integration
+
+- **Received:** 2026-12-10, pasted into the Claude Code session; work on branch `sky-01-iteration-03` from `b620635`.
+- **Status:** in progress.
+
+```text
+SKY-01 / Iteration 03 — Final background validation and significant stellar image integration
+1. Independent review decision
+SKY-01 iteration 02 is accepted.
+The independent reviewer inspected the supplied native galaxy crops, 100° perspective comparison sheets, exposure experiments, trajectory views, bright-star crops, numerical JSON files, regression logs and encoded-video metadata.
+Accepted:
+
+* Fictional disk-galaxy environment.
+* Population model and independent astronomical validation.
+* Accounting-v2 architecture.
+* Structured neighbouring galaxy.
+* 55° galaxy inclination.
+* North 35° source placement.
+* 400 kpc galaxy distance, provisionally.
+* Parent-pixel PSF correction.
+* Explicit significant-star hybrid.
+* Existing occultation approximation within demonstrated limits.
+* Deterministic catalogue generation.
+* Existing cube-index architecture.
+
+Preferred configurations:
+
+* S0: original unchanged reference.
+* sky01: frozen SKY-01/01 reference.
+* sky02: preferred radiometric comparison reference at the established parity scale.
+* sky02g: preferred cinematic development configuration.
+
+The 2.83 sky gain is an explicitly artistic sky-to-disk ratio, not a physical camera exposure or a calibrated astrophysical brightness.
+Retain the exact 4,096-star hybrid as the quality reference.
+Do not promote any experimental sky to the interactive default without authorization.
+I4 remains open for a focused final validation iteration.
+2. Primary objectives
+A. Close the limited outstanding numerical questions.
+B. Establish the visual significance of the remaining stellar fallback limitations.
+C. Investigate more efficient integration of significant stellar images without sacrificing accuracy.
+D. Prepare a meaningful headset diagnostic.
+E. Establish the final I4 configurations and handover requirements for I5.
+Do not undertake another broad population, morphology or cinematic presentation redesign.
+3. Preserve the accepted configurations
+Freeze SKY-01/02 with:
+
+* Model parameters and seed.
+* Candidate catalogue.
+* Resolved and unresolved maps.
+* Structured galaxy.
+* Source placement and distance.
+* Sky gain.
+* Parent PSF.
+* Exact bright-star hybrid.
+* Numerical reference outputs.
+
+Record asset hashes and deterministic regeneration requirements.
+Preserve all previous D09, I2 and RING-01/03 configurations.
+Retain the reproducible I10 crossing-5+ case.
+4. Candidate-generation cutoff sensitivity
+Accounting v2 successfully conserves realised radiance across operating thresholds V = 10, 11 and 12.
+However, these tests partition the same candidate population.
+The candidate-generation cutoff V_cand = 12.5 still depends on average voxel extinction, while individually generated stars use more specific extinction estimates.
+Conduct a limited sensitivity study to determine whether lower-extinction sightlines can promote stars from beyond the candidate-generation cutoff into the resolved range.
+Compare:
+
+* Existing candidate cutoff.
+* A deeper cutoff.
+* A further refinement where necessary.
+
+Use coupled population realisations or explicitly account for Monte Carlo variance.
+Measure:
+
+* Expected total radiance.
+* Actual radiance.
+* Resolved counts and fluxes.
+* Latitude-dependent discrepancies.
+* Extinction-dependent discrepancies.
+* Bright-source identities where practical.
+
+Do not recalibrate brightness before measuring the differences.
+If the residual effect is small, document the limitation and retain the existing generator.
+Do not regenerate arbitrarily deeper catalogues without evidence of benefit.
+5. Repeat the original orientation regression
+The parent-PSF correction produces substantial improvement in targeted yaw and roll tests.
+Repeat the exact original whole-frame regression that produced:
+
+* Maximum: 31 display codes.
+* 27 pixels above four codes.
+* 246 pixels above one code.
+
+Use matching observer state, resolution, orientation transformation and rendering configuration.
+Report the corrected whole-frame statistics.
+Distinguish ordinary sampling-footprint differences from actual orientation-dependent rendering defects.
+Preserve the parent-pixel PSF correction.
+6. Validate significant-star hybrid capacity
+The accepted hybrid explicitly evaluates the 4,096 brightest stars.
+Investigate whether this count is sufficient across the relevant observer states and catalogue seeds.
+Compare selected capacities, such as:
+
+*
+   256.
+* 1,024.
+* 4,096.
+* 8,192, if justified.
+
+Include controlled stars immediately above and below the selection threshold.
+Evaluate:
+
+* Individual image flux.
+* Peak brightness.
+* Centroid.
+* Image width.
+* Multiple-image consistency.
+* Image retention near the critical curve.
+* Mean-map residual accuracy.
+* Temporal transitions.
+* Composite display consequences.
+
+A fixed apparent-magnitude ranking may not always correspond to the most significant observed image after lens magnification.
+Investigate whether that distinction matters in our actual renderer.
+Do not simply increase the explicit catalogue size without establishing a need.
+Preserve the 4,096-star implementation as the reference.
+7. Mean-map residual validation
+The isolated-star diagnostics identified mean-map flux errors of approximately +3%, +10% and −17% at cube-face centres, edges and corners respectively.
+The bright-star hybrid removes individually significant sources from this approximation.
+Validate the remaining faint-source mean map using:
+
+* Dense realistic stellar fields.
+* Sparse fields.
+* Sources near cube boundaries.
+* Strongly nonuniform density.
+* Several catalogue seeds.
+* Representative lens footprints.
+
+Determine whether the remaining statistical approximation is sufficient.
+Do not require exact recovery of individual genuinely unresolved faint stars.
+Preserve aggregate flux and avoid visible discontinuities.
+8. Experiment P1 — Radiative significance criterion
+Investigate the proposed significance-based alternative to evaluating every potentially relevant bright star.
+Use a conservative estimate of the star's possible contribution to the observer footprint.
+Account for:
+
+* Intrinsic flux.
+* Lens magnification.
+* Mapped footprint dimensions.
+* Local source radiance.
+* Proximity to caustics.
+* Display consequences.
+
+If the exact walk is skipped, use a consistently constructed mean-map representation.
+Do not omit a source from both explicit and statistical paths.
+Do not count it twice.
+Avoid abrupt changes in representation as the observer moves.
+Compare against the exact hybrid using individual-image, aggregate-flux and temporal metrics.
+Do not select a threshold solely because it improves performance.
+9. Experiment P2 — Forward mapping feasibility
+Investigate whether the spherical symmetry of Schwarzschild spacetime and the existing float64 orbit reference permit efficient forward mapping of significant stellar images.
+This is a feasibility experiment, not a mandated production rewrite.
+For a selected distant point source:
+
+* Identify observer launch directions that map to the source.
+* Determine physically relevant image branches.
+* Calculate image magnification using the validated lens Jacobian or equivalent reference.
+* Evaluate image visibility and disk transmission.
+* Integrate the observer-plane PSF with correct flux normalization.
+* Account for projection and spherical wrapping.
+
+Investigate using existing orbit tables or inverse mappings where justified.
+Compare the forward-mapped images against the accepted inverse-mapped hybrid.
+Include:
+
+* Ordinary stars.
+* Multiple lensed images.
+* Strongly magnified sources.
+* Near-critical sources.
+* Disk occultation.
+* Horizon and interior observer states.
+* Near-caustic cases.
+
+Do not treat divergent point-source caustic magnification as a finite ordinary image without an appropriate regularization or source-size model.
+Do not artificially draw a ring at the critical curve.
+Investigate whether forward mapping can isolate significant-star work from ordinary observer-pixel evaluation.
+Measure a representative proof-of-concept workload before proposing a complete integration architecture.
+If the implementation would require a major redesign, preserve the experiment and concrete findings for I10.
+10. Performance selection
+Compare:
+
+* Existing exact hybrid.
+* Reduced-capacity hybrid.
+* Significance-based integration.
+* Forward-mapping proof of concept, if feasible.
+* Existing mean fallback.
+
+Measure the same observer states and frame configurations.
+Include:
+
+* Sky-only GPU time.
+* Strong-field sky evaluation.
+* Native 8K economical frame cost.
+* Memory.
+* Additional CPU work.
+* Temporal stability.
+
+The accepted exact hybrid currently increases measured economical 8K frame costs from 1.79 to 4.29 seconds at 14 r_g and from 6.20 to 25.90 seconds near the photon sphere.
+Avoid sacrificing meaningful stellar images merely to recover the previous performance.
+Full production optimization belongs to I10.
+If no simpler candidate preserves the required quality, retain the exact hybrid.
+11. Occultation and HDR headroom
+The tested bright-source occultation errors do not justify globally enabling per-subsample sky evaluation.
+Retain the current approximation.
+Conduct only limited additional tests if the new significant-star architecture changes its behaviour.
+The earlier high-flux reference test exposed half-float overflow.
+Establish the available HDR headroom for:
+
+* Brightest catalogue stars.
+* Strongly magnified stellar images.
+* Sky gain.
+* Current frequency-shift factors.
+
+Inspect maxima before the half-float target and HDR clamp.
+Use float32 reference targets where necessary.
+Document overflow risk for I5, where physically motivated spectral shifts may substantially alter radiance.
+Do not conclude that the current dynamic range is adequate merely because stored pixels are finite.
+12. Headset diagnostic
+Produce a more useful 360° diagnostic than the existing two-second clip.
+Use the economical rendering configuration where possible.
+Preferred format:
+
+* Native 7680 × 3840.
+* Monoscopic equirectangular.
+* 60 FPS for moving segments.
+* High-quality HEVC.
+* Correct spherical metadata.
+
+Provide several short segments or held panoramic views covering:
+
+1. Distant black hole with the galactic band.
+2. Neighbouring galaxy at the accepted 400 kpc distance.
+3. The 250 kpc alternative.
+4. Close approach.
+5. Strong-field distorted sky.
+6. Rear-facing darkness.
+
+Use still panoramas where motion is unnecessary.
+For a moving diagnostic, prefer a short representative passage rather than an expensive complete sequence.
+The independent reviewer has extracted the existing master for the user's Quest 3 evaluation.
+Incorporate actual user observations if supplied.
+Do not claim that headset validation has occurred without user feedback or actual device testing.
+13. Preserve the galaxy design
+Retain:
+
+* Structured spiral morphology.
+* 55° inclination.
+* North 35° source placement.
+* 400 kpc distance as the reference.
+* 250 kpc comparison alternative.
+
+Do not redesign the galaxy solely because its structure is subtle in a reduced desktop image.
+Evaluate recognisability in the intended angular viewport.
+Clarify that 0.46° is the disk scale length, not the total visible angular extent.
+Clarify that the demonstrated inclination-independent total brightness concerns the adopted transparent-disk normalization and should not automatically be generalized to dust-obscured galaxies.
+14. Encoding validation
+Preserve the existing CRF-16 master and CRF-24 compression experiment.
+Do not treat CRF-24 as an exact YouTube simulation.
+Provide a short diagnostic suitable for an eventual unlisted YouTube comparison.
+Record:
+
+* Pre-encoding point-source contrast.
+* Retained stars.
+* Dark-region crushing.
+* Temporal compression artifacts.
+* Master bitrate.
+* Playback requirements.
+
+Do not compensate for encoding loss by arbitrarily boosting individual stellar fluxes.
+Final delivery grading and encoding optimization remain I6/I7 responsibilities.
+15. Mandatory I6 bloom correction
+Preserve the diagnosed bloom issue and reproduction tool.
+Record:
+
+* Existing horizontal pass undersampling.
+* Artificial bar-like profiles.
+* Subpixel-phase peak variation.
+* Proposed 2 × 2 prefilter followed by half-resolution blur.
+
+This is a numerical correction, not merely an optional aesthetic improvement.
+Do not modify the accepted production bloom in this iteration.
+I6 must evaluate the corrected implementation against D09 and SKY-02 references.
+16. Prepare I5 handover
+Do not implement the full relativistic spectral model yet.
+Document the source parameters available for:
+
+* Individual stars.
+* Explicit significant stars.
+* Unresolved stellar populations.
+* Diffuse galactic background.
+* Structured neighbouring galaxy.
+* Accretion disk.
+
+Preserve stellar effective temperature and extinction.
+Record the texture-packing alternatives.
+Preserve the spectral-mixture comparison data.
+The proposed five-temperature-bin diffuse representation performs well around g = 0.5–3 but still has meaningful luminance errors at g = 0.3.
+I5 must validate the spectral approximation over the actual frequency-shift range of the film, including strong redshift and blueshift.
+Do not assume five bins are universally sufficient.
+17. Scientific and engineering scope
+Preserve Schwarzschild spacetime, observer trajectory, disk clock, D09 material, accepted geodesics, orbit tables, higher-order image integration and current frequency approximation.
+Do not introduce:
+
+* New disk morphology.
+* New galaxy environment.
+* Arbitrary star streaks.
+* Artificial nearby clouds.
+* Speculative interior effects.
+* Kerr spin.
+* Retarded-time rendering.
+* Full spectral redesign.
+* Final cinematic grading.
+
+Do not undertake a broad GPU scheduling redesign during this iteration.
+18. Regression
+Run complete CPU and OpenGL suites.
+Verify:
+
+* S0 and SKY-01/01 controls.
+* Frozen SKY-01/02.
+* Nine legacy presets.
+* D09 references.
+* Accepted lens and photon-ring modes.
+* I10 crossing-5+ failing case.
+* Deterministic replay.
+* Resumability.
+* Finite values and HDR headroom.
+* Spherical seams and poles.
+* Texture-unit allocation.
+* Bounded GPU workloads.
+
+Address relevant regression failures rather than silently modifying reference images.
+Maintain logical Git checkpoints.
+19. Deliverables
+Create docs/SKY-01-03.md and a compact independent-review ZIP.
+Include:
+
+1. Candidate-cutoff sensitivity results.
+2. Original orientation regression repeated.
+3. Significant-star capacity measurements.
+4. Residual mean-map validation.
+5. Significance-based integration results.
+6. Forward-mapping feasibility results.
+7. Accuracy and performance comparison.
+8. HDR headroom findings.
+9. Headset diagnostic files.
+10. Native visual comparisons.
+11. I5 handover requirements.
+12. I6 bloom correction record.
+13. Regression logs.
+14. Recommended final I4 configurations.
+15. Explicit remaining limitations.
+
+Update PROJECT_CONTEXT.md, DECISION_LOG.md, CURRENT_STATE.md and relevant project documentation.
+20. Final I4 acceptance criteria
+I4 should close when:
+
+* The astronomical environment is visually coherent and scientifically justified.
+* Remaining accounting and orientation questions are resolved or bounded.
+* Significant stellar images are preserved.
+* Residual faint-source approximations are justified.
+* Occultation limitations are documented.
+* A reproducible quality reference exists.
+* Further performance work has a concrete technical foundation.
+* The I5 spectral handover is complete.
+
+Actual headset feedback should inform the visual decisions where available, but final headset validation remains I11.
+Do not initiate another iteration solely to reduce already negligible numerical discrepancies.
+Quality takes precedence over iteration count. Every additional experiment must deliver meaningful progress.
 Stop for independent review before closing I4 or proceeding to I5.
 ```

@@ -4,7 +4,9 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SKY-01/02 delivered (2026-12-10), awaiting review.**
+**Current status · SKY-01/03 in progress (2026-12-10).** SKY-01/02 accepted; branch `sky-01-iteration-03` from `b620635`; brief in requirements.md. Stop before closing I4 or starting I5.
+
+**Earlier status · SKY-01/02 delivered (2026-12-10), since accepted.**
 - **Context:** SKY-01/01 is accepted as the developmental background. I4 stays open.
 - **Branch:** `sky-01-iteration-02` from `6dafdee`. Brief in requirements.md.
 - **Done (commits to `d46938c`, plus uncommitted tools):** control frozen and reproduced; accounting v2 (threshold-invariant); structured galaxies; hybrid bright stars; parent PSF (orientation fix); sky-only gain preset `sky02g`; independent validation; galaxy along the trajectory.
@@ -1355,3 +1357,38 @@ S0 and SKY-01/01 are preserved as references, and the interactive default is unc
 **Artifacts:** `renders/refinements/SKY-01/02/` (one folder per study) and `independent-review.zip`.
 
 **Next:** independent review in a separate ChatGPT conversation. Stop before closing I4 or I5.
+
+## 2026-12-10 · SKY-01/02 accepted; SKY-01/03 opened
+
+**Independent review.** SKY-01/02 is accepted. The accepted elements:
+- the fictional disk-galaxy environment, with the population model and its independent validation;
+- accounting v2;
+- the structured neighbouring galaxy: 55° inclination, north 35° placement, 400 kpc (provisionally);
+- the parent-pixel PSF;
+- the explicit significant-star hybrid;
+- the existing occultation approximation within its demonstrated limits;
+- deterministic generation;
+- the cube-index architecture.
+
+**Preferred configurations:**
+
+| Name | Role |
+| --- | --- |
+| S0 | original reference |
+| sky01 | frozen SKY-01/01 reference |
+| sky02 | radiometric comparison reference at the parity scale |
+| sky02g | cinematic development configuration |
+
+The 2.83 gain is an explicitly artistic sky-to-disk ratio. The exact 4,096-star hybrid stays the quality reference. No experimental sky becomes the interactive default without authorization.
+
+**Next.** I4 stays open for SKY-01/03, a focused final validation, on `sky-01-iteration-03` from `b620635`. It covers:
+- candidate-cutoff sensitivity;
+- the original orientation regression;
+- hybrid capacity;
+- mean-map residuals;
+- a significance criterion (P1);
+- forward-mapping feasibility (P2);
+- HDR headroom;
+- a headset diagnostic;
+- the I5 handover;
+- the I6 bloom record.

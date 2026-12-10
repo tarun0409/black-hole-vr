@@ -1,6 +1,10 @@
 # Project status
 
-## SKY-01 / 02 · 2026-12-10 (delivered; awaiting independent review)
+## SKY-01 / 03 · 2026-12-10 (in progress)
+
+SKY-01/02 is accepted (sky02 radiometric reference, sky02g cinematic development, exact hybrid as quality reference). Iteration 03 is the focused final I4 validation. [Brief](../requirements.md)
+
+## SKY-01 / 02 · 2026-12-10 (accepted)
 
 Branch `sky-01-iteration-02` from `6dafdee`. [Report](SKY-01-02.md); bundle `renders/refinements/SKY-01/02/independent-review.zip`.
 - **Control:** SKY-01/01 frozen and reproduced bit-exactly.
