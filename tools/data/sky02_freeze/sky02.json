@@ -1,0 +1,471 @@
+{
+ "name": "SKY-01/02 frozen (sky02)",
+ "sky_model_option": "sky02",
+ "settings": {
+  "seed": 7,
+  "v_lim": 11.0,
+  "cell_n": 256,
+  "diffuse_face": 1024,
+  "mean_face": 512,
+  "centre_angle_deg": 40.0
+ },
+ "galaxy": {
+  "r0": 8000.0,
+  "z0": 20.0,
+  "h_r": 2600.0,
+  "thick_h_z": 900.0,
+  "thick_h_r": 3600.0,
+  "halo_q": 0.7,
+  "halo_core": 1000.0,
+  "bulge_scale": 600.0,
+  "bulge_q": 0.5,
+  "bulge_density": 25.0,
+  "disk_hole": 2500.0,
+  "dust_av_per_kpc": 0.9,
+  "dust_h_z": 110.0,
+  "dust_h_r": 3300.0,
+  "dust_clump_sigma": 1.1,
+  "dust_clump_scale": 60.0,
+  "dust_box": 6000.0,
+  "dust_cell": 24.0,
+  "extinction_slope": 1.3
+ },
+ "types": [
+  {
+   "name": "O",
+   "mv": -4.6,
+   "sigma": 0.7,
+   "teff": 36000,
+   "log_teff_sigma": 0.05,
+   "density": 1e-07,
+   "h_z": 50,
+   "thick": 0.0,
+   "halo": 0.0,
+   "bulge": 0.0
+  },
+  {
+   "name": "B early",
+   "mv": -1.6,
+   "sigma": 0.8,
+   "teff": 19000,
+   "log_teff_sigma": 0.06,
+   "density": 1e-05,
+   "h_z": 60,
+   "thick": 0.0,
+   "halo": 0.0,
+   "bulge": 0.0
+  },
+  {
+   "name": "B late",
+   "mv": 0.0,
+   "sigma": 0.6,
+   "teff": 12500,
+   "log_teff_sigma": 0.04,
+   "density": 7e-05,
+   "h_z": 80,
+   "thick": 0.0,
+   "halo": 0.0,
+   "bulge": 0.0
+  },
+  {
+   "name": "A",
+   "mv": 1.6,
+   "sigma": 0.5,
+   "teff": 8800,
+   "log_teff_sigma": 0.03,
+   "density": 0.0007,
+   "h_z": 120,
+   "thick": 0.0,
+   "halo": 0.0,
+   "bulge": 0.0
+  },
+  {
+   "name": "F",
+   "mv": 3.3,
+   "sigma": 0.6,
+   "teff": 6700,
+   "log_teff_sigma": 0.02,
+   "density": 0.0022,
+   "h_z": 220,
+   "thick": 0.1,
+   "halo": 0.004,
+   "bulge": 0.1
+  },
+  {
+   "name": "G",
+   "mv": 4.8,
+   "sigma": 0.6,
+   "teff": 5750,
+   "log_teff_sigma": 0.02,
+   "density": 0.0045,
+   "h_z": 300,
+   "thick": 0.12,
+   "halo": 0.005,
+   "bulge": 0.25
+  },
+  {
+   "name": "K dwarf",
+   "mv": 6.8,
+   "sigma": 1.0,
+   "teff": 4500,
+   "log_teff_sigma": 0.03,
+   "density": 0.009,
+   "h_z": 300,
+   "thick": 0.12,
+   "halo": 0.005,
+   "bulge": 0.35
+  },
+  {
+   "name": "M dwarf",
+   "mv": 12.0,
+   "sigma": 2.0,
+   "teff": 3300,
+   "log_teff_sigma": 0.03,
+   "density": 0.045,
+   "h_z": 320,
+   "thick": 0.12,
+   "halo": 0.005,
+   "bulge": 1.0
+  },
+  {
+   "name": "G/K giant",
+   "mv": 0.7,
+   "sigma": 0.8,
+   "teff": 4700,
+   "log_teff_sigma": 0.03,
+   "density": 0.00018,
+   "h_z": 300,
+   "thick": 0.12,
+   "halo": 0.005,
+   "bulge": 0.012
+  },
+  {
+   "name": "M giant",
+   "mv": -0.8,
+   "sigma": 0.8,
+   "teff": 3600,
+   "log_teff_sigma": 0.03,
+   "density": 7e-06,
+   "h_z": 300,
+   "thick": 0.12,
+   "halo": 0.005,
+   "bulge": 0.002
+  },
+  {
+   "name": "supergiant",
+   "mv": -5.0,
+   "sigma": 1.2,
+   "teff": 8000,
+   "log_teff_sigma": 0.25,
+   "density": 2e-07,
+   "h_z": 60,
+   "thick": 0.0,
+   "halo": 0.0,
+   "bulge": 0.0
+  },
+  {
+   "name": "white dwarf",
+   "mv": 12.5,
+   "sigma": 1.0,
+   "teff": 12000,
+   "log_teff_sigma": 0.1,
+   "density": 0.004,
+   "h_z": 300,
+   "thick": 0.12,
+   "halo": 0.005,
+   "bulge": 0.0
+  }
+ ],
+ "generation_grid": {
+  "n_lat": 256,
+  "n_lon": 512,
+  "n_shell": 160,
+  "s_min_pc": 1.0,
+  "s_max_pc": 30000.0,
+  "diffuse_shape": [
+   512,
+   1024
+  ]
+ },
+ "cache_key": "c2b4cb9313cd2725",
+ "catalogue_sha256": {
+  "direction": "a350f5c8edcb7293d735a1691a2650512fb66e3557441133eb9aaa3b031e0ead",
+  "v": "add15de12dba9109f1a80ff9e027b66502ff3117ee8c4be92aefb557f90ca4a5",
+  "mv": "ea114e951e79b6de8953a91b0065c222f5fbba6ab8e8685e729100109d00497a",
+  "distance": "52abd205bd3bc39cf80b2be5209ba6c40a9f2697ef7ab8fc4969a3fe8fed60bc",
+  "teff": "807e9293a90ebd852bfcbd39a9dae10cd99583e55fe18caf97c7d9474fd1c9bc",
+  "av": "f65f2e73ce72930a1bdd6b153a4b3771b1375db6e874feae3ada83e0942484ce",
+  "kind": "a72d3ae1e98e1c1556b8a811adcc90137fefa51c0120788e28733039fbfb7853",
+  "rgb": "06b6bbbc30e58e67664ef47b831d3a2c0aa4ba589b645a4b090dcec25f5cd2e6",
+  "diffuse": "d46b84f180eff4931437c18f4a71c8a26cb54d6cbec00f0d89d8d2e125e7e16e",
+  "dust_column_av": "c6f2138f83b1c67580ac475ff8d6dfde8beeb26dd12d2674e8b534a0d79d485c"
+ },
+ "assets_sha256": {
+  "pos": "505ef6cf4f2125f70650c860b83430076ce8465840ae5e23e8da6071d50015c6",
+  "rgb": "e6416014528bc9bedb458a200efb4991b96bc371f3e7e2ec1558bc5ea787703d",
+  "cells": "13cb49de788551a94f47eae7e2808d2b4abbd259c988adc890fbc71400cbc5c7",
+  "diffuse": "a851e84b84f7024761d1e95169bfcf2d3218a4fd5823eca5789d28e3f682512f",
+  "mean": "e3e808780681f453cf4e2fae81ac405592859392d52d14b892c896582398f02f"
+ },
+ "presentation_scale": 6.918566147210183e-05,
+ "presentation_basis": "all-sky mean luminance matched to S0's (0.00264)",
+ "psf_radians": 0.0,
+ "galactic_frame": [
+  [
+   -0.5739026623928799,
+   -0.7672875446801039,
+   0.2861914706575681
+  ],
+  [
+   0.3219858579733209,
+   0.10990628094678201,
+   0.9403434035891524
+  ],
+  [
+   -0.7529680214747161,
+   0.6318151891077205,
+   0.18398023113700804
+  ]
+ ],
+ "extended_sources": [
+  {
+   "model": 2,
+   "name": "neighbour spiral",
+   "centre": [
+    0.16700344198285125,
+    0.5487255950865113,
+    -0.8191520442889918
+   ],
+   "major": [
+    0.6468601539676312,
+    -0.6879953257556908,
+    -0.32898992833716556
+   ],
+   "inclination_deg": 55.0,
+   "scale_length_kpc": 3.2,
+   "distance_kpc": 400.0,
+   "scale_length_deg": 0.4583662361046586,
+   "axis_ratio": 0.5819385477600796,
+   "bulge_re_deg": 0.1604281826366305,
+   "bulge_axis_ratio": 0.75,
+   "mu0_v": 21.0,
+   "mue_v": 20.5,
+   "foreground_av": 0.6556023840398135,
+   "arms": [
+    0.24434609527920614,
+    0.06981317007977318,
+    2.0,
+    0.4
+   ],
+   "arm_params": [
+    0.9,
+    0.38,
+    1.5465550502955343,
+    0.1
+   ],
+   "grain": 0.1,
+   "knot_factor": 5.0,
+   "seed": 17.0,
+   "disk_rgb": [
+    0.014423127602520633,
+    0.010535007403978235,
+    0.007176800685454035
+   ],
+   "young_rgb": [
+    0.0067788232211744735,
+    0.007092091928718249,
+    0.008813244864400221
+   ],
+   "bulge_rgb": [
+    0.01500992319887003,
+    0.009439112578413194,
+    0.004951640355391714
+   ],
+   "spectral": {
+    "disk_teff": 5200.0,
+    "young_teff": 11000.0,
+    "bulge_teff": 4300.0,
+    "knots": "H II emission (approximated as the young colour)"
+   },
+   "max_radius_rad": 0.064
+  },
+  {
+   "model": 2,
+   "name": "dwarf companion",
+   "centre": [
+    0.13569736258420548,
+    0.5283560824105065,
+    -0.8381086301712403
+   ],
+   "major": [
+    0.9577427732144496,
+    -0.2864899208866002,
+    -0.02554027380207605
+   ],
+   "inclination_deg": 50.0,
+   "scale_length_kpc": 0.8,
+   "distance_kpc": 400.0,
+   "scale_length_deg": 0.11459155902616465,
+   "axis_ratio": 0.6493274813572399,
+   "bulge_re_deg": 0.057295779513082325,
+   "bulge_axis_ratio": 0.8,
+   "mu0_v": 22.8,
+   "mue_v": 24.5,
+   "foreground_av": 0.7273998016801135,
+   "arms": [
+    0.4363323129985824,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "arm_params": [
+    0.0,
+    1.0,
+    0.0,
+    0.18
+   ],
+   "grain": 0.25,
+   "knot_factor": 2.5,
+   "seed": 29.0,
+   "disk_rgb": [
+    0.002331622538617711,
+    0.00168202423238545,
+    0.001120951249167374
+   ],
+   "young_rgb": [
+    0.0006748918462841746,
+    0.0006972353727567958,
+    0.000848083472311552
+   ],
+   "bulge_rgb": [
+    0.000356795356930761,
+    0.00022164739927272317,
+    0.00011364040783182186
+   ],
+   "spectral": {
+    "disk_teff": 5200.0,
+    "young_teff": 11000.0,
+    "bulge_teff": 4300.0,
+    "knots": "H II emission (approximated as the young colour)"
+   },
+   "max_radius_rad": 0.016
+  }
+ ],
+ "renderer_configuration": "D09-S1-R3 + lens_footprint=point-strip + lens_disk=line-emission-exact (economical) or line-emission-xgt-exact (development), sky_model=sky01; shaders with SKY_CATALOGUE",
+ "references": {
+  "stars": 1071376,
+  "catalogue_luminosity_sum": 258.9173063549426,
+  "counts": {
+   "2": 53,
+   "4": 498,
+   "6": 5076,
+   "8": 49694,
+   "10": 404620,
+   "11": 1071376
+  },
+  "unresolved_luminosity_sum": 6960146.264899848,
+  "unlensed_1024x512": {
+   "all": {
+    "mean": [
+     0.0026153107173740864,
+     0.0021154179703444242,
+     0.0018983028130605817
+    ],
+    "sha256": "ee450467f897fe24a14461f71f4ba2c096c3e1810a5ce87d0313b9a40bee6bcc"
+   },
+   "stars": {
+    "mean": [
+     0.0014230427332222462,
+     0.0012179295299574733,
+     0.0012121845502406359
+    ],
+    "sha256": "43b77c49cfc04eacad4631e527e9cb4acafa67458145f87d33b16f629b72205c"
+   },
+   "diffuse": {
+    "mean": [
+     0.0011914495844393969,
+     0.000896898505743593,
+     0.0006856945110484958
+    ],
+    "sha256": "5e1075219e6a188800c7faeebb1e0702c628b67f6445e0dc2389117f1e580d12"
+   },
+   "extended": {
+    "mean": [
+     3.3217799000340165e-07,
+     2.4158444489330577e-07,
+     1.7060642676369753e-07
+    ],
+    "sha256": "b8eb2679426d0965658cc97bbb09aed6aba736f4d49ea1b9769f639979c656a5"
+   },
+   "mean": {
+    "mean": [
+     0.0010039135813713074,
+     0.0008324597147293389,
+     0.0007689622580073774
+    ],
+    "sha256": "da11239c8f005f14c137655a18958549dbe15ab544285a2852d329d80879de56"
+   }
+  },
+  "lensed_photon_sphere_512x256": {
+   "display_sha256": "2157fae4471a9350ae42a767106c6de4b7660c6990e04fb7a4f800a10ee1f145",
+   "linear_mean": [
+    0.11986419558525085,
+    0.09993012249469757,
+    0.09215447306632996
+   ]
+  }
+ },
+ "settings_full": {
+  "seed": 7,
+  "v_lim": 11.0,
+  "cell_n": 256,
+  "diffuse_face": 1024,
+  "mean_face": 512,
+  "centre_angle_deg": 40.0,
+  "sources": [],
+  "accounting": 2,
+  "v_cand": 12.5,
+  "galaxy_model": 2,
+  "gal_inclination_deg": 55.0,
+  "gal_scale_kpc": 3.2,
+  "gal_distance_kpc": 400.0,
+  "gal_offset_deg": 35.0,
+  "gal_side": -1.0,
+  "bright_n": 4096,
+  "bright_cells": 32,
+  "sky_gain": 1.0
+ },
+ "candidates_sha256": {
+  "av": "195215923761e2958ee9e4839d53cb35762c34e473e68fcc8ef2fd6953fb09ba",
+  "direction": "29c7325059fe731dbf21224fd96e431d748a3902317387db0b04d5787bfbe48f",
+  "distance": "d37cc367527848b713f82430966fa41f32dcef11edea0e43d7cbfd82a2c2d33d",
+  "dust_column_av": "c6f2138f83b1c67580ac475ff8d6dfde8beeb26dd12d2674e8b534a0d79d485c",
+  "expected": "cafa9b810bfd13ea500a558e76bbcaf24ff51bac56caece6a588faf86b798f1d",
+  "faint": "43296c7575b23c77e305905279ba3e060f1d08c7013c464984e816eabbba3bae",
+  "kind": "fc210e1a2d43fe48198c4f26ae0109d598cd7c15c59c6c418980505e496623bb",
+  "mv": "a8b17d29368a88c60c08760b6f9af35d4618090a586ac2df88e8a26cabd04b7b",
+  "omega": "4d4326e8e6d75500d5b8423601d39055f623c92d499d79675ea359b1e620470c",
+  "pixel": "3ce6ee65dc9780934cb0d9f8170e1404afcce904294c49a7389d53bf1b74f37a",
+  "rgb": "c92ccb5ee342b21e2d64050728699002f3e23eea7ece20c2672fbf9dfffb3d01",
+  "teff": "3fa055d3488831560b6f07f5abc656530f396a7d8a120d92f8bf7ef2fdc51eca",
+  "v": "cf05e9b4c02082e77ecb2d799d92ab859256e47b439d3fa074234016da4feb48"
+ },
+ "candidates": {
+  "n": 4217981,
+  "v_cand": 12.5
+ },
+ "bright_index_sha256": [
+  "4e7ac0ee46440e7baa4d7dda60bcb1475487384c5d7406b409e26e0b09ed8ef8",
+  "f3da900d89b739444ba02db14242d317ecb3fcbe5557f38990d4d811905290ab",
+  "d3e4b94a33a6f347e12731b68f561aad4b134d77cfc879549fec965069a3499b"
+ ],
+ "sky_gain": 1.0,
+ "shader_defines": [
+  "SKY_CATALOGUE",
+  "SKY_PARENT_PSF",
+  "SKY_GALAXY_V2",
+  "SKY_BRIGHT",
+  "SKY_GAIN"
+ ],
+ "regeneration": "SC.model_catalogue(SC.preset(name)) regenerates candidates-<key>.npz and model-<key>.npz deterministically from the seed (numpy SeedSequence([seed, 0x5702]) for v2; about 525 s on one CPU process); SC.build() derives the GPU assets; galaxy sources are computed at build time from the preset (not part of the cache key)"
+}
