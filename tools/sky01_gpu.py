@@ -44,7 +44,7 @@ void main() {
 """
 
 
-SKY02_DEFINES = "#define SKY_PARENT_PSF\n#define SKY_GALAXY_V2\n"
+SKY02_DEFINES = "#define SKY_PARENT_PSF\n#define SKY_GALAXY_V2\n#define SKY_BRIGHT\n"
 
 
 class CatalogueSky:

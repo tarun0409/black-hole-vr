@@ -48,6 +48,11 @@ class SkySettings:
     gal_scale_kpc: float = 3.2
     gal_distance_kpc: float = 400.0
     gal_offset_deg: float = 18.0          # from the black hole's direction, toward the south galactic pole
+    # SKY-01/02 hybrid stellar integration: the bright_n most luminous stars are also indexed in a coarse cube
+    # (bright_cells per face) and evaluated explicitly where the cell probes give out; the mean map then holds the
+    # other stars only. 0 keeps SKY-01/01's mean-only fallback.
+    bright_n: int = 0
+    bright_cells: int = 32
 
     def key(self) -> str:
         data = dict(seed=self.seed, v_lim=self.v_lim, galaxy=asdict(self.galaxy),
@@ -171,12 +176,26 @@ class SkyAssets:
             cube.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
             t[name] = cube
         ctx.enable_direct(0x884F)                 # GL_TEXTURE_CUBE_MAP_SEAMLESS
+        if getattr(self, "bright", None) is not None:
+            bp, br, bc = self.bright
+            t["bright_pos"] = ctx.texture((bp.shape[1], bp.shape[0]), 4, bp.tobytes(), dtype="f4")
+            t["bright_rgb"] = ctx.texture((br.shape[1], br.shape[0]), 4, br.tobytes(), dtype="f4")
+            t["bright_cells"] = ctx.texture((bc.shape[1], bc.shape[0]), 2, bc.tobytes(), dtype="u4")
+            for k in ("bright_pos", "bright_rgb", "bright_cells"):
+                t[k].filter = (moderngl.NEAREST, moderngl.NEAREST)
         return self
 
     def bind(self, program):
         t = self.textures
         for k, unit in (("pos", 0), ("rgb", 1), ("cells", 2), ("diffuse", 3), ("mean", 4)):
             t[k].use(location=SKY_UNIT + unit)
+        if "bright_pos" in t:
+            for k, unit in (("bright_pos", 5), ("bright_rgb", 6), ("bright_cells", 7)):
+                t[k].use(location=SKY_UNIT + unit)
+            for k, v in dict(sky_bright_pos=SKY_UNIT + 5, sky_bright_rgb=SKY_UNIT + 6, sky_bright_cells=SKY_UNIT + 7,
+                             sky_bright_n=self.settings.bright_cells, sky_bright_width=self.bright[0].shape[1]).items():
+                if k in program:
+                    program[k].value = v
         values = dict(sky_star_pos=SKY_UNIT, sky_star_rgb=SKY_UNIT + 1, sky_cells=SKY_UNIT + 2, sky_diffuse=SKY_UNIT + 3,
                       sky_mean=SKY_UNIT + 4, sky_cell_n=self.settings.cell_n, sky_rec_width=self.pos.shape[1],
                       sky_mean_texel=float(np.pi / 2 / self.mean.shape[1]), sky_psf=self.psf, sky_sources=len(self.sources),
@@ -274,13 +293,15 @@ def build(settings: SkySettings = SkySettings(), progress=None, with_sources: bo
     # Cube maps.
     diffuse = (_resample_equirect_to_cube(diffuse_eq, settings.diffuse_face, frame) * scale).astype(np.float32)
     msize = settings.mean_face
-    face, sc, tc, ma = cube_face_coords(d)
+    bright = _bright_set(lum, settings.bright_n)
+    face, sc, tc, ma = cube_face_coords(d[~bright])
     i = np.clip(((sc / ma) * 0.5 + 0.5) * msize, 0, msize - 1).astype(int)
     j = np.clip(((tc / ma) * 0.5 + 0.5) * msize, 0, msize - 1).astype(int)
     mean = np.zeros((6, msize, msize, 3))
     for c in range(3):
-        np.add.at(mean[:, :, :, c], (face, j, i), rgb[:, c])
+        np.add.at(mean[:, :, :, c], (face, j, i), rgb[~bright][:, c])
     mean /= cube_texel_solid_angle(msize)[None, :, :, None]
+    bright_index = _bright_index(d[bright], rgb[bright], teff[bright], settings.bright_cells) if settings.bright_n else None
     # Local sky background (luminance) at the spiral's position: unresolved light plus the resolved mean.
     probe = default_sources(frame)[0]["centre"]
     f, sc_, tc_, ma_ = cube_face_coords(probe[None, :])
@@ -294,8 +315,10 @@ def build(settings: SkySettings = SkySettings(), progress=None, with_sources: bo
                  mean_per_cell=float(counts.mean()), p99_per_cell=float(np.percentile(counts, 99)),
                  scale=scale, key=settings.key(),
                  bytes=int(pos.nbytes + rec.nbytes + cells.nbytes + diffuse.size * 2 * 4 // 3 + mean.size * 2 * 4 // 3))
-    return SkyAssets(settings, pos.reshape(rows, width, 4), rec.reshape(rows, width, 4), cells, diffuse,
-                     mean.astype(np.float32), sources, scale, stats)
+    assets = SkyAssets(settings, pos.reshape(rows, width, 4), rec.reshape(rows, width, 4), cells, diffuse,
+                       mean.astype(np.float32), sources, scale, stats)
+    assets.bright = bright_index
+    return assets
 
 
 def assets_from_stars(d, rgb, teff=None, settings: SkySettings = SkySettings(), diffuse=None, sources=()) -> SkyAssets:
@@ -324,20 +347,23 @@ def assets_from_stars(d, rgb, teff=None, settings: SkySettings = SkySettings(), 
     face, sc, tc, ma = cube_face_coords(d)
     i = np.clip(((sc / ma) * 0.5 + 0.5) * msize, 0, msize - 1).astype(int)
     j = np.clip(((tc / ma) * 0.5 + 0.5) * msize, 0, msize - 1).astype(int)
+    bright = _bright_set(lum, settings.bright_n)
     mean = np.zeros((6, msize, msize, 3))
     for c in range(3):
-        np.add.at(mean[:, :, :, c], (face, j, i), rgb[:, c])
+        np.add.at(mean[:, :, :, c], (face[~bright], j[~bright], i[~bright]), rgb[~bright][:, c])
     mean /= cube_texel_solid_angle(msize)[None, :, :, None]
     stats = dict(stars=int(d.shape[0]), order=order.tolist() if d.shape[0] < 100 else None)
-    return SkyAssets(settings, pos.reshape(rows, width, 4), rec.reshape(rows, width, 4), cells, np.asarray(diffuse, np.float32),
-                     mean.astype(np.float32), tuple(sources), 1.0, stats)
+    assets = SkyAssets(settings, pos.reshape(rows, width, 4), rec.reshape(rows, width, 4), cells, np.asarray(diffuse, np.float32),
+                       mean.astype(np.float32), tuple(sources), 1.0, stats)
+    assets.bright = _bright_index(d[bright], rgb[bright], teff[bright], settings.bright_cells) if settings.bright_n else None
+    return assets
 
 
 # Named skies (the sky_model option). sky01 is the accepted SKY-01/01 control and must not change; candidates are added
 # as new names. "-geo" variants share the assets (frequency factors off in the shader).
 SKY_PRESETS = {
     "sky01": SkySettings(),
-    "sky02": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0),   # SKY-01/02 candidate
+    "sky02": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096),   # SKY-01/02 candidate
 }
 
 
@@ -428,3 +454,26 @@ def pack_galaxies(sources):
                  (*map(float, s["bulge_rgb"]), 1.0)]
     rows += [(0.0, 0.0, 1.0, 2.0)] * (32 - len(rows))     # unused: cos(max radius) 2 > 1 rejects every direction
     return rows
+
+
+def _bright_set(lum, n):
+    """Boolean mask of the n most luminous stars (deterministic: ties broken by index)."""
+    mask = np.zeros(lum.shape[0], bool)
+    if n > 0:
+        mask[np.argsort(-lum, kind="stable")[:min(n, lum.shape[0])]] = True
+    return mask
+
+
+def _bright_index(d, rgb, teff, nb):
+    """The bright set sorted by coarse equi-angular cell: records (rows, 4096, 4) x 2 and the (6 nb, nb, 2) cell table."""
+    cell = star_cells(d, nb)
+    order = np.argsort(cell, kind="stable")
+    cell, d, rgb, teff = cell[order], d[order], rgb[order], teff[order]
+    counts = np.bincount(cell, minlength=6 * nb * nb)
+    starts = np.concatenate([[0], np.cumsum(counts)[:-1]])
+    cells = np.stack([starts, counts], -1).astype(np.uint32).reshape(6 * nb, nb, 2)
+    width = 4096
+    rows = max(1, -(-d.shape[0] // width))
+    pos = np.zeros((rows * width, 4), np.float32); pos[: d.shape[0], :3] = d; pos[: d.shape[0], 3] = rgb @ LUMA
+    rec = np.zeros((rows * width, 4), np.float32); rec[: d.shape[0], :3] = rgb; rec[: d.shape[0], 3] = teff
+    return pos.reshape(rows, width, 4), rec.reshape(rows, width, 4), cells

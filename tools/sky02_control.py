@@ -6,7 +6,8 @@
            (catalogue totals and counts; component means and checksums of a 1024 x 512 unlensed render and of a
            512 x 256 lensed economical frame at the photon-sphere vicinity)
   check    rebuild everything from scratch (no cache) and compare with the record
-Run from the project venv: python tools/sky02_control.py record | check
+  verify   the same from the cached catalogue (fast; after shader or code changes)
+Run from the project venv: python tools/sky02_control.py record | check | verify
 """
 from dataclasses import asdict, replace
 import hashlib
@@ -94,7 +95,7 @@ def main(mode):
         from cosmic_engine import sky_catalogue as SC
         cached = SC.CACHE / f"model-{ref['cache_key']}.npz"
         moved = cached.with_suffix(".npz.bak")
-        if cached.exists():
+        if cached.exists() and mode == "check":
             cached.rename(moved)                               # force regeneration from scratch
         try:
             out, _ = measure()

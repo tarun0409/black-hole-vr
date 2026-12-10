@@ -81,6 +81,102 @@ vec3 sky_cell_sum(ivec2 cell, vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma)
     return sum;
 }
 
+#ifdef SKY_BRIGHT
+uniform sampler2D sky_bright_pos;      // RGBA32F: direction xyz, luminance flux (the bright set, by coarse cell)
+uniform sampler2D sky_bright_rgb;      // RGBA32F: linear sRGB flux, effective temperature
+uniform usampler2D sky_bright_cells;   // RG32UI: first record, count; (nb, 6 nb)
+uniform int sky_bright_n;              // coarse cells per face edge
+uniform int sky_bright_width;          // records per texture row
+#ifndef SKY_BRIGHT_STEPS
+#define SKY_BRIGHT_STEPS 96
+#endif
+
+ivec2 sky_bright_cell(vec3 d) {
+    vec3 a = abs(d);
+    int face;
+    float sc, tc, ma;
+    if (a.x >= a.y && a.x >= a.z) {
+        face = d.x > 0.0 ? 0 : 1; ma = a.x; sc = d.x > 0.0 ? -d.z : d.z; tc = -d.y;
+    } else if (a.y >= a.z) {
+        face = d.y > 0.0 ? 2 : 3; ma = a.y; sc = d.x; tc = d.y > 0.0 ? d.z : -d.z;
+    } else {
+        face = d.z > 0.0 ? 4 : 5; ma = a.z; sc = d.z > 0.0 ? d.x : -d.x; tc = -d.y;
+    }
+    vec2 uv = atan(vec2(sc, tc) / ma) * (4.0 / 3.141592653589793);
+    ivec2 ij = clamp(ivec2(floor((uv * 0.5 + 0.5) * float(sky_bright_n))), ivec2(0), ivec2(sky_bright_n - 1));
+    return ivec2(ij.x, face * sky_bright_n + ij.y);
+}
+
+vec3 sky_bright_cell_sum(ivec2 cell, vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma) {
+    uvec2 range = texelFetch(sky_bright_cells, cell, 0).xy;
+    vec3 sum = vec3(0.0);
+    vec2 inv = 1.0 / (sigma * sigma);
+    float norm = 1.0 / (6.283185307179586 * sigma.x * sigma.y);
+    for (int k = 0; k < 64; ++k) {
+        if (uint(k) >= range.y) {
+            break;
+        }
+        int index = int(range.x) + k;
+        ivec2 at = ivec2(index % sky_bright_width, index / sky_bright_width);
+        vec3 star = texelFetch(sky_bright_pos, at, 0).xyz;
+        if (dot(star, source) < 0.5) {
+            continue;
+        }
+        vec3 offset = star - source;
+        vec2 t = vec2(dot(offset, axis_e), dot(offset, axis_n));
+        float q = t.x * t.x * inv.x + t.y * t.y * inv.y;
+        if (q < 18.0) {
+            sum += texelFetch(sky_bright_rgb, at, 0).rgb * (norm * exp(-0.5 * q));
+        }
+    }
+    return sum;
+}
+
+vec3 sky_bright_stars(vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma) {
+    // Walk the coarse cells along the kernel's major axis (great circle), and across it where the minor reach
+    // spans cells: the kernel may be stretched over many degrees near the critical curve.
+    bool radial = sigma.x >= sigma.y;
+    vec3 major = radial ? axis_e : axis_n;
+    vec3 minor_axis = radial ? axis_n : axis_e;
+    float reach_major = min(3.0 * max(sigma.x, sigma.y), 1.4);
+    float reach_minor = min(3.0 * min(sigma.x, sigma.y), 1.4);
+    float cell = 1.5707963 / float(sky_bright_n) * 0.70;
+    int n_major = int(min(ceil(2.0 * reach_major / (0.5 * cell)) + 1.0, float(SKY_BRIGHT_STEPS)));
+    int n_minor = int(min(ceil(2.0 * reach_minor / (0.5 * cell)) + 1.0, 3.0));
+    vec3 total = vec3(0.0);
+    ivec2 seen[64];                       // every coarse cell is summed once (rows across the kernel overlap)
+    int count = 0;
+    for (int j = 0; j < 3; ++j) {
+        if (j >= n_minor) {
+            break;
+        }
+        float om = n_minor > 1 ? reach_minor * (2.0 * float(j) / float(n_minor - 1) - 1.0) : 0.0;
+        vec3 row = cos(om) * source + sin(om) * minor_axis;
+        for (int i = 0; i < SKY_BRIGHT_STEPS; ++i) {
+            if (i >= n_major || count >= 64) {
+                break;
+            }
+            float o = n_major > 1 ? reach_major * (2.0 * float(i) / float(n_major - 1) - 1.0) : 0.0;
+            ivec2 c = sky_bright_cell(cos(o) * row + sin(o) * major);
+            bool repeated = false;
+            for (int m = 0; m < 64; ++m) {
+                if (m >= count) {
+                    break;
+                }
+                repeated = repeated || seen[m] == c;
+            }
+            if (repeated) {
+                continue;
+            }
+            seen[count] = c;
+            count += 1;
+            total += sky_bright_cell_sum(c, source, axis_e, axis_n, sigma);
+        }
+    }
+    return total;
+}
+#endif
+
 vec3 sky_stars(vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma) {
     // Sum the kernels of the stars in every cell the kernel's 3-sigma box touches. The box is probed at half
     // the smallest cell size (equi-angular cells are within a factor 1.4 of each other), so no touched cell is
@@ -135,6 +231,14 @@ vec3 sky_stars(vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma) {
     if (coverage >= 1.0) {
         return total;
     }
+#ifdef SKY_BRIGHT
+    // SKY-01/02 hybrid: the mean map holds the faint stars only; the bright set is evaluated explicitly (exact kernels),
+    // so individually significant images keep their position, width and peak where the cell probes give out.
+    if (coverage < 1.0) {
+        float lod_b = log2(max(2.5 * max(sigma.x, sigma.y) / sky_mean_texel, 1.0));
+        return coverage * total + (1.0 - coverage) * (textureLod(sky_mean, source, lod_b).rgb + sky_bright_stars(source, axis_e, axis_n, sigma));
+    }
+#endif
     // The converged value: the resolved mean filtered over the kernel's extent.
     float lod = log2(max(2.5 * max(sigma.x, sigma.y) / sky_mean_texel, 1.0));
     return coverage * total + (1.0 - coverage) * textureLod(sky_mean, source, lod).rgb;
