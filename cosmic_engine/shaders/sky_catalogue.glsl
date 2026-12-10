@@ -20,10 +20,12 @@ uniform int sky_cell_n;                // cells per face edge
 uniform int sky_rec_width;             // records per texture row
 uniform float sky_mean_texel;          // radians per sky_mean base texel (face centre)
 uniform float sky_psf;                 // presentation PSF sigma (radians, observer plane); 0: pixel integration only
+uniform int sky_solo;                  // diagnostic: only this record (all its lensed images); -1 for all
+uniform bool sky_force_mean;           // diagnostic: the resolved stars' mean everywhere (the converged field)
 uniform int sky_sources;               // extended sources in use (<= 4)
 uniform vec3 sky_src_centre[4];
 uniform vec3 sky_src_major[4];         // unit vector along the major axis (tangent at the centre)
-uniform vec4 sky_src_shape[4];         // disk scale length (rad), axis ratio, bulge Re (rad), bulge/disk central ratio
+uniform vec4 sky_src_shape[4];         // disk scale length (rad), axis ratio, bulge Re (rad), unused
 uniform vec3 sky_src_rgb[4];           // disk central surface brightness (linear sRGB radiance)
 uniform vec3 sky_src_bulge_rgb[4];
 
@@ -77,11 +79,22 @@ vec3 sky_stars(vec3 source, vec3 axis_e, vec3 axis_n, vec2 sigma) {
     // Sum the kernels of the stars in every cell the kernel's 3-sigma box touches. The box is probed at half
     // the smallest cell size (equi-angular cells are within a factor 1.4 of each other), so no touched cell is
     // missed; repeated cells are skipped. Beyond SKY_PROBE_MAX probes per axis, blend to the mean map.
+    if (sky_solo >= 0) {
+        // Diagnostic: the one selected star's kernel, evaluated directly (exact at any kernel size).
+        ivec2 at = ivec2(sky_solo % sky_rec_width, sky_solo / sky_rec_width);
+        vec3 star = texelFetch(sky_star_pos, at, 0).xyz;
+        if (dot(star, source) < 0.5) {
+            return vec3(0.0);     // the tangent-plane test is only valid near the star (not at its antipode)
+        }
+        vec3 offset = star - source;
+        vec2 t = vec2(dot(offset, axis_e), dot(offset, axis_n)) / sigma;
+        return texelFetch(sky_star_rgb, at, 0).rgb * exp(-0.5 * dot(t, t)) / (6.283185307179586 * sigma.x * sigma.y);
+    }
     float cell = 1.5707963 / float(sky_cell_n) * 0.70;
     vec2 reach = 3.0 * sigma;
     vec2 need = ceil(2.0 * reach / (0.5 * cell)) + 1.0;
     float limit = float(SKY_PROBE_MAX);
-    float coverage = 1.0 - smoothstep(0.6 * limit, limit, max(need.x, need.y));
+    float coverage = sky_force_mean ? 0.0 : 1.0 - smoothstep(0.6 * limit, limit, max(need.x, need.y));
     vec3 total = vec3(0.0);
     if (coverage > 0.0) {
         ivec2 n = ivec2(min(need, vec2(limit)));

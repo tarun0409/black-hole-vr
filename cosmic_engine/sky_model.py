@@ -325,7 +325,8 @@ def generate(model: SkyModel, v_lim: float = 11.0, n_lat: int = 256, n_lon: int 
 
 
 def _normal_ppf(p):
-    """Inverse standard normal CDF (Acklam's rational approximation, relative error < 1.2e-9)."""
+    """Inverse standard normal CDF (Acklam-type rational approximation, no refinement step; measured absolute
+    error up to about 1.3e-5 in x, i.e. under 3e-5 mag for the magnitude spreads used here)."""
     a = (-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00)
     b = (-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01)
     c = (-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549671324363594e+00, 4.374664141464968e+00, 2.938163982698783e+00)

@@ -368,6 +368,9 @@ vec3 black_hole_scene(vec3 origin, vec3 direction, float footprint) {
 }
 
 vec3 shifted_light(vec3 light, float frequency_ratio) {
+#ifdef GEOMETRY_ONLY
+    return light;     // SKY-01 diagnostic (sky_model sky01-geo): lensing geometry without frequency factors
+#endif
     // The input is an artistic RGB palette. Approximate the color shift and
     // apply the specific-intensity factor within a bounded preview range.
     float g = min(frequency_ratio, 4.0);

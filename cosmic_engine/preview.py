@@ -97,6 +97,8 @@ class ShaderPreview(moderngl_window.WindowConfig):
             if getattr(self.argv, "sky_model", "s0") != "s0":
                 # SKY-01: the population-model sky, before universe.glsl (whose sample_universe calls it).
                 defines += "#define SKY_CATALOGUE\n"
+                if self.argv.sky_model == "sky01-geo":
+                    defines += "#define GEOMETRY_ONLY\n"     # diagnostic: no frequency factors anywhere
                 sources.insert(0, "sky_catalogue.glsl")
             fragment_shader = "#version 330 core\n" + defines + "\n".join(
                 shaders.joinpath(name).read_text(encoding="utf-8")

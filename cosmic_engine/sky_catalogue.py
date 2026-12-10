@@ -21,7 +21,7 @@ from . import sky_model as SM
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "renders" / "cache" / "sky"
 SKY_UNIT = 16
-MODELS = ("s0", "sky01")
+MODELS = ("s0", "sky01", "sky01-geo")
 SCALE_MEAN_LUMINANCE = 0.00264     # S0's all-sky mean luminance (SKY-01/01 audit): exposure parity with S0
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 
@@ -135,6 +135,9 @@ class SkyAssets:
     scale: float
     stats: dict = field(default_factory=dict)
     textures: dict = field(default_factory=dict)
+    psf: float = 0.0           # presentation PSF sigma, radians (0: pixel integration only)
+    solo: int = -1             # diagnostic: render only this record
+    force_mean: bool = False   # diagnostic: the resolved mean everywhere
 
     def upload(self, ctx):
         import moderngl
@@ -162,7 +165,8 @@ class SkyAssets:
             t[k].use(location=SKY_UNIT + unit)
         values = dict(sky_star_pos=SKY_UNIT, sky_star_rgb=SKY_UNIT + 1, sky_cells=SKY_UNIT + 2, sky_diffuse=SKY_UNIT + 3,
                       sky_mean=SKY_UNIT + 4, sky_cell_n=self.settings.cell_n, sky_rec_width=self.pos.shape[1],
-                      sky_mean_texel=float(np.pi / 2 / self.mean.shape[1]), sky_psf=0.0, sky_sources=len(self.sources))
+                      sky_mean_texel=float(np.pi / 2 / self.mean.shape[1]), sky_psf=self.psf, sky_sources=len(self.sources),
+                      sky_solo=self.solo, sky_force_mean=self.force_mean)
         for k, v in values.items():
             if k in program:
                 program[k].value = v
