@@ -246,6 +246,13 @@ D09 (iteration 09) and its production sampling (`D09-S1-R3`, iteration 10) combi
 
 [Report](DISK-01-10.md)
 
+## CINEMA-01 / 03 presentation reference (not physics; preset I6-REF)
+
+- **Invalid light.** The spectral basis is an approximation; in a few pixels (at most 130 of a 4K frame) its error makes luminance negative. Such light does not exist. The display now drops it before scattering; the stored radiance keeps it. Valid colours with a negative sRGB channel are kept.
+- **Delivery.** The output code inverts an assumed display (sRGB, 2.2 power, or BT.1886 with zero black). It carries no physics and no artistic contrast.
+
+[Report](CINEMA-01-03.md)
+
 ## CINEMA-01 / 02 refined presentation (not physics; preset I6-R1)
 
 The same radiance through a different curve: on x = Y^0.8 P^0.2, an exponent of 1.15 above 0.03 (dark surround), then x(1 + x/4)/(1 + x) easing toward 1 from 0.65; 35% highlight desaturation; 40% white balance; 4.5% glare. These are artistic choices.

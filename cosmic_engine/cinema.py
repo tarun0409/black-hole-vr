@@ -103,15 +103,22 @@ class CinemaDisplay:
         if look.tone not in TONES or look.glare not in GLARE:
             raise ValueError(f"Unknown tone {look.tone} or glare {look.glare}")
         self.context, self.look, self.scene_dtype, self.buffer, self.bits = context, look, scene_dtype, buffer, output_bits
-        load = lambda n: files("cosmic_engine").joinpath("shaders", n).read_text(encoding="utf-8")
-        make = lambda body: context.program(vertex_shader=vertex_shader, fragment_shader="#version 330 core\n" + body)
-        source = load("cinema_glare.frag")
-        self.reduce, self.longitude, self.gather = (make(f"#define PASS {k}\n" + source) for k in (0, 1, 2))
-        self.present = make(load("cinema_present.frag"))
-        self.quads = {p: context.vertex_array(p, []) for p in (self.reduce, self.longitude, self.gather, self.present)}
+        self.vertex_shader, self.programs, self.quads = vertex_shader, {}, {}
+        self._select()
         self.size, self.targets, self.levels = None, (), []
         self.storage_scale = 1.0 if buffer == "f4" else 1.0 / headroom        # half float: holds 65,504 x headroom scene units (fixed, never per frame)
         self.seed = 0
+
+    def _select(self):
+        """The programs for the look's sanitize setting, compiled once each."""
+        key = self.look.sanitize
+        if key not in self.programs:
+            load = lambda n: files("cosmic_engine").joinpath("shaders", n).read_text(encoding="utf-8")
+            make = lambda body: self.context.program(vertex_shader=self.vertex_shader, fragment_shader="#version 330 core\n" + ("#define SANITIZE\n" if key else "") + body)
+            source = load("cinema_glare.frag")
+            self.programs[key] = (*(make(f"#define PASS {k}\n" + source) for k in (0, 1, 2)), make(load("cinema_present.frag")))
+            self.quads.update({p: self.context.vertex_array(p, []) for p in self.programs[key]})
+        self.reduce, self.longitude, self.gather, self.present = self.programs[key]
 
     # ------------------------------------------------------------------ targets
     def _texture(self, size, dtype):
@@ -175,6 +182,7 @@ class CinemaDisplay:
 
     def glare_levels(self):
         """Run the glare passes on the scene target."""
+        self._select()
         scene, done = self.targets[0][1], {}
         for lv in self.levels:
             f = lv["factor"]
@@ -183,11 +191,11 @@ class CinemaDisplay:
                 while k <= f:
                     if ("reduced", k) not in done:
                         (scene if k == 2 else self.scratch["a", k // 2][1]).use(location=0)
-                        self._pass(self.reduce, self.scratch["a", k][0], source=0, storage_scale=self.storage_scale if k == 2 else 1.0, sanitize=self.look.sanitize)
+                        self._pass(self.reduce, self.scratch["a", k][0], source=0, storage_scale=self.storage_scale if k == 2 else 1.0)
                         done["reduced", k] = True
                     k *= 2
                 (scene if f == 1 else self.scratch["a", f][1]).use(location=0)
-                self._pass(self.longitude, self.scratch["b", f][0], source=0, storage_scale=self.storage_scale if f == 1 else 1.0, sanitize=self.look.sanitize)
+                self._pass(self.longitude, self.scratch["b", f][0], source=0, storage_scale=self.storage_scale if f == 1 else 1.0)
                 done[f] = True
             self.scratch["b", f][1].use(location=0)
             self._pass(self.gather, lv["out"][0][0], source=0, sigma=lv["sigma"], fixed_variance=1 / 12 / f ** 2, scaled_variance=INTERPOLATION + (1 - f ** -2) / 4, texel=lv["texel"], radius=min(MAX_RADIUS, int(math.ceil(3.3 * lv["sigma"] / SPACING))), spacing=SPACING)
@@ -203,7 +211,7 @@ class CinemaDisplay:
         u = {f"level{i}": 1 + i for i in range(n)}
         self._pass(self.present, destination, scene=0, level_count=n, fraction=self.fraction, storage_scale=self.storage_scale,
                    weights=[self.levels[i]["weight"] if i < n else 0.0 for i in range(6)], colour=tuple(m.T.ravel().tolist()),
-                   tone=TONES.index(look.tone), toe=look.toe, radiant=(look.alpha, look.white, look.whiten, look.whiten_from), contrast=look.contrast, transfer_power={"srgb": 0.0, "power 2.2": 1.0 / 2.2, "power 2.4": 1.0 / 2.4}[look.transfer], dither_step=1.0 / (2 ** self.bits - 1) if look.dither else 0.0, seed=self.seed, sanitize=look.sanitize, **u)
+                   tone=TONES.index(look.tone), toe=look.toe, radiant=(look.alpha, look.white, look.whiten, look.whiten_from), contrast=look.contrast, transfer_power={"srgb": 0.0, "power 2.2": 1.0 / 2.2, "power 2.4": 1.0 / 2.4}[look.transfer], dither_step=1.0 / (2 ** self.bits - 1) if look.dither else 0.0, seed=self.seed, **u)
 
     def release(self):
         self._free()

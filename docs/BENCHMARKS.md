@@ -1,5 +1,25 @@
 # Benchmarks
 
+## CINEMA-01 iteration 03
+
+RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/cinema03_final.py bench`). 7680 × 3840, production schedule, warm frames, one process each, control first and last.
+
+| | Frame, 14 r_g | Frame, photon sphere | Display step | of which glare | Readback | Peak GPU memory |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `I6-R1`, 8-bit (first / last) | 4.87 / 4.89 s | 26.89 / 26.86 s | 0.11 s | 99–101 ms | 0.04 s | 2,084–2,135 MiB |
+| `I6-R1`, 10-bit | 5.29 s | 27.32 s | 0.11 s | 100–101 ms | 0.46 s | 2,196 MiB |
+| **`I6-REF`**, 10-bit | 5.27 s | 27.26 s | 0.11 s | 102 ms | 0.45 s | 2,196 MiB |
+
+**8K encoding on the CPU** (`tools/cinema03_encoder.py`): 48 frames of a sliding 8K picture, CRF 16.
+
+| x265 settings | Committed memory | Time per frame | Size at 30 fps | Luma error, 8-bit codes |
+| --- | --- | --- | --- | --- |
+| 8 bits, current | 7.0 GiB | 0.21 s | 29 Mbit/s | 0.65 |
+| 10 bits, `hevc-master10` | 10.7 GiB | 0.89 s | 27 Mbit/s | 0.46 |
+| 10 bits, `hevc-light10` | 6.8 GiB | 0.78 s | 23 Mbit/s | 0.60 |
+
+On 16 GB, `hevc-master10` at 8K grows the Windows page file by about 12 GB.
+
 ## CINEMA-01 iteration 02
 
 RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/cinema02_final.py bench`). 7680 × 3840, production schedule, warm frames, one process each, control first and last.

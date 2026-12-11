@@ -4,7 +4,12 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · CINEMA-01/03 in progress (2026-12-11).** CINEMA-01/02 is accepted; the reviewer recommends R1 as the film's primary look. Branch `cinema-01-iteration-03` from `f9d46e0`; the brief is in requirements.md. Focused consolidation: freeze, tone verification, SDR mastering paths, sanitation, 10-bit over time, playback tests, final I6 preset. Stop for review before I7.
+**Current status · CINEMA-01/03 delivered (2026-12-11), awaiting independent review.**
+- **Branch:** `cinema-01-iteration-03` from `f9d46e0`. [Report](docs/CINEMA-01-03.md); [playback guide](docs/PLAYBACK-TEST.md); bundle `renders/refinements/CINEMA-01/03/independent-review.zip`.
+- **Reference preset:** `I6-REF`. All earlier presets and the interactive default are unchanged.
+- **Wanted from the owner, not blocking:** the headset test; later an unlisted YouTube upload.
+- **Next action:** independent review. Stop before I7. Push only on request.
+- **Resources:** 8K 10-bit encoding can fill memory and disk (page file). Use `hevc-light10`; one encoder at a time; check free space.
 
 **Earlier status · CINEMA-01/02 delivered (2026-12-11), since accepted.** [Report](docs/CINEMA-01-02.md); branch `cinema-01-iteration-02` from `32ca9a7`.
 
@@ -1635,3 +1640,32 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Open.** No headset feedback yet. R1 darkens the faint sky by one code, pales the brightest warm arc, and makes the crossing-5+ defect slightly more visible.
 
 **Next authorized action.** Independent review. Stop before closing I6 or CINEMA-01/03.
+
+### CINEMA-01 / 03 delivered · 2026-12-11
+
+**Objective.** Consolidate I6: freeze R1, verify it, define SDR delivery, prepare playback tests, settle the numerical safeguards.
+
+**Outcome.**
+- **`I6-REF`:** the I6 development reference. R1 unchanged, plus invalid light removed before the glare, a 10-bit master and a separately chosen delivery.
+- **Tone curve verified:** continuous, rising in luminance, GPU equals its definition. After rounding, very bright light does reach white (none of the disk in the frames tested).
+- **SDR delivery defined:** the code inverts the assumed display (sRGB, 2.2, or BT.1886); no camera curve. Current sRGB code kept provisionally; 1/2.2 has the smallest worst case.
+- **LCD headsets:** by Meta's guidance, 73–80% of the sky's area lies below the level they can separate (1–28% of its light). Stars survive; the glow may not.
+- **10 bits against 8:** 8-bit rounding caused the extra disk variation at the film start and horizon; 10 bits remove about 90% of it. Compression then adds more than rounding did.
+- **Glare buffer:** the film uses at most 1.5% of the limit. Headroom 64 still clips the five-million stress case in 4K (corrects CINEMA-01/02).
+- **8K 10-bit encoding** needs 10.7 GiB; a light setting (`hevc-light10`) needs 6.8.
+- **Playback files ready:** calibration, line test and YouTube test, with a guide. Nothing viewed in a headset, nothing uploaded.
+
+**Found and fixed during the work.**
+- The freeze caught a rounding change in the glare shader (104 values, 0.002 of a 10-bit code) with sanitation off; it is now a compile-time option and the freeze is exact.
+- The first line test could confuse a 2.4 display with an sRGB one; a second thickness resolves it.
+- The 8K 10-bit encoder nearly filled the disk through the page file; stopped, measured, replaced by lighter settings.
+
+**Corrected claims.** CINEMA-01/02: headroom 64 does clip the five-million case in 4K; the Gaussian reference is a planar approximation (good to 10⁻⁶).
+
+**Alternatives rejected.** Camera curve on display light; a smoother contrast start; a second accumulation target for the warm grade.
+
+**Verification.** RTX 3050. 223 tests pass with OpenGL; all freezes exact, 68 new values among them; render cost unchanged.
+
+**Open.** Headset curve, black level, faint-sky visibility and 10-bit playback; YouTube's conversion; encoder settings under real motion (I7).
+
+**Next authorized action.** Independent review. Stop before I7.

@@ -1,5 +1,18 @@
 # Project status
 
+## CINEMA-01 / 03 · 2026-12-11 (delivered; awaiting independent review)
+
+Branch `cinema-01-iteration-03` from `f9d46e0`. [Report](CINEMA-01-03.md); [playback guide](PLAYBACK-TEST.md); bundle `renders/refinements/CINEMA-01/03/independent-review.zip`.
+- **`I6-REF`:** the I6 development reference. R1 unchanged, plus invalid light removed before the glare, a 10-bit master and a separately chosen delivery.
+- **Tone curve verified:** continuous, rising in luminance, GPU equals its definition. After rounding, very bright light does reach white (none of the disk in the frames tested).
+- **SDR delivery defined:** the code inverts the assumed display (sRGB, 2.2, or BT.1886); no camera curve. Current sRGB code kept provisionally; 1/2.2 has the smallest worst case.
+- **LCD headsets:** by Meta's guidance, 73–80% of the sky's area lies below the level they can separate (1–28% of its light). Stars survive; the glow may not.
+- **10 bits against 8:** 8-bit rounding caused the extra disk variation at the film start and horizon; 10 bits remove about 90% of it. Compression then adds more than rounding did.
+- **Glare buffer:** the film uses at most 1.5% of the limit. Headroom 64 still clips the five-million stress case in 4K (corrects CINEMA-01/02).
+- **8K 10-bit encoding** needs 10.7 GiB; a light setting (`hevc-light10`) needs 6.8.
+- **Playback files ready:** calibration, line test and YouTube test, with a guide. Nothing viewed in a headset, nothing uploaded.
+- **Next:** review; headset feedback when available. Stop before I7.
+
 ## CINEMA-01 / 02 · 2026-12-11 (accepted)
 
 Branch `cinema-01-iteration-02` from `32ca9a7`. [Report](CINEMA-01-02.md); bundle `renders/refinements/CINEMA-01/02/independent-review.zip`; headset files in `quest/`.

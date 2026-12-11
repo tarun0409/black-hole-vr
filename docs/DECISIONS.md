@@ -574,3 +574,32 @@ Reference: `docs/CINEMA-01-01.md`, branch `cinema-01-iteration-01`.
 **Needs the owner:** headset feedback on brightness, faint sky and output code.
 
 Reference: `docs/CINEMA-01-02.md`, branch `cinema-01-iteration-02`.
+
+## 2026-12-11 · CINEMA-01/02 accepted; CINEMA-01/03 consolidation (awaiting review)
+
+**Review.** CINEMA-01/02 accepted. The reviewer recommends R1 as the film's primary look; the warm disk stays an artistic alternative.
+
+**Findings and changes:**
+- **`I6-REF`:** the I6 development reference. R1 unchanged, plus invalid light removed before the glare, a 10-bit master and a separately chosen delivery.
+- **Tone curve verified:** continuous, rising in luminance, GPU equals its definition. After rounding, very bright light does reach white (none of the disk in the frames tested).
+- **SDR delivery defined:** the code inverts the assumed display (sRGB, 2.2, or BT.1886); no camera curve. Current sRGB code kept provisionally; 1/2.2 has the smallest worst case.
+- **LCD headsets:** by Meta's guidance, 73–80% of the sky's area lies below the level they can separate (1–28% of its light). Stars survive; the glow may not.
+- **10 bits against 8:** 8-bit rounding caused the extra disk variation at the film start and horizon; 10 bits remove about 90% of it. Compression then adds more than rounding did.
+- **Glare buffer:** the film uses at most 1.5% of the limit. Headroom 64 still clips the five-million stress case in 4K (corrects CINEMA-01/02).
+- **8K 10-bit encoding** needs 10.7 GiB; a light setting (`hevc-light10`) needs 6.8.
+- **Playback files ready:** calibration, line test and YouTube test, with a guide. Nothing viewed in a headset, nothing uploaded.
+
+**Decisions (recommended):**
+1. Close I6's architecture with `I6-REF`; look and delivery stay provisional until a headset test and I8.
+2. Delivery is a setting of its own (`delivery=`), never part of the look.
+3. Upload only BT.709-labelled files: YouTube converts an sRGB label, and its page does not say how.
+4. Glare headroom stays at 8; I10 repeats the pre-conversion diagnostic.
+
+**Rejected:**
+- the BT.709 camera curve on display light (an extra exponent of 1.25);
+- smoothing the curve's slope step at 3% (at most 1.3 ten-bit codes);
+- sanitation as a run-time switch (it changed rounding by 0.002 of a code with the switch off; now a compile-time option).
+
+**Needs the owner:** the headset test in `docs/PLAYBACK-TEST.md`; later an unlisted YouTube upload.
+
+Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.

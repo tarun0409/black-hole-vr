@@ -35,6 +35,9 @@ CODECS = {
     "h264-preview": ("libx264", ["-preset", "medium", "-crf", "18", "-profile:v", "high"]),
     # CINEMA-01/01: 10-bit HEVC (Main 10) for uint16 frames.
     "hevc-master10": ("libx265", ["-preset", "medium", "-crf", "16", "-profile:v", "main10", "-tag:v", "hvc1", "-x265-params", "log-level=error"]),
+    # CINEMA-01/03: the same with less look-ahead: 6.8 instead of 10.7 GiB for 8K (docs/BENCHMARKS.md), for a 16 GB computer.
+    "hevc-light10": ("libx265", ["-preset", "medium", "-crf", "16", "-profile:v", "main10", "-tag:v", "hvc1",
+                                 "-x265-params", "log-level=error:frame-threads=1:rc-lookahead=8:bframes=3"]),
     # Near-transparent H.264 for review comparisons on a monitor (as in iterations 06-09).
     "h264-review": ("libx264", ["-preset", "slow", "-crf", "14", "-profile:v", "high"]),
 }

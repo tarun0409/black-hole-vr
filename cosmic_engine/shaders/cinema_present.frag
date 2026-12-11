@@ -20,11 +20,15 @@ uniform float dither_step;
 uniform int seed;
 out vec4 fragment_color;
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
-uniform bool sanitize;            // CINEMA-01/03: light whose luminance is not positive does not exist: black before any scattering
-
-vec3 valid(vec3 c) {               // colours outside the gamut (a negative component, positive luminance) pass unchanged
-    return !sanitize || dot(c, vec3(0.2126, 0.7152, 0.0722)) > 0.0 ? c : vec3(0.0);
+#ifdef SANITIZE
+// CINEMA-01/03: light whose luminance is not positive does not exist: black before any scattering. Colours outside the gamut (a
+// negative component, positive luminance) pass unchanged. A compile-time switch: with it off, the program is the accepted one, bit for bit.
+vec3 valid(vec3 c) {
+    return dot(c, vec3(0.2126, 0.7152, 0.0722)) > 0.0 ? c : vec3(0.0);
 }
+#else
+#define valid(c) c
+#endif
 
 vec3 smooth_fetch(sampler2D t, vec2 uv) {
     // Cubic B-spline magnification from four bilinear taps.

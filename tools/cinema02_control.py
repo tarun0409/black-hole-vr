@@ -24,7 +24,7 @@ def main(mode):
     small = dict(width=1024, height=512, spatial_samples=1, shutter_degrees=0.0, field_reuse="exact")
     cases = {f"{l} {g}": replace(C.LOOKS[l], glare=g, tone="balanced") for l in ("C0", "C1", "C2", "C3") for g in ("off", "compact", "restrained", "strong")}
     cases |= {f"C1 compact {t}": replace(C.LOOKS["C1"], glare="compact", tone=t) for t in ("legacy-curve", "shoulder-luminance", "hable", "khronos-neutral")}
-    out = {"size": [1024, 512], "presets_full_size": {n: PRESETS[n].digest() for n in ("I5-B", "I5-C", "I6-DEV")}, "looks": {n: {k: v for k, v in vars(x).items() if k not in ("alpha", "white", "whiten", "whiten_from", "contrast", "transfer")} for n, x in cases.items()}, "glare": C.GLARE, "frames": {}}
+    out = {"size": [1024, 512], "presets_full_size": {n: PRESETS[n].digest() for n in ("I5-B", "I5-C", "I6-DEV")}, "looks": {n: {k: v for k, v in vars(x).items() if k not in ("alpha", "white", "whiten", "whiten_from", "contrast", "transfer", "sanitize")} for n, x in cases.items()}, "glare": C.GLARE, "frames": {}}
     for label, c in (("I5-B", PRESETS["I5-B"]), ("I5-B disk_edge_exact", replace(PRESETS["I5-B"], disk_edge_exact=True))):
         r = OfflineRenderer(replace(c, **small), "RTX 3050")
         for s in ("distant", "cut-14rg", "end"):

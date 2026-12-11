@@ -168,7 +168,9 @@ Experimental, non-default (LIGHT-01/01, accepted as a development candidate): sp
 
 [Spectral transport](docs/LIGHT-01-01.md)
 
-Experimental, non-default (CINEMA-01/02, under review): `--preset I6-R1` is the refined presentation: highlights that approach white, a dark-surround contrast, a 40% white balance and 4.5% glare. [Refinement and delivery](docs/CINEMA-01-02.md)
+Experimental, non-default (CINEMA-01/03, under review): `--preset I6-REF` is the I6 development reference: the look of `I6-R1`, a 10-bit master (`--encode hevc-light10`) and a separate delivery code (`--set delivery=srgb-bt709`, `power22` or `bt1886`). [Consolidation](docs/CINEMA-01-03.md), [playback tests](docs/PLAYBACK-TEST.md)
+
+Experimental, non-default (CINEMA-01/02, accepted): `--preset I6-R1` is the refined presentation: highlights that approach white, a dark-surround contrast, a 40% white balance and 4.5% glare. [Refinement and delivery](docs/CINEMA-01-02.md)
 
 Experimental, non-default (CINEMA-01/01, accepted): `--preset I6-DEV` is I5-B through the new presentation: spherical energy-conserving glare, a half-way white balance and a balanced tone curve. `--set cinema_look=C0` (physical colour), `C2` (neutral disk) or `C3` (warm, artistic) changes the palette; `output_bits=10` with `--encode hevc-master10` gives 10-bit video. [Post-processing](docs/CINEMA-01-01.md)
 

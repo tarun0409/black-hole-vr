@@ -139,7 +139,17 @@ Stars survive. The smooth glow between them may not. This is the strongest argum
 - **Calibration video,** 69 s of held panoramas. First the same code values for everyone: near-black squares, and lines whose average light must match one solid square. The matching square depends on the display's curve, not on taste. Then the chart, the film start, a rear view and the close disk, each in three codes (P, Q, R) with identical target light.
 - **YouTube test,** 25 s, with two real moving 8K shots, for an eventual unlisted upload by the owner.
 
-@@PLAYBACK@@
+- **Line test,** 32 s: the same lines in two thicknesses. It exists because of a flaw I found in my first version: a player that blends pixels in code values would make thin bright lines on a 2.4 display read 137, exactly what an sRGB display gives. With lines twice as thick the ranges no longer overlap, and the difference between the two reveals that kind of player.
+
+| File (8K unless stated) | Samples | Bitrate | Worst patch error after decoding, 8-bit codes |
+| --- | --- | --- | --- |
+| Calibration, 10-bit | Main 10, BT.709 tag | 4 Mbit/s (held pictures) | 0.2 panel, 0.4 chart |
+| Calibration, 8-bit, 7200 × 3600 | Main, BT.709 tag | 5 Mbit/s | 0.6 panel, 1.2 chart |
+| Calibration, sRGB tag | the 10-bit samples, relabelled | same | same |
+| Calibration, 4K copy (in the ZIP) | Main | 1.8 Mbit/s | 0.3 panel, 0.9 chart |
+| YouTube test | Main 10, BT.709 tag, 25 s at 30 fps | 18 Mbit/s | 0.2 panel, 0.3 chart |
+
+Every file carries both kinds of spherical metadata. They were decoded and measured on this computer only.
 
 ## 5. 8 bits or 10, over time (section 11)
 
@@ -223,7 +233,7 @@ None has arrived. Every visual choice remains provisional, and this does not blo
 `PRESETS["I6-REF"]`, full-size digest `f1c79254b16d4052`:
 
 ```
-python -m cosmic_engine.offline --preset I6-REF --shot cut-14rg --encode hevc-master10 --out <folder>
+python -m cosmic_engine.offline --preset I6-REF --shot cut-14rg --encode hevc-light10 --out <folder>
 ```
 
 | | Value |
@@ -231,27 +241,54 @@ python -m cosmic_engine.offline --preset I6-REF --shot cut-14rg --encode hevc-ma
 | Scientific source | `I5-B` with `disk_edge_exact`; 16-bit float panoramas for diagnostics, float32 in the renderer |
 | Look (artistic) | `I6` = R1 + invalid light removed |
 | Delivery (separate) | `delivery=srgb-bt709`; alternatives `power22`, `bt1886`, `srgb` |
-| Master | 10-bit HEVC, CRF 16, 4:2:0, BT.709 |
+| Master | 10-bit HEVC, CRF 16, 4:2:0, BT.709: `hevc-light10` on 16 GB, `hevc-master10` with more memory |
 | 8-bit version | `--set output_bits=8`, `hevc-master` |
 | Subject to | I8 (disk size, composition, exposure, white point); the headset test |
 
 `I6-R1`, `I6-DEV` and all others keep their digests.
 
-**Selected views** (`visuals/`): 100° views, rear views, native 8K crops and spheres; the artistic warm disk once; and how three codes look on three displays, simulated for a desktop monitor. @@VISUALS@@
+**Selected views** (`visuals/`): 100° views, rear views, native 8K crops and spheres; the artistic warm disk once; and how three codes look on three displays, simulated for a desktop monitor. `I6-REF` differs from `I6-R1` in 0 pixels of the 8K frame at the film start and 14 r_g, 223 at the photon sphere (by 1 code) and 67 at the film's end (by at most 6): the removed invalid light.
 
 ## 12. Performance
 
-@@BENCH@@
+RTX 3050 (`GL_RENDERER` checked), 7680 × 3840, production schedule, warm frames, one process each, control first and last. An earlier run was discarded because a video decode ran beside it.
+
+| | Frame, 14 r_g | Frame, photon sphere | Display step | of which glare | Readback | Peak GPU memory |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `I6-R1`, 8-bit (first / last) | 4.87 / 4.89 s | 26.89 / 26.86 s | 0.11 s | 99–101 ms | 0.04 s | 2,084–2,135 MiB |
+| `I6-R1`, 10-bit | 5.29 s | 27.32 s | 0.11 s | 100–101 ms | 0.46 s | 2,196 MiB |
+| **`I6-REF`**, 10-bit | 5.27 s | 27.26 s | 0.11 s | 102 ms | 0.45 s | 2,196 MiB |
+
+Removing invalid light costs nothing measurable. The only extra time is the 10-bit readback (I10).
+
+**8K encoding needs a lot of memory** (`tools/cinema03_encoder.py`; a real 8K picture sliding two pixels a frame, 48 frames, CRF 16):
+
+| x265 settings | Committed memory | Time per frame | Size at 30 fps | Luma error, 8-bit codes |
+| --- | --- | --- | --- | --- |
+| 8 bits, current | 7.0 GiB | 0.21 s | 29 Mbit/s | 0.65 |
+| 10 bits, current (`hevc-master10`) | **10.7 GiB** | 0.89 s | 27 Mbit/s | 0.46 |
+| 10 bits, light (`hevc-light10`, new) | 6.8 GiB | 0.78 s | 23 Mbit/s | 0.60 |
+
+On this 16 GB computer the 10-bit master made Windows grow its page file by about 12 GB and nearly filled the disk. The light settings avoid that; the test videos use them. This probably also explains why two 8K encoders at once failed in CINEMA-01/02. The final film needs a decision in I7: light settings, short segments, or more memory.
 
 ## 13. Regression (section 19)
 
-@@REGRESSION@@
+| Check | Result |
+| --- | --- |
+| CINEMA-01/02 freeze, 68 values | reproduced exactly |
+| CINEMA-01/01 freeze, 81 values; its display freeze | reproduced exactly |
+| LIGHT-01/01, LIGHT-01/02 and I5 freezes; sky01, sky02, sky02g | reproduced exactly |
+| CPU suite / full suite with OpenGL | 168 passed, 55 skipped / 223 passed |
+
+**The freeze caught a defect of mine.** My first version of the invalid-light step used a run-time switch. With the switch off, the compiler rounded differently: 104 values at 14 r_g changed by at most 0.002 of a 10-bit code. Invisible, but not "unchanged". It is now a compile-time option, so configurations without it run the accepted program. All checks above, and the benchmark, are from the corrected version.
+
+`tests/test_cinema03.py` adds seven tests: the preset, each delivery against its display, BT.1886, transfer tags, invalid light (the pathological case and not-a-number), valid out-of-gamut colours, and the GPU curve against its definition. In `cinema02_control.py` only the list of ignored new fields changed, not the record.
 
 ## 14. Handover to I7
 
 1. **Reference-based temporal convergence** for the whole film: compare with more temporal samples, in scene-linear light *and* display light. Use the residual, not the variation.
 2. **Strong-field stars:** their known frame-to-frame discrepancies.
-3. **Encoder settings under real motion** at 8K: the largest measured error here. Try higher bitrates and x265 settings for dark, fine detail.
+3. **Encoder settings under real motion** at 8K: the largest measured error here. Try higher bitrates and x265 settings for dark, fine detail, within the memory limits of §12.
 4. **10-bit delivery and replay:** fixed dither, deterministic resume.
 5. **Tools ready:** `cinema03_study.py temporal`, the clips in `02/frames`, the moving 8K shots.
 
@@ -272,7 +309,7 @@ python -m cosmic_engine.offline --preset I6-REF --shot cut-14rg --encode hevc-ma
 
 - Display behaviour is modelled (sRGB, 2.2, 2.4), not measured.
 - The near-black threshold is Meta's general LCD guidance.
-- The line-matching rows assume that the player resizes in linear light; resizing in code values shifts them.
+- The line test narrows the display's curve; neighbouring squares differ by 5–7% in light, so one wrong square is easy.
 - Temporal figures come from half-second clips at 1920 × 960.
 - The renderer's 10-bit frame passes through a half-float buffer, precise to a quarter of a 10-bit step near white.
 
@@ -282,6 +319,6 @@ Use `I6-R1`; or check out `f9d46e0`.
 
 ## 18. Files and sources
 
-**Engine:** `delivery.py` (new), `cinema.py`, `media.py`, `offline.py`, `preview_options.py`, `shaders/cinema_glare.frag`, `shaders/cinema_present.frag`. **Tools:** `tools/cinema03_{control,study,playback,final,bundle}.py`. **Data:** `tools/data/cinema02_freeze/cinema02.json`. **Tests:** `tests/test_cinema03.py`.
+**Engine:** `delivery.py` (new), `cinema.py`, `media.py`, `offline.py`, `preview_options.py`, `shaders/cinema_glare.frag`, `shaders/cinema_present.frag`. **Tools:** `tools/cinema03_{control,study,encoder,playback,final,bundle}.py`. **Data:** `tools/data/cinema02_freeze/cinema02.json`. **Tests:** `tests/test_cinema03.py`.
 
 **Sources** (read on 2026-12-11): [BT.709-6](https://www.itu.int/rec/R-REC-BT.709), [BT.1886](https://www.itu.int/rec/r-rec-bt.1886/en), [YouTube upload settings](https://support.google.com/youtube/answer/1722171), [sRGB](https://www.w3.org/Graphics/Color/sRGB.html), [Meta colour and brightness mastering](https://developers.meta.com/vr/resources/color-brightness-mastering/).

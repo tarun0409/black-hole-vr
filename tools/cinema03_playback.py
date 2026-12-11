@@ -4,8 +4,9 @@
               8-bit 7200 x 3600, the 10-bit file again with an sRGB transfer tag (identical samples), a 4K copy
   youtube     youtube-test-*.mp4: a short 10-bit source for an eventual unlisted upload: panel, chart, stars, rear view (held), and
               two real moving 8K shots (film start and 14 r_g)
+  lines       lines-*.mp4: the line-matching rows alone, in two thicknesses, with the matches expected from each kind of player
   check       the files decoded again: levels, and what the panel's matches would read on each display
-Run from the project venv: python tools/cinema03_playback.py calibrate|youtube|check"""
+Run from the project venv: python tools/cinema03_playback.py calibrate|youtube|lines|check"""
 import json
 import math
 import subprocess
@@ -46,7 +47,7 @@ def predicted():
     return out
 
 
-def response(w, part):
+def response(w, part, thick=1):
     """Code values 0-255 (float), the same whatever the delivery code, around the forward direction: "dark" (rows 1 and 2) and
     "bright" (row 3) are separate pictures, or the white lines would veil the near-black squares."""
     h, k = w // 2, w / 7680; img = np.zeros((h, w, 3), np.float32); px = lambda v: int(round(v * k)); where = {}
@@ -59,7 +60,7 @@ def response(w, part):
         if (r == 0) != (part == "dark"):
             continue
         y = y0 + px(390 + 420 * r); text(img, (x0, y), title, px(56)); y += px(80)
-        rows = np.arange(px(240)); line = np.where(rows % per < on, level, 0.0); img[y:y + px(240), x0:x0 + px(2160)] = line[:, None, None]; where[f"lines {level}"] = (y, x0 + px(2), px(240) // per * per, px(36))
+        rows = np.arange(px(240)); line = np.where(rows % (per * thick) < on * thick, level, 0.0); img[y:y + px(240), x0:x0 + px(2160)] = line[:, None, None]; where[f"lines {level}"] = (y, x0 + px(2), px(240) // per * per, px(36))
         for i, c in enumerate(options):
             x = x0 + px(60) + px(236) * i; img[y + px(60):y + px(180), x:x + px(150)] = c; text(img, (x + px(40), y + px(245)), str(c), px(36)); where[f"match {level} {c}"] = (y + px(60), x, px(120), px(150))
     return img, where
@@ -126,7 +127,7 @@ def calibrate():
     for n, k, s in SEGMENTS:
         order.append(dict(seconds=[t, t + s], picture=n, letter=k, code=CODES[k][1] if k else "fixed code values")); t += s
     for name, w, bits in (("calibration-7680x3840-10bit-mono-360", 7680, 10), ("calibration-7200x3600-8bit-mono-360", 7200, 8)):
-        e = media.Encoder(OUT / f"{name}.mp4", (w, w // 2), FPS, "hevc-master10" if bits == 10 else "hevc-master", None, True)
+        e = media.Encoder(OUT / f"{name}.mp4", (w, w // 2), FPS, "hevc-light10" if bits == 10 else "hevc-master", None, True)
         for n, k, s in SEGMENTS:
             f = quantise(picture(ctx, n, k, w), bits)
             for _ in range(s * FPS):
@@ -146,7 +147,7 @@ def youtube():
     import light01_frequency as F
     OUT.mkdir(parents=True, exist_ok=True); t0 = time.time(); cfg = replace(PRESETS["I6-REF"], fps=FPS) if hasattr(PRESETS["I6-REF"], "fps") else PRESETS["I6-REF"]
     r = OfflineRenderer(cfg, "RTX 3050"); name = OUT / "youtube-test-7680x3840-10bit-mono-360.mp4"; order, t = [], 0
-    e = media.Encoder(name, (7680, 3840), FPS, "hevc-master10", None, True)
+    e = media.Encoder(name, (7680, 3840), FPS, "hevc-light10", None, True)
     def hold(label, f, s):
         nonlocal t
         for _ in range(s * FPS):
@@ -162,25 +163,50 @@ def youtube():
     e.close(); (OUT / "youtube.json").write_text(json.dumps(dict(order=order, preset=cfg.digest(), full_preset=PRESETS["I6-REF"].digest(), renderer=r.renderer, file=media.probe(name)), indent=1)); r.close(); print("youtube done", round(time.time() - t0))
 
 
+def lines():
+    """lines-*.mp4: rows 2 and 3 with lines of 4 and of 8 pixels. A player that blends neighbouring pixels in code values loses
+    light at every edge; twice as thick lines lose half as much, so two thicknesses show whether that happens."""
+    name = OUT / "lines-7680x3840-10bit-mono-360.mp4"; e = media.Encoder(name, (7680, 3840), 15, "hevc-light10", None, True); order, t = [], 0
+    for part in ("dark", "bright"):
+        for thick in (1, 2):
+            img = response(7680, part, thick)[0]
+            if part == "dark":
+                img[: 3840 // 2 - 260] = 0                                        # the lines only
+            text(img, (2760, 3840 // 2 + 420), f"lines of {4 * thick} pixels", 56, 60); f = quantise(img / 255, 10)
+            for _ in range(8 * 15):
+                e.write(f)
+            order.append(dict(seconds=[t, t + 8], row=part, line_pixels=4 * thick)); t += 8; print("lines", part, thick, flush=True)
+    e.close(); res = dict(order=order, file=media.probe(name), matches={})
+    rng = np.random.default_rng(0)
+    for part, level, on, per, curve_set in (("dark", DARK, 4, 8, DARK_SET), ("bright", BRIGHT, 4, 16, BRIGHT_SET)):
+        for thick in (1, 2):
+            row = np.where(np.arange(per * thick) % (per * thick) < on * thick, level / 255, 0.0); u = rng.random(400000) * row.size; i = np.floor(u).astype(int); f = u - i
+            near, far = row[i], row[(i + 1) % row.size]
+            for disp, g in (("sRGB", "srgb"), ("2.2", "power 2.2"), ("2.4", "power 2.4")):
+                light = D.decode(near, g) * (1 - f) + D.decode(far, g) * f; code = D.decode(near * (1 - f) + far * f, g)
+                res["matches"][f"{part}, {4 * thick} px, {disp}"] = dict(blending_light=round(255 * float(D.encode(light.mean(), g)), 1), blending_codes=round(255 * float(D.encode(code.mean(), g)), 1))
+    for k, v in res["matches"].items(): print(k, v)
+    (OUT / "lines.json").write_text(json.dumps(res, indent=1))
+
+
 def check():
     """Decode the files: patch levels, and the response panel as each display would show it."""
     import cinema02_delivery as D2
     res = {"predicted_matches": predicted()}
     for f in sorted(OUT.glob("*.mp4")):
+        if f.name.startswith("lines"):
+            continue
         q = media.probe(f); w = q["width"]; yt = "youtube" in f.name; parts = {k: (*response(w, k), D2.decoded(f, n * FPS, 1)[0].astype(np.float32) * 255) for k, n in (("dark", 2), ("bright", 6 if yt else 14))}
         row = dict(width=w, color=q["color"], pix_fmt=q["pix_fmt"], profile=q["profile"], level=q["level"], spherical_boxes=len(q["spherical_boxes"]), mbps=float(q["bit_rate"]) / 1e6, seconds=q["duration_s"], bytes=q["size_bytes"])
         e = {n: float(raw[y + 8:y + h - 8, x + 8:x + ww - 8, 1].mean() - img[y + h // 2, x + ww // 2, 1]) for img, where, raw in parts.values() for n, (y, x, h, ww) in where.items() if not n.startswith("lines")}; row["largest_patch_error_8bit_codes"] = max(map(abs, e.values())); row["near_black_levels_read"] = {n: round(v + float(n.split()[-1]), 2) for n, v in e.items() if n.startswith("near")}
         for disp, g in (("sRGB", "srgb"), ("2.2", "power 2.2"), ("2.4", "power 2.4")):
             for lev in (DARK, BRIGHT):
-                img, where, raw = parts["dark" if lev == DARK else "bright"]; y, x, h, ww = where[f"lines {lev}"]; p = np.clip(raw[y:y + h, x:x + ww, 1], 0, 255) / 255
+                img, where, raw = parts["dark" if lev == DARK else "bright"]; y, x, h, ww = where[f"lines {lev}"]; h = 240 * w // 7680 // 16 * 16; p = np.clip(raw[y:y + h, x:x + ww, 1], 0, 255) / 255
                 row.setdefault("lines_match_code", {})[f"{lev} on {disp}"] = round(255 * float(D.encode(float(D.decode(p, g).mean()), g)), 1)
-                z = p[: h // 2 * 2].reshape(h // 2, 2, ww).mean(1)
-                row.setdefault("lines_match_code_if_the_player_halves_the_size_in_code_space", {})[f"{lev} on {disp}"] = round(255 * float(D.encode(float(D.decode(z, g).mean()), g)), 1)
-        if "calibration" in f.name or "youtube" in f.name:
-            t, tw = chart(w); c = D2.decoded(f, (10 if yt else 20) * FPS, 1)[0].astype(np.float32); want = D.encode(t, "srgb"); groups = {}
-            for n, (y, x, h, ww) in tw.items():
-                groups.setdefault(n.rsplit(" ", 1)[0], []).append(255 * np.abs(c[y + 12:y + h - 12, x + 12:x + ww - 12].mean((0, 1)) - want[y + h // 2, x + ww // 2]).max())
-            row["chart_worst_error_8bit_codes"] = {k: round(float(max(v)), 2) for k, v in groups.items()}
+        t, tw = chart(w); c = D2.decoded(f, (10 if yt else 20) * FPS, 1)[0].astype(np.float32); want = D.encode(t, "srgb"); groups = {}
+        for n, (y, x, h, ww) in tw.items():
+            groups.setdefault(n.rsplit(" ", 1)[0], []).append(255 * np.abs(c[y + 12:y + h - 12, x + 12:x + ww - 12].mean((0, 1)) - want[y + h // 2, x + ww // 2]).max())
+        row["chart_worst_error_8bit_codes"] = {k: round(float(max(v)), 2) for k, v in groups.items()}
         res[f.name] = row; print(f.name, json.dumps(row), flush=True)
     a, b = OUT / "calibration-7680x3840-10bit-mono-360.mp4", OUT / "calibration-7680x3840-10bit-srgb-tag-mono-360.mp4"
     if b.exists():

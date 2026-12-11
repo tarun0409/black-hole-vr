@@ -7386,7 +7386,7 @@ Stop for independent review before closing I6 or proceeding to CINEMA-01/03.
 ## 2026-12-11 · CINEMA-01 / 03 — Final cinematic consolidation and playback validation
 
 - **Received:** 2026-12-11, pasted into the Claude Code session; work on branch `cinema-01-iteration-03` from `f9d46e0`.
-- **Status:** in progress.
+- **Status:** delivered on 2026-12-11, awaiting independent review. I6 remains open. See [CINEMA-01-03.md](docs/CINEMA-01-03.md).
 
 ```text
 CINEMA-01 / Iteration 03 — Final cinematic consolidation and playback validation
