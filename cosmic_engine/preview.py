@@ -146,6 +146,10 @@ class ShaderPreview(moderngl_window.WindowConfig):
             if getattr(self.argv, "lens_disk", "off") != "off":
                 from .lens import disk_anisotropy
                 self.flow.texture.anisotropy = disk_anisotropy(self.argv.lens_disk)
+            if self.disk_spectral is not None and getattr(self.argv, "disk_flux_power", 1.0) != 1.0:
+                from .spectral_gpu import flux_power_norm
+                if "disk_spec_norm" in self.program:
+                    self.program["disk_spec_norm"].value = flux_power_norm(self.flow, self.argv.disk_flux_power)
             print(f"Experimental disk field {self.flow_settings.field}, mapping {self.flow_settings.mapping}, "
                   f"{self.flow_settings.size}² texture", flush=True)
         self.display = None

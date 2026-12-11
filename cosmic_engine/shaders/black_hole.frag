@@ -24,7 +24,21 @@ uniform vec2 disk_spec_r;
 // motion), D_em = (E / sqrt(1 - 2/r_e)) / (-p.u_em) (the emitter's motion). 0: the full g; 1: g = 1 (geometry only);
 // 2: G_grav; 3: D_em; 4: D_obs; 5: G_grav D_em (as a static observer at r_o would see).
 uniform int disk_g_mode;
+// LIGHT-01/02 thermal material options (defaults reproduce D2 / D3):
+uniform float disk_spec_power;      // p: local flux F = F(r) m^p / <m^p> (1: D09's own amplitude)
+uniform float disk_spec_norm[12];   // 1 / <m^p> over the annulus at each mip level of the field (energy conserved at any scale)
+uniform bool disk_spec_limb;        // electron-scattering limb law I(mu) / I_mean = (1 + 2.06 mu) / 2.373 (flux-normalised)
 float spec_disk_g = 1.0;            // the current crossing's frequency ratio
+float spec_disk_mu = 1.0;           // cosine of the photon's angle to the disk normal in the gas's frame
+
+float disk_spec_fcol_at(float t) {
+    // disk_spec_fcol > 0: that constant; < 0: the temperature-dependent correction of Done et al. 2012.
+    if (disk_spec_fcol > 0.0) {
+        return disk_spec_fcol;
+    }
+    float hot = pow(8.355e8 / max(t, 1.0), 1.0 / 9.0);                  // (72 keV / k T)^(1/9)
+    return t < 3.0e4 ? 1.0 : (t < 1.0e5 ? min(pow(t / 3.0e4, 0.82), hot) : hot);
+}
 
 float disk_spec_profile(float radius) {
     float u = clamp((radius - disk_spec_r.x) / (disk_spec_r.y - disk_spec_r.x), 0.0, 1.0) * 63.0;
@@ -187,9 +201,17 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
         if (disk_spec_model == 1) {
             emissivity = spec_modulation;
         } else {
-            t_local *= pow(max(spec_modulation, 1e-6), 0.25);
+            float flux_ratio = max(spec_modulation, 1e-6);
+            if (disk_spec_power != 1.0) {
+                float level = clamp(lod, 0.0, 10.999);
+                flux_ratio = pow(flux_ratio, disk_spec_power) * mix(disk_spec_norm[int(level)], disk_spec_norm[int(level) + 1], fract(level));
+            }
+            t_local *= pow(flux_ratio, 0.25);
         }
-        float f = disk_spec_model == 3 ? disk_spec_fcol : 1.0;
+        float f = disk_spec_model == 3 ? disk_spec_fcol_at(t_local) : 1.0;
+        if (disk_spec_limb) {
+            emissivity *= (1.0 + 2.06 * spec_disk_mu) / 2.373;
+        }
         emission = (disk_luminosity * disk_spec_scale * emissivity / (f * f * f * f)) * spec_blackbody(spec_g(spec_disk_g) * f * t_local);
     }
 #endif
@@ -465,7 +487,6 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     float energy = infalling ? infall_energy(radius, cosine) : 1.0;
 #ifdef SKY_SPECTRAL
     sky_spec_g = energy > 0.0 ? 1.0 / energy : 1.0;
-    spec_check_g(sky_spec_g);
 #endif
     // Exterior emitters require positive Killing energy for the reversed ray.
     if (energy <= 0.0) {
@@ -721,6 +742,8 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                         float gamma = inversesqrt(1.0 - speed * speed);
                         spec_disk_g = 1.0 / max(gamma * (energy * inversesqrt(1.0 - 2.0 / disk_radius)
                             + speed * angular_momentum / disk_radius * dot(ray_tangent, disk_velocity)), 1e-6);
+                        // k.n in the gas's frame: the vertical momentum is unchanged by the orbital boost, its energy is 1 / g.
+                        spec_disk_mu = clamp(abs(angular_momentum / disk_radius * dot(ray_tangent, disk_normal)) * spec_disk_g, 0.0, 1.0);
                         if (disk_g_mode != 0 && radius > 2.0) {
                             float g_grav = sqrt(1.0 - 2.0 / disk_radius) / sqrt(1.0 - 2.0 / radius);
                             float d_obs = sqrt(1.0 - 2.0 / radius) / energy;

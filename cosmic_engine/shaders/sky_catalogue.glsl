@@ -54,6 +54,9 @@ uniform float sky_gain;
 // LIGHT-01/01 (SKY_SPECTRAL): every source's colour comes from its rest-frame luminance and its spectral parameters,
 // transported to the sample's frequency ratio sky_spec_g (light_spectral.glsl); the legacy RGB records are not used.
 vec3 sky_record_colour(sampler2D rgb_tex, ivec2 at, float lum) {
+#ifdef SKY_SPECTRAL
+    spec_check_g(sky_spec_g);      // LIGHT-01/02: only lookups that happen raise the out-of-domain flag
+#endif
 #ifdef SPEC_ATMOSPHERE
     return lum * spec_record(texelFetch(rgb_tex, at, 0).w, sky_spec_g);
 #elif defined(SKY_SPECTRAL)
@@ -76,6 +79,9 @@ vec3 sky_mean_rgb(vec3 d, float lod) {
 }
 
 vec3 sky_diffuse_rgb(vec3 d, float lod) {
+#ifdef SKY_SPECTRAL
+    spec_check_g(sky_spec_g);
+#endif
 #ifdef SPEC_ATMOSPHERE
     float l = max(lod - 1.0, 0.0);              // these cubes have half the RGB cube's resolution
     sky_basis_update(sky_spec_g);

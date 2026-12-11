@@ -409,11 +409,19 @@ def legacy_rest_luminance(r):
     return y * 4.0 * flux * LEGACY_MODULATION_MEAN
 
 
+def colour_correction(t):
+    """f_col(T) of Done et al. 2012 (their eqs. 1-2): 1 below 3e4 K (hydrogen neutral), (T / 3e4)^0.82 to 1e5 K, then
+    (72 keV / k T)^(1/9)."""
+    t = np.maximum(np.asarray(t, float), 1.0)
+    hot = (8.355e8 / t) ** (1 / 9)
+    return np.where(t < 3e4, 1.0, np.where(t < 1e5, np.minimum((t / 3e4) ** 0.82, hot), hot))
+
+
 def disk_model_rest_luminance(r, model, t_peak, fcol=1.0):
     """D1-D3 rest-frame surface luminance (cd m^-2) at radius r for a mean field."""
     prof, rr = temperature_profile()
     t = t_peak * np.interp(r, rr, prof, left=0.0, right=0.0)
-    f = fcol if model == "D3" else 1.0
+    f = (fcol if fcol > 0 else colour_correction(t)) if model == "D3" else 1.0
     lam = S.grid(1.0)
     lum = S.xyz(lam, S.planck_lam(lam, np.maximum(f * t, 1.0)[..., None]))[..., 1] * S.KM / f ** 4
     return np.where(t > 1, lum, 0.0)
@@ -443,7 +451,35 @@ def set_disk_uniforms(program, argv):
                   disk_spec_fcol=float(argv.disk_fcol), disk_spec_scale=float(scale), disk_spec_tprof=[float(v) for v in prof],
                   disk_spec_r=(float(r[0]), float(r[-1])), spec_g_cap=float(getattr(argv, "spectral_g_cap", 0.0)),
                   disk_g_mode=int(getattr(argv, "disk_g_mode", 0)))
+    values.update(disk_spec_power=float(getattr(argv, "disk_flux_power", 1.0)), disk_spec_limb=bool(getattr(argv, "disk_limb", False)),
+                  disk_spec_norm=[1.0] * 12)
     for k, v in values.items():
         if k in program:
             program[k].value = v
     return scale
+
+
+def flux_power_norm(flow, power, levels=12):
+    """LIGHT-01/02: 1 / <m^p> over the annulus at each mip level of the split field (three times averaged), m the mean-one
+    modulation of mapping E: with it the mean local flux equals the Page-Thorne flux at every filtering scale."""
+    from .flow import TRACER_MEAN, TRACER_SD
+    sigma, flux_exponent, _, share = flow.settings.parameters
+    sums = np.zeros(levels)
+    keep = flow.time
+    for t in (0.0, 60.0, 180.0):
+        flow.update(t, force=True)
+        last = 1.0
+        for lv in range(levels):
+            if flow.settings.size >> lv >= 32:
+                b = flow.read_split(lv)
+                n = b.shape[0]
+                c = ((np.arange(n) + 0.5) / n - 0.5) * flow.extent
+                r = np.hypot(c[None], c[:, None])
+                q = (r > flow.radii[0] + 0.3) & (r < flow.radii[1] - 0.5)
+                m = (1 - share) * np.exp(sigma * flux_exponent * (b[..., 0][q] - TRACER_MEAN) / TRACER_SD) / flow.split_norm[0] \
+                    + share * np.maximum(b[..., 1][q], 0) / flow.split_norm[1]
+                last = float((m ** power).mean())
+            sums[lv] += last / 3
+    if keep is not None:
+        flow.update(keep, force=True)
+    return [float(v) for v in 1.0 / sums]
