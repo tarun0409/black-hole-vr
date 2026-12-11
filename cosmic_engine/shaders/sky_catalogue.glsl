@@ -54,7 +54,9 @@ uniform float sky_gain;
 // LIGHT-01/01 (SKY_SPECTRAL): every source's colour comes from its rest-frame luminance and its spectral parameters,
 // transported to the sample's frequency ratio sky_spec_g (light_spectral.glsl); the legacy RGB records are not used.
 vec3 sky_record_colour(sampler2D rgb_tex, ivec2 at, float lum) {
-#ifdef SKY_SPECTRAL
+#ifdef SPEC_ATMOSPHERE
+    return lum * spec_record(texelFetch(rgb_tex, at, 0).w, sky_spec_g);
+#elif defined(SKY_SPECTRAL)
     vec2 ta = spec_unpack(texelFetch(rgb_tex, at, 0).w);
     return lum * spec_source(ta.x, ta.y, sky_spec_g);
 #else
@@ -63,7 +65,10 @@ vec3 sky_record_colour(sampler2D rgb_tex, ivec2 at, float lum) {
 }
 
 vec3 sky_mean_rgb(vec3 d, float lod) {
-#ifdef SKY_SPECTRAL
+#ifdef SPEC_ATMOSPHERE
+    sky_basis_update(sky_spec_g);
+    return sky_population(textureLod(sky_mean_k0, d, lod), textureLod(sky_mean_k1, d, lod), textureLod(sky_mean_k2, d, lod), 12);
+#elif defined(SKY_SPECTRAL)
     return spec_luma(textureLod(sky_mean, d, lod).rgb) * spec_pop(spec_pop_mean, d, sky_spec_g);
 #else
     return textureLod(sky_mean, d, lod).rgb;
@@ -71,7 +76,11 @@ vec3 sky_mean_rgb(vec3 d, float lod) {
 }
 
 vec3 sky_diffuse_rgb(vec3 d, float lod) {
-#ifdef SKY_SPECTRAL
+#ifdef SPEC_ATMOSPHERE
+    float l = max(lod - 1.0, 0.0);              // these cubes have half the RGB cube's resolution
+    sky_basis_update(sky_spec_g);
+    return sky_population(textureLod(sky_diffuse_k0, d, l), textureLod(sky_diffuse_k1, d, l), textureLod(sky_diffuse_k2, d, l), 0);
+#elif defined(SKY_SPECTRAL)
     return spec_luma(textureLod(sky_diffuse, d, lod).rgb) * spec_pop(spec_pop_diffuse, d, sky_spec_g);
 #else
     return textureLod(sky_diffuse, d, lod).rgb;
@@ -414,7 +423,9 @@ uniform vec4 sky_gal_spec[4];          // LIGHT-01/01: per source T_eff of the d
 #endif
 
 vec3 sky_gal_colour(vec3 rest_rgb, int k, int component) {
-#ifdef SKY_SPECTRAL
+#ifdef SPEC_ATMOSPHERE
+    return spec_luma(rest_rgb) * spec_column(float(3 * spec_columns + component), sky_gal_spec[k].w, sky_spec_g);
+#elif defined(SKY_SPECTRAL)
     vec4 sp = sky_gal_spec[k];
     float t = component == 0 ? sp.x : (component == 1 ? sp.y : sp.z);
     return spec_luma(rest_rgb) * spec_source(t, sp.w, sky_spec_g);
@@ -515,7 +526,11 @@ vec3 sky_universe(vec3 direction, float footprint) {
     vec3 e = sky_tangent(direction);
     vec3 n = cross(direction, e);
     float sigma = max(sky_psf, 0.62 * footprint);
+#ifdef SPEC_ATMOSPHERE
+    float lod = log2(max(footprint / (0.5 * 1.5707963 / float(2 * textureSize(sky_diffuse_k0, 0).x)), 1.0));
+#else
     float lod = log2(max(footprint / (0.5 * 1.5707963 / float(textureSize(sky_diffuse, 0).x)), 1.0));
+#endif
     return SKY_G(sky_diffuse_rgb(direction, lod) + sky_extended_any(direction)
          + sky_stars(direction, e, n, vec2(sigma)));
 }

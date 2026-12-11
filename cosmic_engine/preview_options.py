@@ -55,7 +55,7 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
                                  "line-emission-xgt-qq-exact"),
                         help="LENS-01/03: lensed disk-plane pixel footprints (experimental).")
     parser.add_argument("--sky-model", default="s0", choices=("s0", "sky01", "sky01-geo", "sky02", "sky02-geo", "sky02g", "sky02g-geo", "sky02p", "sky02p-geo",
-                                                            "sky02s", "sky02gs"),
+                                                            "sky02s", "sky02gs", "sky02a", "sky02ga"),
                         help="SKY-01: background universe; s0 is the production sky, sky01 the population-model sky (experimental).")
     # LIGHT-01/01 experimental spectral transport and HDR reference (non-default).
     parser.add_argument("--disk-spectral", default="off", choices=("off", "D1", "D2", "D3"),

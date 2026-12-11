@@ -338,3 +338,63 @@ def build_maps(settings, model_npz, candidates_npz, frame, scale, explicit, prog
         np.savez(p, **build())
     z = np.load(p)
     return {k: z[k] for k in z.files}
+
+
+# ------------------------------------------------------------------------------------------ textures
+class SkyTextures:
+    """GPU assets: the source table (unit 26), both bases (25) and the coefficient cubes, three RGBA16F each and mip-mapped
+    (linear in radiance): diffuse on 19, 27, 28 and mean on 20, 24, 30. Unit 29 stays the disk's blackbody table."""
+    SOURCE, BASIS = 26, 25
+    DIFFUSE, MEAN = (19, 27, 28), (20, 24, 30)
+
+    def __init__(self, ctx, data):
+        import moderngl
+        self.textures = {}
+        tab = data["source"]
+        nt, na, ng, _ = tab.shape
+        t = ctx.texture3d((nt, na, ng), 3, np.ascontiguousarray(tab.transpose(2, 1, 0, 3), np.float32).tobytes(), dtype="f4")
+        t.filter = (moderngl.LINEAR, moderngl.LINEAR)
+        t.repeat_x = t.repeat_y = t.repeat_z = False
+        self.textures["source"] = t
+        # Each basis function is scaled to unit maximum coefficient so the half-float cubes use their range evenly.
+        rows, self.scales = [], {}
+        for name in ("diffuse", "mean"):
+            a = data[name]
+            k = np.abs(a).reshape(-1, K).max(0) / 1024.0
+            k[k == 0] = 1.0
+            self.scales[name] = k
+            rows.append(data["basis_" + name] * k[:, None, None])
+            for i in range(3):
+                q = (a[..., 4 * i:4 * i + 4] / k[4 * i:4 * i + 4]).astype("f2")
+                c = ctx.texture_cube((a.shape[1], a.shape[1]), 4, np.ascontiguousarray(q).tobytes(), dtype="f2")
+                c.build_mipmaps()
+                c.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
+                self.textures[f"{name}{i}"] = c
+        b = np.ascontiguousarray(np.concatenate(rows), np.float32)          # (24, g, 3)
+        self.textures["basis"] = ctx.texture((b.shape[1], b.shape[0]), 3, b.tobytes(), dtype="f4")
+        self.textures["basis"].filter = (moderngl.NEAREST, moderngl.NEAREST)
+
+    def bind(self, program):
+        units = dict(source=self.SOURCE, basis=self.BASIS, **{f"diffuse{i}": u for i, u in enumerate(self.DIFFUSE)}, **{f"mean{i}": u for i, u in enumerate(self.MEAN)})
+        names = dict(source="spec_source_lut", basis="sky_basis_tex", **{f"{n}{i}": f"sky_{n}_k{i}" for n in ("diffuse", "mean") for i in range(3)})
+        for k, t in self.textures.items():
+            t.use(location=units[k])
+            if names[k] in program:
+                program[names[k]].value = units[k]
+        for k, v in dict(spec_a_max=A_MAX, spec_ln_g=(math.log(G_RANGE[0]), math.log(G_RANGE[1])), spec_columns=N_T).items():
+            if k in program:
+                program[k].value = v
+
+    def nbytes(self):
+        out = {}
+        for k, t in self.textures.items():
+            n = 1
+            for d in t.size:
+                n *= d
+            out[k] = int(n * 12) if k in ("source", "basis") else int(n * 6 * 8 * 4 / 3)
+        return out
+
+    def release(self):
+        for t in self.textures.values():
+            t.release()
+        self.textures.clear()

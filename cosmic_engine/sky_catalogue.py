@@ -63,6 +63,9 @@ class SkySettings:
     # LIGHT-01/01 experiment: spectral transport (SKY_SPECTRAL shaders): records pack T_eff and A_V, and the population
     # tables are built. Not in the cache key (the catalogue is the same).
     spectral: bool = False
+    # LIGHT-01/02: the source spectra of a spectral sky: "blackbody" (LIGHT-01/01) or "atmosphere" (stellar atmospheres by
+    # luminosity class, temperature floors, linear coefficient maps: cosmic_engine/spectral_sky.py). Not in the cache key.
+    source_spectra: str = "blackbody"
 
     def key(self) -> str:
         data = dict(seed=self.seed, v_lim=self.v_lim, galaxy=asdict(self.galaxy),
@@ -198,7 +201,10 @@ class SkyAssets:
             t["bright_cells"] = ctx.texture((bc.shape[1], bc.shape[0]), 2, bc.tobytes(), dtype="u4")
             for k in ("bright_pos", "bright_rgb", "bright_cells"):
                 t[k].filter = (moderngl.NEAREST, moderngl.NEAREST)
-        if self.spectral is not None:
+        if self.spectral is not None and "basis_mean" in self.spectral:
+            from .spectral_sky import SkyTextures
+            t["spectral"] = SkyTextures(ctx, self.spectral)
+        elif self.spectral is not None:
             from .spectral_gpu import SpectralTextures
             t["spectral"] = SpectralTextures(ctx, self.spectral["source"], self.spectral["diffuse"], self.spectral["mean"])
         if self.bright_max is not None:
@@ -287,7 +293,7 @@ def model_catalogue(settings: SkySettings, progress=None):
 
 
 def _resample_equirect_to_cube(eq, size, frame):
-    """Bilinear lookup of a galactic equirectangular map (H, W, 3) at the texel centres of a world cube map."""
+    """Bilinear lookup of a galactic equirectangular map (H, W, C) at the texel centres of a world cube map."""
     d = cube_directions(size).reshape(-1, 3) @ frame        # galactic components
     hd, wd, _ = eq.shape
     b = np.arcsin(np.clip(d[:, 2], -1, 1)); l = np.arctan2(d[:, 1], d[:, 0]) % (2 * np.pi)
@@ -296,7 +302,7 @@ def _resample_equirect_to_cube(eq, size, frame):
     v0c, v1c = np.clip(v0, 0, hd - 1), np.clip(v0 + 1, 0, hd - 1)
     u0w, u1w = u0 % wd, (u0 + 1) % wd
     out = (1 - fv) * ((1 - fu) * eq[v0c, u0w] + fu * eq[v0c, u1w]) + fv * ((1 - fu) * eq[v1c, u0w] + fu * eq[v1c, u1w])
-    return out.reshape(6, size, size, 3)
+    return out.reshape(6, size, size, eq.shape[-1])
 
 
 def build(settings: SkySettings = SkySettings(), progress=None, with_sources: bool = True) -> SkyAssets:
@@ -323,8 +329,13 @@ def build(settings: SkySettings = SkySettings(), progress=None, with_sources: bo
     if settings.spectral:
         # LIGHT-01/01: the record's fourth channel carries T_eff and A_V packed (spectral_gpu.pack_t_a); the legacy
         # reddened RGB stays (unused by SKY_SPECTRAL shaders), so the record layout and size are unchanged.
-        from .spectral_gpu import pack_t_a
-        packed = pack_t_a(teff, av)
+        # LIGHT-01/02 (atmosphere): luminosity class, temperature column and A_V (spectral_sky.pack).
+        if settings.source_spectra == "atmosphere":
+            from .spectral_sky import AT, pack
+            packed = pack(AT.TYPE_CLASS[m["kind"][order]], teff, av)
+        else:
+            from .spectral_gpu import pack_t_a
+            packed = pack_t_a(teff, av)
     counts = np.bincount(cell, minlength=6 * n * n)
     starts = np.concatenate([[0], np.cumsum(counts)[:-1]])
     cells = np.stack([starts, counts], -1).astype(np.uint32).reshape(6 * n, n, 2)
@@ -363,7 +374,14 @@ def build(settings: SkySettings = SkySettings(), progress=None, with_sources: bo
                        mean.astype(np.float32), sources, scale, stats)
     assets.bright = bright_index
     assets.gain = settings.sky_gain
-    if settings.spectral:
+    if settings.spectral and settings.source_spectra == "atmosphere":
+        from . import spectral_sky as Q
+        explicit = np.zeros(order.size, bool)
+        explicit[order[bright]] = True
+        assets.spectral = dict(Q.build_maps(settings, CACHE / f"model-{settings.key()}.npz", CACHE / f"candidates-{settings.key()}.npz", frame, scale,
+                                            explicit, progress=lambda m: print("spectral:", m, flush=True)), source=Q.source_table(),
+                               galaxy=[(0.0, 1.0, 2.0, float(s.get("foreground_av", 0.0))) for s in sources])
+    elif settings.spectral:
         assets.spectral = _spectral_tables(settings, frame, d[~bright], lum[~bright], teff[~bright], av[~bright], sources)
     if settings.bright_n and settings.significance > 0:
         assets.bright_mean, assets.bright_max = _significance_maps(d[bright], rgb[bright], msize)
@@ -460,6 +478,11 @@ SKY_PRESETS = {
     "sky02s": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, gal_offset_deg=35.0, spectral=True),
     "sky02gs": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, gal_offset_deg=35.0, sky_gain=2.83,
                            spectral=True),
+    # LIGHT-01/02: the same skies with stellar atmospheres and linear population maps (shaders SPEC_ATMOSPHERE).
+    "sky02a": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, gal_offset_deg=35.0, spectral=True,
+                          source_spectra="atmosphere"),
+    "sky02ga": SkySettings(accounting=2, galaxy_model=2, gal_inclination_deg=55.0, bright_n=4096, gal_side=-1.0, gal_offset_deg=35.0, sky_gain=2.83,
+                           spectral=True, source_spectra="atmosphere"),
 }
 
 

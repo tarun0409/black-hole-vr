@@ -465,6 +465,7 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
     float energy = infalling ? infall_energy(radius, cosine) : 1.0;
 #ifdef SKY_SPECTRAL
     sky_spec_g = energy > 0.0 ? 1.0 / energy : 1.0;
+    spec_check_g(sky_spec_g);
 #endif
     // Exterior emitters require positive Killing energy for the reversed ray.
     if (energy <= 0.0) {
@@ -1074,6 +1075,9 @@ void main() {
 #else
     float clipped = any(greaterThan(stored, vec3(60000.0))) ? 1.0 : 0.0;
     stored = min(stored, vec3(60000.0));
+#endif
+#if defined(SKY_SPECTRAL) || defined(SPECTRAL_DISK)
+    clipped += 1024.0 * spec_out_of_domain;      // LIGHT-01/02: alpha - 1 = clipped fraction + 1024 x out-of-domain fraction
 #endif
     fragment_color = render_hdr ? vec4(stored, 1.0 + clipped) : display_color(exposed);
 #ifdef FLOW_DIAGNOSTICS

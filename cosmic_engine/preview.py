@@ -106,8 +106,10 @@ class ShaderPreview(moderngl_window.WindowConfig):
                     defines += "#define SKY_SIGNIFICANCE\n"    # SKY-01/03 P1: radiative significance criterion
                 if self.argv.sky_model.endswith("-geo"):
                     defines += "#define GEOMETRY_ONLY\n"     # diagnostic: no frequency factors anywhere
-                if self.argv.sky_model in ("sky02s", "sky02gs"):
+                if self.argv.sky_model in ("sky02s", "sky02gs", "sky02a", "sky02ga"):
                     defines += "#define SKY_SPECTRAL\n"       # LIGHT-01/01: spectral transport of the sky
+                if self.argv.sky_model in ("sky02a", "sky02ga"):
+                    defines += "#define SPEC_ATMOSPHERE\n"    # LIGHT-01/02: atmospheres, linear population maps
                 sources.insert(0, "sky_catalogue.glsl")
             disk_spectral = getattr(self.argv, "disk_spectral", "off")
             if self.has_black_hole and disk_spectral != "off":
