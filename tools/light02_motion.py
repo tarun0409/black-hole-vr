@@ -2,7 +2,7 @@
 
 Clips of 0.5 s at 60 FPS on the film clock (960 x 540, 65 degrees, the full D09-S1-R3 sample schedule, float32): ordinary
 approach (14 r_g), close material view (8 r_g), photon sphere, horizon crossing, interior rear sky, film end. Configurations:
-01 (sky02gs + D2) and the refined candidate (sky02ga, D5 limb-darkened, 29,000 K).
+01 (sky02gs + D2) and the refined candidate (sky02ga, D5 with limb law, per-part g and radiance filtering, 29,225 K).
 Per clip, on pixels brighter than 1e-3:
   second difference  |L(t-1) - 2 L(t) + L(t+1)| / (4 mean L): smooth motion cancels, flicker does not;
   chromaticity       the same on u'v';
@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 OUT = ROOT / "renders/refinements/LIGHT-01/02/motion"
 CLIPS = {"approach": ("cut-14rg", 0.0, 0.0), "close": ("close-disk", 0.0, -38.0), "photon-sphere": ("photon-sphere", 48.0, 4.0), "horizon": (239.75, 66.0, 5.0),
          "interior-rear": ("interior", 180.0, 0.0), "end": (299.5, 66.0, 5.0)}
-CONFIGS = {"01": "01-D2-29k", "refined": "D5-29k"}
+CONFIGS = {"01": "01-D2-29k", "refined": "D5r-29k"}
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 N, REF = 30, range(12, 17)
 

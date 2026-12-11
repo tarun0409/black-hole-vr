@@ -116,6 +116,10 @@ class ShaderPreview(moderngl_window.WindowConfig):
                 if not self.flow_settings:
                     raise ValueError("--disk-spectral needs the flow disk (--disk-flow)")
                 defines += "#define SPECTRAL_DISK\n"          # LIGHT-01/01: thermal disk emission models
+                if getattr(self.argv, "disk_radiance_filter", False):
+                    if disk_spectral != "D2" or self.argv.disk_flow_anisotropic:
+                        raise ValueError("--disk-radiance-filter supports the D2 surface (with any flux power) only")
+                    defines += "#define DISK_RADIANCE_FILTER\n"
             if self.has_black_hole and getattr(self.argv, "legacy_g_cap", 4.0) != 4.0:
                 defines += f"#define LEGACY_G_CAP {float(self.argv.legacy_g_cap):.1f}\n"
             if getattr(self.argv, "scene_f32", False):
@@ -150,6 +154,9 @@ class ShaderPreview(moderngl_window.WindowConfig):
                 from .spectral_gpu import flux_power_norm
                 if "disk_spec_norm" in self.program:
                     self.program["disk_spec_norm"].value = flux_power_norm(self.flow, self.argv.disk_flux_power)
+            if getattr(self.argv, "disk_radiance_filter", False):
+                from .disk_radiance import DiskRadiance
+                self.flow.radiance = DiskRadiance(self.ctx, vertex_shader, self.flow, self.argv.disk_flux_power)
             print(f"Experimental disk field {self.flow_settings.field}, mapping {self.flow_settings.mapping}, "
                   f"{self.flow_settings.size}² texture", flush=True)
         self.display = None

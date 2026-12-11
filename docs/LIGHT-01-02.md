@@ -293,3 +293,59 @@ Calibration: V = 0 at 2.54 × 10⁻⁶ lx for the catalogue; the disk's blackbod
 - The limb law **increases** the asymmetry: aberration tips the approaching gas's emission toward its normal.
 - The colour difference is tiny at 29,000 K. Brightness carries the asymmetry.
 - D5's filaments stay readable at every inclination; D2's are weakest face-on and edge-on.
+
+## 13. Frequency across a pixel, and crossing 5+ (section 22)
+
+`tools/light02_footprint.py` (`footprint/*.json`) traces 12 × 12 independent sub-rays per pixel through the real D09 field, at the 8K pitch, one spatial sample.
+
+| Disk image | Centre g: p90 / max error | One g per part (4 parts): p90 / max |
+| --- | --- | --- |
+| Second order | about 1% / 3–10% | ≤ 0.9% / ≤ 2.1% over all cases |
+| Third order | 5–8% / 9–18% | |
+| Inner zero-torque edge | ≤ 0.4% / ≤ 7% | |
+
+- **Correction to 01.** Its "≤ 1.3% for the third order" rested on four pixels. The real error is several times larger.
+- **Refinement (`disk_part_g`).** For a ray with fixed energy E and angular momentum L_z, g depends only on the radius it lands at: g(r) = √(1 − 3/r)/(E − L_z r^−3/2). Each footprint part uses its own radius. Against traced sub-rays the formula is within 0.03–0.34% (p90), 0.6% at worst; the centre ray's g is up to 48% off at the same points. It costs under 1% of a frame (§17).
+- **Order of averaging.** A mip level averages D09's field *before* it becomes a temperature. A deliberately pessimistic test (one average over the whole pixel, full-detail ⟨m²⟩) changes visible light by 10–14% (p90) on the second order, 17–25% on the third, up to 22% on the first order at the film's end, and 73% at worst. The renderer does better, with four parts per footprint and a per-level ⟨m^p⟩, but its own error was not isolated. This is now the largest footprint uncertainty.
+- **Sky.** g changes by only 0.11% across an 8K pixel at the photon sphere and 0.93% at the film's end, so one g per pixel is enough for stretched stars and the structured galaxy.
+
+**Crossing 5+** (the preserved failing case), rendered directly with the new spectral conditions (`hdr/cross5.json`):
+
+| State, material | Share of disk light | Largest share of any pixel | Display change if removed / 20% wrong |
+| --- | --- | --- | --- |
+| Film end, D0 | 0.010% | 8.5% | 3 / 1 codes |
+| Film end, D5 at 29,225 K | 0.017% | 0.37% | 1 / 1 |
+| Film end, D5 at 16,434 K | 0.017% | 0.55% | 1 / 1 |
+| Horizon, D0 | 0.025% | 6.4% | 3 / 1 |
+| Horizon, D5 at 29,225 K | 0.026% | 0.18% | 1 / 1 |
+| Horizon, D5 at 16,434 K | 0.028% | 0.26% | 1 / 1 |
+
+The thermal disk does not amplify the problem; it shrinks it. In the pixels where this component is strongest, its own light falls 8–20-fold against D0 (with the legacy g³ law), and at the film's end the refined sky behind it is also about 18 times brighter. The known +20% excess is worth at most 1 code of 255. The numerical issue itself stays with I10.
+
+## 14. HDR and negative components (section 23)
+
+**Mechanism of the vanishing negatives** (`hdr/negatives.json`). It is ordinary underflow, not clamping. Half float stores and returns negatives correctly down to its smallest subnormal, 5.96 × 10⁻⁸. On a film frame, 6,189 components were negative in float32; 5,718 became zero, **every one** smaller than half that subnormal, and all 471 larger ones survived. All negatives together are 3 × 10⁻⁷ of the frame's light. 01's wording ("half float flushes most negatives") was right about the count and wrong about the importance.
+
+**8K stress** (full 7680 × 3840 sphere, one sample; `hdr/stress.json`):
+
+| State | Largest component | Headroom below 65,504 | Clipped / non-finite / out of domain |
+| --- | --- | --- | --- |
+| 14 r_g | 541 | 121× | 0 / 0 / 0 |
+| Photon sphere | 1,800 | 36× | 0 / 0 / 0 |
+| Horizon | 3,966 | 16.5× | 0 / 0 / 0 |
+| Late interior | 5,205 | 12.6× | 0 / 0 / 0 |
+| Interior | 11,412 | 5.7× | 0 / 0 / 0 |
+| Film end | 18,067 | **3.6×** | 0 / 0 / 0 |
+
+- Maxima are identical for D2 and D5 and at both temperatures: blueshifted starlight sets them, not the disk.
+- Half-float maxima agree with float32 to 0.04%, so half float would not clip here. float32 stays the recommended path: 3.6× is thin, and a different placement of one bright star could use it up.
+- The bloom buffers are still half float. With these maxima the copy is safe. The bloom sampling correction remains I6's.
+
+## 15. Native visuals (sections 19, 23)
+
+155 frames at matched states (`views/`; sheets in `analysis/`; 24 native crops in the bundle): 0 non-finite and 0 out-of-domain pixels.
+
+- **Disk.** D2 is a smooth blue sheet. D5 restores the filaments and dark lanes of D0, clearest at 16,434 K. D0's highlights stay brighter and more varied in colour.
+- **Colour.** Every thermal candidate is blue throughout, with less colour variety than the golden palette.
+- **Sky.** Against 01, the hemisphere toward the hole is brighter by 1.00× (14 r_g), 1.10× (4.9 r_g), 1.32× (photon sphere), 1.61× (horizon) and 1.69× (film end), from the atmospheres and infrared extinction. The rear sky changes by at most 2%.
+- **Orange stars.** Many lensed stars near the hole now look orange where D0's sky showed blue. 01's spectral sky shows the same; I did not isolate which population causes it.

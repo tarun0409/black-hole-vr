@@ -37,7 +37,10 @@ for inc in (0, 45, 68, 85):
         c = dict(BASE) if m == "D0" else material("D2", "29k", **kw)
         CONFIGS[f"inc{inc}-{m}"] = dict(c, disk_inclination=float(inc))
     CONFIGS[f"inc{inc}-D2-g1"] = dict(material("D2", "29k", disk_g_mode=1), disk_inclination=float(inc))
-CONFIGS["D5-29k-partg"] = material("D2", "29k", disk_limb=True, disk_flux_power=2.0, disk_part_g=True)        # the recommended candidate
+CONFIGS["D5-29k-partg"] = material("D2", "29k", disk_limb=True, disk_flux_power=2.0, disk_part_g=True)
+for t in ("16k", "29k"):                                                # the recommended candidates: the material filtered as radiance
+    CONFIGS[f"D5r-{t}"] = material("D2", t, disk_limb=True, disk_flux_power=2.0, disk_part_g=True, disk_radiance_filter=True)
+CONFIGS["D2r-16k"] = material("D2", "16k", disk_radiance_filter=True)
 CLOSE = ("close-disk", 0, -38)
 MAT_VIEWS = [("cut-14rg", 0, 0, "crop"), (*CLOSE, "crop"), ("cut-14rg", 0, -15, "wide"), ("photon-sphere", 48, 4, "crop")]
 SKY_VIEWS = [(s, 0, 0, "overview") for s in ("distant", "cut-14rg", "strong-field", "photon-sphere", "horizon", "interior", "end")]

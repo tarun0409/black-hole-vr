@@ -69,6 +69,7 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--disk-flux-power", type=float, default=1.0, help=argparse.SUPPRESS)
     parser.add_argument("--disk-limb", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--disk-part-g", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--disk-radiance-filter", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--scene-f32", action="store_true", help="LIGHT-01/01: float32 scene-linear target (reference).")
     parser.add_argument("--ring-view", default="off",
                         choices=("off", "normal", "classification", "critical", "order-map", "order-1", "order-2",

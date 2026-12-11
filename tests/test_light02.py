@@ -142,3 +142,32 @@ void main() {
                 assert np.median(e) < 2e-3 and np.percentile(e, 95) < 0.02, (name, np.median(e), np.percentile(e, 95))
         finally:
             ctx.release()
+
+
+def test_disk_radiance_responses():
+    """Brightness from the four stored responses matches the blackbody, for single texels and for averages."""
+    from cosmic_engine import disk_radiance as D
+    rng = np.random.default_rng(3)
+    x = np.exp(rng.normal(-1.5, 1.2, (300, 16)))
+    f = D.responses(x.ravel()).reshape(300, 16, 4)
+    for t in (5500.0, 8000.0, 16434.0, 29225.0, 9.0e4, 1.0e6):
+        y = D.luminance(t * x ** 0.25) / D.luminance(np.array([t]))
+        for got, ref in ((D.interpolate(f[:, 0], t), y[:, 0]), (D.interpolate(f.mean(1), t), y.mean(1))):
+            assert np.percentile(np.abs(got / ref - 1), 95) < 0.04, t
+
+
+@unittest.skipUnless(os.environ.get("COSMIC_TEST_OPENGL") == "1", "requires a desktop OpenGL driver")
+def test_disk_radiance_filter_conserves_light():
+    """D5's first-order light at the film's end, 8K pitch, one sample against 8 x 8: 0.3% filtered as radiance, 17% as the field."""
+    from dataclasses import replace
+    from cosmic_engine.offline import PRESETS, OfflineRenderer, Shot
+    total = []
+    for n in (1, 8):
+        r = OfflineRenderer(replace(PRESETS["D09-S1-R3"], width=512, height=512, projection="perspective", fov=24.0, spatial_samples=n, shutter_degrees=0.0, field_reuse="exact",
+                                    lens_footprint="point-strip", lens_disk="line-emission-exact", ring_view="order-1", disk_spectral="D2", disk_t_peak=16434.0, disk_limb=True,
+                                    disk_flux_power=2.0, disk_part_g=True, disk_radiance_filter=True, scene_f32=True))
+        shot = Shot("x", 299.0, 301.0, 60.0, 0.0)
+        r.render(300.0, shot)
+        total.append(float(r.scene_linear(300.0, shot).astype(float).sum()))
+        r.close()
+    assert total[1] > 0 and abs(total[0] / total[1] - 1) < 0.02, total

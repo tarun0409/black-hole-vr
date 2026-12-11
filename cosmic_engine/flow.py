@@ -319,6 +319,7 @@ class FlowField:
                             ("morph_loop_count", 4)):
             self._set(name, value)  # F2 compiles out F's lifetime uniform
         self.time = None
+        self.radiance = None
         self.prepared = None
         self.gain = 1.0
         self.morph = {}
@@ -651,6 +652,9 @@ class FlowField:
 
     def bind(self, program: moderngl.Program, unit: int = 2) -> None:
         """Set the sampling uniforms on the scene program and bind the texture."""
+        if self.radiance is not None:          # LIGHT-01/02: the thermal material's filtered maps follow the field
+            self.radiance.update(self)
+            self.radiance.bind(program)
         self.texture.use(location=unit)
         uniforms = {
             "flow_field": unit, "flow_extent": self.extent, "flow_texel": self.texel,
@@ -685,6 +689,8 @@ class FlowField:
                 uniform.value = value
 
     def release(self) -> None:
+        if self.radiance is not None:
+            self.radiance.release()
         resources = [self.framebuffer, self.texture, self.quad, self.program, self.blackbody, self.calibration]
         if self.calibration is not None:
             resources.append(self.calibration_quad)

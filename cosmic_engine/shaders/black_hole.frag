@@ -29,6 +29,28 @@ uniform float disk_spec_power;      // p: local flux F = F(r) m^p / <m^p> (1: D0
 uniform float disk_spec_norm[12];   // 1 / <m^p> over the annulus at each mip level of the field (energy conserved at any scale)
 uniform bool disk_part_g;           // LIGHT-01/02: g per footprint part, g(r) = sqrt(1 - 3/r) / (E - L_z r^-3/2) at fixed E, L_z
 uniform bool disk_spec_limb;        // electron-scattering limb law I(mu) / I_mean = (1 + 2.06 mu) / 2.373 (flux-normalised)
+#ifdef DISK_RADIANCE_FILTER
+// LIGHT-01/02 (disk_radiance.py): the material's visible response at four reference temperatures, filtered as radiance.
+uniform sampler2D disk_radiance_map;
+uniform sampler2D disk_radiance_inverse;   // ln T over ln luminance
+uniform vec2 disk_radiance_ln_y;
+uniform vec4 disk_radiance_nodes;          // s(T_k), s(T) = 1 / (1 + T / disk_radiance_t)
+uniform float disk_radiance_t;
+vec3 disk_radiance(vec4 f, float t) {
+    // Absolute emission (cd m^-2, linear sRGB) of the filtered material whose unmodulated observed temperature is t.
+    const vec3 luma = vec3(0.2126, 0.7152, 0.0722);
+    if (t < 300.0) return vec3(0.0);
+    vec4 n = disk_radiance_nodes;
+    vec4 d = vec4(1.0 / (1.0 + t / disk_radiance_t)) - n;
+    vec4 w = vec4(d.y * d.z * d.w / ((n.x - n.y) * (n.x - n.z) * (n.x - n.w)), d.x * d.z * d.w / ((n.y - n.x) * (n.y - n.z) * (n.y - n.w)),
+                  d.x * d.y * d.w / ((n.z - n.x) * (n.z - n.y) * (n.z - n.w)), d.x * d.y * d.z / ((n.w - n.x) * (n.w - n.y) * (n.w - n.z)));
+    float y = exp(dot(w, log(max(f, vec4(6.0e-8))))) * dot(spec_blackbody(t), luma);
+    float size = float(textureSize(disk_radiance_inverse, 0).x);
+    float u = clamp((log(max(y, 1e-30)) - disk_radiance_ln_y.x) / (disk_radiance_ln_y.y - disk_radiance_ln_y.x), 0.0, 1.0);
+    vec3 colour = spec_blackbody(exp(textureLod(disk_radiance_inverse, vec2((u * (size - 1.0) + 0.5) / size, 0.5), 0.0).r));
+    return colour * (y / max(dot(colour, luma), 1e-30));
+}
+#endif
 float spec_disk_g = 1.0;            // the current crossing's frequency ratio
 float spec_disk_mu = 1.0;           // cosine of the photon's angle to the disk normal in the gas's frame
 
@@ -213,7 +235,17 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
         if (disk_spec_limb) {
             emissivity *= (1.0 + 2.06 * spec_disk_mu) / 2.373;
         }
+#ifdef DISK_RADIANCE_FILTER
+#ifdef LENS_DISK
+        vec4 response = lens_disk_fetch(disk_radiance_map, uv, lens_disk_x / flow_extent, lens_disk_y / flow_extent);
+#else
+        vec4 response = textureLod(disk_radiance_map, uv, lod);
+#endif
+        emission = (disk_luminosity * disk_spec_scale * emissivity)
+                 * disk_radiance(response, spec_g(spec_disk_g) * disk_spec_t_peak * disk_spec_profile(radius));
+#else
         emission = (disk_luminosity * disk_spec_scale * emissivity / (f * f * f * f)) * spec_blackbody(spec_g(spec_disk_g) * f * t_local);
+#endif
     }
 #endif
 #ifdef FLOW_DIAGNOSTICS
