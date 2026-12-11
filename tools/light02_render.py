@@ -27,19 +27,18 @@ def material(model, temp, **kw):
     return dict(BASE, disk_spectral=model, disk_t_peak=TEMPS[temp], **kw)
 
 
+# D5, the recommended material: flux ~ m^2 filtered as radiance, limb law, g per part. D5field filters the field instead (superseded).
+FINAL = dict(disk_limb=True, disk_flux_power=2.0, disk_part_g=True, disk_radiance_filter=True)
 CONFIGS = {"D0-legacy": dict(sky_model="sky02g", scene_f32=True), "D0": dict(BASE), "01-D2-29k": dict(sky_model="sky02gs", scene_f32=True, disk_spectral="D2", disk_t_peak=2.9e4)}
 for t in TEMPS:
     CONFIGS |= {f"D1-{t}": material("D1", t), f"D2-{t}": material("D2", t), f"D3-{t}": material("D3", t, disk_fcol=-1.0),
-                f"D2L-{t}": material("D2", t, disk_limb=True), f"D5-{t}": material("D2", t, disk_limb=True, disk_flux_power=2.0),
+                f"D2L-{t}": material("D2", t, disk_limb=True), f"D5-{t}": material("D2", t, **FINAL), f"D5field-{t}": material("D2", t, disk_limb=True, disk_flux_power=2.0),
                 f"D5h-{t}": material("D2", t, disk_limb=True, disk_flux_power=1.5)}
 for inc in (0, 45, 68, 85):
-    for m, kw in (("D0", {}), ("D2L-29k", dict(disk_limb=True)), ("D2-29k", {}), ("D5-29k", dict(disk_limb=True, disk_flux_power=2.0))):
+    for m, kw in (("D0", {}), ("D2L-29k", dict(disk_limb=True)), ("D2-29k", {}), ("D5-29k", FINAL)):
         c = dict(BASE) if m == "D0" else material("D2", "29k", **kw)
         CONFIGS[f"inc{inc}-{m}"] = dict(c, disk_inclination=float(inc))
     CONFIGS[f"inc{inc}-D2-g1"] = dict(material("D2", "29k", disk_g_mode=1), disk_inclination=float(inc))
-CONFIGS["D5-29k-partg"] = material("D2", "29k", disk_limb=True, disk_flux_power=2.0, disk_part_g=True)
-for t in ("16k", "29k"):                                                # the recommended candidates: the material filtered as radiance
-    CONFIGS[f"D5r-{t}"] = material("D2", t, disk_limb=True, disk_flux_power=2.0, disk_part_g=True, disk_radiance_filter=True)
 CONFIGS["D2r-16k"] = material("D2", "16k", disk_radiance_filter=True)
 CLOSE = ("close-disk", 0, -38)
 MAT_VIEWS = [("cut-14rg", 0, 0, "crop"), (*CLOSE, "crop"), ("cut-14rg", 0, -15, "wide"), ("photon-sphere", 48, 4, "crop")]

@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 OUT = ROOT / "renders/refinements/LIGHT-01/02/motion"
 CLIPS = {"approach": ("cut-14rg", 0.0, 0.0), "close": ("close-disk", 0.0, -38.0), "photon-sphere": ("photon-sphere", 48.0, 4.0), "horizon": (239.75, 66.0, 5.0),
          "interior-rear": ("interior", 180.0, 0.0), "end": (299.5, 66.0, 5.0)}
-CONFIGS = {"01": "01-D2-29k", "refined": "D5r-29k"}
+CONFIGS = {"01": "01-D2-29k", "refined": "D5-29k"}
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 N, REF = 30, range(12, 17)
 

@@ -466,18 +466,20 @@ Reference: `docs/LIGHT-01-01.md`, branch `light-01-iteration-01`.
 - **Defect found in 01:** 14 catalogue supergiants below 2,000 K made resolved starlight up to 10× too bright under strong blueshift. Fixed by temperature floors in the spectral model; the catalogue is unchanged.
 - **Atmospheres:** ATLAS9 and PHOENIX by luminosity class replace blackbodies (1.5–2× in the unresolved sky at g = 0.5 and 4).
 - **Diffuse light:** 01's table was not converged in the Galactic plane, and filtering with a centre factor erred by up to 480%. Linear coefficient maps replace it.
+- **Material filtering:** D5 with the field filtered was up to 48% too bright in minified disk images. It is now filtered as radiance (0.7% or less at production sampling, first and second orders).
 - **Material:** D09 implies only 0.074 dex of temperature scatter, which is why D2 looked smooth (contrast 0.16 against D0's 0.49).
 
 **Recommendations (owner decisions):**
 1. **Scenario B** (10⁹ M☉, 3% of Eddington, 29,225 K). C stays an alternative. Drop A: only marginally thermalised.
-2. **Material D5:** local flux ∝ m², energy conserved per ring at every scale, scattering limb law. Phenomenological amplitude (0.15 dex), labelled as such.
-3. **Development configuration:** `sky_model=sky02ga`, `disk_spectral=D2`, `disk_flux_power=2`, `disk_limb=True`, `disk_part_g=True`, `scene_f32=True`, no cap.
+2. **Material D5:** local flux ∝ m², energy conserved, scattering limb law, filtered as radiance. Phenomenological amplitude (0.15 dex), labelled as such.
+3. **Development configuration:** `sky_model=sky02ga`, `disk_spectral=D2`, `disk_flux_power=2`, `disk_limb=True`, `disk_part_g=True` (optional: no visible benefit measured), `disk_radiance_filter=True`, `scene_f32=True`, no cap.
 4. **Scope statement:** the film shows the luminous inner disk, 6–18 r_g. An outer disk would be its own improvement.
 
 **Rejected:**
 - D1 as the final material (no physical basis at these optical depths);
 - a fixed colour correction of 1.7 for B and C;
 - finer direction tables (linear maps are better and filter exactly);
+- per-level normalisation of the filtered field (conserves total energy, not visible light);
 - any display-contrast multiplier.
 
 **Revisit if:**

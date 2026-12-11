@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 OUT = ROOT / "renders/refinements/LIGHT-01/02/footprint/partg"
-MODELS = {"D0": ("D0-legacy", {}), "field, centre g": ("D5-16k", {}), "field, part g": ("D5-16k", dict(disk_part_g=True)), "radiance, part g": ("D5r-16k", {})}
+MODELS = {"D0": ("D0-legacy", {}), "field, centre g": ("D5field-16k", {}), "field, part g": ("D5field-16k", dict(disk_part_g=True)), "radiance, part g": ("D5-16k", {})}
 
 
 def job(state, yaw, view, out):
@@ -33,7 +33,7 @@ def job(state, yaw, view, out):
         r.render(t, shot); x = r.scene_linear(t, shot).astype(float) @ L
         r.close()
         return x
-    refs = {"D0": render("D0-legacy", 8, {}), "D5": render("D5r-16k", 8, {})}
+    refs = {"D0": render("D0-legacy", 8, {}), "D5": render("D5-16k", 8, {})}
     res = {}
     for lab, (name, kw) in MODELS.items():
         ref = refs["D0" if lab == "D0" else "D5"]

@@ -1147,7 +1147,7 @@ void main() {
     float clipped = any(greaterThan(stored, vec3(60000.0))) ? 1.0 : 0.0;
     stored = min(stored, vec3(60000.0));
 #endif
-#if defined(SKY_SPECTRAL) || defined(SPECTRAL_DISK)
+#ifdef SPEC_ATMOSPHERE
     clipped += 1024.0 * spec_out_of_domain;      // LIGHT-01/02: alpha - 1 = clipped fraction + 1024 x out-of-domain fraction
 #endif
     fragment_color = render_hdr ? vec4(stored, 1.0 + clipped) : display_color(exposed);

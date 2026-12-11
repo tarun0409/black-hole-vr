@@ -1,6 +1,6 @@
 # LIGHT-01 / 02 — Physical source spectra, accretion scenario and thermal material refinement
 
-**Status:** delivered for independent review (2026-12-11). Branch `light-01-iteration-02` from `d1006fc`. Production is unchanged: the interactive default, D09, S0, sky01, sky02, sky02g and all eleven frozen LIGHT-01/01 configurations render bit-identically. New options: `sky_model=sky02a|sky02ga`, `disk_flux_power`, `disk_limb`, `disk_part_g`, `disk_fcol < 0`.
+**Status:** delivered for independent review (2026-12-11). Branch `light-01-iteration-02` from `d1006fc`. Production is unchanged: the interactive default, D09, S0, sky01, sky02, sky02g and all eleven frozen LIGHT-01/01 configurations render bit-identically. New options: `sky_model=sky02a|sky02ga`, `disk_flux_power`, `disk_limb`, `disk_part_g`, `disk_radiance_filter`, `disk_fcol < 0`.
 
 Artifacts: `renders/refinements/LIGHT-01/02/`; bundle `independent-review.zip`.
 
@@ -14,7 +14,8 @@ Artifacts: `renders/refinements/LIGHT-01/02/`; bundle `independent-review.zip`.
 | Anything wrong in the accepted iteration? | Yes: 14 implausibly cool "supergiants" made resolved starlight up to 10× too bright under strong blueshift. Fixed by physical temperature floors. |
 | Was the diffuse table converged in angle? | Not in the Galactic plane (p99 17%). Replaced by linear coefficient maps, which are also exact under filtering, where the old scheme erred by up to 480%. |
 | Why did D2 look like smooth ribbon? | D09's amplitude implies only 0.074 dex of temperature scatter. D2 cut material contrast from 0.49 to 0.16. |
-| Recommended material | **D5**: stronger local flux fluctuations (F ∝ m², energy conserved per ring at every scale) with the scattering limb law. Contrast 0.32 at 29,225 K, 0.44 at 16,434 K. Phenomenological, and labelled so. |
+| Recommended material | **D5**: stronger local flux fluctuations (F ∝ m², energy conserved) with the scattering limb law, filtered as radiance. Contrast 0.33 at 29,225 K, 0.45 at 16,434 K. Phenomenological, and labelled so. |
+| Does D5 stay correct at a distance? | Only after a fix made late in this iteration. Filtering the field made minified disk images up to 48% too bright; filtering radiance brings that to 0.7% or less at production sampling (§13). |
 | Recommended scenario | **B** (10⁹ M☉, 3%). **C** stays a serious alternative. **A** is dropped: its inner disk is only marginally thermalised. |
 | Does white balance make it gold? | No. A disk-neutral white balance gives grey-white; gold needs a deliberate artistic grade. |
 
@@ -222,7 +223,7 @@ The maxima are cool stars in deep redshift: where the result is below 1% of rest
 | D2L | D2 | electron-scattering limb law, (1 + 2.06 µ)/2.373 | physical (scattering opacity dominates) |
 | D5h, **D5** | F(r) m^p/⟨m^p⟩, p = 1.5, 2 | limb law | **phenomenological amplitude**, 0.11 and 0.15 dex |
 
-**Energy.** D5 conserves the Page–Thorne flux per ring. ⟨m^p⟩ is computed at every mip level (2.35 at full detail to 1.04 at the coarsest), so the energy does not depend on viewing distance. D5's visible light is lower than D2's because its hottest patches radiate in the ultraviolet. The field enters once, through temperature only.
+**Energy.** At full detail D5's mean flux per ring is the Page–Thorne flux (1/⟨m²⟩ = 0.418). Averaged pixels need more care: visible light is a nonlinear function of the flux, so the material is filtered as *radiance* (`disk_radiance_filter`, §13). D5's visible light is lower than D2's because its hottest patches radiate in the ultraviolet. The field enters once, through temperature only.
 
 **Contrast on disk pixels** (standard deviation of high-passed ln Y, 8K pitch). Iteration 01's 0.90 → 0.69 included sky and edges; the disk is now isolated exactly, as the pixels where two renders with identical skies differ.
 
@@ -233,14 +234,14 @@ The maxima are cool stars in deep redshift: where the result is below 1% of rest
 | D2 | 0.22 | 0.16 | 0.12 | 1 |
 | D3 | 0.22 | 0.14 | 0.13 | 0.94 |
 | D2L | 0.22 | 0.16 | 0.12 | 0.93 |
-| D5h | 0.31 | 0.24 | 0.18 | 0.85 |
-| **D5** | **0.44** | **0.32** | 0.25 | 0.70 |
+| D5h (field-filtered) | 0.31 | 0.24 | 0.18 | 0.85 |
+| **D5** | **0.45** | **0.33** | 0.25 | 0.68 |
 
 The finest band (3–5 pixels) behaves alike: D0 0.100, D2 0.031, D5 0.063 at 29,225 K. Close up (8 r_g): D0 0.27, D2 0.16, D5 0.26. Sheets: `analysis/materials-*.png`, `analysis/compare-*.png`.
 
 **Appearance.** D2 reads as smooth blue ribbon. D5 shows the accepted D09 filaments again, as hotter, bluer threads over darker gas. No new morphology and no display-contrast multiplier is involved.
 
-**Why p = 2.** p is a free parameter and I chose it. p = 2 is the largest value that stays well below the literature's scatter and still resolves: at p = 3, ⟨m^p⟩ is already 22, so rare texels would hold most of the energy.
+**Why p = 2.** p is a free parameter and I chose it. p = 2 is the largest value tried that stays well below the literature's scatter and still resolves: at p = 3, ⟨m^p⟩ is already 22, so rare texels would hold most of the energy. Even at p = 2 the brightest 0.1% of texels exceed 85 times the mean flux; they are a few small knots, hot enough to radiate mainly in the ultraviolet.
 
 ## 10. Display experiments (section 20; presentation only)
 
@@ -264,7 +265,7 @@ Calibration: V = 0 at 2.54 × 10⁻⁶ lx for the catalogue; the disk's blackbod
 | --- | --- |
 | Disk, median | 9 × 10¹⁰ cd/m² |
 | Sky, median / p99.9 / brightest star pixel | 1.1 × 10⁻³ / 7.9 × 10⁻³ / 5.6 cd/m² |
-| Gap between the medians | 46 stops |
+| Gap between the medians | 46 stops (45 for C) |
 | Our presentation gain, sky over disk | 1.2 × 10¹³ |
 
 | | `display/calibration-*.png` |
@@ -285,9 +286,9 @@ Calibration: V = 0 at 2.54 × 10⁻⁶ lx for the catalogue; the disk's blackbod
 | Inclination | D0 (legacy g³) | D2 | D2 + limb law | D5 | Colour difference between sides (D5, Δu'v') |
 | --- | --- | --- | --- | --- | --- |
 | 0° | 0.90 | 0.97 | 0.97 | 0.94 | 0.001 |
-| 45° | 1.96 | 1.39 | 1.64 | 1.62 | 0.003 |
-| 68° (film) | 2.57 | 1.55 | 1.85 | 1.89 | 0.005 |
-| 85° | 2.15 | 1.51 | 1.71 | 1.65 | 0.003 |
+| 45° | 1.96 | 1.39 | 1.64 | 1.64 | 0.003 |
+| 68° (film) | 2.57 | 1.55 | 1.85 | 1.91 | 0.005 |
+| 85° | 2.15 | 1.51 | 1.71 | 1.66 | 0.003 |
 
 - Face-on, g is azimuthally symmetric to better than 1% at fixed radius; what remains is the field's patchiness.
 - The limb law **increases** the asymmetry: aberration tips the approaching gas's emission toward its normal.
@@ -305,22 +306,40 @@ Calibration: V = 0 at 2.54 × 10⁻⁶ lx for the catalogue; the disk's blackbod
 | Inner zero-torque edge | ≤ 0.4% / ≤ 7% | |
 
 - **Correction to 01.** Its "≤ 1.3% for the third order" rested on four pixels. The real error is several times larger.
-- **Refinement (`disk_part_g`).** For a ray with fixed energy E and angular momentum L_z, g depends only on the radius it lands at: g(r) = √(1 − 3/r)/(E − L_z r^−3/2). Each footprint part uses its own radius. Against traced sub-rays the formula is within 0.03–0.34% (p90), 0.6% at worst; the centre ray's g is up to 48% off at the same points. It costs under 1% of a frame (§17).
-- **Order of averaging.** A mip level averages D09's field *before* it becomes a temperature. A deliberately pessimistic test (one average over the whole pixel, full-detail ⟨m²⟩) changes visible light by 10–14% (p90) on the second order, 17–25% on the third, up to 22% on the first order at the film's end, and 73% at worst. The renderer does better, with four parts per footprint and a per-level ⟨m^p⟩, but its own error was not isolated. This is now the largest footprint uncertainty.
+- **Refinement (`disk_part_g`).** For a ray with fixed energy E and angular momentum L_z, g depends only on the radius it lands at: g(r) = √(1 − 3/r)/(E − L_z r^−3/2). Each footprint part uses its own radius. Against traced sub-rays the formula is within 0.03–0.34% (p90), 0.6% at worst; the centre ray's g is up to 48% off at the same points.
+- **Not justified by the image.** In rendered frames the per-part g changed no error measurably on the first two orders, and gave no clear gain on the third. It costs under 1%. The candidate carries it, but it can be dropped.
 - **Sky.** g changes by only 0.11% across an 8K pixel at the photon sphere and 0.93% at the film's end, so one g per pixel is enough for stretched stars and the structured galaxy.
+
+**The material must be filtered as radiance.** Checking that refinement exposed a much larger error in this iteration's own D5. A mip level averages D09's field before it becomes a temperature, and my per-level ⟨m^p⟩ only conserved *total* energy, at an isotropic level the anisotropic filter does not use. Visible light came out too bright wherever the disk is minified.
+
+`cosmic_engine/disk_radiance.py` now stores each field texel's visible response at four reference temperatures (5,500, 9,000, 30,000 K and the hot limit). The hardware averages those, which is exact for radiance under any footprint. The shader interpolates between them at the pixel's g·T: p99 error 3.7% for g·T ≥ 5,000 K, for single texels and averages alike. The colour is that of a blackbody of equal brightness; for strong mixtures of temperatures it is approximate (Δu'v' p99 about 0.005 at 24,000 K and 0.015 at 11,000 K).
+
+Disk light against 8 × 8 supersampling, at the 8K pitch, 16,434 K (`tools/light02_partg.py`, `footprint/partg.json`):
+
+| State, image order | D0, 2 × 2 | D5 field-filtered, 1 / 2 × 2 | **D5 radiance-filtered, 1 / 2 × 2** | Its pixel error, 2 × 2, p50 / p90 |
+| --- | --- | --- | --- | --- |
+| 14 r_g, first | 0.0% | +2.5 / +1.3% | 0.0 / 0.0% | 0.2 / 1.1% |
+| 14 r_g, second | −3.2% | +46 / +48% | −2.2 / −0.7% | 1.1 / 7.7% |
+| Photon sphere, first | +0.1% | +13 / +7.2% | −0.1 / 0.0% | 0.1 / 0.6% |
+| Photon sphere, second | −1.3% | +37 / +30% | +0.1 / +0.1% | 0.6 / 3.2% |
+| Film end, first | −0.4% | +23 / +16% | +0.3 / +0.1% | 0.3 / 1.2% |
+| Film end, second | −1.6% | +30 / +29% | −0.3 / +0.3% | 0.8 / 3.7% |
+| Third order, all states | −17 to −29% | −1 to +27% | −10 to −17% (2 × 2) | dominated by sub-pixel rings |
+
+The radiance-filtered D5 is as accurate as the accepted D0 or better in every row. The third order's error is the economical geometry's, present in D0 as well; the field-filtered figures there only look better because two errors cancel. D2 has the same flaw at a much smaller size (up to 1.2% of light). D2, D5h and 01's D2 figures in this report are field-filtered; every D5 figure is radiance-filtered, and the superseded D5 outputs are kept in `superseded-field-filter/`.
 
 **Crossing 5+** (the preserved failing case), rendered directly with the new spectral conditions (`hdr/cross5.json`):
 
 | State, material | Share of disk light | Largest share of any pixel | Display change if removed / 20% wrong |
 | --- | --- | --- | --- |
 | Film end, D0 | 0.010% | 8.5% | 3 / 1 codes |
-| Film end, D5 at 29,225 K | 0.017% | 0.37% | 1 / 1 |
-| Film end, D5 at 16,434 K | 0.017% | 0.55% | 1 / 1 |
+| Film end, D5 at 29,225 K | 0.016% | 0.30% | 1 / 1 |
+| Film end, D5 at 16,434 K | 0.016% | 0.44% | 1 / 1 |
 | Horizon, D0 | 0.025% | 6.4% | 3 / 1 |
-| Horizon, D5 at 29,225 K | 0.026% | 0.18% | 1 / 1 |
-| Horizon, D5 at 16,434 K | 0.028% | 0.26% | 1 / 1 |
+| Horizon, D5 at 29,225 K | 0.022% | 0.13% | 1 / 1 |
+| Horizon, D5 at 16,434 K | 0.023% | 0.18% | 1 / 0 |
 
-The thermal disk does not amplify the problem; it shrinks it. In the pixels where this component is strongest, its own light falls 8–20-fold against D0 (with the legacy g³ law), and at the film's end the refined sky behind it is also about 18 times brighter. The known +20% excess is worth at most 1 code of 255. The numerical issue itself stays with I10.
+The thermal disk does not amplify the problem; it shrinks it. In the pixels where this component is strongest, its own light falls 6–27-fold against D0 (with the legacy g³ law), and the spectral sky behind it is also 6–18 times brighter. The known +20% excess is worth at most 1 code of 255. The numerical issue itself stays with I10.
 
 ## 14. HDR and negative components (section 23)
 
@@ -337,7 +356,7 @@ The thermal disk does not amplify the problem; it shrinks it. In the pixels wher
 | Interior | 11,412 | 5.7× | 0 / 0 / 0 |
 | Film end | 18,067 | **3.6×** | 0 / 0 / 0 |
 
-- Maxima are identical for D2 and D5 and at both temperatures: blueshifted starlight sets them, not the disk.
+- Re-measured with the final D5. Maxima are identical for D2 and D5 and at both temperatures: blueshifted starlight sets them, not the disk.
 - Half-float maxima agree with float32 to 0.04%, so half float would not clip here. float32 stays the recommended path: 3.6× is thin, and a different placement of one bright star could use it up.
 - The bloom buffers are still half float. With these maxima the copy is safe. The bloom sampling correction remains I6's.
 
@@ -349,3 +368,81 @@ The thermal disk does not amplify the problem; it shrinks it. In the pixels wher
 - **Colour.** Every thermal candidate is blue throughout, with less colour variety than the golden palette.
 - **Sky.** Against 01, the hemisphere toward the hole is brighter by 1.00× (14 r_g), 1.10× (4.9 r_g), 1.32× (photon sphere), 1.61× (horizon) and 1.69× (film end), from the atmospheres and infrared extinction. The rear sky changes by at most 2%.
 - **Orange stars.** Many lensed stars near the hole now look orange where D0's sky showed blue. 01's spectral sky shows the same; I did not isolate which population causes it.
+
+## 16. Motion (section 25)
+
+@@MOTION@@
+
+## 17. Performance and memory (section 26)
+
+RTX 3050 (`GL_RENDERER` checked), driver 576.28, `tools/light02_bench.py`: one process per measurement, warm frames at 7680 × 3840, production shutter, sample schedule and adaptive field reuse. The accepted configuration runs first and last in each state; its drift is at most 0.2%.
+
+| Configuration | 14 r_g (4 samples) | Photon sphere (16) | Film end (16) | GPU memory |
+| --- | ---: | ---: | ---: | ---: |
+| Accepted (sky02g, D0, half float) | 4.32 s | 25.97 s | 31.22 s | 1,356 MiB |
+| LIGHT-01/01 (sky02gs, D2, float32) | 4.79 s | 26.62 s | 30.93 s | 1,655 MiB |
+| Refined sky, D2 | 4.82 s | 26.62 s | 31.09 s | 1,723 MiB |
+| Refined sky, D5, field-filtered | 4.84 s | 26.67 s | 31.06 s | 1,723 MiB |
+| with per-part g | 4.84 s | 26.73 s | 31.07 s | 1,723 MiB |
+| **Recommended: D5, radiance-filtered** | **4.93 s** | **27.05 s** | **31.51 s** | **2,022–2,030 MiB** |
+
+- **Total cost** over the accepted configuration: +14%, +4% and +1%; over LIGHT-01/01: +3%, +2% and +2%. Radiance filtering is 1.2–1.9% of that, and 300 MiB.
+- **A shader cost found and removed.** My first version kept the sky's basis functions in an array for the whole shader; that alone cost 60–75% of the frame. Reading them from a texture where needed gives the same image to 0.14% at no measurable cost.
+- **Tables:** 124 MiB for the sky (LIGHT-01/01: 54 MiB), 171 MiB for the radiance maps.
+- **Memory.** About 2 GiB of the card's 4 GiB at 8K, for one renderer. Two at once will not fit comfortably.
+- **Not measured:** the interactive frame interval. The interactive default is unchanged.
+
+## 18. Regression (section 29)
+
+@@REGRESSION@@
+
+## 19. Recommendation
+
+| | Recommended | Alternative |
+| --- | --- | --- |
+| Scenario | **B:** 10⁹ M☉, 3% of Eddington, T_max 29,225 K. An ordinary luminous quasar; thin and thermalised at the tested α | **C:** 10¹⁰ M☉, 16,434 K. More visible structure (contrast 0.45), but one of the most massive black holes known |
+| Material | **D5**, radiance-filtered | D2, if no free amplitude is wanted; much smoother |
+| Sky | **`sky02ga`**: atmospheres, temperature floors, linear maps | — |
+| Storage | **float32**, no frequency cap | half float did not clip, but the margin is 3.6× |
+| Extent | 6–18 r_g, described as the luminous inner disk | an outer disk as its own improvement |
+
+A is dropped: its inner disk is only marginally thermalised.
+
+**Is I5 ready to close?** The source spectra, scenario, transport and HDR path are, in my view. Two decisions are the owner's: accepting D5's phenomenological amplitude, and accepting a blue-white disk as the physical default, with gold as a labelled grade.
+
+```
+python -m cosmic_engine.offline --preset D09-S1-R3 --shot cut-14rg --out <folder> --set sky_model=sky02ga disk_spectral=D2 disk_t_peak=29225 disk_flux_power=2 disk_limb=true disk_part_g=true disk_radiance_filter=true scene_f32=true lens_footprint=point-strip lens_disk=line-emission-exact
+```
+
+## 20. Known limitations and potential regressions
+
+- **D5's amplitude is a choice** (0.15 dex), not a derivation. The 0.35–0.50 dex proposed for quasars is disputed and refers to larger scales.
+- **D2 and D5h remain field-filtered**; only D5 was corrected. The same option works with D2.
+- **Colour of unresolved mixtures** in the radiance filter is approximate (§13).
+- **Third-order disk image** at economical sampling: 10–17% too faint, as in D0. The quality modes of RING-01/03 address it.
+- **Vertical structure, α and the thin-disk instability:** one-zone estimates only.
+- **Extinction beyond 1.8 µm** may differ by about 20% on dense sightlines. The atmospheres assume solar abundance.
+- **Temperature floors** change 14 supergiants and the coolest giants in the spectral model only; the catalogue itself is untouched.
+- **Earlier one-off measurements.** The sky, D2 and negative-component results of §§12, 14 and 15 were rendered before the basis-array change, which alters images by at most 0.14%.
+- **Not done:** headset viewing, the full film, full-film temporal convergence (I7), any display-driver event check.
+
+## 21. Suggested next steps
+
+1. Independent review; owner decisions on scenario and material.
+2. I6, if I5 closes: white balance or a labelled warm grade; the bloom sampling fix; wording for the separate disk and sky exposures.
+3. I8: the disk clock (5.1× faster than Keplerian) and whether to extend the disk outward.
+4. I10: the crossing-5+ convergence, forward-mapped stars, scheduling.
+
+## 22. Restoring the accepted baseline
+
+Nothing in production changed. Without the new options the accepted LIGHT-01/01 and SKY-01/03 configurations render bit-identically (§18). To remove the iteration, check out `d1006fc`.
+
+## 23. Files
+
+- **Engine, new:** `atmospheres.py`, `spectral_sky.py`, `disk_radiance.py`, `shaders/disk_radiance.frag`.
+- **Engine, changed:** `spectral.py`, `spectral_gpu.py`, `sky_catalogue.py`, `flow.py`, `offline.py`, `preview.py`, `preview_options.py`, `shaders/{light_spectral.glsl, sky_catalogue.glsl, black_hole.frag}`.
+- **Tools:** `tools/light02_*.py`. **Data:** `tools/data/{light01_freeze, atmospheres, svo}/`. **Tests:** `tests/test_light02.py`.
+
+## 24. Sources
+
+Sources used, some through their abstracts or search summaries rather than in full: Done et al. 2012 ([colour correction](https://arxiv.org/abs/1107.5429)); Gordon et al. 2021 ([infrared extinction](https://arxiv.org/abs/2105.05087)); Indebetouw et al. 2005 ([infrared extinction](https://arxiv.org/abs/astro-ph/0406403)); Castelli & Kurucz ([ATLAS9](https://arxiv.org/abs/astro-ph/0405087)); Levesque et al. 2005 ([red supergiant temperatures](https://arxiv.org/abs/astro-ph/0504337)); [thin-disk transition review](https://arxiv.org/abs/astro-ph/0206218); Dexter & Agol 2011 ([inhomogeneous quasar disks](https://ar5iv.labs.arxiv.org/html/1012.3169)) and [a variability test that disputes it](https://arxiv.org/abs/1503.00001).
