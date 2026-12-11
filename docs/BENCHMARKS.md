@@ -1,5 +1,17 @@
 # Benchmarks
 
+## CINEMA-01 iteration 01
+
+RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/cinema01_delivery.py bench`). I5-B, 7680 × 3840, production schedule, warm frames, one process each.
+
+| Display | Frame, 14 r_g | Frame, photon sphere | Display step | GPU memory, peak |
+| --- | ---: | ---: | ---: | ---: |
+| Legacy | 4.92 s | 26.85 s | 0.027 s | 2,024 MiB |
+| Cinema, 8-bit | 4.89 s | 26.84 s | 0.107 s | 2,084 MiB |
+| Cinema, 10-bit | 5.35 s | 27.18 s | 0.109 s + 0.5 s readback | 2,064–2,150 MiB |
+
+Not measured: the interactive viewport (display unchanged).
+
 ## LIGHT-01 iteration 03
 
 RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/light03_final.py bench`). Conditions as LIGHT-01/02 below. Accepted first and last: drift ≤ 0.4%.

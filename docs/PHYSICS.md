@@ -246,6 +246,14 @@ D09 (iteration 09) and its production sampling (`D09-S1-R3`, iteration 10) combi
 
 [Report](DISK-01-10.md)
 
+## CINEMA-01 / 01 presentation (not physics; preset I6-DEV)
+
+Everything after the stored scene-linear radiance is presentation. In the new display, 6% of each pixel's light is scattered into a halo (Gaussians of 0.15°, 0.45° and 1.35°), falling roughly as 1/θ², the Stiles–Holladay law; widths and strength are artistic. Then one exposure, a half-way chromatic adaptation to the disk's white, gamut compression at constant luminance, and a tone curve. Disk and sky are exposed separately (about 46 stops apart physically).
+
+**Disk edge.** Beyond the outer edge the averaged coverage should be exactly zero. Float32 rounding left about 10⁻⁷ scene units, and up to 0.04 in a few pixels. `disk_edge_exact` removes it.
+
+[Report](CINEMA-01-01.md)
+
 ## LIGHT-01 / 03 bounded thermal material (experimental; preset I5-B)
 
 **Local flux.** q = m²/(1 + m²/10), F = F_PT(r) q/⟨q⟩(r), T = (F/σ)^1/4. ⟨q⟩(r) is a cubic in radius fitted to the field's long-run ring means, then fixed. It replaces LIGHT-01/02's single constant, which did **not** conserve each ring's flux.

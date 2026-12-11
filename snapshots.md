@@ -4,7 +4,11 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · CINEMA-01/01 in progress (2026-12-11).** LIGHT-01/03 accepted; I5 complete within its scope. Development reference: preset `I5-B` (economical lensing). Branch `cinema-01-iteration-01` from `adaa967`; brief in requirements.md. Physical sources and geodesics are not to be changed. Stop for review before CINEMA-01/02 or closing I6. Push only on request.
+**Current status · CINEMA-01/01 delivered (2026-12-11), awaiting independent review.** I5 is complete.
+- **Branch:** `cinema-01-iteration-01` from `adaa967`. [Report](docs/CINEMA-01-01.md); bundle `renders/refinements/CINEMA-01/01/independent-review.zip`; headset file in `quest/`.
+- **Provisional preset:** `I6-DEV` (I5-B, look C1, compact glare). Legacy display and interactive default unchanged.
+- **Needed from the owner:** headset feedback on the A–D comparison; palette choice.
+- **Next action:** independent review. Stop before CINEMA-01/02 or closing I6. Push only on request.
 
 **Earlier status · LIGHT-01/03 delivered (2026-12-11), since accepted.** [Report](docs/LIGHT-01-03.md); branch `light-01-iteration-03` from `b2763f7`.
 
@@ -1578,3 +1582,25 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Qualifications.** The ring range of the bounded material is 0.918-1.097 in the raw JSON; smooth saturation is not a guaranteed limit after normalisation; 2,315 and 2,299 floor-affected stars need an explanation. Carried to I9: temperature-floor sensitivity, stellar tails, metallicity, dense-sightline extinction, D5's amplitude, the limb law.
 
 **This iteration (I6)** works on presentation only: bloom sampling, spherical glare, gamut, tone curve, palettes, exposure, encoding.
+
+### CINEMA-01 / 01 delivered · 2026-12-11
+
+**Objective.** Correct the bloom, make post-processing consistent on the sphere, and compare presentations without touching the physics.
+
+**Outcome.**
+- **Bloom defect fixed:** the old bloom skips columns (barred halos), wanders, changes size with resolution and gives a star at a pole 5× its light. The new glare is defined in degrees on the sphere and moves 6% of the light instead of adding any.
+- **Old display was not neutral:** it hides a split tone and a 0.82 gain. Kept unchanged as the legacy control.
+- **New opt-in display** (`display=cinema`): glare, exposure, white balance, constant-luminance gamut handling, a balanced tone curve, dither, 8 or 10 bits. +0.08 s per 8K frame.
+- **Provisional look:** C1, a half-way white balance (blue-white disk, warm sky), −0.5 EV. Preset `I6-DEV`. C3 is a labelled artistic warm grade.
+- **Disk-edge leak** traced to float rounding in the edge ramp; opt-in fix `disk_edge_exact`.
+- **Physical radiance** and all frozen references unchanged.
+
+**Found and fixed during the work.** Halos shifted near the poles (2 × 2 box reduction, latitude weights, sampling locked to polar rows); marbled highlights (a display limit applied before the tone curve); my decoder's bias in the encoding study; wrong digests printed for I5-B and I5-C in LIGHT-01/03.
+
+**Alternatives rejected.** The minimal 2 × 2 fix; additive thresholded bloom; wide glare (lifts the shadow); Khronos Neutral and Hable; a shadow toe; time-dependent exposure.
+
+**Verification.** RTX 3050. 209 tests pass with OpenGL; all freezes exact; a drifting star's halo jumps 0.2% instead of 17%. Encoding and platform facts in the report.
+
+**Open.** Nothing was viewed in a headset. Palette, glare strength and tone contrast are the owner's. White point must be re-chosen if I8 extends the disk.
+
+**Next authorized action.** Independent review. Stop before CINEMA-01/02 or closing I6.

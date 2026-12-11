@@ -515,3 +515,31 @@ Reference: `docs/LIGHT-01-02.md`, branch `light-01-iteration-02`.
 **Assigned:** outer disk and disk clock to I8 (mandatory); bloom, gamut, white balance and exposure to I6; temporal sky variation to I7; stellar convergence and crossing 5+ to I10.
 
 Reference: `docs/LIGHT-01-03.md`, branch `light-01-iteration-03`.
+
+## 2026-12-11 · LIGHT-01/03 accepted, I5 complete; CINEMA-01/01 presentation pipeline (awaiting review)
+
+**Review.** LIGHT-01/03 accepted. `I5-B` with economical lensing is the development reference.
+
+**Findings and changes:**
+- **Bloom defect fixed:** the old bloom skips columns (barred halos), wanders, changes size with resolution and gives a star at a pole 5× its light. The new glare is defined in degrees on the sphere and moves 6% of the light instead of adding any.
+- **Old display was not neutral:** it hides a split tone and a 0.82 gain. Kept unchanged as the legacy control.
+- **New opt-in display** (`display=cinema`): glare, exposure, white balance, constant-luminance gamut handling, a balanced tone curve, dither, 8 or 10 bits. +0.08 s per 8K frame.
+- **Provisional look:** C1, a half-way white balance (blue-white disk, warm sky), −0.5 EV. Preset `I6-DEV`. C3 is a labelled artistic warm grade.
+- **Disk-edge leak** traced to float rounding in the edge ramp; opt-in fix `disk_edge_exact`.
+- **Physical radiance** and all frozen references unchanged.
+
+**Decisions (recommended, provisional until I8):**
+1. Glare redistributes light; compact profile (0.15–1.35°). Wider profiles lift the shadow.
+2. C1 palette, balanced tone curve, one fixed exposure for the film.
+3. No shadow toe for the rear hemisphere and no time-dependent exposure.
+4. 10-bit HEVC as the candidate master format (halves banding).
+
+**Rejected:**
+- the minimal 2 × 2 bloom fix (cures the bars, keeps the other faults);
+- an additive bloom with a threshold;
+- Khronos Neutral (deletes a quarter of the sky at 14 r_g) and Hable (hue shifts, no stated licence);
+- raising the sky gain.
+
+**Open for the owner:** palette, glare strength, tone contrast, rear view; all need headset feedback.
+
+Reference: `docs/CINEMA-01-01.md`, branch `cinema-01-iteration-01`.

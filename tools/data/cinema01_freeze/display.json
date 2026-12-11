@@ -1,0 +1,97 @@
+{
+ "legacy_display": {
+  "order": [
+   "bloom added to the scene",
+   "split tone",
+   "gain 0.82",
+   "tone curve on the peak channel",
+   "highlight desaturation",
+   "sRGB transfer",
+   "8-bit rounding"
+  ],
+  "exposure_ev": -0.5,
+  "exposure_applied": "in the scene pass, before storage",
+  "bloom_strength": 0.16,
+  "bloom_threshold": "smoothstep(0.7, 1.5, peak channel)",
+  "bloom_kernel": "9-tap, offsets 1.3846 and 3.2308 half-resolution texels",
+  "bloom_x_scale": "1 / max(0.15, cos latitude)",
+  "bloom_storage": "RGBA16F, half resolution",
+  "split_tone": {
+   "shadows": [
+    0.88,
+    0.96,
+    1.08
+   ],
+   "highlights": [
+    1.035,
+    1.01,
+    0.96
+   ],
+   "luminance": [
+    0.015,
+    0.55
+   ]
+  },
+  "gain": 0.82,
+  "tone": "wide-shoulder: knee 0.12, width 0.23, join 4.0",
+  "desaturation": "0.20 x smoothstep(0.6, 0.98, mapped peak)",
+  "white_balance": "none (D65), apart from the split tone",
+  "gamut": "none: negative components reach 0 at the 8-bit target",
+  "sky_gain": "2.83 (sky02g, sky02ga)",
+  "transfer": "sRGB",
+  "video_tags": "BT.709 primaries, transfer and matrix, limited range, 4:2:0"
+ },
+ "cases": {
+  "I5-B legacy": {
+   "digest": "70fb1af8cc32921e",
+   "cut-14rg": "2744d76a9460d5add9f58e4e0d8f87d3612c7a1bff807679f85d08e80158324e",
+   "cut-14rg bloom off": "8c4a828db7d53584fcf21f63fd0516bbf183aa5ebc234cc189ccc9922355b7c8",
+   "photon-sphere": "c3d3d90158f3395c574c09818d774dc23d0a8e440a0285883e5eb4ae69704899",
+   "photon-sphere bloom off": "81b22981158d906c8c7fcc99decf4af3c91425f8b5531592d8c5523f711ccaae",
+   "end": "c371105a0b5a70c6617f450cef4192e450cb7fe6b4e4d8936de2b4dd1c09f506",
+   "end bloom off": "e42de17710b2ebadf0d0b6adbd5c2dc095ea7809b80e9d293fc48b655bd3272a"
+  },
+  "I5-C legacy": {
+   "digest": "39e678181e435887",
+   "cut-14rg": "19d48de61ae5ada6a9ac24e6a0f9d86e9c938037307365827b1bfd083b4eeb86",
+   "cut-14rg bloom off": "53467b19bc49a4cb4a83678cc3deceebd6bde5f78e3b2d9464629a20895c4874",
+   "photon-sphere": "28dbae41a6d892f9a4c0201da0ec20a05ec59c49709e30833578ae386ae880ee",
+   "photon-sphere bloom off": "0f3242edb22116acb764e307d77176bbfd8cefd7ec4e34fc175b9bab627e0df1",
+   "end": "c199e08374a58225ad8c3abdd5d67d70bb6f829d217a74333077dda83960d7bc",
+   "end bloom off": "8993d9214de0be019c3537dd75c776e5ab836dfa88914966971f2afaad2b0dd4"
+  },
+  "D09-S1-R3 legacy": {
+   "digest": "acdbc0c847302d1d",
+   "cut-14rg": "6572fd9b501b392dac5f682a549c0214d997dfa1c38aac634dcaf92f19f8cc85",
+   "cut-14rg bloom off": "709949f78a171034e0f42328974628673ae264ed9ed614db5cb875ee702eef0d",
+   "photon-sphere": "080c3372e75e0508f442d74d7ad48c20c99afadda027669604dbe0417965ad83",
+   "photon-sphere bloom off": "1976981b05d93821eafbcb8d4a599043bd5c22268d77228b0b3673169c4f8b35",
+   "end": "dd189d65e2b4f6e4146760f41ac563ce0d8b25ff626ea9ca565da36e8b0335f8",
+   "end bloom off": "eaf7b62dbaaf53cb5e8bbb46022663dc2bc4cd02daa8e8a86aa031b7e10c2482"
+  },
+  "I6-DEV C0": {
+   "digest": "c6fc7c3f6407612f",
+   "cut-14rg": "746f3cd3c300bcc77d5c95f57539113d47c09053cd915080d522693194130364",
+   "photon-sphere": "bbb53568f6f8ad294187fc19838cc5d29ecc227daf0b56d098874e651df211c5",
+   "end": "49882542a8ab0170f3c68944bd0d5450e46af0c4cbee68c818ef4631be13f26e"
+  },
+  "I6-DEV C1": {
+   "digest": "4e78079e5a4bc32b",
+   "cut-14rg": "d12bf3da5c818f1944dc71c43f6ab701c70265514655b7aa6e3f0ca85776245d",
+   "photon-sphere": "5a8d7791dda34ea85cf1b3a6cec6f014f0227610aa8e7d44d6d2a21410a3fce0",
+   "end": "d52e74e4d902484e4ab51d8fcf89cb99b4089a5584aec57b5a58972a67411fd0"
+  },
+  "I6-DEV C2": {
+   "digest": "f0858111a3425851",
+   "cut-14rg": "e89f731926df85102e6cd1ac3acde7bc3b34ac5d9d2f3729405b4faf3633e7dc",
+   "photon-sphere": "a3f0343368297b55710833221ad601b238f421de87cab360b501d3a2559fe79f",
+   "end": "e01df89ed5b5e7f742c72b93289f45b4d5d3f43c8f586ffcebdc95cfecd72b44"
+  },
+  "I6-DEV C3": {
+   "digest": "ebaea7464586ccab",
+   "cut-14rg": "b4377eabdaf355e4db2ce335a510efe89ba527bd5538d7f83098c597dae5099c",
+   "photon-sphere": "07fa8fa550c9152fcda5bb88a51129601231c96921f2bbd4ba31314560749d8e",
+   "end": "4367c5f763a823df22869b0e39b9c987bbb4823fe868b22b215a794c97b84c3d"
+  }
+ }
+}

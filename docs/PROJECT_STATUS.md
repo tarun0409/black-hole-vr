@@ -1,6 +1,17 @@
 # Project status
 
-## LIGHT-01 / 03 · 2026-12-11 (delivered; awaiting independent review)
+## CINEMA-01 / 01 · 2026-12-11 (delivered; awaiting independent review)
+
+Branch `cinema-01-iteration-01` from `adaa967`. [Report](CINEMA-01-01.md); bundle `renders/refinements/CINEMA-01/01/independent-review.zip`; headset comparison in `quest/`.
+- **Bloom defect fixed:** the old bloom skips columns (barred halos), wanders, changes size with resolution and gives a star at a pole 5× its light. The new glare is defined in degrees on the sphere and moves 6% of the light instead of adding any.
+- **Old display was not neutral:** it hides a split tone and a 0.82 gain. Kept unchanged as the legacy control.
+- **New opt-in display** (`display=cinema`): glare, exposure, white balance, constant-luminance gamut handling, a balanced tone curve, dither, 8 or 10 bits. +0.08 s per 8K frame.
+- **Provisional look:** C1, a half-way white balance (blue-white disk, warm sky), −0.5 EV. Preset `I6-DEV`. C3 is a labelled artistic warm grade.
+- **Disk-edge leak** traced to float rounding in the edge ramp; opt-in fix `disk_edge_exact`.
+- **Physical radiance** and all frozen references unchanged.
+- **Next:** review and headset feedback. Stop before CINEMA-01/02 or closing I6.
+
+## LIGHT-01 / 03 · 2026-12-11 (accepted; I5 complete)
 
 Branch `light-01-iteration-03` from `b2763f7`. [Report](LIGHT-01-03.md); bundle `renders/refinements/LIGHT-01/03/independent-review.zip`.
 - **Defect found in LIGHT-01/02's D5:** 0.6% of the area carried 38% of the energy (up to 163,000 K), and its flux was not conserved per ring as claimed (film luminosity 0.82–1.53 of target).

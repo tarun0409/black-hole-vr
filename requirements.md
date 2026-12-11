@@ -6237,7 +6237,7 @@ Stop for independent review before closing I5 or proceeding to I6.
 ## 2026-12-11 · CINEMA-01 / 01 — Cinematic post-processing, optical glare and spherical HDR presentation
 
 - **Received:** 2026-12-11, pasted into the Claude Code session; work on branch `cinema-01-iteration-01` from `adaa967`.
-- **Status:** in progress.
+- **Status:** delivered on 2026-12-11, awaiting independent review. I6 remains open. See [CINEMA-01-01.md](docs/CINEMA-01-01.md).
 
 ```text
 CINEMA-01 / Iteration 01 — Cinematic post-processing, optical glare and spherical HDR presentation
