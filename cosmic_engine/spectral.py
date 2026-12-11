@@ -165,8 +165,34 @@ def extinction_ccm(lam_nm, r_v: float = 3.1):
     return a + b / r_v
 
 
+def extinction_g21_ir(lam_nm):
+    """Gordon et al. 2021 (ApJ 916, 33), diffuse Milky Way average, 1-40 um: A/A_V = 0.366 l^-1.48 plus the 10 and 20 um
+    silicate features (modified Drude profiles with an asymmetric width), l in um."""
+    l = np.asarray(lam_nm, np.float64) / 1000.0
+
+    def drude(s, x0, g0, a):
+        g = 2 * g0 / (1 + np.exp(a * (l - x0)))
+        return s * (g / x0) ** 2 / ((l / x0 - x0 / l) ** 2 + (g / x0) ** 2)
+    return 0.366 * l ** -1.48 + drude(0.06893, 9.865, 2.507, -0.232) + drude(0.02684, 19.973, 16.989, -0.273)
+
+
+def extinction_i05_ir(lam_nm):
+    """Indebetouw et al. 2005 (ApJ 619, 931), dense Galactic-plane sightlines, 1.25-7.75 um (held beyond):
+    log A/A_K = 0.61 - 2.22 log l + 1.21 (log l)^2, on CCM's A_K / A_V at 2.164 um."""
+    x = np.log10(np.clip(np.asarray(lam_nm, np.float64) / 1000.0, 1.25, 7.75))
+    return 10 ** (0.61 - 2.22 * x + 1.21 * x * x) * float(extinction_ccm(np.array([2164.0]))[0])
+
+
 def extinction(lam_nm, law: str = "ccm"):
-    return extinction_ccm(lam_nm) if law == "ccm" else extinction_powerlaw(lam_nm)
+    """ccm (LIGHT-01/01: CCM/O'Donnell, its infrared power law extrapolated beyond 3.33 um); g21 and i05: the same below
+    1.8 um, blending over 1.8-2.4 um (where all three agree) into the measured infrared laws; power: the SKY-01 law."""
+    if law == "power":
+        return extinction_powerlaw(lam_nm)
+    k = extinction_ccm(lam_nm)
+    if law == "ccm":
+        return k
+    w = np.clip((np.asarray(lam_nm, np.float64) - 1800.0) / 600.0, 0.0, 1.0)
+    return (1 - w) * k + w * (extinction_g21_ir(lam_nm) if law == "g21" else extinction_i05_ir(lam_nm))
 
 
 def transmission(lam_nm, a_v, law: str = "ccm"):

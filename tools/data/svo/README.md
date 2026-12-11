@@ -1,0 +1,1 @@
+`Generic_Johnson.V.dat`: Johnson V response (wavelength in Å, transmission), from the SVO Filter Profile Service, filter ID `Generic/Johnson.V`. Retrieved 2026-12-11 from `svo2.cab.inta-csic.es/theory/fps`; unmodified. The service asks to be acknowledged (Rodrigo, Solano & Bayo 2012; Rodrigo & Solano 2020).
