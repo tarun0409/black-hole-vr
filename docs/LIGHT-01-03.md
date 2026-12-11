@@ -254,7 +254,7 @@ RTX 3050 (`GL_RENDERER` checked), driver 576.28; 7680 × 3840, production schedu
 
 ## 13. The final I5 configuration
 
-`PRESETS["I5-B"]` (digest `70fb1af8cc32921e`) and `PRESETS["I5-C"]` (`39e678181e435887`), frozen with asset hashes in `tools/data/light02_freeze/i5.json`.
+`PRESETS["I5-B"]` (digest `af43d95d68a76cef`) and `PRESETS["I5-C"]` (`3b74e8510ab68209`). (Corrected in CINEMA-01/01: the digests first printed here, `70fb1af8cc32921e` and `39e678181e435887`, are those of the same presets at the freeze's 1024 × 512, one sample.) Frozen with asset hashes in `tools/data/light02_freeze/i5.json`.
 
 ```
 python -m cosmic_engine.offline --preset I5-B --shot cut-14rg --out <folder>

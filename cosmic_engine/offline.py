@@ -124,6 +124,13 @@ class RenderConfig:
     disk_radiance_filter: bool = False  # LIGHT-01/02: filter the thermal material as radiance, not as the field
     disk_radiance_version: int = 1    # LIGHT-01/03: 2 is the consolidated material (disk_material.py), for D1, D2 and D3
     disk_flux_limit: float = 0.0      # LIGHT-01/03: bound X of the local flux ratio (version 2); 0: none
+    disk_edge_exact: bool = False     # CINEMA-01/01: no rounding residue of the disk beyond its outer edge
+    display: str = "legacy"           # CINEMA-01/01: legacy (postprocess.py) | cinema (cinema.py, equirectangular only)
+    cinema_look: str = "C1"           # a name in cinema.LOOKS
+    cinema_glare: str = ""            # override the look's glare or tone curve; "": as the look
+    cinema_tone: str = ""
+    cinema_exposure: float = 0.0      # stops added to the look's exposure
+    output_bits: int = 8              # 10: uint16 frames for 10-bit encoding (cinema display)
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -162,6 +169,11 @@ class RenderConfig:
             args.append("--disk-radiance-filter")
         if self.disk_radiance_version != 1:
             args += ["--disk-radiance-version", str(self.disk_radiance_version)]
+        if self.disk_edge_exact:
+            args.append("--disk-edge-exact")
+        if self.display != "legacy":
+            args += ["--display", self.display, "--cinema-look", self.cinema_look, "--cinema-exposure", str(self.cinema_exposure), "--output-bits", str(self.output_bits)]
+            args += [v for k, o in (("--cinema-glare", self.cinema_glare), ("--cinema-tone", self.cinema_tone)) if o for v in (k, o)]
         if self.disk_flux_limit > 0:
             args += ["--disk-flux-limit", str(self.disk_flux_limit)]
         if self.disk_flow != "off":
@@ -216,7 +228,8 @@ class RenderConfig:
 
 LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, disk_spec_scale=0.0, spectral_g_cap=0.0,
                       legacy_g_cap=4.0, scene_f32=False, scene_scale=1.0, disk_g_mode=0, disk_flux_power=1.0, disk_limb=False, disk_part_g=False,
-                      disk_radiance_filter=False, disk_radiance_version=1, disk_flux_limit=0.0)
+                      disk_radiance_filter=False, disk_radiance_version=1, disk_flux_limit=0.0,
+                      disk_edge_exact=False, display="legacy", cinema_look="C1", cinema_glare="", cinema_tone="", cinema_exposure=0.0, output_bits=8)
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -238,6 +251,8 @@ PRESETS["I5-B"] = replace(PRESETS["D09-S1-R3"], name="I5-B", lens_footprint="poi
                           scene_f32=True, disk_spectral="D2", disk_t_peak=29225.0, disk_flux_power=2.0, disk_limb=True, disk_part_g=True,
                           disk_radiance_filter=True, disk_radiance_version=2, disk_flux_limit=10.0)
 PRESETS["I5-C"] = replace(PRESETS["I5-B"], name="I5-C", disk_t_peak=16434.0)
+# CINEMA-01/01: I5-B seen through the provisional presentation (look C1), without the rounding residue at the disk's edge.
+PRESETS["I6-DEV"] = replace(PRESETS["I5-B"], name="I6-DEV", display="cinema", cinema_look="C1", disk_edge_exact=True)
 FIELD_REUSE = ("exact", "adaptive", "midpoint", "endpoints")
 LENS_BANDS = 16   # scene-pass bands for the experimental lens-footprint modes
 FLAG_UNIT = 15    # texture unit of the LENS-01/03 two-pass flags
@@ -312,7 +327,9 @@ class OfflineRenderer:
         self.size = (config.width, config.height)
         program = self.view.program
         program["resolution"].value = self.size
-        self.frame = self.ctx.simple_framebuffer(self.size, components=4)
+        if config.output_bits != 8 and config.display != "cinema":
+            raise ValueError("10-bit output needs display = cinema")
+        self.frame = self.ctx.simple_framebuffer(self.size, components=4, dtype="f1" if config.output_bits == 8 else "f2")
         self.frame.use()
         # RING-01/01: the construction frame below is never shown, but it used to run with no camera
         # (a zero basis, so normalize(0) gave non-finite rays: the 60000 frame behind the LENS-01/02 capture
@@ -628,8 +645,12 @@ void main() {
         sync()
         timing["display_s"] = clock.perf_counter() - began
         began = clock.perf_counter()
-        data = self.frame.read(components=3, alignment=1)
-        rgb = np.frombuffer(data, np.uint8).reshape(self.size[1], self.size[0], 3)[::-1].copy()
+        if self.config.output_bits == 8:
+            data = self.frame.read(components=3, alignment=1)
+            rgb = np.frombuffer(data, np.uint8).reshape(self.size[1], self.size[0], 3)[::-1].copy()
+        else:                                   # CINEMA-01/01: display-encoded values over the full 16-bit range
+            data = np.frombuffer(self.frame.read(components=3, alignment=1, dtype="f2"), np.float16).reshape(self.size[1], self.size[0], 3)
+            rgb = np.round(np.clip(data[::-1].astype(np.float32), 0, 1) * 65535).astype(np.uint16)
         timing["readback_s"] = clock.perf_counter() - began
         meta = {"config": self.config.name, "digest": self.config.digest(), "shot": asdict(shot),
                 "film_seconds": t, "exposure_shift_s": shift, "temporal_samples": len(times),

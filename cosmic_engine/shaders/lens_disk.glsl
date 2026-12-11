@@ -249,6 +249,13 @@ float lens_disk_coverage(float radius, float inner, float outer, float extent) {
 #endif
     float x = (radius - (outer - 1.8)) / 1.8;
     float h = 0.5 * extent / 1.8;
+#ifdef DISK_EDGE_EXACT
+    // CINEMA-01/01 (opt-in): beyond the ramp the coverage is exactly zero. The quotient below is 1 there only up to
+    // rounding, which leaves a faint trace of the disk outside its edge.
+    if (x - h >= 1.0) {
+        return 0.0;
+    }
+#endif
     float ramp = (lens_disk_ramp_integral(x + h) - lens_disk_ramp_integral(x - h)) / (2.0 * h);
     return inner_part * (1.0 - ramp);
 }

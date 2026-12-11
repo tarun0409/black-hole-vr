@@ -33,6 +33,8 @@ CODECS = {
     "hevc-master": ("libx265", ["-preset", "medium", "-crf", "16", "-tag:v", "hvc1",
                                 "-x265-params", "log-level=error"]),
     "h264-preview": ("libx264", ["-preset", "medium", "-crf", "18", "-profile:v", "high"]),
+    # CINEMA-01/01: 10-bit HEVC (Main 10) for uint16 frames.
+    "hevc-master10": ("libx265", ["-preset", "medium", "-crf", "16", "-profile:v", "main10", "-tag:v", "hvc1", "-x265-params", "log-level=error"]),
     # Near-transparent H.264 for review comparisons on a monitor (as in iterations 06-09).
     "h264-review": ("libx264", ["-preset", "slow", "-crf", "14", "-profile:v", "high"]),
 }
@@ -87,7 +89,7 @@ def _output_arguments(codec: str, fps: float, scale: tuple[int, int] | None) -> 
     # setparams labels the frames themselves: FFmpeg 9 lets frame properties override -color_* options.
     tags = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
     return ["-vf", f"scale={size}out_color_matrix=bt709:out_range=tv,{tags}", "-c:v", encoder, *arguments,
-            "-pix_fmt", "yuv420p", "-r", str(fps)]
+            "-pix_fmt", "yuv420p10le" if codec.endswith("10") else "yuv420p", "-r", str(fps)]
 
 
 def _partial(out: Path) -> Path:
@@ -128,7 +130,8 @@ class Encoder:
                  scale: tuple[int, int] | None = None, spherical: bool = False):
         self.out, self.spherical, self.size = Path(out), spherical, tuple(size)
         self.target = _partial(self.out)
-        self.command = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+        self.dtype = "uint16" if codec.endswith("10") else "uint8"
+        self.command = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb48le" if codec.endswith("10") else "rgb24",
                         "-s", f"{size[0]}x{size[1]}", "-framerate", str(fps), "-i", "-"]
         self.command += _output_arguments(codec, fps, scale) + [str(self.target)]
         self.process = subprocess.Popen(self.command, stdin=subprocess.PIPE)
@@ -140,7 +143,7 @@ class Encoder:
 
         import numpy as np
 
-        if rgb.shape != (self.size[1], self.size[0], 3) or rgb.dtype != np.uint8:
+        if rgb.shape != (self.size[1], self.size[0], 3) or rgb.dtype != np.dtype(self.dtype):
             raise ValueError("Frame does not match the encoder's size or format")
         began = time.perf_counter()
         self.process.stdin.write(memoryview(np.ascontiguousarray(rgb)).cast("B"))

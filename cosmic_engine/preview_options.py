@@ -72,6 +72,13 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--disk-radiance-filter", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--disk-radiance-version", type=int, choices=(1, 2), default=1, help=argparse.SUPPRESS)
     parser.add_argument("--disk-flux-limit", type=float, default=0.0, help=argparse.SUPPRESS)
+    parser.add_argument("--disk-edge-exact", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--display", choices=("legacy", "cinema"), default="legacy", help=argparse.SUPPRESS)
+    parser.add_argument("--cinema-look", default="C1", help=argparse.SUPPRESS)
+    parser.add_argument("--cinema-glare", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--cinema-tone", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--cinema-exposure", type=float, default=0.0, help=argparse.SUPPRESS)
+    parser.add_argument("--output-bits", type=int, choices=(8, 10), default=8, help=argparse.SUPPRESS)
     parser.add_argument("--scene-f32", action="store_true", help="LIGHT-01/01: float32 scene-linear target (reference).")
     parser.add_argument("--ring-view", default="off",
                         choices=("off", "normal", "classification", "critical", "order-map", "order-1", "order-2",

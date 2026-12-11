@@ -1573,7 +1573,7 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 
 ### LIGHT-01 / 03 accepted, I5 complete; CINEMA-01 / 01 opened · 2026-12-11
 
-**Independent review.** LIGHT-01/03 is accepted; I5 is complete within its current scope. Presets `I5-B` (digest `70fb1af8cc32921e`) and `I5-C` (`39e678181e435887`); D09-S1-R3 stays the artistic reference; the interactive default is unchanged.
+**Independent review.** LIGHT-01/03 is accepted; I5 is complete within its current scope. Presets `I5-B` and `I5-C` (the brief quotes the digests of their 1024 × 512 freeze configurations, `70fb1af8cc32921e` and `39e678181e435887`; the full presets are `af43d95d68a76cef` and `3b74e8510ab68209`); D09-S1-R3 stays the artistic reference; the interactive default is unchanged.
 
 **Qualifications.** The ring range of the bounded material is 0.918-1.097 in the raw JSON; smooth saturation is not a guaranteed limit after normalisation; 2,315 and 2,299 floor-affected stars need an explanation. Carried to I9: temperature-floor sensitivity, stellar tails, metallicity, dense-sightline extinction, D5's amplitude, the limb law.
 

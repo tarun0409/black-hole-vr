@@ -127,6 +127,8 @@ class ShaderPreview(moderngl_window.WindowConfig):
                 defines += f"#define LEGACY_G_CAP {float(self.argv.legacy_g_cap):.1f}\n"
             if getattr(self.argv, "scene_f32", False):
                 defines += "#define SCENE_F32\n"
+            if getattr(self.argv, "disk_edge_exact", False):
+                defines += "#define DISK_EDGE_EXACT\n"         # CINEMA-01/01
             if "SKY_SPECTRAL" in defines or "SPECTRAL_DISK" in defines:
                 sources.insert(0, "light_spectral.glsl")
             fragment_shader = "#version 330 core\n" + defines + "\n".join(
@@ -171,9 +173,15 @@ class ShaderPreview(moderngl_window.WindowConfig):
         if self.cinematic:
             from .postprocess import CinematicDisplay
 
-            self.display = CinematicDisplay(self.ctx, vertex_shader, self.argv.bloom, panorama=self.panorama,
-                                            tone_curve=TONE_CURVES.index(getattr(self.argv, "tone_curve", "phase5")),
-                                            scene_dtype="f4" if getattr(self.argv, "scene_f32", False) else "f2")
+            make = CinematicDisplay
+            if getattr(self.argv, "display", "legacy") == "cinema":      # CINEMA-01/01: the spherical presentation pipeline
+                from .cinema import display_from_options
+                make = None
+                self.display = display_from_options(self.ctx, vertex_shader, self.argv, self.panorama)
+            if make is not None:
+                self.display = CinematicDisplay(self.ctx, vertex_shader, self.argv.bloom, panorama=self.panorama,
+                                                tone_curve=TONE_CURVES.index(getattr(self.argv, "tone_curve", "phase5")),
+                                                scene_dtype="f4" if getattr(self.argv, "scene_f32", False) else "f2")
         self.score = None
         if self.fall and self.argv.audio:
             from .ambient import AmbientScore
