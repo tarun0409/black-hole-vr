@@ -32,6 +32,36 @@ uniform bool disk_spec_limb;        // electron-scattering limb law I(mu) / I_me
 #ifdef DISK_RADIANCE_FILTER
 // LIGHT-01/02 (disk_radiance.py): the material's visible response at four reference temperatures, filtered as radiance.
 uniform sampler2D disk_radiance_map;
+#if DISK_RADIANCE_FILTER == 2
+// LIGHT-01/03 (disk_material.py): the colour from the filtered spectrum's own slope.
+uniform sampler2D disk_radiance_slope;     // r: slope d ln Y / d ln T over 1/T; g: 1/T over the slope
+uniform vec3 disk_radiance_axes;           // largest 1/T; slope range
+uniform vec4 disk_radiance_nodes;          // s(T_k), s(T) = 1 / (1 + T / disk_radiance_t)
+uniform float disk_radiance_t;
+float disk_slope_fetch(float u, int channel) {
+    float size = float(textureSize(disk_radiance_slope, 0).x);
+    return textureLod(disk_radiance_slope, vec2((clamp(u, 0.0, 1.0) * (size - 1.0) + 0.5) / size, 0.5), 0.0)[channel];
+}
+vec3 disk_radiance(vec4 f, float t) {
+    // Absolute emission (cd m^-2, linear sRGB) of the filtered material whose unmodulated observed temperature is t.
+    const vec3 luma = vec3(0.2126, 0.7152, 0.0722);
+    if (t < 600.0) return vec3(0.0);
+    vec4 n = disk_radiance_nodes;
+    float s = 1.0 / (1.0 + t / disk_radiance_t);
+    vec4 d = vec4(s) - n;
+    vec4 k = 1.0 / vec4((n.x - n.y) * (n.x - n.z) * (n.x - n.w), (n.y - n.x) * (n.y - n.z) * (n.y - n.w),
+                        (n.z - n.x) * (n.z - n.y) * (n.z - n.w), (n.w - n.x) * (n.w - n.y) * (n.w - n.z));
+    vec4 w = k * vec4(d.y * d.z * d.w, d.x * d.z * d.w, d.x * d.y * d.w, d.x * d.y * d.z);
+    vec4 dw = k * vec4(d.y * d.z + d.y * d.w + d.z * d.w, d.x * d.z + d.x * d.w + d.z * d.w,
+                       d.x * d.y + d.x * d.w + d.y * d.w, d.x * d.y + d.x * d.z + d.y * d.z);
+    vec4 lf = log(max(f, vec4(6.0e-8)));
+    float y = exp(dot(w, lf)) * dot(spec_blackbody(t), luma);
+    float slope = disk_slope_fetch(1.0 / (t * disk_radiance_axes.x), 0) - s * (1.0 - s) * dot(dw, lf);
+    float inverse = disk_slope_fetch((slope - disk_radiance_axes.y) / (disk_radiance_axes.z - disk_radiance_axes.y), 1);
+    vec3 colour = spec_blackbody(1.0 / max(inverse, 1.0e-8));
+    return colour * (y / max(dot(colour, luma), 1e-30));
+}
+#else
 uniform sampler2D disk_radiance_inverse;   // ln T over ln luminance
 uniform vec2 disk_radiance_ln_y;
 uniform vec4 disk_radiance_nodes;          // s(T_k), s(T) = 1 / (1 + T / disk_radiance_t)
@@ -50,6 +80,7 @@ vec3 disk_radiance(vec4 f, float t) {
     vec3 colour = spec_blackbody(exp(textureLod(disk_radiance_inverse, vec2((u * (size - 1.0) + 0.5) / size, 0.5), 0.0).r));
     return colour * (y / max(dot(colour, luma), 1e-30));
 }
+#endif
 #endif
 float spec_disk_g = 1.0;            // the current crossing's frequency ratio
 float spec_disk_mu = 1.0;           // cosine of the photon's angle to the disk normal in the gas's frame
@@ -222,7 +253,9 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
         float t_local = disk_spec_t_peak * disk_spec_profile(radius);
         float emissivity = 1.0;
         if (disk_spec_model == 1) {
-            emissivity = spec_modulation;
+#if !defined(DISK_RADIANCE_FILTER) || DISK_RADIANCE_FILTER != 2
+            emissivity = spec_modulation;      // version 2 carries it in the filtered responses
+#endif
         } else {
             float flux_ratio = max(spec_modulation, 1e-6);
             if (disk_spec_power != 1.0) {

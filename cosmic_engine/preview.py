@@ -117,9 +117,12 @@ class ShaderPreview(moderngl_window.WindowConfig):
                     raise ValueError("--disk-spectral needs the flow disk (--disk-flow)")
                 defines += "#define SPECTRAL_DISK\n"          # LIGHT-01/01: thermal disk emission models
                 if getattr(self.argv, "disk_radiance_filter", False):
-                    if disk_spectral != "D2" or self.argv.disk_flow_anisotropic:
-                        raise ValueError("--disk-radiance-filter supports the D2 surface (with any flux power) only")
-                    defines += "#define DISK_RADIANCE_FILTER\n"
+                    version = getattr(self.argv, "disk_radiance_version", 1)
+                    if self.argv.disk_flow_anisotropic or version == 1 and (disk_spectral != "D2" or getattr(self.argv, "disk_flux_limit", 0.0)):
+                        raise ValueError("--disk-radiance-filter: D1, D3 and --disk-flux-limit need --disk-radiance-version 2; no anisotropic flow")
+                    defines += f"#define DISK_RADIANCE_FILTER {version}\n"
+                elif getattr(self.argv, "disk_flux_limit", 0.0):
+                    raise ValueError("--disk-flux-limit needs --disk-radiance-filter and version 2")
             if self.has_black_hole and getattr(self.argv, "legacy_g_cap", 4.0) != 4.0:
                 defines += f"#define LEGACY_G_CAP {float(self.argv.legacy_g_cap):.1f}\n"
             if getattr(self.argv, "scene_f32", False):
@@ -155,8 +158,13 @@ class ShaderPreview(moderngl_window.WindowConfig):
                 if "disk_spec_norm" in self.program:
                     self.program["disk_spec_norm"].value = flux_power_norm(self.flow, self.argv.disk_flux_power)
             if getattr(self.argv, "disk_radiance_filter", False):
-                from .disk_radiance import DiskRadiance
-                self.flow.radiance = DiskRadiance(self.ctx, vertex_shader, self.flow, self.argv.disk_flux_power)
+                if self.argv.disk_radiance_version == 2:
+                    from .disk_material import DiskMaterial
+                    self.flow.radiance = DiskMaterial(self.ctx, vertex_shader, self.flow, self.argv.disk_spectral, self.argv.disk_t_peak,
+                                                      self.argv.disk_flux_power, self.argv.disk_flux_limit, self.argv.disk_fcol)
+                else:
+                    from .disk_radiance import DiskRadiance
+                    self.flow.radiance = DiskRadiance(self.ctx, vertex_shader, self.flow, self.argv.disk_flux_power)
             print(f"Experimental disk field {self.flow_settings.field}, mapping {self.flow_settings.mapping}, "
                   f"{self.flow_settings.size}² texture", flush=True)
         self.display = None

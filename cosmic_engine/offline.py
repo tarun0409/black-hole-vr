@@ -122,6 +122,8 @@ class RenderConfig:
     disk_limb: bool = False           # LIGHT-01/02: electron-scattering limb darkening
     disk_part_g: bool = False         # LIGHT-01/02: the disk's g per footprint part instead of the centre ray's
     disk_radiance_filter: bool = False  # LIGHT-01/02: filter the thermal material as radiance, not as the field
+    disk_radiance_version: int = 1    # LIGHT-01/03: 2 is the consolidated material (disk_material.py), for D1, D2 and D3
+    disk_flux_limit: float = 0.0      # LIGHT-01/03: bound X of the local flux ratio (version 2); 0: none
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -158,6 +160,10 @@ class RenderConfig:
             args.append("--disk-part-g")
         if self.disk_radiance_filter:
             args.append("--disk-radiance-filter")
+        if self.disk_radiance_version != 1:
+            args += ["--disk-radiance-version", str(self.disk_radiance_version)]
+        if self.disk_flux_limit > 0:
+            args += ["--disk-flux-limit", str(self.disk_flux_limit)]
         if self.disk_flow != "off":
             args += ["--disk-flow", self.disk_flow, "--disk-flow-size", str(self.field_size),
                      "--disk-flow-seed", str(self.flow_seed), "--disk-flow-mapping", self.mapping]
@@ -210,7 +216,7 @@ class RenderConfig:
 
 LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, disk_spec_scale=0.0, spectral_g_cap=0.0,
                       legacy_g_cap=4.0, scene_f32=False, scene_scale=1.0, disk_g_mode=0, disk_flux_power=1.0, disk_limb=False, disk_part_g=False,
-                      disk_radiance_filter=False)
+                      disk_radiance_filter=False, disk_radiance_version=1, disk_flux_limit=0.0)
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -226,6 +232,12 @@ PRESETS = {
     # Recommended for acceptance: D09 with S1 and R3 adaptive field reuse (one-texel bound).
     "D09-S1-R3": replace(D09, name="D09-S1-R3", spatial_samples=2, field_reuse="adaptive", field_texel_bound=1.0),
 }
+# LIGHT-01/03: the final I5 developmental references (docs/LIGHT-01-03.md): scenario B, 10^9 solar masses at 3% of Eddington,
+# and its alternative C, 10^10. Economical lensing; the quality reference sets lens_disk=line-emission-xgt-qq-exact.
+PRESETS["I5-B"] = replace(PRESETS["D09-S1-R3"], name="I5-B", lens_footprint="point-strip", lens_disk="line-emission-exact", sky_model="sky02ga",
+                          scene_f32=True, disk_spectral="D2", disk_t_peak=29225.0, disk_flux_power=2.0, disk_limb=True, disk_part_g=True,
+                          disk_radiance_filter=True, disk_radiance_version=2, disk_flux_limit=10.0)
+PRESETS["I5-C"] = replace(PRESETS["I5-B"], name="I5-C", disk_t_peak=16434.0)
 FIELD_REUSE = ("exact", "adaptive", "midpoint", "endpoints")
 LENS_BANDS = 16   # scene-pass bands for the experimental lens-footprint modes
 FLAG_UNIT = 15    # texture unit of the LENS-01/03 two-pass flags
