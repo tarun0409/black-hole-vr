@@ -452,7 +452,7 @@ def set_disk_uniforms(program, argv):
                   disk_spec_r=(float(r[0]), float(r[-1])), spec_g_cap=float(getattr(argv, "spectral_g_cap", 0.0)),
                   disk_g_mode=int(getattr(argv, "disk_g_mode", 0)))
     values.update(disk_spec_power=float(getattr(argv, "disk_flux_power", 1.0)), disk_spec_limb=bool(getattr(argv, "disk_limb", False)),
-                  disk_spec_norm=[1.0] * 12)
+                  disk_spec_norm=[1.0] * 12, disk_part_g=bool(getattr(argv, "disk_part_g", False)))
     for k, v in values.items():
         if k in program:
             program[k].value = v

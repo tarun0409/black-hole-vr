@@ -120,6 +120,7 @@ class RenderConfig:
     disk_g_mode: int = 0              # diagnostic decomposition of the disk's g (section 17); 0 is the full g
     disk_flux_power: float = 1.0      # LIGHT-01/02: local flux ~ m^p / <m^p> (phenomenological for p > 1)
     disk_limb: bool = False           # LIGHT-01/02: electron-scattering limb darkening
+    disk_part_g: bool = False         # LIGHT-01/02: the disk's g per footprint part instead of the centre ray's
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -152,6 +153,8 @@ class RenderConfig:
             args += ["--disk-flux-power", str(self.disk_flux_power)]
         if self.disk_limb:
             args.append("--disk-limb")
+        if self.disk_part_g:
+            args.append("--disk-part-g")
         if self.disk_flow != "off":
             args += ["--disk-flow", self.disk_flow, "--disk-flow-size", str(self.field_size),
                      "--disk-flow-seed", str(self.flow_seed), "--disk-flow-mapping", self.mapping]
@@ -203,7 +206,7 @@ class RenderConfig:
 
 
 LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, disk_spec_scale=0.0, spectral_g_cap=0.0,
-                      legacy_g_cap=4.0, scene_f32=False, scene_scale=1.0, disk_g_mode=0, disk_flux_power=1.0, disk_limb=False)
+                      legacy_g_cap=4.0, scene_f32=False, scene_scale=1.0, disk_g_mode=0, disk_flux_power=1.0, disk_limb=False, disk_part_g=False)
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,

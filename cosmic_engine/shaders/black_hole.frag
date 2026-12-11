@@ -27,6 +27,7 @@ uniform int disk_g_mode;
 // LIGHT-01/02 thermal material options (defaults reproduce D2 / D3):
 uniform float disk_spec_power;      // p: local flux F = F(r) m^p / <m^p> (1: D09's own amplitude)
 uniform float disk_spec_norm[12];   // 1 / <m^p> over the annulus at each mip level of the field (energy conserved at any scale)
+uniform bool disk_part_g;           // LIGHT-01/02: g per footprint part, g(r) = sqrt(1 - 3/r) / (E - L_z r^-3/2) at fixed E, L_z
 uniform bool disk_spec_limb;        // electron-scattering limb law I(mu) / I_mean = (1 + 2.06 mu) / 2.373 (flux-normalised)
 float spec_disk_g = 1.0;            // the current crossing's frequency ratio
 float spec_disk_mu = 1.0;           // cosine of the photon's angle to the disk normal in the gas's frame
@@ -784,13 +785,28 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                         vec2 step_rg;
                         int parts = lens_disk_split(step_rg);
                         float weight = 0.0;
+#ifdef SPECTRAL_DISK
+                        // Neighbouring rays of a footprint share E and the angular momentum about the disk axis to high
+                        // order, so g varies across it through the emission radius alone (LIGHT-01/02: within 0.6%).
+                        float part_centre_g = spec_disk_g;
+                        bool part_g = disk_part_g && infalling && disk_g_mode == 0 && disk_radius > 3.5;
+                        float part_lz = part_g ? (energy - sqrt(1.0 - 3.0 / disk_radius) / spec_disk_g) * pow(disk_radius, 1.5) : 0.0;
+#endif
                         for (int part = 0; part < parts; ++part) {
                             vec2 at = centre + (float(part) + 0.5 - 0.5 * float(parts)) * step_rg;
                             float at_radius = length(at);
                             float inside = step(inner_radius, at_radius) * step(at_radius, disk_outer_radius);
+#ifdef SPECTRAL_DISK
+                            if (part_g && inside > 0.0) {
+                                spec_disk_g = sqrt(1.0 - 3.0 / at_radius) / max(energy - part_lz * pow(at_radius, -1.5), 1e-6);
+                            }
+#endif
                             emitted += inside * disk_emission(at, at_radius, width);
                             weight += inside;
                         }
+#ifdef SPECTRAL_DISK
+                        spec_disk_g = part_centre_g;
+#endif
                         emitted = weight > 0.0 ? emitted / weight : disk_emission(centre, disk_radius, width);
                     }
 #else
