@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 OUT = ROOT / "renders/refinements/LIGHT-01/02/bench"
-ORDER = ("accepted", "01", "refined-D2", "refined", "accepted-again")
-NAMES = {"accepted": None, "accepted-again": None, "01": "01-D2-29k", "refined-D2": "D2-29k", "refined": "D5-29k"}
+ORDER = ("accepted", "01", "refined-D2", "refined", "refined-partg", "accepted-again")
+NAMES = {"accepted": None, "accepted-again": None, "01": "01-D2-29k", "refined-D2": "D2-29k", "refined": "D5-29k", "refined-partg": "D5-29k-partg"}
 
 
 def job(state, name, out):

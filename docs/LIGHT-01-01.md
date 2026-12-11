@@ -1,10 +1,20 @@
 # LIGHT-01 / 01 — Relativistic spectral transport and radiometric foundations
 
-**Status:** delivered for independent review (2026-12-10). Branch `light-01-iteration-01` from `a358706` (SKY-01/03, accepted). Production is unchanged: the interactive default, D09, S0, sky01, sky02 and sky02g render bit-identically. Everything new is behind experimental options (`sky_model=sky02s|sky02gs`, `disk_spectral=D1|D2|D3`, `scene_f32`, `spectral_g_cap`, `legacy_g_cap`, `disk_g_mode`).
+**Status:** accepted (2026-12-11), with the errata below. Branch `light-01-iteration-01` from `a358706` (SKY-01/03, accepted). Production is unchanged: the interactive default, D09, S0, sky01, sky02 and sky02g render bit-identically. Everything new is behind experimental options (`sky_model=sky02s|sky02gs`, `disk_spectral=D1|D2|D3`, `scene_f32`, `spectral_g_cap`, `legacy_g_cap`, `disk_g_mode`).
 
 **I4 acceptance (recorded separately).** SKY-01/03 is accepted and I4 is complete within its scope. The mandatory I10 stellar work is recorded in [snapshots.md](../snapshots.md) and requirements.md (4,096 against 65,536 stars: up to 137 codes and 162,382 pixels above 4 codes at the photon sphere). It is unchanged by this iteration, and its failing cases are preserved.
 
 Artifacts: `renders/refinements/LIGHT-01/01/` (one folder per study); review bundle `independent-review.zip`.
+
+## Errata (added by LIGHT-01/02)
+
+| Where | Was | Correct |
+| --- | --- | --- |
+| §12, luminosity of 10⁹ M☉ at 3% | 3 × 10³⁹ W (10⁴⁷ erg/s) | 3.77 × 10³⁸ W (3.77 × 10⁴⁵ erg/s). Prose only: the scenario data and T_max were right. |
+| §12, scope | "Every" thin disk is blue-white; 1% of Eddington as the thin-disk limit | True of the models tested (6–18 r_g, zero torque, 10–10¹⁰ M☉, 1–100% of Eddington). The transition depends on viscosity, roughly α². |
+| §8, §10, stars cooler than the table | 14 stars below 2,000 K called negligible | Negligible at rest, not when shifted: normalised at V, they supplied 7% of the resolved starlight at g = 2, and made it up to 10× too bright at g = 8. Fixed by physical temperature floors. |
+| §13, filament contrast | 0.90 (D0) to 0.69 (D2) | That mask included sky and edges. On disk pixels alone: 0.49 to 0.16. |
+| §14, centre-ray g on third-order pixels | ≤ 1.3% | Based on four fully covered pixels. With partly covered pixels: 5–8% at p90, up to 18%, for one sample per pixel. |
 
 ## Summary
 
@@ -363,10 +373,10 @@ The table gives the maximum |ΔY| over g = 0.38–8.22. Seed 11 is similar.
 **Implications.**
 - **Colour.** Every optically thick thin disk on this annulus is blue-white in the visible. The coolest plausible case (10¹⁰ M☉ at 1–3% of Eddington, T_max about 13,000–16,000 K) is still bluer than D65. A golden disk (T_max below about 6,000 K) would need a thin disk around more than about 10¹¹ M☉ at under 1% of Eddington. Thin disks do not exist there, and such holes are not known.
 - **Visible versus total output.** The visible light is a small part of the output: 0.002% for stellar mass, 8–27% for the most massive holes.
-- **Luminosity.** About 10⁴⁷ erg s⁻¹ (3 × 10³⁹ W) for 10⁹ M☉ at 3%.
+- **Luminosity.** 3.77 × 10⁴⁵ erg s⁻¹ (3.77 × 10³⁸ W) for 10⁹ M☉ at 3% (corrected; see the errata).
 - **Optical depth.** Electron-scattering optical depths of order 10³–10⁵ for thin disks, so a photosphere exists (consistent with the existing opaque surface).
 - **Relative brightness.** A thermal disk's surface luminance is 10¹⁰–10¹³ cd m⁻² (2 × 10¹⁰ at 29,000 K), against about 10⁻⁴–10⁻³ cd m⁻² for a starry sky. The ratio is about 10¹⁴: no camera exposure shows both. The film's visible starfield beside the disk (the sky02g ratio) is a presentation choice, as SKY-01/02 recorded.
-- **The journey.** The observer reaching the horizon intact requires M ≳ 10⁵ M☉ (tidal stretching about 2 m s⁻² across 2 m there; lethal for stellar masses). This is separate from survival generally: a 3 × 10³⁹ W source with an ultraviolet peak, at 6–60 r_g, would be lethal by radiation. Survival is a narrative assumption, not a consequence of the scenario.
+- **The journey.** The observer reaching the horizon intact requires M ≳ 10⁵ M☉ (tidal stretching about 2 m s⁻² across 2 m there; lethal for stellar masses). This is separate from survival generally: a 3.8 × 10³⁸ W source with an ultraviolet peak, at 6–60 r_g, would be lethal by radiation. Survival is a narrative assumption, not a consequence of the scenario.
 
 **Recommendation for review.**
 - A supermassive black hole of about 10⁹ M☉ accreting at about 3% of Eddington.
