@@ -488,3 +488,30 @@ Reference: `docs/LIGHT-01-01.md`, branch `light-01-iteration-01`.
 - I10 integrates forward-mapped stars.
 
 Reference: `docs/LIGHT-01-02.md`, branch `light-01-iteration-02`.
+
+## 2026-12-11 · LIGHT-01/02 accepted; LIGHT-01/03 consolidation and the final I5 reference (awaiting review)
+
+**Review.** LIGHT-01/02 accepted. Preferred physical reference: scenario B with D5 and `sky02ga`; C a configurable alternative; D0 the frozen artistic reference.
+
+**Findings and changes:**
+- **Defect found in LIGHT-01/02's D5:** 0.6% of the area carried 38% of the energy (up to 163,000 K), and its flux was not conserved per ring as claimed (film luminosity 0.82–1.53 of target).
+- **Fixed:** local flux bounded at about 10× the ring mean (where a one-zone disk reaches H/r = 0.1) and a fixed radial profile. Now 0.85–1.12 and at most 51,000 K. The disk is 21–26% brighter with about a fifth less local contrast.
+- **Filter:** one radiance filter for D1–D3; colour from the mixture's spectral slope (Δu'v' ≤ 0.004), no extra memory.
+- **Warm sky explained:** the true infrared-bright spectra of M giants. Physical; kept.
+- **Stars:** implausible combinations carry at most about 4% of strongly blueshifted light; no correction.
+- **Presets:** `I5-B` (reference), `I5-C` (alternative). All frozen references exact; interactive default unchanged.
+
+**Decisions (recommended):**
+1. Adopt `I5-B` as the I5 developmental reference, despite its softer look than LIGHT-01/02's D5.
+2. No local colour correction by default: 7–9% less light, no visible colour change. Available through D3.
+3. Keep the single scattering limb law.
+
+**Rejected:**
+- per-frame or per-ring-instant normalisation (hides real variability, adds artificial correlation);
+- a larger flux power or contrast multiplier to recover the lost contrast;
+- a second filter map (+171 MiB for an invisible gain);
+- changing the warm stars' colours or the frozen catalogue.
+
+**Assigned:** outer disk and disk clock to I8 (mandatory); bloom, gamut, white balance and exposure to I6; temporal sky variation to I7; stellar convergence and crossing 5+ to I10.
+
+Reference: `docs/LIGHT-01-03.md`, branch `light-01-iteration-03`.

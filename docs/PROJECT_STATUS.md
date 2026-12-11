@@ -1,6 +1,18 @@
 # Project status
 
-## LIGHT-01 / 02 · 2026-12-11 (delivered; awaiting independent review)
+## LIGHT-01 / 03 · 2026-12-11 (delivered; awaiting independent review)
+
+Branch `light-01-iteration-03` from `b2763f7`. [Report](LIGHT-01-03.md); bundle `renders/refinements/LIGHT-01/03/independent-review.zip`.
+- **Defect found in LIGHT-01/02's D5:** 0.6% of the area carried 38% of the energy (up to 163,000 K), and its flux was not conserved per ring as claimed (film luminosity 0.82–1.53 of target).
+- **Fixed:** local flux bounded at about 10× the ring mean (where a one-zone disk reaches H/r = 0.1) and a fixed radial profile. Now 0.85–1.12 and at most 51,000 K. The disk is 21–26% brighter with about a fifth less local contrast.
+- **Filter:** one radiance filter for D1–D3; colour from the mixture's spectral slope (Δu'v' ≤ 0.004), no extra memory.
+- **Warm sky explained:** the true infrared-bright spectra of M giants. Physical; kept.
+- **Stars:** implausible combinations carry at most about 4% of strongly blueshifted light; no correction.
+- **Presets:** `I5-B` (reference), `I5-C` (alternative). All frozen references exact; interactive default unchanged.
+- **Mandatory I8 items:** the outer disk (8× the light at the film's start) and the disk clock. I6, I7 and I10 handovers are in the report, sections 14–16.
+- **Next:** review; owner approval of the reference. Stop before closing I5 or starting I6.
+
+## LIGHT-01 / 02 · 2026-12-11 (accepted)
 
 Branch `light-01-iteration-02` from `d1006fc`. [Report](LIGHT-01-02.md); bundle `renders/refinements/LIGHT-01/02/independent-review.zip`.
 - **Scenario corrected:** 10⁹ M☉ at 3% of Eddington is 3.77 × 10³⁸ W; the data were right, the prose wrong. The 6–18 r_g annulus gives 28.5% of a full disk's light, about 10% of its visible light.

@@ -168,7 +168,9 @@ Experimental, non-default (LIGHT-01/01, accepted as a development candidate): sp
 
 [Spectral transport](docs/LIGHT-01-01.md)
 
-Experimental, non-default (LIGHT-01/02, under review): `--set sky_model=sky02ga disk_spectral=D2 disk_t_peak=29225 disk_flux_power=2 disk_limb=true disk_part_g=true disk_radiance_filter=true scene_f32=true` is the refined candidate, with stellar atmospheres and the D5 thermal material. [Physical sources](docs/LIGHT-01-02.md)
+Experimental, non-default (LIGHT-01/03, under review): `--preset I5-B` is the physical reference (10⁹ solar masses at 3% of Eddington, bounded thermal material, stellar atmospheres); `I5-C` is the 10¹⁰ solar-mass alternative. [Spectral consolidation](docs/LIGHT-01-03.md)
+
+Experimental, non-default (LIGHT-01/02, accepted): `--set sky_model=sky02ga disk_spectral=D2 disk_t_peak=29225 disk_flux_power=2 disk_limb=true disk_part_g=true disk_radiance_filter=true scene_f32=true` is the refined candidate, with stellar atmospheres and the D5 thermal material. [Physical sources](docs/LIGHT-01-02.md)
 
 ```powershell
 .\.venv\Scripts\python.exe -m cosmic_engine.offline --preset D09-S1-R3 --shot cut-14rg --out renders\film\cut-14rg --require-renderer "RTX 3050"

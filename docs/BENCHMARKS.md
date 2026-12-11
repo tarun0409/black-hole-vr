@@ -1,5 +1,18 @@
 # Benchmarks
 
+## LIGHT-01 iteration 03
+
+RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/light03_final.py bench`). Conditions as LIGHT-01/02 below. Accepted first and last: drift ≤ 0.4%.
+
+| Configuration | 14 r_g (4 samples) | Photon sphere (16) | Film end (16) | GPU memory |
+| --- | ---: | ---: | ---: | ---: |
+| Accepted (sky02g, D0, half float) | 4.32 s | 25.97 s | 31.23 s | 1,356 MiB |
+| LIGHT-01/02's D5 | 4.95 s | 27.13 s | 31.42 s | 2,022 MiB |
+| `I5-B` | 4.88 s | 26.96 s | 31.25 s | 2,024–2,032 MiB |
+| `I5-B` with `line-emission-xgt-qq-exact` | 33.8 s | 260 s | – | 2,150–2,246 MiB |
+
+One-time radial profile: 22 s per field, then cached. Not measured: the interactive frame interval.
+
 ## LIGHT-01 iteration 02
 
 RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/light02_bench.py`). Conditions as LIGHT-01/01 below: 7680 × 3840, production schedule, warm frames, one process per measurement. Accepted first and last: drift ≤ 0.2%.

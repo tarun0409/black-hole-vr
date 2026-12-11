@@ -246,6 +246,18 @@ D09 (iteration 09) and its production sampling (`D09-S1-R3`, iteration 10) combi
 
 [Report](DISK-01-10.md)
 
+## LIGHT-01 / 03 bounded thermal material (experimental; preset I5-B)
+
+**Local flux.** q = m²/(1 + m²/10), F = F_PT(r) q/⟨q⟩(r), T = (F/σ)^1/4. ⟨q⟩(r) is a cubic in radius fitted to the field's long-run ring means, then fixed. It replaces LIGHT-01/02's single constant, which did **not** conserve each ring's flux.
+
+**Why the bound.** In a radiation-pressure disk the one-zone thickness is proportional to flux: H/r reaches 0.1 at 10 times the mean flux at 14–18 r_g, for scenarios B and C. The one-zone model is steady; it sets a scale, not the structure of a transient. Knots are still narrower than the disk is thick and change faster than its thermal time.
+
+**Filtered colour.** Pixels average radiance. The colour is that of the blackbody whose visible slope d ln Y/d ln T equals the mixture's (Δu'v' ≤ 0.004 for 3,500–150,000 K).
+
+**Warm sky.** At g of about 1.5–2.8, M giants' infrared light is shifted into view and dominates the warm features; it turns neutral by g = 3.
+
+[Report](LIGHT-01-03.md)
+
 ## LIGHT-01 / 02 source spectra, scenario and thermal material (experimental; production unchanged)
 
 **Sources.**

@@ -4,7 +4,11 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · LIGHT-01/03 in progress (2026-12-11).** LIGHT-01/02 accepted; preferred physical reference: scenario B with D5 radiance-filtered and `sky02ga` (development choice, subject to owner approval; the interactive default is unchanged). Branch `light-01-iteration-03` from `b2763f7`; brief in requirements.md. Stop for review before closing I5 or starting I6. Push only on request.
+**Current status · LIGHT-01/03 delivered (2026-12-11), awaiting independent review.**
+- **Branch:** `light-01-iteration-03` from `b2763f7`. [Report](docs/LIGHT-01-03.md); bundle `renders/refinements/LIGHT-01/03/independent-review.zip`.
+- **Reference:** preset `I5-B` (scenario B, bounded D5, `sky02ga`, float32); `I5-C` the alternative. Interactive default unchanged.
+- **Owner decision:** approve `I5-B`, which is softer than LIGHT-01/02's D5 but conserves energy.
+- **Next action:** independent review. Stop before closing I5 or starting I6. Push only on request.
 
 **Earlier status · LIGHT-01/02 delivered (2026-12-11), since accepted.** [Report](docs/LIGHT-01-02.md); branch `light-01-iteration-02` from `d1006fc`.
 
@@ -1544,3 +1548,27 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Independent review.** LIGHT-01/02 is accepted, including the corrected scenario, atmospheres, temperature floors, coefficient maps, D5 as a phenomenological material, radiance filtering, limb law, per-part g and float32. Scenario C stays a configurable alternative, D0 the frozen artistic reference. A warm grade may be applied later, kept distinct from the source spectrum.
 
 **This iteration** consolidates: D5's extremes and energy, colour of filtered mixtures, stellar parameters, the warm sky's origin, the final configuration. No new physics, geometry or grading. The outer disk and the disk clock become mandatory I8 items.
+
+### LIGHT-01 / 03 delivered · 2026-12-11
+
+**Objective.** Audit and consolidate D5, the filter's colour, the stellar parameters and the warm sky; freeze the final I5 reference.
+
+**Outcome.**
+- **Defect found in LIGHT-01/02's D5:** 0.6% of the area carried 38% of the energy (up to 163,000 K), and its flux was not conserved per ring as claimed (film luminosity 0.82–1.53 of target).
+- **Fixed:** local flux bounded at about 10× the ring mean (where a one-zone disk reaches H/r = 0.1) and a fixed radial profile. Now 0.85–1.12 and at most 51,000 K. The disk is 21–26% brighter with about a fifth less local contrast.
+- **Filter:** one radiance filter for D1–D3; colour from the mixture's spectral slope (Δu'v' ≤ 0.004), no extra memory.
+- **Warm sky explained:** the true infrared-bright spectra of M giants. Physical; kept.
+- **Stars:** implausible combinations carry at most about 4% of strongly blueshifted light; no correction.
+- **Presets:** `I5-B` (reference), `I5-C` (alternative). All frozen references exact; interactive default unchanged.
+
+**Corrected claims.** LIGHT-01/02 said D5 keeps each ring's Page–Thorne flux. It did not. It also left the orange stars unexplained.
+
+**Found and fixed during the work.** D1 applied its modulation twice in the new filter (caught by the light-conservation test).
+
+**Alternatives rejected.** Per-frame normalisation; a larger power to recover contrast; a second filter map; local f_col by default.
+
+**Verification.** RTX 3050. CPU 159 passed, 40 skipped; with OpenGL 199 passed. LIGHT-01/01, LIGHT-01/02, I5 and sky freezes exact. 8K cost equal to LIGHT-01/02's. HDR: no clipping, headroom at least 3.6×.
+
+**Open.** I5-B's softer look is a trade-off for the reviewer. Knot size and timing remain unphysical. Not viewed in a headset.
+
+**Next authorized action.** Independent review. Stop before closing I5 or starting I6.

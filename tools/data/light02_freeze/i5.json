@@ -1,0 +1,192 @@
+{
+ "assets": {
+  "atmosphere_library": "2f09d4e2d67ffbc6781dabf00a9df66f75ab26e49e27167e8d5e1a59b1d12366",
+  "cie_md5": "17cca777db64b17170f06f67ce9d3ab7",
+  "spectral_basis_diffuse": "f202a7b3a1407257ae8f491db97d0a7f35d3b2c70c8d1e9660cf4ff132ae63a0",
+  "spectral_basis_mean": "f2879b62405e8bf5a850ee5084ddf8e7d47456970c750da2f072585a9b683d0c",
+  "spectral_diffuse": "8215ca70cfadc8dc4f8d8a9154c91f8a664e918294be538c3c7ce667b140e13d",
+  "spectral_mean": "4db110b08e93524968a719025ae0f34d80487eb4153093d15cbe4a3a7d5d6655",
+  "spectral_source": "d71d984f125f162abb8e0057c60102ca98c87155a9eebd1d601c9b92a92af70f",
+  "records_packed": "cc8608126595032333659df61763a05ba6ca17c90c9b5b9b99f14e542bd7c036",
+  "bright_packed": "7721f7a12d57803cd60611fb20773ffa9cdb01d591a8376804c0ee0bd30cf823",
+  "blackbody_table": "a42edf66cc5985ed9444612b1eebfffdf15fc8deeada6f76b2286f4c6e331c0e",
+  "disk_profile": "10fa4f6d77a8bfeea5e2191ec6c7efb119c2232940fd9461d077f1211aea55b0",
+  "sky_key": "c2b4cb9313cd2725",
+  "extinction": "g21",
+  "floors": [
+   2000.0,
+   3200.0,
+   3400.0
+  ],
+  "table_shape": [
+   291,
+   33,
+   256
+  ],
+  "basis_functions": 12,
+  "map_face": 512
+ },
+ "states": [
+  "cut-14rg",
+  "photon-sphere",
+  "end"
+ ],
+ "configs": {
+  "I5-B": {
+   "digest": "70fb1af8cc32921e",
+   "frames": {
+    "cut-14rg": "4db1779f771392e77477a98cf2149c5ec3660a14001c14c43541cf6d7491d2a3",
+    "display (accepted, bloom off)": "8c4a828db7d53584fcf21f63fd0516bbf183aa5ebc234cc189ccc9922355b7c8",
+    "photon-sphere": "37477b3786ff36171f4a7d775051fdb51437c7006d8c7fdc44a31a4694261243",
+    "end": "130a2afdfda4c757596a09a954f08698e7564cd80c41820cc6826392b5315897"
+   },
+   "material": {
+    "split_norm": [
+     1.1562749147415161,
+     0.07265730947256088
+    ],
+    "flow_parameters": [
+     0.6,
+     1.0,
+     0.25,
+     0.3
+    ],
+    "radiance_norm": 1.0877253006700685,
+    "gl_renderer": "NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2"
+   },
+   "settings": {
+    "name": "I5-B",
+    "video_minutes": 5.0,
+    "fall_start": 60.0,
+    "lensing": "schwarzschild",
+    "star_seed": 42,
+    "fov": 65.0,
+    "disk_luminosity": 1.0,
+    "disk_outer_radius": 18.0,
+    "disk_inclination": 68.0,
+    "bloom": 0.16,
+    "look": "cinematic",
+    "disk_flow": "O-BE-wide",
+    "field_size": 4096,
+    "flow_seed": 42,
+    "mapping": "E",
+    "intermittent_share": 0.3,
+    "temperature_exponent": 0.25,
+    "palette": "amber35",
+    "tone_curve": "wide-shoulder",
+    "exposure": -0.5,
+    "anisotropic": false,
+    "projection": "equirectangular",
+    "width": 1024,
+    "height": 512,
+    "fps": 60.0,
+    "shutter_degrees": 0.0,
+    "temporal_samples": 4,
+    "strong_samples": 16,
+    "strong_radius": 5.0,
+    "ramp_seconds": 2.0,
+    "spatial_samples": 1,
+    "field_reuse": "exact",
+    "field_texel_bound": 1.0,
+    "clock": "film",
+    "lens_footprint": "point-strip",
+    "lens_disk": "line-emission-exact",
+    "ring_view": "off",
+    "sky_model": "sky02ga",
+    "disk_spectral": "D2",
+    "disk_t_peak": 29225.0,
+    "disk_fcol": 1.0,
+    "disk_spec_scale": 0.0,
+    "spectral_g_cap": 0.0,
+    "legacy_g_cap": 4.0,
+    "scene_f32": true,
+    "scene_scale": 1.0,
+    "disk_g_mode": 0,
+    "disk_flux_power": 2.0,
+    "disk_limb": true,
+    "disk_part_g": true,
+    "disk_radiance_filter": true,
+    "disk_radiance_version": 2,
+    "disk_flux_limit": 10.0
+   }
+  },
+  "I5-C": {
+   "digest": "39e678181e435887",
+   "frames": {
+    "cut-14rg": "0bc4bfb58af566f9b73339325809c3de5c4731846a9a5c0a5d8f8e9d8aebb528",
+    "display (accepted, bloom off)": "53467b19bc49a4cb4a83678cc3deceebd6bde5f78e3b2d9464629a20895c4874",
+    "photon-sphere": "6597a5ff8422de7a978fb71dbe813b1d1fae24d72643d4935f0677984cf92738",
+    "end": "d31bd8cce9504c3ab9b79642c51608bbd82107e938e463fb3327470ef4f86145"
+   },
+   "material": {
+    "split_norm": [
+     1.1562749147415161,
+     0.07265730947256088
+    ],
+    "flow_parameters": [
+     0.6,
+     1.0,
+     0.25,
+     0.3
+    ],
+    "radiance_norm": 1.0877253006700685,
+    "gl_renderer": "NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2"
+   },
+   "settings": {
+    "name": "I5-C",
+    "video_minutes": 5.0,
+    "fall_start": 60.0,
+    "lensing": "schwarzschild",
+    "star_seed": 42,
+    "fov": 65.0,
+    "disk_luminosity": 1.0,
+    "disk_outer_radius": 18.0,
+    "disk_inclination": 68.0,
+    "bloom": 0.16,
+    "look": "cinematic",
+    "disk_flow": "O-BE-wide",
+    "field_size": 4096,
+    "flow_seed": 42,
+    "mapping": "E",
+    "intermittent_share": 0.3,
+    "temperature_exponent": 0.25,
+    "palette": "amber35",
+    "tone_curve": "wide-shoulder",
+    "exposure": -0.5,
+    "anisotropic": false,
+    "projection": "equirectangular",
+    "width": 1024,
+    "height": 512,
+    "fps": 60.0,
+    "shutter_degrees": 0.0,
+    "temporal_samples": 4,
+    "strong_samples": 16,
+    "strong_radius": 5.0,
+    "ramp_seconds": 2.0,
+    "spatial_samples": 1,
+    "field_reuse": "exact",
+    "field_texel_bound": 1.0,
+    "clock": "film",
+    "lens_footprint": "point-strip",
+    "lens_disk": "line-emission-exact",
+    "ring_view": "off",
+    "sky_model": "sky02ga",
+    "disk_spectral": "D2",
+    "disk_t_peak": 16434.0,
+    "disk_fcol": 1.0,
+    "disk_spec_scale": 0.0,
+    "spectral_g_cap": 0.0,
+    "legacy_g_cap": 4.0,
+    "scene_f32": true,
+    "scene_scale": 1.0,
+    "disk_g_mode": 0,
+    "disk_flux_power": 2.0,
+    "disk_limb": true,
+    "disk_part_g": true,
+    "disk_radiance_filter": true,
+    "disk_radiance_version": 2,
+    "disk_flux_limit": 10.0
+   }
+  }
+ }
+}

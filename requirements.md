@@ -5842,7 +5842,7 @@ Stop for independent review before closing I5 or proceeding to I6.
 ## 2026-12-11 · LIGHT-01 / 03 — Spectral consolidation and final I5 acceptance
 
 - **Received:** 2026-12-11, pasted into the Claude Code session; work on branch `light-01-iteration-03` from `b2763f7`.
-- **Status:** in progress.
+- **Status:** delivered on 2026-12-11, awaiting independent review. I5 remains open. See [LIGHT-01-03.md](docs/LIGHT-01-03.md).
 
 ```text
 LIGHT-01 / Iteration 03 — Spectral consolidation and final I5 acceptance
