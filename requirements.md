@@ -5207,7 +5207,7 @@ Stop for independent review before proceeding to LIGHT-01/02 or closing I5.
 ## 2026-12-11 · LIGHT-01 / 02 — Physical source spectra, accretion scenario and thermal material refinement
 
 - **Received:** 2026-12-11, pasted into the Claude Code session; work on branch `light-01-iteration-02` from `d1006fc`.
-- **Status:** delivered on 2026-12-11, awaiting independent review. I5 remains open. See [LIGHT-01-02.md](docs/LIGHT-01-02.md).
+- **Status:** delivered on 2026-12-11; accepted by the independent review (recorded in the LIGHT-01 / 03 brief below, section 1). I5 remains open. See [LIGHT-01-02.md](docs/LIGHT-01-02.md).
 
 ```text
 LIGHT-01 / Iteration 02 — Physical source spectra, accretion scenario and thermal material refinement
@@ -5836,5 +5836,400 @@ Include:
 Update PROJECT_CONTEXT.md, DECISION_LOG.md, CURRENT_STATE.md, PHYSICS.md, BENCHMARKS.md and applicable repository records.
 Quality takes precedence over iteration count.
 Every additional experiment must deliver meaningful scientific, visual, numerical or architectural progress.
+Stop for independent review before closing I5 or proceeding to I6.
+```
+
+## 2026-12-11 · LIGHT-01 / 03 — Spectral consolidation and final I5 acceptance
+
+- **Received:** 2026-12-11, pasted into the Claude Code session; work on branch `light-01-iteration-03` from `b2763f7`.
+- **Status:** in progress.
+
+```text
+LIGHT-01 / Iteration 03 — Spectral consolidation and final I5 acceptance
+1. Independent review decision
+LIGHT-01/02 is accepted.
+The independent reviewer accessed the 151-entry archive, verified the bundled report against the separately uploaded Markdown report, inspected the principal thermal material, inclination, sky and display comparisons, checked selected numerical JSON files and regression logs, and decoded all six motion files successfully.
+Accepted:
+
+* Corrected physical scenario calculations.
+* ATLAS9 and PHOENIX stellar atmosphere architecture.
+* Stellar luminosity-class representation.
+* Temperature-floor corrections.
+* Source-frame photometric normalization.
+* Revised infrared extinction law.
+* Linear spectral coefficient maps.
+* Twelve-function diffuse spectral basis.
+* D5 phenomenological thermal material.
+* Energy-normalised flux modulation.
+* Radiance-aware filtering.
+* Scattering limb-law approximation.
+* Per-part frequency evaluation.
+* Float32 scene-linear reference.
+* Explicit clipping and lookup-domain diagnostics.
+* Explanation of half-float negative-component underflow.
+
+Preferred physical reference:
+
+* Scenario B.
+* Schwarzschild black hole.
+* Mass = 10^9 solar masses.
+* L/L_Edd = 0.03.
+* Page–Thorne baseline T_max = 29,225 K.
+* D5 material.
+* disk_flux_power=2.
+* disk_limb=true.
+* disk_part_g=true.
+* disk_radiance_filter=true.
+* sky_model=sky02ga.
+* scene_f32=true.
+* No artificial frequency cap.
+
+Retain scenario C, 10^10 solar masses and T_max = 16,434 K, as a configurable alternative.
+Retain D0 as the frozen artistic reference.
+A warm cinematic grade may subsequently be applied to D5's physically transported radiance. This must remain distinct from altering the physical source spectrum.
+These are the reviewer's recommended development choices, subject to owner approval.
+Keep the interactive default unchanged.
+I5 remains open for one focused consolidation iteration.
+2. Primary objectives
+A. Validate the physical and numerical consequences of D5's strongest thermal fluctuations.
+B. Close the limited outstanding stellar-parameter and spectral-table questions.
+C. Establish adequate colour accuracy for radiance-filtered thermal mixtures.
+D. Verify the complete recommended configuration.
+E. Freeze the final I5 developmental reference and prepare the I6 handover.
+Do not repeat broad frequency-shift derivations, stellar population redesigns, material morphology experiments or physical scenario searches without evidence of a new significant defect.
+3. Freeze LIGHT-01/02
+Create explicit reproducible references for:
+
+* D0 legacy.
+* LIGHT-01/01 spectral configurations.
+* Refined atmosphere sky with D2.
+* D5 scenario B.
+* D5 scenario C.
+* Radiance-filtered and superseded field-filtered D5.
+* Float32 reference targets.
+* Selected preliminary display transformations.
+
+Record configuration digests, material field parameters, atmosphere assets, spectral table keys, coefficient maps and generation requirements.
+Preserve all existing D09, SKY, LENS and RING references.
+4. D5 physical fluctuation audit
+D5 is accepted as a phenomenological thermal model, not a first-principles plasma simulation.
+Its local flux follows:
+F_local = F_PageThorne(r) * m^2 / mean(m^2).
+The report establishes that the brightest 0.1% of texels can exceed approximately 85 times their reference mean flux.
+At the baseline temperature maximum, this implies local effective temperatures approaching 89,000 K.
+Investigate:
+
+* Local effective-temperature distributions.
+* Flux-weighted temperature distributions.
+* Peak temperatures.
+* Fraction of bolometric energy in the hottest regions.
+* Local surface-flux extremes.
+* Applicability of the thermal photosphere approximation.
+* Temperature-dependent scattering and colour correction.
+* Whether the strongest fluctuations remain compatible with a thin emitting surface.
+* Spatial extent and persistence of the extreme patches.
+
+Do not extrapolate the one-zone steady disk model into a definitive statement about transient local vertical structure.
+Evaluate the limitations explicitly.
+The cited quasar inhomogeneity literature motivates thermal fluctuations but does not independently validate D5's amplitude or spatial and temporal scales.
+5. Energy normalization across radius and time
+Verify the claim that D5 preserves the Page–Thorne flux per ring.
+Establish exactly how mean(m^2) is obtained:
+
+* Global mean.
+* Per-ring mean.
+* Per-frame mean.
+* Ensemble mean.
+* Fixed normalization.
+
+These are not interchangeable.
+Measure radial and global bolometric flux conservation across:
+
+* Several radii.
+* Multiple material seeds.
+* Representative film times.
+* Long-duration field evolution.
+* Different footprint sizes.
+
+Investigate whether the normalization introduces artificial global brightness changes or correlations.
+If the existing normalization is sufficient, retain it.
+If not, adopt the simplest correction that preserves temporal coherence and the intended mean radial flux profile.
+Do not independently renormalize visible radiance to conceal physical differences.
+6. Local atmosphere and colour-correction feasibility
+Scenario B has a baseline maximum effective temperature of approximately 29,225 K, but D5's local temperatures can be substantially greater.
+Compare:
+
+* Accepted D5 blackbody emission.
+* D5 with locally evaluated temperature-dependent f_col.
+* Selected physically motivated atmosphere approximations where warranted.
+
+Preserve bolometric energy when applying colour corrections.
+Validate the scattering limb-law normalization.
+Investigate whether a single limb law remains an adequate approximation across the temperature distribution.
+Do not implement a complete vertical radiative-transfer solver.
+The objective is to determine whether the existing approximation is sufficiently credible and visually accurate.
+If local colour corrections produce negligible meaningful improvements, document that and retain D5.
+7. Radiance filtering consolidation
+Radiance-aware filtering is accepted.
+Make it available consistently for all thermal material models, including D2.
+The existing D5 representation stores luminance responses at four reference temperatures and reconstructs a blackbody colour of equivalent brightness.
+This correctly improves visible-light averaging but does not exactly preserve the chromaticity of mixed-temperature spectra.
+Investigate:
+
+* Existing four-reference-temperature representation.
+* Additional reference temperatures where justified.
+* Directly filtered linear XYZ or another compact linear colour representation.
+* A small spectral or colour basis representation, if useful.
+
+Use independently integrated temperature mixtures as references.
+Include:
+
+* Ordinary hot inner-disk regions.
+* Extreme D5 temperature fluctuations.
+* Cool inner-edge regions.
+* Minified direct disk images.
+* Elongated higher-order footprints.
+* Scenario B and C.
+* The full observed gT range.
+
+Measure integrated radiance, chromaticity, native display differences, memory and performance.
+Do not add a substantially more expensive representation for a visually negligible discrepancy.
+Keep the existing successful radiance filter as the control.
+8. Stellar parameter consistency
+The temperature floors corrected 14 extreme sub-2,000 K supergiants and affected 2,315 stars overall.
+The frozen catalogue remains unchanged.
+Perform a limited astrophysical consistency audit of the corrected spectral source parameters.
+Use:
+
+* Absolute magnitude.
+* Effective temperature.
+* Luminosity class.
+* Model bolometric correction.
+* Implied bolometric luminosity.
+* Implied stellar radius.
+
+Identify implausible combinations that could dominate the strongly blueshifted visible light.
+Evaluate consistency between:
+
+* Explicit individual stars.
+* The resolved-star mean representation.
+* The statistically generated unresolved population.
+* Galaxy composite populations where applicable.
+
+Ensure the same temperature-floor and atmosphere conventions are applied consistently wherever the equivalent populations are represented.
+Preserve catalogue identities and apparent magnitudes unless a specific correction is independently justified.
+Do not undertake another broad catalogue redesign.
+9. Refined sky attribution
+The new sky exhibits conspicuous warm and orange structures near the critical region.
+Establish their physical and numerical origin.
+Compare controlled variants that isolate:
+
+* Stellar atmosphere spectra.
+* Temperature floors.
+* Infrared extinction.
+* Linear spectral coefficient maps.
+* Galaxy composite spectra.
+* Display gamut handling.
+
+Identify the stellar populations contributing most strongly to the warm features.
+Confirm that the features are not caused by:
+
+* Out-of-domain lookups.
+* Temperature interpolation.
+* Incorrect luminosity-class decoding.
+* Double extinction.
+* Negative-channel clamping.
+* Mean-map accounting errors.
+
+Preserve the warm features if they are explained by the underlying spectra and transfer.
+Do not alter their colours merely to make the scene resemble the legacy blue sky.
+10. Final spectral lookup and filtering checks
+The adopted source table achieves good light-weighted accuracy, despite large relative errors for nearly dark cool sources.
+Complete only targeted validation of:
+
+* Extreme-redshift hot-star spectra.
+* The actual atmosphere-library temperature boundaries.
+* Parameter extrapolation, if any.
+* Full catalogue packing and decoding.
+* Spectral source normalization.
+* Basis reconstruction positivity and signed colour.
+* Bright-source and mean-map consistency.
+* Actual strong-field elongated footprints.
+
+For the linear coefficient maps, distinguish exact linear filtering of the represented basis at fixed g from approximations caused by varying g, spherical sampling and finite angular resolution.
+Do not reopen the twelve-function basis selection without evidence of a significant defect.
+Record residual uncertainties in stellar metallicity and infrared extinction.
+11. Outer disk — mandatory I8 investigation
+The current 6–18 r_g annulus represents only approximately 28.6% of the theoretical full disk's bolometric emission and 9.1% of its visible output in scenario B.
+The outer-disk investigation establishes that extending the disk to 60 r_g increases observed disk light approximately:
+
+* 8.1 times at the film start.
+* 5.1 times at 30 r_g.
+* 1.37 times at 14 r_g.
+* 1.23 times near the photon sphere.
+* 1.27 times at the film end.
+
+This is a major film-composition question, not a negligible omitted component.
+Do not change the accepted disk geometry during I5.
+Create a mandatory I8 work item to investigate:
+
+* Existing compact inner disk.
+* Extended Page–Thorne outer emission.
+* Continuous temperature profile.
+* Physically motivated outer boundary.
+* Lower-cost material representation at large radii.
+* Smooth transition from detailed D09 inner material.
+* Updated orbit reach and occultation.
+* Effect on the complete observer journey.
+* Effect on sky visibility and neighbouring galaxy.
+* Physical and cinematic colour variations.
+* Performance and VR composition.
+
+Do not permanently decide to omit the outer disk solely to preserve the initial appearance.
+Retain the current annulus as the I5 reference.
+I6 grading will be provisional until the final geometry and composition are selected during I8.
+12. Physical scale and disk clock
+Record scenario B as the preferred physical reference.
+Preserve the existing cinematic trajectory for now.
+Carry to I8:
+
+* Actual proper infall times.
+* Nonuniform cinematic time compression.
+* Local physical orbital periods.
+* The procedural material clock's approximately 5.1-fold mismatch with the Keplerian angular velocity at the inner edge.
+* Whether material pattern motion should follow the gas, represent a distinct physical pattern speed, or remain a disclosed cinematic approximation.
+
+Do not imply the observer survives the physical radiation environment.
+Do not change the film clock in this iteration.
+13. HDR and signed colour
+Retain the float32 scene-linear path.
+Repeat selected stress cases with the final spectral and material representation.
+Verify:
+
+* Maximum pre-storage radiance.
+* No hidden shader clamps.
+* No non-finite samples.
+* No lookup-domain violations.
+* Signed linear colour preservation.
+* Accumulation correctness.
+* Scene-target and display-copy behaviour.
+
+The half-float underflow investigation is accepted and does not need repeating.
+The final bloom and display pipeline remain I6 responsibilities.
+Preserve the physical-radiance calibration diagnostic, including the small disk-edge leakage observed under the literal disk-to-sky brightness ratio.
+14. Temporal and performance confirmation
+Generate a small set of matched motion comparisons for the final candidate.
+Use representative:
+
+* Close material view.
+* Photon-sphere passage.
+* Horizon crossing.
+* Film endpoint.
+
+If no material or spectral representation changes, do not regenerate an extensive duplicate motion suite.
+Measure local luminance and chromaticity against appropriate references.
+Preserve the reported rear-sky and strong-field temporal discrepancies for I7 and I10.
+Record:
+
+* Native 8K warm-frame cost.
+* Peak GPU memory.
+* Spectral asset generation cost.
+* Additional radiance-filtering costs.
+* Final quality-reference configuration.
+
+Do not perform a complete film render or an architectural GPU redesign.
+15. I6 handover requirements
+I6 must evaluate cinematic presentation using the accepted physical spectral configuration.
+Mandatory investigations:
+
+* Correct bloom prefiltering before half-resolution blur.
+* Elimination of star-halo bar artefacts.
+* Flux and subpixel-phase stability.
+* Float32 or appropriately scaled bloom storage.
+* Explicit gamut mapping.
+* Negative linear-colour handling.
+* Scene-linear to display transformation.
+* Highlight roll-off.
+* Fixed white balance.
+* Partially neutralised blue-white presentation.
+* Disk-neutral white balance.
+* Restrained warm artistic grade.
+* Exposure and disk-to-sky presentation ratio.
+* Dark rear-hemisphere visibility.
+* Spherical seam and pole consistency.
+* VR-appropriate post-processing.
+* Preliminary video encoding consequences.
+
+Do not present a golden cinematic grade as the intrinsic colour of scenario B.
+The independent reviewer visually prefers a partially neutralised blue-white presentation as the starting point, but final presentation remains undecided.
+Preserve a raw physical-colour reference.
+Document the separate exposure of the disk and sky as a scientific-visualization choice.
+16. Outstanding I10 requirements
+Preserve:
+
+* Strong-field stellar convergence failure.
+* 4,096 versus deeper explicit-star comparisons.
+* Forward-mapping stellar proof of concept.
+* Robust image-branch enumeration requirement.
+* Significant-source occultation.
+* Crossing-5+ numerical defect.
+* Higher-order image integration and scheduling.
+* Final production GPU optimization.
+
+The new thermal disk reduces the visual significance of crossing-5+, but this does not resolve its numerical error.
+Do not close these requirements merely because the complete display difference is small.
+17. Regression and final configuration
+Run complete CPU and OpenGL regression suites.
+Verify frozen controls.
+Produce a named reproducible final I5 configuration with:
+
+* Physical scenario B.
+* D5 material or a demonstrably improved consolidated D5 variant.
+* Refined atmosphere sky.
+* Radiance-aware material filtering.
+* Per-part frequency evaluation.
+* Float32 scene-linear storage.
+* No artificial frequency cap.
+
+Preserve scenario C as an alternative.
+Preserve D0 as an artistic historical reference.
+Do not change the interactive default.
+18. Deliverables
+Create docs/LIGHT-01-03.md and a compact independent-review ZIP containing:
+
+1. D5 fluctuation and local-energy analysis.
+2. Radial and temporal normalization audit.
+3. Local colour-correction findings.
+4. Thermal-mixture filtering accuracy.
+5. Stellar parameter consistency audit.
+6. Warm-sky attribution.
+7. Targeted spectral and HDR validation.
+8. Final native visual comparisons.
+9. Selected motion results, if changed.
+10. Performance and memory measurements.
+11. Frozen final I5 configuration and asset hashes.
+12. Raw regression logs.
+13. I6 handover.
+14. Mandatory I8 outer-disk and clock requirements.
+15. Preserved I7 and I10 requirements.
+16. Remaining scientific and artistic limitations.
+
+Update PROJECT_CONTEXT.md, DECISION_LOG.md, CURRENT_STATE.md, PHYSICS.md, BENCHMARKS.md and applicable repository records.
+19. Final I5 acceptance criteria
+I5 should close when:
+
+* Relativistic spectral transport is validated.
+* The physical reference scenario is justified.
+* D5's energy and temperature interpretation is documented and numerically consistent.
+* Significant stellar parameter defects are corrected or bounded.
+* The radiance filter's colour approximation is adequate for the intended use.
+* The preferred spectral configuration is reproducible.
+* HDR safety is established for tested workloads.
+* Scientific radiance and artistic presentation are clearly distinguished.
+* Remaining tasks have explicit ownership in I6–I11.
+
+Do not start another iteration merely to eliminate negligible errors.
+Do not force I5 to close if a meaningful new defect emerges.
+Quality takes precedence over iteration count.
 Stop for independent review before closing I5 or proceeding to I6.
 ```

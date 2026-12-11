@@ -1,6 +1,6 @@
 # LIGHT-01 / 02 — Physical source spectra, accretion scenario and thermal material refinement
 
-**Status:** delivered for independent review (2026-12-11). Branch `light-01-iteration-02` from `d1006fc`. Production is unchanged: the interactive default, D09, S0, sky01, sky02, sky02g and all eleven frozen LIGHT-01/01 configurations render bit-identically. New options: `sky_model=sky02a|sky02ga`, `disk_flux_power`, `disk_limb`, `disk_part_g`, `disk_radiance_filter`, `disk_fcol < 0`.
+**Status:** accepted (2026-12-11). Branch `light-01-iteration-02` from `d1006fc`. Production is unchanged: the interactive default, D09, S0, sky01, sky02, sky02g and all eleven frozen LIGHT-01/01 configurations render bit-identically. New options: `sky_model=sky02a|sky02ga`, `disk_flux_power`, `disk_limb`, `disk_part_g`, `disk_radiance_filter`, `disk_fcol < 0`.
 
 Artifacts: `renders/refinements/LIGHT-01/02/`; bundle `independent-review.zip`.
 

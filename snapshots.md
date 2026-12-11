@@ -4,11 +4,9 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · LIGHT-01/02 delivered (2026-12-11), awaiting independent review.**
-- **Branch:** `light-01-iteration-02` from `d1006fc`. [Report](docs/LIGHT-01-02.md); bundle `renders/refinements/LIGHT-01/02/independent-review.zip`.
-- **Recommended:** scenario B (10⁹ M☉, 3%, 29,225 K); material D5 filtered as radiance; sky `sky02ga`; float32.
-- **Owner decisions:** scenario B or C; D5's phenomenological amplitude; a blue-white disk as the physical default.
-- **Next action:** independent review. Stop before closing I5 or starting I6. Push only on request.
+**Current status · LIGHT-01/03 in progress (2026-12-11).** LIGHT-01/02 accepted; preferred physical reference: scenario B with D5 radiance-filtered and `sky02ga` (development choice, subject to owner approval; the interactive default is unchanged). Branch `light-01-iteration-03` from `b2763f7`; brief in requirements.md. Stop for review before closing I5 or starting I6. Push only on request.
+
+**Earlier status · LIGHT-01/02 delivered (2026-12-11), since accepted.** [Report](docs/LIGHT-01-02.md); branch `light-01-iteration-02` from `d1006fc`.
 
 **Earlier status · LIGHT-01/01 delivered (2026-12-10), since accepted.** [Report](docs/LIGHT-01-01.md); branch `light-01-iteration-01` from `a358706`.
 
@@ -1540,3 +1538,9 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Open.** D5's amplitude is a choice. Third-order image 10–17% faint at economical sampling, as D0. Blue everywhere: neutral needs white balance, gold needs a grade (I6). Disk clock 5.1× too fast (I8). Not viewed in a headset.
 
 **Next authorized action.** Independent review. Stop before closing I5 or starting I6.
+
+### LIGHT-01 / 02 accepted; LIGHT-01 / 03 opened · 2026-12-11
+
+**Independent review.** LIGHT-01/02 is accepted, including the corrected scenario, atmospheres, temperature floors, coefficient maps, D5 as a phenomenological material, radiance filtering, limb law, per-part g and float32. Scenario C stays a configurable alternative, D0 the frozen artistic reference. A warm grade may be applied later, kept distinct from the source spectrum.
+
+**This iteration** consolidates: D5's extremes and energy, colour of filtered mixtures, stellar parameters, the warm sky's origin, the final configuration. No new physics, geometry or grading. The outer disk and the disk clock become mandatory I8 items.
