@@ -4,11 +4,9 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · CINEMA-01/01 delivered (2026-12-11), awaiting independent review.** I5 is complete.
-- **Branch:** `cinema-01-iteration-01` from `adaa967`. [Report](docs/CINEMA-01-01.md); bundle `renders/refinements/CINEMA-01/01/independent-review.zip`; headset file in `quest/`.
-- **Provisional preset:** `I6-DEV` (I5-B, look C1, compact glare). Legacy display and interactive default unchanged.
-- **Needed from the owner:** headset feedback on the A–D comparison; palette choice.
-- **Next action:** independent review. Stop before CINEMA-01/02 or closing I6. Push only on request.
+**Current status · CINEMA-01/02 in progress (2026-12-11).** CINEMA-01/01 accepted; provisional look `I6-DEV`. Branch `cinema-01-iteration-02` from `32ca9a7`; brief in requirements.md. Presentation only: no physical change. Stop for review before closing I6 or CINEMA-01/03. Push only on request.
+
+**Earlier status · CINEMA-01/01 delivered (2026-12-11), since accepted.** [Report](docs/CINEMA-01-01.md); branch `cinema-01-iteration-01` from `adaa967`.
 
 **Earlier status · LIGHT-01/03 delivered (2026-12-11), since accepted.** [Report](docs/LIGHT-01-03.md); branch `light-01-iteration-03` from `b2763f7`.
 
@@ -1604,3 +1602,9 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Open.** Nothing was viewed in a headset. Palette, glare strength and tone contrast are the owner's. White point must be re-chosen if I8 extends the disk.
 
 **Next authorized action.** Independent review. Stop before CINEMA-01/02 or closing I6.
+
+### CINEMA-01 / 01 accepted; CINEMA-01 / 02 opened · 2026-12-11
+
+**Independent review.** CINEMA-01/01 is accepted: the spherical glare, gamut and signed-light handling, balanced curve, fixed exposure, 10-bit output and `disk_edge_exact`. `I6-DEV` is the preferred provisional configuration. C1 and compact glare are preferred; C0 is too blue, C2 too grey and brown, C3 too orange.
+
+**Main concern.** The disk still reads as a textured material rather than an intensely luminous plasma. No headset feedback exists yet.

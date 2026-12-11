@@ -1,6 +1,6 @@
 # CINEMA-01 / 01 — Post-processing, optical glare and spherical presentation
 
-**Status:** delivered for independent review (2026-12-11). Branch `cinema-01-iteration-01` from `adaa967`. Everything new is opt-in. Physical scene-linear radiance, every frozen I5 and earlier configuration, and the interactive default are bit-identical. New: `display=cinema`, the looks C0–C3, 10-bit output, `disk_edge_exact`, and the provisional preset `I6-DEV`.
+**Status:** accepted (2026-12-11). Branch `cinema-01-iteration-01` from `adaa967`. Everything new is opt-in. Physical scene-linear radiance, every frozen I5 and earlier configuration, and the interactive default are bit-identical. New: `display=cinema`, the looks C0–C3, 10-bit output, `disk_edge_exact`, and the provisional preset `I6-DEV`.
 
 Artifacts: `renders/refinements/CINEMA-01/01/`; bundle `independent-review.zip`. **Nothing was viewed in a headset.**
 
