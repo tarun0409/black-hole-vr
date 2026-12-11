@@ -241,3 +241,55 @@ The finest band (3–5 pixels) behaves alike: D0 0.100, D2 0.031, D5 0.063 at 29
 **Appearance.** D2 reads as smooth blue ribbon. D5 shows the accepted D09 filaments again, as hotter, bluer threads over darker gas. No new morphology and no display-contrast multiplier is involved.
 
 **Why p = 2.** p is a free parameter and I chose it. p = 2 is the largest value that stays well below the literature's scatter and still resolves: at p = 3, ⟨m^p⟩ is already 22, so rare texels would hold most of the energy.
+
+## 10. Display experiments (section 20; presentation only)
+
+`tools/light02_display.py` (`display/sheet-*.png`). The scene-linear frame is the input and never changes. Steps, in order: exposure, white balance (Bradford), gamut mapping, the accepted tone curve, optionally the accepted bloom. The disk's luminance is matched across variants, and bloom-off versions are included.
+
+| Variant | Kind | Result |
+| --- | --- | --- |
+| Accepted D65 | physical colour | The disk (x, y = 0.250, 0.249) shows blue |
+| + gamut mapping | neutral correction | Negative components desaturate toward their own luminance instead of being clamped. Barely visible: it affects stars, not the disk |
+| Half-way white balance | camera choice | Pale blue disk; the sky warms slightly |
+| Disk-neutral white balance | camera choice | **Grey-white disk**, brown sky |
+| Warm grade (neutral shown at 4,200 K) | **artistic** | Gold-like disk, orange sky |
+
+White balance can make this disk neutral but not golden. A golden presentation is a grade and must be labelled as one. The choice is left to I6; the half-way balance is the mildest option that relieves the uniform blue.
+
+## 11. Disk against sky (section 21)
+
+Calibration: V = 0 at 2.54 × 10⁻⁶ lx for the catalogue; the disk's blackbody luminance for T_max.
+
+| 14 r_g, B with D5 | Value |
+| --- | --- |
+| Disk, median | 9 × 10¹⁰ cd/m² |
+| Sky, median / p99.9 / brightest star pixel | 1.1 × 10⁻³ / 7.9 × 10⁻³ / 5.6 cd/m² |
+| Gap between the medians | 46 stops |
+| Our presentation gain, sky over disk | 1.2 × 10¹³ |
+
+| | `display/calibration-*.png` |
+| --- | --- |
+| A | Physical luminance, shown as a logarithm |
+| B | One exposure: set for the disk, the sky is black; set for the sky, the disk is solid white |
+| C | Independent scales for disk and sky (ours) |
+| D | Recommended wording: *"a scientific visualisation; the disk and the sky are exposed separately"* |
+
+**Every independent normalisation:** the disk constant (6.3 × 10⁻¹² scene units per cd/m² for B; matched to D0's mean rest light); the sky's scale (6.92 × 10⁻⁵, SKY-01's parity with S0); the artistic sky gain 2.83; the exposure, −0.5 EV. Within each source, relative brightness and spectral shifts are physical.
+
+**Occultation.** At the physical ratio a partly covered pixel is all disk. Float32 rounding also leaves about 5 × 10⁻⁸ scene units of disk light just outside the outer edge: invisible here, but brighter than the sky at the physical ratio. Any future calibrated rendering must remove it.
+
+## 12. Inclination sweep (section 24)
+
+`analysis/inclination.png`, `analysis/inclination.json`. Diagnostic disk orientations at 13.9 r_g, with the film's free-falling observer and the full g. "Asymmetry" is the mean disk luminance on the approaching side over the receding side.
+
+| Inclination | D0 (legacy g³) | D2 | D2 + limb law | D5 | Colour difference between sides (D5, Δu'v') |
+| --- | --- | --- | --- | --- | --- |
+| 0° | 0.90 | 0.97 | 0.97 | 0.94 | 0.001 |
+| 45° | 1.96 | 1.39 | 1.64 | 1.62 | 0.003 |
+| 68° (film) | 2.57 | 1.55 | 1.85 | 1.89 | 0.005 |
+| 85° | 2.15 | 1.51 | 1.71 | 1.65 | 0.003 |
+
+- Face-on, g is azimuthally symmetric to better than 1% at fixed radius; what remains is the field's patchiness.
+- The limb law **increases** the asymmetry: aberration tips the approaching gas's emission toward its normal.
+- The colour difference is tiny at 29,000 K. Brightness carries the asymmetry.
+- D5's filaments stay readable at every inclination; D2's are weakest face-on and edge-on.

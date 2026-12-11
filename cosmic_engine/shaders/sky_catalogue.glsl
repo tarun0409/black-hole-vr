@@ -69,7 +69,6 @@ vec3 sky_record_colour(sampler2D rgb_tex, ivec2 at, float lum) {
 
 vec3 sky_mean_rgb(vec3 d, float lod) {
 #ifdef SPEC_ATMOSPHERE
-    sky_basis_update(sky_spec_g);
     return sky_population(textureLod(sky_mean_k0, d, lod), textureLod(sky_mean_k1, d, lod), textureLod(sky_mean_k2, d, lod), 12);
 #elif defined(SKY_SPECTRAL)
     return spec_luma(textureLod(sky_mean, d, lod).rgb) * spec_pop(spec_pop_mean, d, sky_spec_g);
@@ -84,7 +83,6 @@ vec3 sky_diffuse_rgb(vec3 d, float lod) {
 #endif
 #ifdef SPEC_ATMOSPHERE
     float l = max(lod - 1.0, 0.0);              // these cubes have half the RGB cube's resolution
-    sky_basis_update(sky_spec_g);
     return sky_population(textureLod(sky_diffuse_k0, d, l), textureLod(sky_diffuse_k1, d, l), textureLod(sky_diffuse_k2, d, l), 0);
 #elif defined(SKY_SPECTRAL)
     return spec_luma(textureLod(sky_diffuse, d, lod).rgb) * spec_pop(spec_pop_diffuse, d, sky_spec_g);

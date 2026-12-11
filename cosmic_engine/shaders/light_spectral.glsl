@@ -26,7 +26,7 @@ uniform float spec_g_cap;        // > 0: frequency-cap experiment (g = min(g, ca
 // columns for each of three luminosity classes side by side, then one column per composite galaxy population. Populations
 // are linear: observed XYZ = sum_k a_k(direction) b_k(g), with a_k in mip-mapped cubes.
 uniform int spec_columns;
-uniform sampler2D sky_basis_tex;      // rows 0-11 the diffuse basis, 12-23 the mean map's; columns ln g (XYZ)
+uniform sampler2D sky_basis_tex;      // rows 0-11 the diffuse basis, 12-23 the mean map's; columns ln g (linear sRGB)
 uniform samplerCube sky_diffuse_k0;
 uniform samplerCube sky_diffuse_k1;
 uniform samplerCube sky_diffuse_k2;
@@ -117,27 +117,18 @@ vec3 spec_record(float code, float g) {
     return spec_column(cls * float(spec_columns) + qt / 4095.0 * float(spec_columns - 1), qa / 1023.0 * spec_a_max, g);
 }
 
-vec3 sky_basis_rgb[24];
-float sky_basis_g = -1.0;
-
-void sky_basis_update(float g) {
-    // The basis at this sample's g, evaluated once per sample (g is constant over a sample's sky).
-    if (sky_basis_g == g) {
-        return;
-    }
-    sky_basis_g = g;
-    int n = textureSize(sky_basis_tex, 0).x;
-    float x = clamp((log(spec_g(g)) - spec_ln_g.x) / (spec_ln_g.y - spec_ln_g.x), 0.0, 1.0) * float(n - 1);
-    int i = int(min(floor(x), float(n - 2)));
-    float f = x - float(i);
-    for (int k = 0; k < 24; ++k) {
-        sky_basis_rgb[k] = SPEC_XYZ_TO_SRGB * mix(texelFetch(sky_basis_tex, ivec2(i, k), 0).rgb, texelFetch(sky_basis_tex, ivec2(i + 1, k), 0).rgb, f);
-    }
-}
-
 vec3 sky_population(vec4 a0, vec4 a1, vec4 a2, int row) {
-    return a0.x * sky_basis_rgb[row] + a0.y * sky_basis_rgb[row + 1] + a0.z * sky_basis_rgb[row + 2] + a0.w * sky_basis_rgb[row + 3]
-         + a1.x * sky_basis_rgb[row + 4] + a1.y * sky_basis_rgb[row + 5] + a1.z * sky_basis_rgb[row + 6] + a1.w * sky_basis_rgb[row + 7]
-         + a2.x * sky_basis_rgb[row + 8] + a2.y * sky_basis_rgb[row + 9] + a2.z * sky_basis_rgb[row + 10] + a2.w * sky_basis_rgb[row + 11];
+    // sum_k a_k b_k(g). The basis rows (linear sRGB) are read here with hardware filtering along ln g: keeping them in an
+    // array for the whole shader cost 60-75% of the frame in register pressure, the twelve fetches nothing measurable.
+    ivec2 n = textureSize(sky_basis_tex, 0);
+    float u = spec_axis(log(spec_g(sky_spec_g)), spec_ln_g, n.x);
+    float dv = 1.0 / float(n.y);
+    float v = (float(row) + 0.5) * dv;
+    vec3 sum = a0.x * textureLod(sky_basis_tex, vec2(u, v), 0.0).rgb + a0.y * textureLod(sky_basis_tex, vec2(u, v + dv), 0.0).rgb
+             + a0.z * textureLod(sky_basis_tex, vec2(u, v + 2.0 * dv), 0.0).rgb + a0.w * textureLod(sky_basis_tex, vec2(u, v + 3.0 * dv), 0.0).rgb;
+    sum += a1.x * textureLod(sky_basis_tex, vec2(u, v + 4.0 * dv), 0.0).rgb + a1.y * textureLod(sky_basis_tex, vec2(u, v + 5.0 * dv), 0.0).rgb
+         + a1.z * textureLod(sky_basis_tex, vec2(u, v + 6.0 * dv), 0.0).rgb + a1.w * textureLod(sky_basis_tex, vec2(u, v + 7.0 * dv), 0.0).rgb;
+    return sum + a2.x * textureLod(sky_basis_tex, vec2(u, v + 8.0 * dv), 0.0).rgb + a2.y * textureLod(sky_basis_tex, vec2(u, v + 9.0 * dv), 0.0).rgb
+         + a2.z * textureLod(sky_basis_tex, vec2(u, v + 10.0 * dv), 0.0).rgb + a2.w * textureLod(sky_basis_tex, vec2(u, v + 11.0 * dv), 0.0).rgb;
 }
 #endif

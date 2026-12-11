@@ -370,9 +370,10 @@ class SkyTextures:
                 c.build_mipmaps()
                 c.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
                 self.textures[f"{name}{i}"] = c
-        b = np.ascontiguousarray(np.concatenate(rows), np.float32)          # (24, g, 3)
+        b = np.ascontiguousarray(S.to_srgb(np.concatenate(rows)), np.float32)          # (24, g, 3), linear sRGB
         self.textures["basis"] = ctx.texture((b.shape[1], b.shape[0]), 3, b.tobytes(), dtype="f4")
-        self.textures["basis"].filter = (moderngl.NEAREST, moderngl.NEAREST)
+        self.textures["basis"].filter = (moderngl.LINEAR, moderngl.LINEAR)       # along ln g; rows are read at their centres
+        self.textures["basis"].repeat_x = self.textures["basis"].repeat_y = False
 
     def bind(self, program):
         units = dict(source=self.SOURCE, basis=self.BASIS, **{f"diffuse{i}": u for i, u in enumerate(self.DIFFUSE)}, **{f"mean{i}": u for i, u in enumerate(self.MEAN)})

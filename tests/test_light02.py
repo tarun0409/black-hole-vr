@@ -109,7 +109,7 @@ out vec4 colour;
 void main() {
     vec4 p = texelFetch(params, ivec2(gl_FragCoord.xy), 0);
     if (gl_FragCoord.y < 1.0) { colour = vec4(spec_record(p.x, p.y), 1.0); return; }
-    sky_basis_update(p.w);
+    sky_spec_g = p.w;
     if (gl_FragCoord.y < 2.0) colour = vec4(sky_population(textureLod(sky_diffuse_k0, p.xyz, 0.0), textureLod(sky_diffuse_k1, p.xyz, 0.0), textureLod(sky_diffuse_k2, p.xyz, 0.0), 0), 1.0);
     else colour = vec4(sky_population(textureLod(sky_mean_k0, p.xyz, 0.0), textureLod(sky_mean_k1, p.xyz, 0.0), textureLod(sky_mean_k2, p.xyz, 0.0), 12), 1.0);
 }""")

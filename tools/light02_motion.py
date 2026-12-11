@@ -71,11 +71,13 @@ def job(clip, cfg):
                second_difference={k: float(np.percentile(d2, q)) for k, q in (("p50", 50), ("p95", 95), ("p99", 99))}, chroma_second_difference={k: float(np.percentile(c2, q)) for k, q in (("p50", 50), ("p95", 95), ("p99", 99))})
     z = run(REF, spatial_samples=4)
     yr = z @ LUMA.astype(np.float32)
+    lit = m                                             # (of the whole clip); the reference needs pixels lit in its own frames
+    m = lit & (yr.mean(0) > 1e-3)
     e = (y[list(REF)] - yr)[:, m] / yr.mean(0)[m]
     rd = np.abs(yr[:-2] - 2 * yr[1:-1] + yr[2:])[:, m] / (4 * yr.mean(0)[m])
     res["reference"] = dict(error_rms_median=float(np.median(np.sqrt((e ** 2).mean(0)))), error_p95=float(np.percentile(np.abs(e), 95)), error_mean=float(e.mean()),
                             error_change_p50=float(np.median(np.abs(np.diff(e, axis=0)))), error_change_p95=float(np.percentile(np.abs(np.diff(e, axis=0)), 95)),
-                            reference_second_difference_p95=float(np.percentile(rd, 95)), production_second_difference_p95_same_frames=float(np.percentile(d2[list(REF)[0]: list(REF)[0] + 3], 95)))
+                            reference_second_difference_p95=float(np.percentile(rd, 95)), production_second_difference_p95_same_frames=float(np.percentile(d2[list(REF)[0]: list(REF)[0] + 3][:, m[lit]], 95)))
     (d / "stats.json").write_text(json.dumps(res, indent=1))
 
 

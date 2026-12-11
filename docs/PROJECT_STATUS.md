@@ -1,6 +1,17 @@
 # Project status
 
-## LIGHT-01 / 01 · 2026-12-10 (delivered; awaiting independent review)
+## LIGHT-01 / 02 · 2026-12-11 (delivered; awaiting independent review)
+
+Branch `light-01-iteration-02` from `d1006fc`. [Report](LIGHT-01-02.md); bundle `renders/refinements/LIGHT-01/02/independent-review.zip`.
+- **Scenario corrected:** 10⁹ M☉ at 3% of Eddington is 3.77 × 10³⁸ W; the data were right, the prose wrong. The 6–18 r_g annulus gives 28.5% of a full disk's light, about 10% of its visible light.
+- **Sources refined (`sky02a`, `sky02ga`):** stellar atmospheres by luminosity class, temperature floors, measured infrared extinction, composite galaxy populations. Fixes a defect in 01: implausibly cool supergiants, up to 10× too bright at g = 8.
+- **Diffuse light:** linear coefficient maps replace the direction table, which was not converged in the Galactic plane and filtered wrongly.
+- **Material:** D5 recommended (flux ∝ m², energy conserved, limb law). Contrast 0.32 against D2's 0.16 and D0's 0.49.
+- **Scenario:** B recommended, C an alternative, A dropped.
+- **Production and all frozen references:** unchanged, bit-exact.
+- **Next:** review; owner decisions on scenario and material. Stop before closing I5 or starting I6.
+
+## LIGHT-01 / 01 · 2026-12-10 (accepted)
 
 Branch `light-01-iteration-01` from `a358706`. [Report](LIGHT-01-01.md); bundle `renders/refinements/LIGHT-01/01/independent-review.zip`.
 - **I4 closed:** SKY-01/03 accepted (I4 complete within scope). The mandatory stellar convergence work is assigned to I10.

@@ -246,6 +246,24 @@ D09 (iteration 09) and its production sampling (`D09-S1-R3`, iteration 10) combi
 
 [Report](DISK-01-10.md)
 
+## LIGHT-01 / 02 source spectra, scenario and thermal material (experimental; production unchanged)
+
+**Sources.**
+- **Stars:** ATLAS9 and PHOENIX atmospheres, solar abundance, three luminosity classes, surface gravity following temperature. Spectral temperatures are floored at 3,400 K (supergiants) and 3,200 K (giants), because the catalogue's temperature scatter is unbounded.
+- **Galaxy components:** composite populations matched to the accepted rest colours.
+- **Extinction:** CCM/O'Donnell below 1.8 µm, Gordon et al. 2021 beyond. Dense sightlines may differ by about 20% at g ≈ 8.
+- **Unresolved light:** linear in its populations, carried by 12 coefficient maps, so filtering averages radiance itself.
+
+**Disk.** Page–Thorne, zero torque at 6 r_g, shown only over 6–18 r_g: 28.5% of the full disk's luminosity. Proposed scenario: 10⁹ M☉ at 3% of Eddington (3.77 × 10³⁸ W, T_max 29,225 K, horizon diameter 39.5 AU). The α disk is thin (H/r ≤ 0.011) and effectively thick (τ_eff ≥ 13), and radiation-pressure dominated, which is formally unstable.
+
+**Thermal material D5 (phenomenological amplitude).** F = F(r) m²/⟨m²⟩, T = (F/σ)^1/4, ⟨m²⟩ taken at the field's filtering level so each ring keeps its Page–Thorne flux. Scattering limb law I(µ) ∝ 1 + 2.06 µ, with µ in the gas's frame. D09 alone implies 0.074 dex of temperature scatter; D5 has 0.15 dex. Quasar studies have proposed 0.35–0.50 dex, which is disputed.
+
+**Frequency across a footprint.** At fixed E and L_z, g(r) = √(1 − 3/r)/(E − L_z r^−3/2), within 0.6% of traced sub-rays.
+
+**Film clock.** For the proposed mass the film compresses proper time 3,590× on average (84× inside the horizon). The disk texture turns 5.1× faster than the Keplerian rate used for the Doppler shift.
+
+[Report](LIGHT-01-02.md)
+
 ## LIGHT-01 / 01 relativistic spectral transport (experimental `sky02s` / `sky02gs`, `disk_spectral` D1–D3; production unchanged)
 
 **Established transformations (not choices).**
