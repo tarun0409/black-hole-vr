@@ -5842,7 +5842,7 @@ Stop for independent review before closing I5 or proceeding to I6.
 ## 2026-12-11 · LIGHT-01 / 03 — Spectral consolidation and final I5 acceptance
 
 - **Received:** 2026-12-11, pasted into the Claude Code session; work on branch `light-01-iteration-03` from `b2763f7`.
-- **Status:** delivered on 2026-12-11, awaiting independent review. I5 remains open. See [LIGHT-01-03.md](docs/LIGHT-01-03.md).
+- **Status:** delivered on 2026-12-11; accepted by the independent review (recorded in the CINEMA-01 / 01 brief below, section 1), which completes I5 within the current scope. See [LIGHT-01-03.md](docs/LIGHT-01-03.md).
 
 ```text
 LIGHT-01 / Iteration 03 — Spectral consolidation and final I5 acceptance
@@ -6232,4 +6232,572 @@ Do not start another iteration merely to eliminate negligible errors.
 Do not force I5 to close if a meaningful new defect emerges.
 Quality takes precedence over iteration count.
 Stop for independent review before closing I5 or proceeding to I6.
+```
+
+## 2026-12-11 · CINEMA-01 / 01 — Cinematic post-processing, optical glare and spherical HDR presentation
+
+- **Received:** 2026-12-11, pasted into the Claude Code session; work on branch `cinema-01-iteration-01` from `adaa967`.
+- **Status:** in progress.
+
+```text
+CINEMA-01 / Iteration 01 — Cinematic post-processing, optical glare and spherical HDR presentation
+1. Independent review decision
+LIGHT-01/03 is accepted.
+I5 — Relativistic lighting — is complete within its current scope.
+The independent reviewer accessed the 98-entry archive, verified that the bundled report matches the separate Markdown report byte for byte, inspected the principal comparison renders, checked numerical JSON files and regression logs, and decoded all four 30-frame motion comparisons.
+Accepted:
+
+* Scenario B as the preferred physical reference.
+* Scenario C as the cooler physical alternative.
+* Bounded D5 phenomenological thermal material.
+* Fixed radial normalization.
+* Radiance filter version 2.
+* Shared thermal material filtering.
+* Optional local colour correction, disabled by default.
+* Scattering limb-law approximation.
+* Refined stellar atmosphere spectra.
+* Linear spectral coefficient maps.
+* Physically motivated warm stellar features.
+* Float32 scene-linear storage.
+* Uncapped relativistic spectral transport.
+
+Preferred presets:
+
+* I5-B, digest 70fb1af8cc32921e.
+* I5-C, digest 39e678181e435887.
+
+Preferred development configuration: I5-B with economical lensing.
+Quality reference: I5-B with lens_disk=line-emission-xgt-qq-exact.
+Preserve D09-S1-R3 as the historical artistic reference.
+The interactive default remains unchanged.
+2. Review qualifications and documentation corrections
+Correct the bounded seed-42 time-averaged ring flux range to the raw JSON values, approximately 0.918–1.097, rather than 0.93–1.08.
+Distinguish the smooth flux saturation from a guaranteed post-normalization flux limit across all possible seeds and radii.
+Explain the difference between the 2,315 floor-affected stars reported in LIGHT-01/02 and the 2,299 in LIGHT-01/03.
+Preserve for I9:
+
+* Temperature-floor sensitivity.
+* Implausible stellar luminosity/radius tails.
+* Solar-metallicity approximation.
+* Dense-sightline infrared extinction uncertainty.
+* Thermal material amplitude and local photosphere limitations.
+* Uncertainty in the scattering limb law.
+
+Negative reconstructed Y from the spectral basis is an approximation error, not a physically valid negative radiance.
+Distinguish it from valid signed RGB components resulting from out-of-gamut spectra.
+Do not reopen I5 solely to address these limited qualifications.
+3. Begin I6 — Cinematic post-processing
+The objective is a compelling immersive scientific visualization based on the accepted physical renderer.
+Primary objectives:
+A. Correct the existing bloom sampling defect.
+B. Establish spherical, angularly consistent post-processing.
+C. Preserve valid scene-linear radiance and colour through the display pipeline.
+D. Develop restrained, convincing optical glare.
+E. Investigate highlight roll-off and exposure.
+F. Improve perceived accretion-disk luminosity and material readability.
+G. Develop coherent cinematic colour treatments.
+H. Preserve visibility and immersion across the complete celestial sphere.
+I6 must not modify the accepted physical source spectra or geodesics merely to improve aesthetics.
+Final presentation remains provisional until I8 establishes the final disk extent and observer journey.
+4. Freeze the I5 controls
+Preserve all existing I5-B and I5-C scene-linear references.
+Record the current display transformation, including:
+
+* Source-specific brightness normalization.
+* Sky gain.
+* Exposure.
+* White balance.
+* Tone curve.
+* Gamut handling.
+* Bloom threshold and intensity.
+* Blur radius and sampling.
+* Output colour encoding.
+
+Generate bloom-off and bloom-on references.
+Preserve the existing display pipeline as an explicit legacy control.
+New post-processing must be selectable independently of the physical configuration.
+Do not silently replace the historical display reference.
+5. Audit the complete display pipeline
+Inspect the actual implementation from the scene-linear render target to the encoded video.
+Document:
+
+* Per-sample scene storage.
+* Spatial and temporal accumulation.
+* Scene-linear colour space.
+* Intermediate render targets.
+* Negative-component handling.
+* RGB and luminance clamps.
+* White balance.
+* Exposure.
+* Bloom extraction.
+* Bloom filtering.
+* Bloom compositing.
+* Gamut mapping.
+* Tone mapping.
+* Transfer function.
+* Output quantization.
+* Video colour metadata.
+
+Establish the order in which these operations occur.
+Identify where scene-linear radiance ceases to represent the physical model.
+Distinguish physical source normalization from artistic presentation.
+Identify any implicit OpenGL framebuffer or texture conversion affecting the output.
+Do not assume the existing display pipeline is correct merely because its images are attractive.
+6. Mandatory bloom sampling correction
+SKY-01/02 established that the current horizontal bloom pass downsamples while skipping full-resolution image columns, producing artificial bar-like stellar halos.
+Reproduce the defect.
+Use controlled scenes with:
+
+* One-pixel impulse.
+* Subpixel stellar kernel.
+* Narrow bright line.
+* Multiple nearby bright stars.
+* Extended bright disk.
+* Narrow curved photon image.
+* Bright source near the equirectangular seam.
+* Bright source near a pole.
+
+Compare:
+B0. Existing bloom.
+B1. Full-resolution reference convolution.
+B2. Explicit 2 × 2 prefilter followed by half-resolution blur.
+B3. A justified higher-quality downsampling filter if necessary.
+Measure:
+
+* Integrated halo intensity.
+* Kernel shape.
+* Peak variation across subpixel phase.
+* Horizontal and vertical symmetry.
+* Centroid.
+* Monotonicity.
+* Halo width.
+* Temporal stability.
+* GPU cost.
+
+The corrected implementation must eliminate the artificial bar-like profiles.
+Do not hide the defect by merely reducing bloom intensity.
+7. Bloom radiance and energy conventions
+Establish whether bloom represents:
+
+* A flux-redistributing optical point-spread function.
+* A deliberately additive artistic glare effect.
+* A combination of the two.
+
+These are different models.
+For a flux-redistributing model, ensure the unscattered and scattered components conserve the intended integrated radiance.
+If additive bloom is used, document its additional energy and artistic interpretation.
+Investigate whether the current threshold introduces discontinuities as stars cross brightness boundaries.
+Compare smooth bright-pass thresholds and a normalized PSF representation.
+Avoid a universal glow applied equally to every luminous object.
+Retain a bloom-off scientific reference.
+8. Spherical post-processing
+Equirectangular pixels have different solid angles at different latitudes.
+A fixed image-space blur is not angularly isotropic.
+Investigate:
+
+* Existing image-space convolution.
+* Latitude-dependent horizontal kernel scaling.
+* Spherical convolution reference.
+* Cubemap-based filtering.
+* Angularly defined multi-resolution bloom.
+* Other efficient approaches where justified.
+
+Do not assume a latitude-scaled Gaussian is exact near the poles.
+For broad kernels, investigate actual spherical geometry.
+Compare equal-angular-size impulse responses at latitudes:
+
+* 0°.
+* 30°.
+* 60°.
+* 80°.
+* Near the pole.
+
+Test the longitude seam and pole crossing.
+Measure halo symmetry in extracted perspective views, not only in the equirectangular image.
+Use appropriate solid-angle weighting when testing integrated radiance.
+The post-processing architecture should be reusable for future VR experiences.
+9. Angular and resolution invariance
+Define optical glare parameters in angular units where practical.
+Compare:
+
+* 1920 × 960.
+* 3840 × 1920.
+* 7680 × 3840.
+* Selected perspective diagnostics.
+
+A halo should not become physically larger merely because output resolution increases.
+Investigate the distinction between:
+
+* Physical angular optical response.
+* Pixel reconstruction.
+* Source angular size.
+* Display-pixel PSF.
+* Headset viewport sampling.
+
+Do not introduce arbitrary resolution-dependent sharpening or glow.
+Document any intentional presentation dependence on display resolution.
+10. Multi-scale optical glare
+Investigate a restrained hierarchy of optical responses:
+
+* Compact luminous core.
+* Small bright-source halo.
+* Broader low-intensity scattering tail.
+* Extended disk glare.
+
+Compare simple Gaussian, multi-Gaussian and other justified PSF shapes.
+Research relevant optical glare and photographic bloom references.
+Do not require a physically complete human-eye model.
+Do not introduce anamorphic streaks, large diffraction spikes, colourful lens flares or decorative lens dirt as the default.
+Such effects can imply a specific camera rather than an immersive observer.
+The goal is to communicate intense luminosity while preserving material structure and astronomical detail.
+11. HDR bloom storage
+I5-B's measured scene maximum reaches 18,067 in the selected stress tests.
+The final stellar integration architecture may produce larger values.
+Investigate:
+
+* Existing half-float bloom buffers.
+* Float32 reference bloom buffers.
+* Properly scaled half-float buffers.
+* Intermediate accumulation precision.
+* Underflow of faint halo contributions.
+* Overflow in bright-source stress tests.
+
+Test before and after exposure scaling.
+Do not infer safety merely from the absence of non-finite stored values.
+Record pre-conversion maxima and explicit clipping diagnostics.
+Select the simplest safe representation for I6 development.
+12. Colour-space and gamut handling
+Preserve signed scene-linear RGB until the appropriate display transformation.
+Distinguish:
+
+* Physically valid XYZ.
+* Valid negative linear RGB arising from out-of-gamut colours.
+* Negative XYZ or luminance caused by spectral-basis approximation.
+* Negative values caused by numerical filtering.
+
+Investigate neutral-axis or luminance-preserving gamut compression.
+Compare against existing component clipping.
+Measure:
+
+* Luminance preservation.
+* Hue preservation.
+* Chromaticity.
+* Out-of-gamut source behaviour.
+* Extreme stellar colours.
+* Warm M-giant features.
+* Near-critical blueshifted sky.
+* Very faint redshifted regions.
+
+Do not permit genuinely negative luminance to enter logarithms or other undefined display operations.
+Do not use gamut mapping to conceal significant physical radiance errors.
+Keep the raw scene-linear reference unchanged.
+13. Tone mapping and highlight roll-off
+The final I5-B disk is approximately 21–26% brighter than LIGHT-01/02's D5 at matched exposure.
+The existing tone curve suppresses some of its visible material contrast.
+Investigate:
+
+* Existing tone mapping.
+* A simple luminance-based curve.
+* A justified filmic curve.
+* A modern colour-preserving display transform.
+* Highlight shoulder variations.
+* Shadow toe variations.
+
+Research the actual definitions and licences of any adopted external transforms.
+Do not label an approximation to a known transform as that transform's exact implementation.
+Compare:
+
+* Highlight detail retention.
+* Midtone contrast.
+* Fine plasma visibility.
+* Hue shifts.
+* Highlight desaturation.
+* Bright-star hierarchy.
+* Faint-star visibility.
+* Dark-region quantization.
+
+Preserve the appearance of genuinely bright emitted light.
+Do not use excessive local contrast enhancement to make the thermal material resemble the old artistic palette.
+14. White balance and cinematic palette
+Use I5-B as the primary source.
+Compare at minimum:
+C0. Raw D65 presentation.
+C1. Partially neutralized blue-white disk.
+C2. Disk-neutral white balance.
+C3. Restrained warm cinematic grade.
+C4. Original golden D09 reference, clearly labelled as a different artistic source model.
+Also compare I5-C in selected views.
+The independent reviewer prefers C1 as a starting point.
+Do not automatically adopt that preference without visual comparisons.
+Use documented chromatic adaptation or grading transformations.
+Do not modify the physical emission spectrum to achieve a desired display colour.
+Evaluate the consequences for both the disk and the astronomical background.
+Preserve the physically motivated M-giant warm structures.
+A golden grade must be labelled artistic.
+15. Exposure and disk-to-sky presentation
+The physical median disk-to-sky luminance difference is approximately 46 stops.
+Our scientific visualization deliberately scales these components separately.
+Preserve the calibrated physical-radiance diagnostic.
+Compare:
+
+* Existing independently normalized disk and sky.
+* Alternative documented sky-to-disk presentation ratios.
+* Fixed global exposure offsets.
+* Highlight-preserving tone mapping.
+* Selected spatial dynamic-range compression, if justified.
+
+Investigate disk exposure offsets around the value needed to compensate for the approximately 25% brightness increase in I5-B.
+A reduction of about 0.32 EV would approximately compensate for a uniform 25% increase before tone mapping, but the actual material changes are spatially nonuniform.
+Do not assume that this adjustment is necessarily the correct artistic choice.
+Avoid arbitrary per-object brightness boosts.
+Distinguish a presentation gain from physical source radiance.
+The final visualization must disclose separate disk and sky exposure.
+16. Dark rear hemisphere
+The redshifted rear sky is physically much darker than the forward region.
+Do not simply cancel the relativistic dimming.
+Investigate:
+
+* Fixed exposure.
+* Shadow toe adjustments.
+* Output quantization.
+* Faint-source contrast.
+* Display black level.
+* Video compression.
+* Possible restrained spatial dynamic-range compression.
+
+Preserve meaningful physical differences between observer directions.
+Do not artificially brighten the rear hemisphere to match the forward hemisphere.
+Record the consequences of each presentation variant.
+A pre-rendered YouTube video cannot adapt exposure to the viewer's actual headset orientation.
+Do not implement gaze-dependent auto-exposure and claim that it will operate during ordinary YouTube playback.
+17. Temporal exposure behaviour
+Compare fixed exposure with limited time-dependent exposure experiments, only where justified.
+Avoid abrupt automatic exposure changes when:
+
+* The black hole fills more of the frame.
+* The disk crosses the field of view.
+* A bright star approaches a critical region.
+* The observer crosses the horizon.
+
+Do not introduce an artificial horizon-crossing flash.
+A time-dependent exposure schedule must have a documented rationale and smooth response.
+Do not allow the equirectangular seam or the selected preview orientation to influence exposure.
+Full-film temporal validation belongs to I7.
+18. Physical calibration and disk-edge leakage
+The existing literal photometric diagnostic exposes a small disk radiance leak outside the disk edge.
+Investigate and preserve a reproducible case.
+Determine whether it originates from:
+
+* Floating-point coverage error.
+* Material edge interpolation.
+* Radiance filtering.
+* Compositing.
+* An inappropriate residual contribution.
+
+Correct it if the mechanism is local and well understood.
+If it requires changes to accepted coverage geometry, preserve the failing case and assign the correction to I8 or I10.
+Do not claim that the existing renderer supports fully calibrated absolute photometric presentation until the leakage is addressed.
+The scientific visualization's independently scaled presentation remains valid within its documented scope.
+19. Distinguish physical rings from post-processing halos
+Use the accepted RING-01/03 geometry and integration references.
+Compare:
+
+* Physical photon images without bloom.
+* Physical images with corrected bloom.
+* Existing legacy bloom.
+* Multiple restrained optical glare strengths.
+
+Measure narrow-image contrast, apparent width and visibility.
+Do not draw extra rings.
+Do not use bloom to conceal unresolved higher-order integration errors.
+Preserve the crossing-5+ failing case.
+Reassess its display significance under the candidate tone curves and glare models.
+20. Preserve stellar image structure
+The existing explicit-star hybrid remains unconverged in strong-field regions.
+I10 must address that independently.
+I6 must not compensate for missing stellar image structure by:
+
+* Enlarging every star.
+* Increasing arbitrary bloom.
+* Adding artificial streaks.
+* Sharpening statistical mean-radiance structures.
+
+Evaluate optical glare using controlled converged single-source references.
+Preserve the source-specific limitations of the existing renderer.
+Design the post-processing architecture to remain compatible with future forward-mapped stellar images.
+21. VR presentation diagnostics
+Generate representative full-sphere and perspective comparisons.
+Include:
+
+* Film start.
+* Intermediate approach.
+* Close disk.
+* Photon-sphere vicinity.
+* Horizon.
+* Interior.
+* Film end.
+* Rear-facing views.
+* Galactic plane.
+* Neighbouring galaxy.
+
+Extract perspective viewports at representative headset-like fields of view.
+Evaluate:
+
+* Disk luminosity.
+* Plasma detail.
+* Black-hole shadow readability.
+* Fine stellar visibility.
+* Halo angular size.
+* Peripheral glare.
+* Seam and pole behaviour.
+* Natural colour variation.
+* Dark-region visibility.
+
+Do not judge a VR experience only from reduced equirectangular comparison sheets.
+22. Preliminary encoding assessment
+Investigate the complete display-to-video pipeline.
+Record:
+
+* Output bit depth.
+* Colour space.
+* Transfer function.
+* Colour primaries.
+* Matrix coefficients.
+* Full versus limited range.
+* Chroma subsampling.
+* Encoder settings.
+* Spherical metadata.
+
+Compare selected 8-bit and 10-bit master experiments where supported.
+Measure the consequences for:
+
+* Faint stars.
+* Small bright stars.
+* Smooth dark gradients.
+* Bloom tails.
+* Fine disk structures.
+* Highlight colour.
+* Banding.
+
+Distinguish source rendering from encoded delivery.
+Do not assume HEVC CRF comparisons reproduce YouTube's transcoding.
+Research current official YouTube and Quest playback requirements where relevant.
+Final delivery optimization remains I7/I11.
+23. Headset diagnostic
+Produce a short, practical I6 comparison suitable for user evaluation in Quest 3.
+Use held panoramic views where movement is unnecessary.
+Compare selected presentations rather than producing an unnecessarily long expensive film.
+Prefer:
+
+* Native 8K monoscopic equirectangular.
+* Correct spherical metadata.
+* High-quality compatible encoding.
+* Clearly documented comparison order.
+* A practical playback bitrate.
+
+Include at least:
+
+* Legacy display.
+* Corrected bloom.
+* Preferred neutral or partially neutralized presentation.
+* Restrained warm grade.
+
+Keep source geometry and material identical between presentation variants.
+The headset comparison is preliminary.
+Do not claim device validation without actual user feedback.
+24. Performance and memory
+Measure post-processing independently of physical scene rendering.
+Record:
+
+* Bloom passes.
+* Downsampling.
+* Spherical filtering.
+* Tone mapping.
+* Gamut compression.
+* Additional memory.
+* Peak VRAM.
+* Native 8K frame cost.
+* Interactive viewport cost, where practical.
+
+The current physical renderer uses approximately 2 GiB of additional GPU memory.
+Avoid unnecessary full-resolution intermediate buffers.
+Preserve a higher-precision reference path.
+Optimize only after establishing numerical and visual correctness.
+Do not undertake I10's complete rendering architecture redesign.
+25. Preserve I8 requirements
+I6 presentation is provisional.
+I8 must still investigate:
+
+* Extending the disk beyond 18 r_g.
+* Physically motivated outer boundaries.
+* Cooler outer emission.
+* Updated orbit reach and occultation.
+* Outer-disk material.
+* Re-derived radial normalization and flux constraints.
+* Physical observer time.
+* Cinematic time compression.
+* Disk pattern speed.
+* Thermal fluctuation persistence.
+* Complete journey composition.
+
+Validate the I6 architecture against selected synthetic cooler and larger disk cases without changing production geometry.
+Do not permanently tune the final grade exclusively to the current compact annulus.
+26. Regression and acceptance
+Run the complete CPU and OpenGL regression suites.
+Preserve:
+
+* All frozen I5 and earlier configurations.
+* Raw physical scene-linear output.
+* Source asset hashes.
+* Deterministic rendering.
+* Resumability.
+* Texture-unit safeguards.
+* HDR checks.
+* Spherical seams and poles.
+* Accepted geodesics.
+* Strong-field stellar convergence failing cases.
+* Crossing-5+ failing case.
+
+A successful first I6 iteration should establish:
+
+* Corrected bloom sampling.
+* Validated angular response.
+* Appropriate signed-colour and gamut handling.
+* Documented display transformations.
+* Meaningful cinematic candidate comparisons.
+* Practical performance.
+* Clear remaining artistic decisions.
+
+Do not declare success solely because the image is brighter, warmer or more saturated.
+27. Deliverables
+Create docs/CINEMA-01-01.md and a compact independent-review ZIP.
+Include:
+
+1. Existing display-pipeline audit.
+2. Bloom defect reproduction.
+3. Corrected impulse-response measurements.
+4. Spherical halo and seam diagnostics.
+5. Angular and resolution convergence.
+6. HDR buffer tests.
+7. Gamut and signed-colour comparisons.
+8. Tone-curve comparisons.
+9. White-balance and grading candidates.
+10. Exposure and sky/disk presentation studies.
+11. Rear-hemisphere comparisons.
+12. Photon-image and stellar-detail comparisons.
+13. Representative native 8K crops.
+14. Full-sphere and headset-like views.
+15. Motion samples.
+16. Preliminary encoded-video assessment.
+17. Quest diagnostic, where practical.
+18. Performance and memory data.
+19. Raw regression logs.
+20. Recommended next I6 direction.
+21. Explicit remaining limitations.
+
+Update PROJECT_CONTEXT.md, DECISION_LOG.md, CURRENT_STATE.md, PHYSICS.md, BENCHMARKS.md and relevant repository records.
+Quality takes precedence over iteration count.
+Every iteration must deliver meaningful scientific, visual, numerical, architectural or diagnostic progress.
+Do not introduce visual effects merely because they are customary in science-fiction films.
+Stop for independent review before proceeding to CINEMA-01/02 or closing I6.
 ```

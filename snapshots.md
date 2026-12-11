@@ -4,11 +4,9 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · LIGHT-01/03 delivered (2026-12-11), awaiting independent review.**
-- **Branch:** `light-01-iteration-03` from `b2763f7`. [Report](docs/LIGHT-01-03.md); bundle `renders/refinements/LIGHT-01/03/independent-review.zip`.
-- **Reference:** preset `I5-B` (scenario B, bounded D5, `sky02ga`, float32); `I5-C` the alternative. Interactive default unchanged.
-- **Owner decision:** approve `I5-B`, which is softer than LIGHT-01/02's D5 but conserves energy.
-- **Next action:** independent review. Stop before closing I5 or starting I6. Push only on request.
+**Current status · CINEMA-01/01 in progress (2026-12-11).** LIGHT-01/03 accepted; I5 complete within its scope. Development reference: preset `I5-B` (economical lensing). Branch `cinema-01-iteration-01` from `adaa967`; brief in requirements.md. Physical sources and geodesics are not to be changed. Stop for review before CINEMA-01/02 or closing I6. Push only on request.
+
+**Earlier status · LIGHT-01/03 delivered (2026-12-11), since accepted.** [Report](docs/LIGHT-01-03.md); branch `light-01-iteration-03` from `b2763f7`.
 
 **Earlier status · LIGHT-01/02 delivered (2026-12-11), since accepted.** [Report](docs/LIGHT-01-02.md); branch `light-01-iteration-02` from `d1006fc`.
 
@@ -1572,3 +1570,11 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Open.** I5-B's softer look is a trade-off for the reviewer. Knot size and timing remain unphysical. Not viewed in a headset.
 
 **Next authorized action.** Independent review. Stop before closing I5 or starting I6.
+
+### LIGHT-01 / 03 accepted, I5 complete; CINEMA-01 / 01 opened · 2026-12-11
+
+**Independent review.** LIGHT-01/03 is accepted; I5 is complete within its current scope. Presets `I5-B` (digest `70fb1af8cc32921e`) and `I5-C` (`39e678181e435887`); D09-S1-R3 stays the artistic reference; the interactive default is unchanged.
+
+**Qualifications.** The ring range of the bounded material is 0.918-1.097 in the raw JSON; smooth saturation is not a guaranteed limit after normalisation; 2,315 and 2,299 floor-affected stars need an explanation. Carried to I9: temperature-floor sensitivity, stellar tails, metallicity, dense-sightline extinction, D5's amplitude, the limb law.
+
+**This iteration (I6)** works on presentation only: bloom sampling, spherical glare, gamut, tone curve, palettes, exposure, encoding.

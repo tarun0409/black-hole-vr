@@ -1,6 +1,6 @@
 # LIGHT-01 / 03 — Spectral consolidation and final I5 reference
 
-**Status:** delivered for independent review (2026-12-11). Branch `light-01-iteration-03` from `b2763f7`. The interactive default, D09, the skies and every frozen LIGHT-01/01 and LIGHT-01/02 configuration render bit-identically. New: the presets `I5-B` and `I5-C`, and the options `disk_radiance_version=2` and `disk_flux_limit`.
+**Status:** accepted (2026-12-11); I5 complete within its current scope. Corrected after review: the ring range in §3, the wording on the flux limit in §2, the floor count in §6. Branch `light-01-iteration-03` from `b2763f7`. The interactive default, D09, the skies and every frozen LIGHT-01/01 and LIGHT-01/02 configuration render bit-identically. New: the presets `I5-B` and `I5-C`, and the options `disk_radiance_version=2` and `disk_flux_limit`.
 
 Artifacts: `renders/refinements/LIGHT-01/03/`; bundle `independent-review.zip`.
 
@@ -46,7 +46,7 @@ Scenario C has the same ratios; its maximum falls from 92,000 to 28,500 K.
 | 100 × | 0.70 | 1.0–1.1 | < 0.1 |
 | 1,000 × | 7.0 | 10–11 | — |
 
-**What this does and does not show.** The model is a steady state; a brief flare keeps the surface density it started with and stays more opaque than the table says. It is used only for a scale: beyond about 10 × the mean, a thin emitting surface is not a defensible picture. The bound q/(1 + q/10) is smooth, so no edges appear.
+**What this does and does not show.** The model is a steady state; a brief flare keeps the surface density it started with and stays more opaque than the table says. It is used only for a scale: beyond about 10 × the mean, a thin emitting surface is not a defensible picture. The bound q/(1 + q/10) is smooth, so no edges appear. It limits q itself to below 10. The flux ratio is q/⟨q⟩(r), so its limit is 10/⟨q⟩(r): 9.6 for seed 42, but not a guaranteed value for every seed and radius.
 
 **Extent and persistence** of patches above 20 ×, in the old field: about 0.03 r_g wide (three texels; the largest 0.16 r_g), against a disk thickness of 0.07–0.2 r_g. Half survive 0.4 disk seconds, in which the gas turns at most 0.6 radian on the film's disk clock. The thermal time at α = 0.1 is about 10 radians. Two limits follow, and the bound does not remove them:
 - the finest knots are narrower than the disk is thick, so real radiation would blur them;
@@ -65,7 +65,7 @@ Bolometric flux over the intended Page–Thorne flux:
 | Disk luminosity over the film, seed 42 | 0.82–1.53 | **0.85–1.12** |
 | Over the long run, seed 42 | 0.82–2.52 | 0.85–1.18 |
 | Film luminosity, four other seeds | 0.57–2.08 | 0.93–1.10 |
-| Ring means over time, seed 42 | 0.93–1.95 | 0.93–1.08 |
+| Ring means over time, seed 42 | 0.93–1.95 | 0.918–1.097 |
 | Ring means, four other seeds | 0.38–8.18 | 0.85–1.16 |
 | A ring at one instant, standard deviation | 66% | 16% |
 
@@ -137,8 +137,9 @@ The medians are ordinary stars of their kinds. Implausible combinations among th
 | Above the Humphreys–Davidson luminosity limit | 9 | 0.00% / 0.06% / 0.18% |
 | Cool supergiants larger than 1,500 R☉ | 22 | 0.04% / 0.5% / 0.9% |
 | Giants brighter than 30,000 L☉ | 502 | 0.06% / 2.6% / 4.2% |
-| Temperature raised to a floor | 2,299 | 0.3% / 12% / 19% |
+| Temperature raised to a floor by more than 0.5 K | 2,299 | 0.3% / 12% / 19% |
 
+- **2,299 or 2,315?** LIGHT-01/02 counted every star below a floor (2,315: 2,217 giants, 98 supergiants). This audit ignored changes under 0.5 K, which drops 16 stars. Both describe the same catalogue.
 - **No correction.** The unphysical tail is bounded at about 4%, and the candidates show the same shares within 1 percentage point. Catalogue identities, magnitudes and colours are untouched.
 - **The floor is the largest uncertainty:** stars at a floor carry 12–19% of blueshifted starlight, so the exact value (3,200 K for giants) matters at that level.
 - **The ten brightest stars** hold 4–6% of the light at g ≥ 1 and 17% at g = 0.5.
@@ -195,7 +196,7 @@ The warm features stay. LIGHT-01/02's report called the cause unknown; this sett
 | Map positivity, g ≥ 1 | negative light below 2 × 10⁻⁵ |
 | Map positivity, g = 0.5 / 0.36 | mean map: 7% / 11% of directions slightly negative, 0.2% / 0.05% of the light |
 
-The negative directions in deep redshift are cool-star regions with almost no light left. They remain signed and cancel correctly in sums.
+The negative directions in deep redshift are cool-star regions with almost no light left. They remain signed and cancel correctly in sums. A negative Y is an approximation error of the twelve-function basis, not a physical radiance. It is different from a negative RGB component with positive Y, which is a valid colour outside the sRGB gamut.
 
 **What is exact.** At one fixed g, averaging the maps equals averaging the represented radiance. Approximate are: the twelve-function representation (p99 1.9%), the maps' 0.18° cells, and g's change across a pixel (at most 0.93%, film end). A strongly stretched star image does not add a g error, because g depends on the viewing direction, not on the source.
 
