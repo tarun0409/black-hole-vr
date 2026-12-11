@@ -4,7 +4,9 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · LIGHT-01/01 delivered (2026-12-10), awaiting review.** [Report](docs/LIGHT-01-01.md); bundle `renders/refinements/LIGHT-01/01/independent-review.zip`; branch `light-01-iteration-01` from `a358706`. I4 is closed (SKY-01/03 accepted). Next: independent review and the owner's decisions on the disk scenario and model. Stop before LIGHT-01/02 or closing I5. Push only on request.
+**Current status · LIGHT-01/02 in progress (2026-12-11).** LIGHT-01/01 accepted; I5 open. Branch `light-01-iteration-02` from `d1006fc`; brief in requirements.md. Stop for review before closing I5 or starting I6. Push only on request.
+
+**Earlier status · LIGHT-01/01 delivered (2026-12-10), since accepted.** [Report](docs/LIGHT-01-01.md); branch `light-01-iteration-01` from `a358706`.
 
 **Earlier status · SKY-01/03 delivered (2026-12-10), since accepted.** [Report](docs/SKY-01-03.md); bundle `renders/refinements/SKY-01/03/independent-review.zip`; branch `sky-01-iteration-03` from `b620635`.
 
@@ -1500,3 +1502,13 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Artifacts:** `renders/refinements/LIGHT-01/01/`.
 
 **Next:** independent review in a separate ChatGPT conversation. Owner decisions: scenario, disk model, and whether the golden palette stays as an artistic alternative.
+
+## 2026-12-11 · LIGHT-01/01 accepted; LIGHT-01/02 opened
+
+**Independent review.** LIGHT-01/01 is accepted: the covariant frequency conventions and their reference, spectral transport, the CIE table, source-frame extinction and normalisation, the point-source formulation, the float32 target and clip flag, the removal of the frequency cap in the spectral path, and the lookup architecture. The per-direction diffuse representation is accepted as the preferred development architecture, subject to spatial convergence validation.
+
+**Provisional development configuration (not production):** `sky_model=sky02gs`, `disk_spectral=D2`, `scene_f32=True`, no cap, with out-of-domain diagnostics to add. The scenario and D2 stay provisional. D0–D3 are preserved; the golden D09 palette stays as an artistic alternative and frozen reference. The interactive default is unchanged.
+
+**Reviewer's visual findings.** The spectral sky is preferred. D1 keeps more of the D09 structure; D2 and D3 lose fine filaments, and parts of the disk read as smooth blue ribbons. The 16,400 K case keeps more contrast. The strong-field stellar fallback defects remain (I10). No headset validation.
+
+**Correction required.** The report's luminosity for 10⁹ M☉ at 3% of Eddington (3 × 10³⁹ W, 10⁴⁷ erg/s) is wrong. Checked at the start: the error is in the prose only; the scenario data hold 3.77 × 10³⁸ W.
