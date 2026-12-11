@@ -76,19 +76,19 @@ def native():
 
 def quest():
     out = BASE / "quest"; out.mkdir(parents=True, exist_ok=True); ctx = D2.context()
-    names = {"7680x3840": None, "7200x3600": (7200, 3600)}
-    enc = {n: media.Encoder(out / f"cinema-01-02-comparison-{n}-mono-360.mp4", (7680, 3840), 30, "hevc-master", z, True) for n, z in names.items()}
-    order, n, t0 = [], 0, time.time()
-    for s in STATES:
-        im = presented(ctx, s)
-        for k in "ABCD":
-            v = D1.label(im[k], k)
-            for _ in range(120):
-                for e in enc.values():
+    t0 = time.time()
+    for name, size in {"7680x3840": None, "7200x3600": (7200, 3600)}.items():       # one encoder at a time: two at 8K failed once (cause not confirmed, probably memory)
+        e = media.Encoder(out / f"cinema-01-02-comparison-{name}-mono-360.mp4", (7680, 3840), 30, "hevc-master", size, True)
+        order, n = [], 0
+        for s in STATES:
+            im = presented(ctx, s)
+            for k in "ABCD":
+                v = D1.label(im[k], k)
+                for _ in range(120):
                     e.write(v)
-            order.append(dict(seconds=[n / 30, (n + 120) / 30], place=s, letter=k, look=SHOWN[k])); n += 120
-            print(s, k, round(time.time() - t0), "s", flush=True)
-    for e in enc.values():
+                order.append(dict(seconds=[n / 30, (n + 120) / 30], place=s, letter=k, look=SHOWN[k])); n += 120
+            del im
+            print(name, s, round(time.time() - t0), "s", flush=True)
         e.close()
     (out / "quest.json").write_text(json.dumps(dict(order=order, files={f.name: media.probe(f) for f in sorted(out.glob("*.mp4"))}), indent=1))
     for f in sorted(out.glob("*.mp4")):
@@ -96,7 +96,7 @@ def quest():
 
 
 def motion():
-    """Per-pixel variation (second difference over four times the mean, p99) on the disk, for both looks, dithered 10-bit output;
+    """Per-pixel variation (second difference over four times the mean, p99) on the disk, for both looks, 8-bit output;
     and how much of it is the scene's own: the same measure on the scene-linear light, and the curve's local slope."""
     out = BASE / "motion"; out.mkdir(parents=True, exist_ok=True); ctx = D2.context(); res = {}
     for s in ("distant", "close-disk", "horizon", "end"):

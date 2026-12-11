@@ -1,6 +1,18 @@
 # Project status
 
-## CINEMA-01 / 01 · 2026-12-11 (delivered; awaiting independent review)
+## CINEMA-01 / 02 · 2026-12-11 (delivered; awaiting independent review)
+
+Branch `cinema-01-iteration-02` from `32ca9a7`. [Report](CINEMA-01-02.md); bundle `renders/refinements/CINEMA-01/02/independent-review.zip`; headset files in `quest/`.
+- **Why the disk looked like a textured surface:** its hottest gas reached only 48% of the display's brightness and highlight contrast was squeezed 2.5-fold.
+- **Refined look R1** (preset `I6-R1`): a curve that approaches white without clipping, a dark-surround contrast of 1.15, 40% white balance, 4.5% glare, −0.9 EV. Same radiance; hottest gas at 78%, local contrast 0.145 → 0.20.
+- **Green cast explained:** blueshifted M-giant light is greener than a blackbody; white balance amplifies it. R1 nearly halves it.
+- **Sphere validated:** turning the sky changes the picture no more with glare than without; light within 0.14% everywhere.
+- **Delivery:** 10-bit video was 0.4% too bright (FFmpeg's 16-bit white level), fixed. The faint sky depends on how the player decodes our code; a 2.2 code is available for the headset test.
+- **Star colour in video:** lost to 4:2:0 and compression about equally, not to bit depth.
+- **Physical radiance** and all frozen references unchanged.
+- **Next:** review and headset feedback. Stop before closing I6 or CINEMA-01/03.
+
+## CINEMA-01 / 01 · 2026-12-11 (accepted)
 
 Branch `cinema-01-iteration-01` from `adaa967`. [Report](CINEMA-01-01.md); bundle `renders/refinements/CINEMA-01/01/independent-review.zip`; headset comparison in `quest/`.
 - **Bloom defect fixed:** the old bloom skips columns (barred halos), wanders, changes size with resolution and gives a star at a pole 5× its light. The new glare is defined in degrees on the sphere and moves 6% of the light instead of adding any.

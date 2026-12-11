@@ -4,7 +4,11 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · CINEMA-01/02 in progress (2026-12-11).** CINEMA-01/01 accepted; provisional look `I6-DEV`. Branch `cinema-01-iteration-02` from `32ca9a7`; brief in requirements.md. Presentation only: no physical change. Stop for review before closing I6 or CINEMA-01/03. Push only on request.
+**Current status · CINEMA-01/02 delivered (2026-12-11), awaiting independent review.**
+- **Branch:** `cinema-01-iteration-02` from `32ca9a7`. [Report](docs/CINEMA-01-02.md); bundle `renders/refinements/CINEMA-01/02/independent-review.zip`; headset files in `quest/`.
+- **Recommended preset:** `I6-R1`. `I6-DEV`, the legacy display and the interactive default are unchanged.
+- **Needed from the owner:** headset feedback (A–D): does the disk glow, are faint stars visible, which output code.
+- **Next action:** independent review. Stop before closing I6 or CINEMA-01/03. Push only on request.
 
 **Earlier status · CINEMA-01/01 delivered (2026-12-11), since accepted.** [Report](docs/CINEMA-01-01.md); branch `cinema-01-iteration-01` from `adaa967`.
 
@@ -1608,3 +1612,28 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Independent review.** CINEMA-01/01 is accepted: the spherical glare, gamut and signed-light handling, balanced curve, fixed exposure, 10-bit output and `disk_edge_exact`. `I6-DEV` is the preferred provisional configuration. C1 and compact glare are preferred; C0 is too blue, C2 too grey and brown, C3 too orange.
 
 **Main concern.** The disk still reads as a textured material rather than an intensely luminous plasma. No headset feedback exists yet.
+
+### CINEMA-01 / 02 delivered · 2026-12-11
+
+**Objective.** Make the disk look luminous, refine palette and glare, validate the sphere, define SDR delivery.
+
+**Outcome.**
+- **Why the disk looked like a textured surface:** its hottest gas reached only 48% of the display's brightness and highlight contrast was squeezed 2.5-fold.
+- **Refined look R1** (preset `I6-R1`): a curve that approaches white without clipping, a dark-surround contrast of 1.15, 40% white balance, 4.5% glare, −0.9 EV. Same radiance; hottest gas at 78%, local contrast 0.145 → 0.20.
+- **Green cast explained:** blueshifted M-giant light is greener than a blackbody; white balance amplifies it. R1 nearly halves it.
+- **Sphere validated:** turning the sky changes the picture no more with glare than without; light within 0.14% everywhere.
+- **Delivery:** 10-bit video was 0.4% too bright (FFmpeg's 16-bit white level), fixed. The faint sky depends on how the player decodes our code; a 2.2 code is available for the headset test.
+- **Star colour in video:** lost to 4:2:0 and compression about equally, not to bit depth.
+- **Physical radiance** and all frozen references unchanged.
+
+**Found and fixed during the work.** A hard white limit clipped the film-end disk; 10-bit level error; two parallel 8K encoders failed (now sequential).
+
+**Corrected claim.** CINEMA-01/01 blamed bright-star colour errors on 4:2:0 alone; compression costs about as much.
+
+**Alternatives rejected.** Hard white limit; strong desaturation; varying dither; shadow toe; green suppression. Deferred: a warm grade by light source.
+
+**Verification.** RTX 3050. 216 tests pass with OpenGL; all freezes exact; cost unchanged.
+
+**Open.** No headset feedback yet. R1 darkens the faint sky by one code, pales the brightest warm arc, and makes the crossing-5+ defect slightly more visible.
+
+**Next authorized action.** Independent review. Stop before closing I6 or CINEMA-01/03.

@@ -1,5 +1,17 @@
 # Benchmarks
 
+## CINEMA-01 iteration 02
+
+RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/cinema02_final.py bench`). 7680 × 3840, production schedule, warm frames, one process each, control first and last.
+
+| Preset | Frame, 14 r_g | Frame, photon sphere | Display step (glare) | Peak GPU memory |
+| --- | ---: | ---: | ---: | ---: |
+| `I6-DEV` | 4.88 s | 26.88 s | 0.107 s (95 ms) | 2,084–2,135 MiB |
+| `I6-R1` | 4.89 s | 26.80 s | 0.107 s (95 ms) | 2,099 MiB |
+| `I6-R1`, 10-bit | 5.31 s | 27.33 s | 0.108 s + 0.50 s readback | 2,064–2,214 MiB |
+
+Two 8K x265 encoders at once failed on this computer (a broken encoder pipe; probably memory, not confirmed); encode one at a time.
+
 ## CINEMA-01 iteration 01
 
 RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/cinema01_delivery.py bench`). I5-B, 7680 × 3840, production schedule, warm frames, one process each.

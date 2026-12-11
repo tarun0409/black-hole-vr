@@ -543,3 +543,34 @@ Reference: `docs/LIGHT-01-03.md`, branch `light-01-iteration-03`.
 **Open for the owner:** palette, glare strength, tone contrast, rear view; all need headset feedback.
 
 Reference: `docs/CINEMA-01-01.md`, branch `cinema-01-iteration-01`.
+
+## 2026-12-11 · CINEMA-01/01 accepted; CINEMA-01/02 refined presentation (awaiting review)
+
+**Review.** CINEMA-01/01 accepted; `I6-DEV` the provisional configuration.
+
+**Findings and changes:**
+- **Why the disk looked like a textured surface:** its hottest gas reached only 48% of the display's brightness and highlight contrast was squeezed 2.5-fold.
+- **Refined look R1** (preset `I6-R1`): a curve that approaches white without clipping, a dark-surround contrast of 1.15, 40% white balance, 4.5% glare, −0.9 EV. Same radiance; hottest gas at 78%, local contrast 0.145 → 0.20.
+- **Green cast explained:** blueshifted M-giant light is greener than a blackbody; white balance amplifies it. R1 nearly halves it.
+- **Sphere validated:** turning the sky changes the picture no more with glare than without; light within 0.14% everywhere.
+- **Delivery:** 10-bit video was 0.4% too bright (FFmpeg's 16-bit white level), fixed. The faint sky depends on how the player decodes our code; a 2.2 code is available for the headset test.
+- **Star colour in video:** lost to 4:2:0 and compression about equally, not to bit depth.
+- **Physical radiance** and all frozen references unchanged.
+
+**Decisions (recommended, provisional until I8):**
+1. `I6-R1` replaces `I6-DEV` as the development presentation.
+2. 10-bit HEVC as the master, with fixed dither.
+3. The spherical glare architecture stays as it is; headroom configurable, fixed per render.
+4. The output code stays sRGB, tagged BT.709, until a headset test says otherwise.
+
+**Rejected:**
+- a hard white limit (7–13% of the film-end disk clipped);
+- strong highlight desaturation (looks like a stain);
+- frame-varying dither (flickers after compression);
+- a shadow toe and any green suppression.
+
+**Deferred:** a warm grade by light source (artistic; needs a second accumulation target).
+
+**Needs the owner:** headset feedback on brightness, faint sky and output code.
+
+Reference: `docs/CINEMA-01-02.md`, branch `cinema-01-iteration-02`.

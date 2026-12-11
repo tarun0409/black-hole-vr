@@ -6805,7 +6805,7 @@ Stop for independent review before proceeding to CINEMA-01/02 or closing I6.
 ## 2026-12-11 · CINEMA-01 / 02 — Cinematic refinement, spherical validation and display delivery
 
 - **Received:** 2026-12-11, pasted into the Claude Code session; work on branch `cinema-01-iteration-02` from `32ca9a7`.
-- **Status:** in progress.
+- **Status:** delivered on 2026-12-11, awaiting independent review. I6 remains open. See [CINEMA-01-02.md](docs/CINEMA-01-02.md).
 
 ```text
 CINEMA-01 / Iteration 02 — Cinematic refinement, spherical validation and display delivery

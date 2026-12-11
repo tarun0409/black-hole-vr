@@ -168,7 +168,9 @@ Experimental, non-default (LIGHT-01/01, accepted as a development candidate): sp
 
 [Spectral transport](docs/LIGHT-01-01.md)
 
-Experimental, non-default (CINEMA-01/01, under review): `--preset I6-DEV` is I5-B through the new presentation: spherical energy-conserving glare, a half-way white balance and a balanced tone curve. `--set cinema_look=C0` (physical colour), `C2` (neutral disk) or `C3` (warm, artistic) changes the palette; `output_bits=10` with `--encode hevc-master10` gives 10-bit video. [Post-processing](docs/CINEMA-01-01.md)
+Experimental, non-default (CINEMA-01/02, under review): `--preset I6-R1` is the refined presentation: highlights that approach white, a dark-surround contrast, a 40% white balance and 4.5% glare. [Refinement and delivery](docs/CINEMA-01-02.md)
+
+Experimental, non-default (CINEMA-01/01, accepted): `--preset I6-DEV` is I5-B through the new presentation: spherical energy-conserving glare, a half-way white balance and a balanced tone curve. `--set cinema_look=C0` (physical colour), `C2` (neutral disk) or `C3` (warm, artistic) changes the palette; `output_bits=10` with `--encode hevc-master10` gives 10-bit video. [Post-processing](docs/CINEMA-01-01.md)
 
 Experimental, non-default (LIGHT-01/03, accepted): `--preset I5-B` is the physical reference (10⁹ solar masses at 3% of Eddington, bounded thermal material, stellar atmospheres); `I5-C` is the 10¹⁰ solar-mass alternative. [Spectral consolidation](docs/LIGHT-01-03.md)
 

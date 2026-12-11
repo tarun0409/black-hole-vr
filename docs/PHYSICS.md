@@ -246,6 +246,14 @@ D09 (iteration 09) and its production sampling (`D09-S1-R3`, iteration 10) combi
 
 [Report](DISK-01-10.md)
 
+## CINEMA-01 / 02 refined presentation (not physics; preset I6-R1)
+
+The same radiance through a different curve: on x = Y^0.8 P^0.2, an exponent of 1.15 above 0.03 (dark surround), then x(1 + x/4)/(1 + x) easing toward 1 from 0.65; 35% highlight desaturation; 40% white balance; 4.5% glare. These are artistic choices.
+
+**A physical note.** Blueshifted M-giant light (g = 3–4) lies about 0.008 in u′v′ on the green side of the blackbody curve, because of molecular bands. The greenish sky at the horizon is this light, amplified by the white balance.
+
+[Report](CINEMA-01-02.md)
+
 ## CINEMA-01 / 01 presentation (not physics; preset I6-DEV)
 
 Everything after the stored scene-linear radiance is presentation. In the new display, 6% of each pixel's light is scattered into a halo (Gaussians of 0.15°, 0.45° and 1.35°), falling roughly as 1/θ², the Stiles–Holladay law; widths and strength are artistic. Then one exposure, a half-way chromatic adaptation to the disk's white, gamut compression at constant luminance, and a tone curve. Disk and sky are exposed separately (about 46 stops apart physically).
