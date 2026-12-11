@@ -6805,7 +6805,7 @@ Stop for independent review before proceeding to CINEMA-01/02 or closing I6.
 ## 2026-12-11 · CINEMA-01 / 02 — Cinematic refinement, spherical validation and display delivery
 
 - **Received:** 2026-12-11, pasted into the Claude Code session; work on branch `cinema-01-iteration-02` from `32ca9a7`.
-- **Status:** delivered on 2026-12-11, awaiting independent review. I6 remains open. See [CINEMA-01-02.md](docs/CINEMA-01-02.md).
+- **Status:** delivered on 2026-12-11; accepted by the independent review (recorded in the CINEMA-01 / 03 brief below, section 1). I6 remains open. See [CINEMA-01-02.md](docs/CINEMA-01-02.md).
 
 ```text
 CINEMA-01 / Iteration 02 — Cinematic refinement, spherical validation and display delivery
@@ -7381,4 +7381,372 @@ Do not confuse stronger bloom with greater immersion.
 Do not sacrifice the black hole's shadow, physically meaningful photon images or natural stellar colours merely to create spectacle.
 The intended result is a scientifically grounded, visually compelling immersive environment.
 Stop for independent review before closing I6 or proceeding to CINEMA-01/03.
+```
+
+## 2026-12-11 · CINEMA-01 / 03 — Final cinematic consolidation and playback validation
+
+- **Received:** 2026-12-11, pasted into the Claude Code session; work on branch `cinema-01-iteration-03` from `f9d46e0`.
+- **Status:** in progress.
+
+```text
+CINEMA-01 / Iteration 03 — Final cinematic consolidation and playback validation
+1. Independent review decision
+CINEMA-01/02 is accepted.
+The independent reviewer accessed the 112-entry archive, verified the bundled report byte for byte against the separately uploaded report, inspected the actual native perspective comparisons, rear views, tone and palette sweeps, glare comparisons, calibration chart, selected numerical JSON files and regression logs.
+All four 30-frame motion comparisons decoded successfully.
+The reviewer also extracted the compact 64-second headset comparison without re-encoding and independently verified its video metadata.
+Accepted:
+
+* R1 extended Reinhard tone architecture.
+* Soft highlight shoulder.
+* Luminance weighting alpha = 0.8.
+* Contrast exponent 1.15 as an artistic presentation parameter.
+* Highlight desaturation.
+* 40% partial Bradford white balance.
+* Green-cast attribution to shifted stellar spectra.
+* Compact 4.5% glare.
+* Spherical rotational-invariance results within tested limits.
+* Existing spherical glare architecture.
+* Configurable glare headroom.
+* Exact outer-edge correction.
+* 10-bit level conversion correction.
+* Deterministic fixed dither.
+* 10-bit SDR master as the preferred candidate.
+
+Preferred development configuration:
+I6-R1, full-size digest 2ad4b83b69dc5ec3.
+Preserve I6-DEV, every earlier display configuration, raw scene-linear radiance and the interactive default.
+The warm source-aware grade is visually attractive but remains an artistic alternative.
+The independent reviewer recommends R1 as the primary presentation for the first film.
+No headset validation has occurred unless the owner subsequently provides feedback.
+2. Scope
+This is a focused consolidation iteration.
+Do not repeat broad tone, palette, glare, exposure or material experiments without evidence of a significant unresolved problem.
+Primary objectives:
+
+* Freeze the accepted R1 architecture.
+* Establish properly defined SDR delivery references.
+* Prepare meaningful playback tests.
+* Resolve limited numerical safeguards.
+* Confirm 10-bit temporal behaviour.
+* Incorporate owner headset feedback if available.
+* Prepare the final I6 configuration and I7 handover.
+
+Do not modify the accepted physical emission, geometry, material field or stellar populations.
+3. Freeze CINEMA-01/02
+Record reproducible controls for:
+
+* I6-DEV.
+* I6-R1.
+* R1 without glare.
+* R1 with 3% glare.
+* R1 with 4.5% glare.
+* R1 with the optional 2.2 output encoding.
+* Existing 8-bit and 10-bit delivery paths.
+* Separately rendered warm artistic experiment.
+
+Record complete parameter sets, source hashes, output dimensions and configuration digests.
+Distinguish full-preset digests from reduced-size diagnostic digests.
+4. R1 tone-curve verification
+Retain the selected extended Reinhard architecture.
+Document the exact mathematical implementation, including:
+
+* Luminance and peak-channel weighting.
+* Contrast exponent.
+* Extended Reinhard white parameter.
+* Soft-shoulder function.
+* Highlight desaturation.
+* Gamut treatment.
+* Output quantization.
+
+Verify monotonicity and continuity at the contrast and shoulder transition points.
+Check derivative continuity where intended.
+Distinguish asymptotic mathematical behaviour from finite-bit-depth output saturation.
+The combined JSON reports approximately 0.13% of disk pixels at the display limit at the film endpoint.
+Do not claim that no final pixel can reach white merely because the mathematical shoulder approaches white asymptotically.
+Document contrast exponent 1.15 as an artistic choice, not a calibrated headset-response correction.
+Retain the current curve unless the verification identifies a meaningful defect.
+5. Preserve accepted artistic decisions
+Preferred provisional values:
+
+* alpha = 0.8.
+* White parameter = 2.
+* Contrast exponent = 1.15.
+* Partial Bradford adaptation = 40%.
+* Compact glare scattering = 4.5%.
+* Additional look exposure = −0.9 EV.
+* Scene exposure = −0.5 EV.
+* Maximum highlight desaturation = 35%.
+
+Do not reopen the green-cast investigation.
+Its physical origin and amplification by chromatic adaptation have been established.
+Preserve the natural M-giant spectral structures.
+Adjust these artistic parameters only if owner feedback or a targeted diagnostic demonstrates a meaningful improvement.
+Retain 3% glare as a comparison alternative.
+Do not reintroduce the broad glare tails.
+6. Warm artistic grade
+Preserve the successful source-aware warm-disk experiment.
+Do not implement a second full-size float32 accumulation target merely to make this alternative available.
+If the owner substantially prefers the warm grade, investigate the least expensive architecture that:
+
+* Preserves the raw physical-radiance reference.
+* Grades actual source contributions.
+* Handles all higher-order images consistently.
+* Preserves occultation.
+* Introduces no screen-space mask boundaries.
+
+Otherwise, defer production implementation.
+Do not present the warm palette as the intrinsic emission colour of scenario B.
+7. SDR mastering and reference-display definition
+The most important outstanding issue is the end-to-end playback transfer function.
+The existing pipeline produces sRGB-encoded display values tagged BT.709.
+This is an explicitly documented compatibility approximation, not an established universal display response.
+Investigate authoritative references for:
+
+* BT.709 video signal conventions.
+* BT.1886 reference display EOTF.
+* sRGB transfer functions.
+* Display-referred SDR mastering.
+* YouTube's current colour-space standardization.
+* Limited-range YCbCr conversion.
+
+The independent reviewer verified that YouTube recommends BT.709 SDR and states that sRGB transfer characteristics are converted to BT.709.
+Reference:
+https://support.google.com/youtube/answer/1722171
+ITU BT.1886:
+https://www.itu.int/rec/r-rec-bt.1886/en
+Distinguish camera OETF, display EOTF and end-to-end system response.
+Do not apply the BT.709 camera curve blindly to already display-referred linear light.
+Do not introduce an unintended second dark-surround contrast correction.
+8. Delivery reference candidates
+Preserve the existing sRGB-code control.
+Establish and compare:
+A. Desktop sRGB reference.
+B. A clearly defined conventional BT.709 SDR mastering path targeting a BT.1886 reference display.
+C. Existing experimental inverse gamma 2.2 output.
+D. Existing sRGB-code-with-BT.709-tags compatibility path.
+If two variants produce identical or nearly identical signals under the adopted assumptions, document that rather than duplicating unnecessary work.
+Define each path's:
+
+* Intended display response.
+* Encoded signal.
+* Colour primaries.
+* Transfer metadata.
+* YCbCr matrix.
+* Signal range.
+* Chroma siting.
+* Quantization.
+
+For BT.1886, state the assumed display black and white levels.
+An ideal-black inverse gamma 2.4 diagnostic is sufficient as an initial reference, provided its assumptions are explicit.
+Do not claim that any candidate reproduces the actual Quest 3 response without measurement.
+9. Calibration and playback diagnostic
+Generate a short spherical calibration video using the selected delivery candidates.
+Include:
+
+* Near-black grayscale steps.
+* Smooth dark gradients.
+* Neutral midtones.
+* Bright reference patches.
+* Representative stellar spectra.
+* Warm M-giant colours.
+* Blue-white disk colours.
+* Actual rear-facing astronomical views.
+* A representative disk close-up.
+
+Keep the underlying display-linear target identical when comparing encoding functions.
+Label candidates unambiguously.
+Provide a practical 10-bit master and, where needed, an 8-bit playback-compatible diagnostic.
+Prefer held panoramas for these comparisons.
+Record exact segment order and playback assumptions.
+Actual headset evaluation should distinguish brightness preference from calibrated correctness.
+A viewer's subjective preference alone does not establish which EOTF the device applies.
+If possible, use calibration steps and controlled playback comparisons to narrow the response.
+10. Actual YouTube delivery test preparation
+Prepare a short, correctly tagged spherical diagnostic suitable for an eventual unlisted YouTube upload.
+Include both dark background and bright disk material.
+Do not render a complete film.
+Do not upload anything publicly or to the owner's account without authorization.
+Record the expected source characteristics and a comparison procedure for:
+
+* Local master playback.
+* YouTube playback.
+* Available resolution.
+* Colour appearance.
+* Near-black detail.
+* Stellar saturation.
+* Banding.
+* Compression artefacts.
+
+The result of YouTube's actual transcoding remains unvalidated until such a test is performed.
+11. Ten-bit temporal comparison
+The current motion study finds that distant and horizon views exhibit more temporal variation than their scene-linear references.
+The report suggests 8-bit quantization may explain this.
+Test that hypothesis directly.
+Use identical rendered frames and compare:
+
+* Unquantized display-linear output.
+* 8-bit output.
+* 10-bit output.
+* 10-bit encoded and decoded output.
+* Dither on and off.
+
+Include the distant and horizon sequences.
+Compare temporal residuals against the unquantized display transform in the same numerical domain.
+Do not infer numerical convergence solely from lower displayed variation than scene-linear variation.
+Preserve fixed deterministic dither provisionally.
+Frame-varying dither is rejected by the existing evidence.
+Carry full-film temporal convergence into I7.
+12. Invalid luminance before glare
+The spectral-basis approximation produces a small number of pixels with invalid negative luminance.
+The aggregate energy is negligible, but the supplied JSON records local changes of up to approximately 27 ten-bit codes when these values are sanitized.
+Implement or evaluate an explicitly defined sanitation step before optical scattering.
+Preserve all physically valid signed RGB colours with positive luminance.
+Do not clip valid negative RGB components independently.
+Preserve the raw scene-linear reference.
+Confirm that genuinely invalid light cannot spread into neighbouring positive regions through glare.
+Use the previous pathological negative-light case as a safeguard test.
+If a correction is adopted, record it as part of the presentation pipeline.
+13. HDR glare diagnostics
+Retain the scaled half-float glare implementation and float32 reference.
+The five-million-intensity stress case still records a stored maximum at the half-float limit with headroom 64, despite a small final display discrepancy.
+Do not conclude that clipping has been eliminated from post-conversion values alone.
+Provide targeted diagnostics of:
+
+* Maximum pre-conversion values.
+* Actual overflow counts.
+* Conversion underflow.
+* Intermediate accumulation.
+* Final display differences.
+
+Preserve the default headroom unless current workloads justify changing it.
+Final headroom selection remains dependent on the I10 stellar renderer.
+Do not undertake a new glare-storage architecture.
+14. Spherical validation closure
+The compact glare rotation results are sufficient for I6.
+Do not redesign the spherical convolution architecture.
+Clarify whether the analytic Gaussian reference is an exact spherical convolution or a local planar approximation.
+Preserve the documented polar scattered-light discrepancy of approximately 3.2%.
+Distinguish it from the much smaller total-light discrepancy of approximately 0.14%.
+Carry ordinary panorama resampling, angular resolution and viewport sampling into I11.
+15. Disk-edge and numerical requirements
+Retain disk_edge_exact.
+The outer-edge correction is accepted.
+The remaining faint inner-edge emission is explained by the physical temperature profile approaching zero.
+Do not automatically remove those contributions.
+Preserve the absolute photometric diagnostics.
+Revalidate edge treatment during I8 if the disk is extended.
+Preserve the crossing-5+ case.
+R1 increases the visibility of its known 20% excess to as much as seven display codes in four pixels.
+The defect remains assigned to I10.
+Do not suppress it through presentation.
+16. Owner headset feedback
+If feedback is available, incorporate it.
+Prioritize:
+
+* R1 versus I6-DEV luminosity.
+* Blue-white versus warm palette.
+* Faint-star visibility.
+* R1 sRGB versus gamma 2.2.
+* Rear-facing darkness.
+* Excessive glare.
+* Banding and playback behaviour.
+
+Avoid changing several parameters simultaneously.
+If no headset feedback is available, complete the engineering consolidation with a clearly provisional presentation decision.
+Do not create an artificial blocker requiring headset feedback before any I7 work can begin.
+Actual device and delivery acceptance remains mandatory before final production.
+17. Final I6 configuration
+Produce a named final I6 development reference.
+It should retain the accepted R1 physical and cinematic architecture.
+Include a separately selectable delivery transform rather than conflating all mastering decisions with the artistic look.
+Document:
+
+* Preferred look.
+* Scientific source reference.
+* Artistic presentation gains.
+* Glare.
+* Tone mapping.
+* White balance.
+* Exposure.
+* Gamut handling.
+* Output encoding.
+* Preferred master.
+* Playback limitations.
+
+Keep the interactive default unchanged.
+All final presentation decisions remain subject to I8's disk extent and composition changes.
+18. Later-phase requirements
+I7:
+
+* Reference-based temporal convergence.
+* Full-film temporal consistency.
+* Strong-field stellar temporal discrepancies.
+* Real-motion compression.
+* 10-bit delivery and deterministic replay.
+* Local versus display-domain variation.
+
+I8:
+
+* Mandatory outer-disk investigation.
+* Updated reach tables and occultation.
+* Cooler outer emission and material.
+* Radial flux normalization.
+* Physical observer and material clocks.
+* Journey composition.
+* Reassessment of exposure and white balance.
+
+I9:
+
+* Stellar population limitations.
+* Temperature-floor sensitivity.
+* Phenomenological thermal material.
+* Physical source assumptions.
+* Absolute photometry.
+
+I10:
+
+* Mandatory stellar convergence.
+* Forward-mapped stellar images or equivalent.
+* Crossing-5+ numerical correction.
+* Higher-order integration.
+* GPU architecture and scheduling.
+* Glare headroom.
+* 10-bit readback optimization.
+
+I11:
+
+* Actual Quest playback.
+* YouTube delivery verification.
+* Angular sampling.
+* Headset comfort and final resolution.
+
+19. Regression and deliverables
+Run the complete CPU and OpenGL suites.
+Verify all frozen controls.
+Create docs/CINEMA-01-03.md and a compact independent-review ZIP containing:
+
+1. Final R1 configuration.
+2. Tone-curve verification.
+3. SDR mastering definitions.
+4. Calibration and playback comparisons.
+5. Transfer-function diagnostics.
+6. Matched 8-bit and 10-bit temporal results.
+7. Signed-light sanitation findings.
+8. Glare headroom diagnostics.
+9. Selected final visual comparisons.
+10. Headset diagnostic or repository location.
+11. Performance confirmation.
+12. Raw regression logs.
+13. I7 handover.
+14. Explicit unresolved delivery and later-phase requirements.
+
+Update PROJECT_CONTEXT.md, DECISION_LOG.md, CURRENT_STATE.md, PHYSICS.md, BENCHMARKS.md and relevant repository records.
+20. Acceptance philosophy
+This should consolidate I6 rather than begin another extensive visual search.
+Quality takes precedence over iteration count.
+Do not introduce another iteration merely to choose between nearly indistinguishable artistic settings.
+Do not close a meaningful numerical or delivery defect simply to satisfy an iteration forecast.
+If the engineering requirements are satisfied but headset feedback remains unavailable, recommend closing I6's architecture with provisional artistic and delivery selections.
+Stop for independent review before proceeding to I7.
 ```

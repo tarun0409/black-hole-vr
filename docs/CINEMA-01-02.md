@@ -1,6 +1,6 @@
 # CINEMA-01 / 02 — Cinematic refinement, spherical validation and display delivery
 
-**Status:** delivered for independent review (2026-12-11). Branch `cinema-01-iteration-02` from `32ca9a7`. Presentation only: scene-linear radiance, every frozen configuration, `I6-DEV` and the interactive default are bit-identical. New: the look **R1**, the preset **`I6-R1`**, an optional 2.2 output code, configurable glare headroom, and a level correction for 10-bit video.
+**Status:** accepted by the independent review (2026-12-11). Branch `cinema-01-iteration-02` from `32ca9a7`. Presentation only: scene-linear radiance, every frozen configuration, `I6-DEV` and the interactive default are bit-identical. New: the look **R1**, the preset **`I6-R1`**, an optional 2.2 output code, configurable glare headroom, and a level correction for 10-bit video.
 
 Artifacts: `renders/refinements/CINEMA-01/02/`; bundle `independent-review.zip`. **No headset feedback has been received, and nothing was viewed in a headset.**
 

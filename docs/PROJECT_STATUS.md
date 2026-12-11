@@ -1,6 +1,6 @@
 # Project status
 
-## CINEMA-01 / 02 · 2026-12-11 (delivered; awaiting independent review)
+## CINEMA-01 / 02 · 2026-12-11 (accepted)
 
 Branch `cinema-01-iteration-02` from `32ca9a7`. [Report](CINEMA-01-02.md); bundle `renders/refinements/CINEMA-01/02/independent-review.zip`; headset files in `quest/`.
 - **Why the disk looked like a textured surface:** its hottest gas reached only 48% of the display's brightness and highlight contrast was squeezed 2.5-fold.

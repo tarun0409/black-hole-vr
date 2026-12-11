@@ -4,11 +4,9 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · CINEMA-01/02 delivered (2026-12-11), awaiting independent review.**
-- **Branch:** `cinema-01-iteration-02` from `32ca9a7`. [Report](docs/CINEMA-01-02.md); bundle `renders/refinements/CINEMA-01/02/independent-review.zip`; headset files in `quest/`.
-- **Recommended preset:** `I6-R1`. `I6-DEV`, the legacy display and the interactive default are unchanged.
-- **Needed from the owner:** headset feedback (A–D): does the disk glow, are faint stars visible, which output code.
-- **Next action:** independent review. Stop before closing I6 or CINEMA-01/03. Push only on request.
+**Current status · CINEMA-01/03 in progress (2026-12-11).** CINEMA-01/02 is accepted; the reviewer recommends R1 as the film's primary look. Branch `cinema-01-iteration-03` from `f9d46e0`; the brief is in requirements.md. Focused consolidation: freeze, tone verification, SDR mastering paths, sanitation, 10-bit over time, playback tests, final I6 preset. Stop for review before I7.
+
+**Earlier status · CINEMA-01/02 delivered (2026-12-11), since accepted.** [Report](docs/CINEMA-01-02.md); branch `cinema-01-iteration-02` from `32ca9a7`.
 
 **Earlier status · CINEMA-01/01 delivered (2026-12-11), since accepted.** [Report](docs/CINEMA-01-01.md); branch `cinema-01-iteration-01` from `adaa967`.
 
