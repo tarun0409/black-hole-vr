@@ -367,11 +367,26 @@ The thermal disk does not amplify the problem; it shrinks it. In the pixels wher
 - **Disk.** D2 is a smooth blue sheet. D5 restores the filaments and dark lanes of D0, clearest at 16,434 K. D0's highlights stay brighter and more varied in colour.
 - **Colour.** Every thermal candidate is blue throughout, with less colour variety than the golden palette.
 - **Sky.** Against 01, the hemisphere toward the hole is brighter by 1.00× (14 r_g), 1.10× (4.9 r_g), 1.32× (photon sphere), 1.61× (horizon) and 1.69× (film end), from the atmospheres and infrared extinction. The rear sky changes by at most 2%.
-- **Orange stars.** Many lensed stars near the hole now look orange where D0's sky showed blue. 01's spectral sky shows the same; I did not isolate which population causes it.
+- **Orange stars.** The refined sky shows more and stronger orange stars near the hole than 01's, and far more than D0's blue sky. I did not isolate the cause; cool giants and supergiants, whose spectra changed most, are the likely one. Worth a look in review.
 
 ## 16. Motion (section 25)
 
-@@MOTION@@
+`tools/light02_motion.py` (`motion/*.mp4`): 0.5 s at 60 FPS, 960 × 540, full sample schedule; left LIGHT-01/01, right the recommended candidate. *Second difference* is per pixel, |L(t−1) − 2L(t) + L(t+1)| / 4L: steady motion cancels, flicker does not. *Error change* is how much a pixel's error against a reference with four times the spatial samples moves from frame to frame: numerical variation only.
+
+| Clip | Second difference, p95: 01 → D5 | Same, reference: 01 → D5 | Error change, p50: 01 → D5 | Error change, p95: 01 → D5 |
+| --- | --- | --- | --- | --- |
+| Approach, 14 r_g | 0.013 → 0.028 | 0.012 → 0.026 | 0.1% → 0.2% | 1.4% → 1.7% |
+| Close material | 0.029 → 0.068 | 0.026 → 0.058 | 0.0% → 0.1% | 0.7% → 1.2% |
+| Photon sphere | 0.006 → 0.008 | 0.010 → 0.012 | 0.6% → 0.7% | 8.4% → 9.3% |
+| Horizon | 0.001 → 0.001 | 0.001 → 0.001 | 0.1% → 0.2% | 1.8% → 2.1% |
+| Interior, rear sky | 0.009 → 0.009 | 0.030 → 0.031 | 3.6% → 3.7% | 21% → 21% |
+| Film end | 0.004 → 0.005 | 0.006 → 0.007 | 0.5% → 0.6% | 7.1% → 7.6% |
+
+- **D5 varies about twice as much over time as D2** where the disk fills the view, and the high-sample reference varies just as much. That is its stronger filaments moving, not flicker.
+- **Numerical variation** rises slightly with D5 (at most 0.5 and 0.9 percentage points, p95, in the two disk and photon-sphere clips). The large values in the sky-dominated clips are the same in 01.
+- **Whole-frame mean:** no step above 0.16% between frames; no lookup interpolation jumps. Chromaticity second difference p99 ≤ 0.0016 in u'v'.
+- **Static error.** Against the reference, star-filled pixels differ by a median of 8–13% in the strong-field clips, in 01 and D5 alike. I did not separate star-kernel sharpness from any light error. These clips are four times coarser than 8K.
+- **Not separately measured:** individual star continuity and the higher-order images in motion. Clips this short do not test full-film convergence (I7).
 
 ## 17. Performance and memory (section 26)
 
@@ -394,7 +409,16 @@ RTX 3050 (`GL_RENDERER` checked), driver 576.28, `tools/light02_bench.py`: one p
 
 ## 18. Regression (section 29)
 
-@@REGRESSION@@
+| Check | Result |
+| --- | --- |
+| All eleven frozen LIGHT-01/01 configurations, three states, source and blackbody tables rebuilt | reproduced exactly |
+| sky01, sky02, sky02g controls | reproduced exactly |
+| CPU suite | 155 passed, 39 skipped (OpenGL) |
+| Full suite with OpenGL on the RTX 3050 | 194 passed |
+
+Logs: `regression/`. The suites cover table determinism, source normalisation, shift invariance, clipping, signed colour, seams and poles, resume and texture units; `tests/test_light02.py` adds twelve tests, including the radiance filter's light conservation.
+
+**A regression caught here.** The first full run failed the freeze: 64 of 524,288 pixels in the LIGHT-01/01 spectral path differed by one float32 rounding step (1.2 × 10⁻⁷). Adding the out-of-domain check to that path had changed the compiler's rounding. The check now exists only in the new sky, and the old path is exact again. An earlier draft of this report had claimed exactness from a check made before that change.
 
 ## 19. Recommendation
 

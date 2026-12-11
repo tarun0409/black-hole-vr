@@ -1,5 +1,20 @@
 # Benchmarks
 
+## LIGHT-01 iteration 02
+
+RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/light02_bench.py`). Conditions as LIGHT-01/01 below: 7680 × 3840, production schedule, warm frames, one process per measurement. Accepted first and last: drift ≤ 0.2%.
+
+| Configuration | 14 r_g (4 samples) | Photon sphere (16) | Film end (16) | GPU memory |
+| --- | ---: | ---: | ---: | ---: |
+| Accepted (sky02g, D0, half float) | 4.32 s | 25.97 s | 31.22 s | 1,356 MiB |
+| LIGHT-01/01 (sky02gs, D2, float32) | 4.79 s | 26.62 s | 30.93 s | 1,655 MiB |
+| Refined sky, D2, float32 | 4.82 s | 26.62 s | 31.09 s | 1,723 MiB |
+| Recommended: D5, radiance-filtered | 4.93 s | 27.05 s | 31.51 s | 2,022–2,030 MiB |
+
+- **Shader lesson.** A 24-entry basis array kept for the whole shader cost 60–75% of the frame (14 r_g 8.2 s, photon sphere 43 s). Texture reads at the point of use cost nothing measurable.
+- **One-sample 8K frames:** 0.41–0.68 s with the recommended configuration.
+- **Not measured:** the interactive frame interval (default unchanged).
+
 ## LIGHT-01 iteration 01
 
 RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/light01_bench.py`). D09-S1-R3 economical lensing (point-strip, line-emission-exact), production shutter, schedule and adaptive field reuse, 7680 × 3840 equirectangular, warm frames, end to end (scene time within 0.5–0.7 s of it).

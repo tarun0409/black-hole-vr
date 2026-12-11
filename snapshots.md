@@ -4,7 +4,11 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · LIGHT-01/02 in progress (2026-12-11).** LIGHT-01/01 accepted; I5 open. Branch `light-01-iteration-02` from `d1006fc`; brief in requirements.md. Stop for review before closing I5 or starting I6. Push only on request.
+**Current status · LIGHT-01/02 delivered (2026-12-11), awaiting independent review.**
+- **Branch:** `light-01-iteration-02` from `d1006fc`. [Report](docs/LIGHT-01-02.md); bundle `renders/refinements/LIGHT-01/02/independent-review.zip`.
+- **Recommended:** scenario B (10⁹ M☉, 3%, 29,225 K); material D5 filtered as radiance; sky `sky02ga`; float32.
+- **Owner decisions:** scenario B or C; D5's phenomenological amplitude; a blue-white disk as the physical default.
+- **Next action:** independent review. Stop before closing I5 or starting I6. Push only on request.
 
 **Earlier status · LIGHT-01/01 delivered (2026-12-10), since accepted.** [Report](docs/LIGHT-01-01.md); branch `light-01-iteration-01` from `a358706`.
 
@@ -1512,3 +1516,27 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Reviewer's visual findings.** The spectral sky is preferred. D1 keeps more of the D09 structure; D2 and D3 lose fine filaments, and parts of the disk read as smooth blue ribbons. The 16,400 K case keeps more contrast. The strong-field stellar fallback defects remain (I10). No headset validation.
 
 **Correction required.** The report's luminosity for 10⁹ M☉ at 3% of Eddington (3 × 10³⁹ W, 10⁴⁷ erg/s) is wrong. Checked at the start: the error is in the prose only; the scenario data hold 3.77 × 10³⁸ W.
+
+### LIGHT-01 / 02 delivered · 2026-12-11
+
+**Objective.** Correct the accretion scenario, give every source a physical spectrum, and find a thermal disk material that keeps D09's structure. LIGHT-01/01 was accepted; I5 stays open.
+
+**Done.**
+- **Scenario** re-derived from constants: the data were right, only the luminosity in the prose was wrong.
+- **Sky** (`sky02a`, `sky02ga`): atmospheres by luminosity class, temperature floors, infrared extinction, linear coefficient maps.
+- **Material** D5: flux ∝ m², limb law, filtered as radiance.
+- **Studies:** outer disk, display, disk-to-sky, inclination, footprints, HDR, crossing 5+, motion, cost.
+
+**Problems found in my own work, and fixed.**
+- Accepted 01 sky: 14 implausibly cool supergiants, up to 10× too bright under strong blueshift.
+- D5 as first built was up to 48% too bright in minified disk images, because the field was averaged before becoming a temperature. `disk_radiance_filter` averages radiance: 0.7% or less at 2 × 2 on the first two orders. All D5 results were regenerated; the old ones are in `superseded-field-filter/`.
+- A shader array cost 60–75% of the frame; removed.
+- The out-of-domain check had moved 64 pixels of the frozen 01 path by one rounding step; the check is now in the new sky only and the freeze is exact.
+
+**Alternatives rejected.** D1 as final material; fixed colour correction for B and C; finer direction tables; per-level normalisation; a linear four-function basis for the material (poor in cool gas); display-contrast multipliers.
+
+**Verification.** RTX 3050. Freeze and sky controls exact; CPU and OpenGL suites pass. Cost over the accepted configuration: +14% (14 r_g), +4%, +1%; about 2 GiB of GPU memory at 8K.
+
+**Open.** D5's amplitude is a choice. Third-order image 10–17% faint at economical sampling, as D0. Blue everywhere: neutral needs white balance, gold needs a grade (I6). Disk clock 5.1× too fast (I8). Not viewed in a headset.
+
+**Next authorized action.** Independent review. Stop before closing I5 or starting I6.

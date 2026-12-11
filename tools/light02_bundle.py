@@ -21,7 +21,7 @@ Start with LIGHT-01-02.md (summary table first). LIGHT-01-01.md carries an errat
   angular/ maps/ diffuse convergence, filtering, built maps against direct sums (6);    tables/ lookup accuracy (7)
   analysis/      material, sky and inclination sheets with measurements (9, 12, 14)
   display/       white balance, gamut, artistic grade, physical disk-to-sky exposures (10, 11)
-  footprint/     frequency across pixels with the D09 field; per-part g (13)
+  footprint/     frequency across pixels with the D09 field; per-part g; light conservation of the material filter (13)
   hdr/           8K stress, negative components, crossing 5+ (13, 15)
   native/        1024 x 1024 crops at the 8K pixel pitch
   motion/        0.5 s clips at 60 FPS, left LIGHT-01/01 (D2), right the refined candidate; per-pixel metrics (16)
@@ -42,11 +42,16 @@ def main():
             add(z, BASE / "views" / n, f"native/{n}")
         for p in sorted(BASE.rglob("*")):
             rel = p.relative_to(BASE)
-            if p.is_dir() or rel.parts[0] in ("data", "logs", "views") or p == out:
+            if p.is_dir() or rel.parts[0] in ("data", "logs", "views", "superseded-field-filter") or p == out:
                 continue
-            if rel.parts[0] == "motion" and p.suffix == ".png":
+            if p.suffix == ".png" and (rel.parts[0] == "motion" or rel.parts[0] == "display" and not p.name.startswith(("sheet-", "calibration-"))):
                 continue
-            if p.suffix in (".json", ".log", ".mp4"):
+            if p.suffix == ".log":                       # without local paths
+                text = p.read_text(encoding="utf-8", errors="replace")
+                for v in (str(ROOT), ROOT.as_posix(), str(Path.home()), Path.home().as_posix()):
+                    text = text.replace(v, "<path>")
+                z.writestr(rel.as_posix(), text)
+            elif p.suffix in (".json", ".mp4"):
                 add(z, p, rel.as_posix())
             elif p.suffix == ".png":
                 add(z, p, rel.with_suffix(".jpg").as_posix(), jpeg=True)
