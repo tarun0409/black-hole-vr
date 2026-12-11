@@ -82,12 +82,12 @@ def make_spherical(src: Path, dst: Path) -> None:
         inject_spherical_v1(v2, dst)
 
 
-def _output_arguments(codec: str, fps: float, scale: tuple[int, int] | None) -> list[str]:
+def _output_arguments(codec: str, fps: float, scale: tuple[int, int] | None, transfer: str = "bt709") -> list[str]:
     """Encoder, BT.709 limited-range 4:2:0 conversion of the sRGB-encoded frames, and colour tags."""
     encoder, arguments = CODECS[codec]
     size = f"{scale[0]}:{scale[1]}:flags=lanczos:" if scale else ""
     # setparams labels the frames themselves: FFmpeg 9 lets frame properties override -color_* options.
-    tags = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
+    tags = f"setparams=color_primaries=bt709:color_trc={transfer}:colorspace=bt709:range=tv"       # transfer: delivery.DELIVERY[...].tag
     return ["-vf", f"scale={size}out_color_matrix=bt709:out_range=tv,{tags}", "-c:v", encoder, *arguments,
             "-pix_fmt", "yuv420p10le" if codec.endswith("10") else "yuv420p", "-r", str(fps)]
 
@@ -127,13 +127,13 @@ class Encoder:
     when `close()` succeeds, so an interrupted segment never leaves a valid-looking file."""
 
     def __init__(self, out: Path, size: tuple[int, int], fps: float, codec: str = "hevc-master",
-                 scale: tuple[int, int] | None = None, spherical: bool = False):
+                 scale: tuple[int, int] | None = None, spherical: bool = False, transfer: str = "bt709"):
         self.out, self.spherical, self.size = Path(out), spherical, tuple(size)
         self.target = _partial(self.out)
         self.dtype = "uint16" if codec.endswith("10") else "uint8"
         self.command = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb48le" if codec.endswith("10") else "rgb24",
                         "-s", f"{size[0]}x{size[1]}", "-framerate", str(fps), "-i", "-"]
-        self.command += _output_arguments(codec, fps, scale) + [str(self.target)]
+        self.command += _output_arguments(codec, fps, scale, transfer) + [str(self.target)]
         self.process = subprocess.Popen(self.command, stdin=subprocess.PIPE)
         self.frames, self.blocked_s = 0, 0.0
 

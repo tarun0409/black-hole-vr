@@ -1,0 +1,335 @@
+{
+ "size": [
+  1024,
+  512
+ ],
+ "presets_full_size": {
+  "I5-B": "af43d95d68a76cef",
+  "I5-C": "3b74e8510ab68209",
+  "I6-DEV": "56b76b6e276ea329",
+  "I6-R1": "2ad4b83b69dc5ec3"
+ },
+ "reduced_size_digest": "15ba751f7f6ce87d",
+ "looks": {
+  "I6-DEV": {
+   "glare": "compact",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.5,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "transfer": "srgb",
+   "alpha": 0.8,
+   "white": 3.0,
+   "whiten": 0.35,
+   "whiten_from": 0.6,
+   "contrast": 1.0,
+   "glare_scale": 1.0
+  },
+  "I6-R1": {
+   "glare": "compact",
+   "exposure_ev": -0.9,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.4,
+   "target_xy": null,
+   "tone": "radiant",
+   "toe": 1.0,
+   "dither": true,
+   "transfer": "srgb",
+   "alpha": 0.8,
+   "white": 2.0,
+   "whiten": 0.35,
+   "whiten_from": 0.6,
+   "contrast": 1.15,
+   "glare_scale": 0.75
+  },
+  "R1 glare off": {
+   "glare": "off",
+   "exposure_ev": -0.9,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.4,
+   "target_xy": null,
+   "tone": "radiant",
+   "toe": 1.0,
+   "dither": true,
+   "transfer": "srgb",
+   "alpha": 0.8,
+   "white": 2.0,
+   "whiten": 0.35,
+   "whiten_from": 0.6,
+   "contrast": 1.15,
+   "glare_scale": 0.75
+  },
+  "R1 glare 3%": {
+   "glare": "compact",
+   "exposure_ev": -0.9,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.4,
+   "target_xy": null,
+   "tone": "radiant",
+   "toe": 1.0,
+   "dither": true,
+   "transfer": "srgb",
+   "alpha": 0.8,
+   "white": 2.0,
+   "whiten": 0.35,
+   "whiten_from": 0.6,
+   "contrast": 1.15,
+   "glare_scale": 0.5
+  },
+  "R1 glare 4.5%": {
+   "glare": "compact",
+   "exposure_ev": -0.9,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.4,
+   "target_xy": null,
+   "tone": "radiant",
+   "toe": 1.0,
+   "dither": true,
+   "transfer": "srgb",
+   "alpha": 0.8,
+   "white": 2.0,
+   "whiten": 0.35,
+   "whiten_from": 0.6,
+   "contrast": 1.15,
+   "glare_scale": 0.75
+  },
+  "R1 2.2 code": {
+   "glare": "compact",
+   "exposure_ev": -0.9,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.4,
+   "target_xy": null,
+   "tone": "radiant",
+   "toe": 1.0,
+   "dither": true,
+   "transfer": "power 2.2",
+   "alpha": 0.8,
+   "white": 2.0,
+   "whiten": 0.35,
+   "whiten_from": 0.6,
+   "contrast": 1.15,
+   "glare_scale": 0.75
+  }
+ },
+ "glare": {
+  "off": [
+   0.0,
+   []
+  ],
+  "compact": [
+   0.06,
+   [
+    [
+     0.15,
+     0.5
+    ],
+    [
+     0.45,
+     0.3
+    ],
+    [
+     1.35,
+     0.2
+    ]
+   ]
+  ],
+  "restrained": [
+   0.08,
+   [
+    [
+     0.15,
+     0.4
+    ],
+    [
+     0.45,
+     0.27
+    ],
+    [
+     1.35,
+     0.19
+    ],
+    [
+     4.0,
+     0.14
+    ]
+   ]
+  ],
+  "strong": [
+   0.16,
+   [
+    [
+     0.15,
+     0.32
+    ],
+    [
+     0.45,
+     0.25
+    ],
+    [
+     1.35,
+     0.19
+    ],
+    [
+     4.0,
+     0.14
+    ],
+    [
+     12.0,
+     0.1
+    ]
+   ]
+  ]
+ },
+ "warm_disk_white": [
+  0.361,
+  0.364
+ ],
+ "frames": {
+  "distant": {
+   "scene_linear": "061d010202cc40d82bbf61f635d16c6ec325868c19dc87c2455911a4a03e3d04",
+   "disk_only": "0262f769a57c9364d5ba110c27f03c923be26f3d02aef6954d4fac9ba131c62e",
+   "I6-DEV 8-bit": "f89cbf87b15a326fdee64c3b303030ae4809df3f0fe94921f513741a434cfd97",
+   "I6-R1 8-bit": "200dd3b3c28cdfa243f9a6faab82ebcfb406c90359db58b35f7b65b5ea958595",
+   "R1 glare off 8-bit": "08040659a019be5866eb8fdf567ce85f37d229c06f496d4e1fadf4ea244e1723",
+   "R1 glare 3% 8-bit": "52475529e7eb281e8d9ff4c98217a48a927cdbf2718c061b0d7c7c09b13d24bc",
+   "R1 glare 4.5% 8-bit": "200dd3b3c28cdfa243f9a6faab82ebcfb406c90359db58b35f7b65b5ea958595",
+   "R1 2.2 code 8-bit": "e5b7fcb4927076b5f75b0a65245350b6e866df2b08ab2df5927ee738aa0ca42a",
+   "ARTISTIC warm disk 8-bit": "0ad3f4412e787f5476b2f57cb810abbd6cbd4874f450c2ccb9dcbf73c19c7e38",
+   "I6-DEV 10-bit": "2071e46763310adbc86ecb980f4d8fdd9366ea3adb253e1e01b7ef7e3b6a97f2",
+   "I6-R1 10-bit": "ce457283077caa32aa3b7a461e4f2954d35bc6e5ae56226c80556fca4ce3f3dc",
+   "R1 glare off 10-bit": "891e1ae30acb13e42fe385eb26657cc1b43a1a27ea6c62147ea84bac28c181d0",
+   "R1 glare 3% 10-bit": "f10d43dcbc126fdb6ea1988632eac8e81b438bf71d4999e06c8b84715f43b13e",
+   "R1 glare 4.5% 10-bit": "ce457283077caa32aa3b7a461e4f2954d35bc6e5ae56226c80556fca4ce3f3dc",
+   "R1 2.2 code 10-bit": "f6622535ca2b0c425ff56e587a9f933cc63bcab270fc4b4e31a2100a6a8b3b82",
+   "ARTISTIC warm disk 10-bit": "ed6d0bc616a7db1e3babba1bfac88b1c667f3c84550b34b5fd208287e404a239"
+  },
+  "cut-14rg": {
+   "scene_linear": "33fb3576ca397825b8d641ff8378f4e852a4388b269f992e997fd5b7e4aad143",
+   "disk_only": "32a1511e2a24bd78fb49d52270d0ef500f27b2a5d252fbe00f74a78611e45317",
+   "I6-DEV 8-bit": "d12bf3da5c818f1944dc71c43f6ab701c70265514655b7aa6e3f0ca85776245d",
+   "I6-R1 8-bit": "9645f61ba5b791b62f9dc457a2b158823d71653de409986d9169d42dfd9b4ad0",
+   "R1 glare off 8-bit": "eb56c7e6dca2abdc185e34ea1ae959863aa6c7a7433cdcbddf69d69357a07763",
+   "R1 glare 3% 8-bit": "57611bbf9ff5459b0c48133923cbad371365275afe9ff8edc03411e91dd0601d",
+   "R1 glare 4.5% 8-bit": "9645f61ba5b791b62f9dc457a2b158823d71653de409986d9169d42dfd9b4ad0",
+   "R1 2.2 code 8-bit": "8d65d2f55ab533bf2eca8054b864361e33129a33a0856ac29abcc611e461dab8",
+   "ARTISTIC warm disk 8-bit": "abcde1d1f6120c66ae907c3a502216661b000a68dca6700aac45e293737c1958",
+   "I6-DEV 10-bit": "c31e6c1d24893493d0030c510c44777aa1ba956f53cc9bf6c3e7ea4ccd7de7f8",
+   "I6-R1 10-bit": "503720122f142f76a7a7c3e05bd5ce76c23a93d0fabe9a232964389612d142b1",
+   "R1 glare off 10-bit": "6294bfc163be8cdcf27026c47d5dc89ac4753eb5ff6cf40c4471341b9fbf0f00",
+   "R1 glare 3% 10-bit": "7ad63356971d7fbf3855245ba9243976c91e62a9b0de77c00dcdf5e82d219963",
+   "R1 glare 4.5% 10-bit": "503720122f142f76a7a7c3e05bd5ce76c23a93d0fabe9a232964389612d142b1",
+   "R1 2.2 code 10-bit": "6539235b4f9b6fdee49f78774fd7b7d1cbffe6f5fffd001df72d46d8497d9a1c",
+   "ARTISTIC warm disk 10-bit": "7893e37916f9dde56ead67712e10e02d1af99c6f8553f0ea8f9298f7f8d7baa9"
+  },
+  "photon-sphere": {
+   "scene_linear": "d11b638ee8658a0866dd082c84bf59ee3806ad9725eb4a84450b31e2a598c86e",
+   "disk_only": "04a40ac5756b66c1d8c20306be29f79e7a82c97acc3497c66c2172031c4335a6",
+   "I6-DEV 8-bit": "5a8d7791dda34ea85cf1b3a6cec6f014f0227610aa8e7d44d6d2a21410a3fce0",
+   "I6-R1 8-bit": "49ea83185e68602bddaea8d51e49bc78bc5cde92d3d0bba55ab5a2dce8ed4239",
+   "R1 glare off 8-bit": "34939d254411677d7d70777f865dfcbb262d009f5b96140dd2dd9f74c5aaa466",
+   "R1 glare 3% 8-bit": "613fb770b0825111d73a0478d8126639400f39198cc78d91e65e20fd6e1e4557",
+   "R1 glare 4.5% 8-bit": "49ea83185e68602bddaea8d51e49bc78bc5cde92d3d0bba55ab5a2dce8ed4239",
+   "R1 2.2 code 8-bit": "16e1fc21457e01b7a25292ec66d5b759f74f297bb6dc3978ad7cfb0c55ef58b0",
+   "ARTISTIC warm disk 8-bit": "c4680e5cbe1c2f936bc50d213bbe448aa5b2331380896cd8a2cc826fe7047d25",
+   "I6-DEV 10-bit": "db57178550708c312261b9a72cd7c5bf94fc3245a959d81fc7f01d942fdadc1a",
+   "I6-R1 10-bit": "7d0665aa77480db4ea0a0feaecc6504713dc1ddcb5aa1d08a33c7b30eb1029e4",
+   "R1 glare off 10-bit": "d2e70eb3c6ab9ccf5da9c29eb3b5d54b45236dcaab37d0434203f0043ac242ba",
+   "R1 glare 3% 10-bit": "b14dc4ec24dcd57f9965bbbdd2e00d74cd19cf56c7bf510266b174314fdbec8f",
+   "R1 glare 4.5% 10-bit": "7d0665aa77480db4ea0a0feaecc6504713dc1ddcb5aa1d08a33c7b30eb1029e4",
+   "R1 2.2 code 10-bit": "fd54572151659fcf136ea01d32ec753507f653a4fccfd762a679631419968bd0",
+   "ARTISTIC warm disk 10-bit": "1e16193716139f6010d4a5cd42933e4300f7d2022bb2f0aeae2c0559ffeebfcd"
+  },
+  "end": {
+   "scene_linear": "490d7e0c154acb9c10b027af4a3cba1df86dbb5c1b0adc2ad65b084bd7d15f19",
+   "disk_only": "e95694343512a8bff48286845f53b92dfeaf9602c711d4cfc9532a1cf1239939",
+   "I6-DEV 8-bit": "d52e74e4d902484e4ab51d8fcf89cb99b4089a5584aec57b5a58972a67411fd0",
+   "I6-R1 8-bit": "0c320570dfa3bc3be5695bb044729148d6ce5ae8d213e12c4d3b7a6bc75dde89",
+   "R1 glare off 8-bit": "ae34579a9ac8f2d9f2aa2d7a852f8c4feb8a1113ee3e5cac395b57da0c2dc546",
+   "R1 glare 3% 8-bit": "710d2830dc0af5d76176b4170132d530a0d9c82bc75efb60f4e06eb3a19c0902",
+   "R1 glare 4.5% 8-bit": "0c320570dfa3bc3be5695bb044729148d6ce5ae8d213e12c4d3b7a6bc75dde89",
+   "R1 2.2 code 8-bit": "066d51f4e565501e8f673b3a6d0907bb77bb75788a8271749545f92460450e0f",
+   "ARTISTIC warm disk 8-bit": "b54d3f1dcc9503d9b17fb3e8ac26d8eb299da17fb9b0117716d8cd9a0fd97dfd",
+   "I6-DEV 10-bit": "7ecd48206e455c672a7ccb4beb2c2f7ee67b1fde69f05ef3b42e4d45ba1473ec",
+   "I6-R1 10-bit": "5c825efa29b4713263bae9ebb44cbeb6932b803673e1d5552605500b2a66745a",
+   "R1 glare off 10-bit": "e3465236250fb499a75916e3d44c39c1ceb78204dd7d94ea17c792b8a393486c",
+   "R1 glare 3% 10-bit": "4289626ae20eec7b5f8ae2354b3bdc4fed798534b2d1dcc80b3bbc3148f60798",
+   "R1 glare 4.5% 10-bit": "5c825efa29b4713263bae9ebb44cbeb6932b803673e1d5552605500b2a66745a",
+   "R1 2.2 code 10-bit": "6a89d6b5916e7f04dfe54a9e92a2324721519ff8c08bb6f230a2c426233f3966",
+   "ARTISTIC warm disk 10-bit": "dbccb9d5bbc882054d42fb4813d40f548cd4b8dcf784a5ea9f23fcc33a3f8f8d"
+  }
+ },
+ "video": {
+  "I6-R1 8-bit": {
+   "decoded": "fb038147c1bfba036a5375891c46e598cb9ed6404ebde8f2892c958acce43904",
+   "pix_fmt": "yuv420p",
+   "color": [
+    "tv",
+    "bt709",
+    "bt709",
+    "bt709"
+   ]
+  },
+  "R1 2.2 code 8-bit": {
+   "decoded": "0b6a2fc59ca302bc698049ea2964e9bd29314dd5c182eb9636deeca38e6996d9",
+   "pix_fmt": "yuv420p",
+   "color": [
+    "tv",
+    "bt709",
+    "bt709",
+    "bt709"
+   ]
+  },
+  "I6-R1 10-bit": {
+   "decoded": "69c96156c4f31db7a183de5a95f2f54fddc88cf94295cb95fb0588cb8b12bd1c",
+   "pix_fmt": "yuv420p10le",
+   "color": [
+    "tv",
+    "bt709",
+    "bt709",
+    "bt709"
+   ]
+  },
+  "R1 2.2 code 10-bit": {
+   "decoded": "2641683b2758e4c8cec739389220f63ff60760909a677991452e18797d2bd6ad",
+   "pix_fmt": "yuv420p10le",
+   "color": [
+    "tv",
+    "bt709",
+    "bt709",
+    "bt709"
+   ]
+  }
+ },
+ "renderer": "NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2",
+ "sources_sha256": {
+  "cinema.py": "9006a706454ac0973e03bc08ac59567e1c8dd107e6cc201b126ac40402fd61fd",
+  "media.py": "2f26248525d0ec1acb10b9335d187396e448b1d210feaeb35aad01c9d2565d95",
+  "offline.py": "a35de58568dd2f86b2e5381d0d40c7c13da720a9296d7b8c65068cae4257e96a",
+  "spectral.py": "73fc5349ce5e8b7e4037849256140ab120f5ed755984b37d367312a13ef90766",
+  "shaders/cinema_present.frag": "e122c429ad10f39cfa1d10029cc9c526611a2cd065ce90f1f403089d72c16d2c",
+  "shaders/cinema_glare.frag": "0e1d135b216f567c8ae0e4d7b9368dd3d5b3c6468cbcbb58b691428a824c0c18"
+ },
+ "commit": "e62dc01",
+ "ffmpeg": "ffmpeg version 9.1-full_build-www.gyan.dev"
+}

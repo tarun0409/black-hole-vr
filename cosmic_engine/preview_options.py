@@ -78,6 +78,7 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--cinema-glare", default="", help=argparse.SUPPRESS)
     parser.add_argument("--cinema-tone", default="", help=argparse.SUPPRESS)
     parser.add_argument("--cinema-exposure", type=float, default=0.0, help=argparse.SUPPRESS)
+    parser.add_argument("--delivery", default="", help=argparse.SUPPRESS)
     parser.add_argument("--output-bits", type=int, choices=(8, 10), default=8, help=argparse.SUPPRESS)
     parser.add_argument("--scene-f32", action="store_true", help="LIGHT-01/01: float32 scene-linear target (reference).")
     parser.add_argument("--ring-view", default="off",

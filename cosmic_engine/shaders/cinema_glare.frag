@@ -3,6 +3,13 @@
 uniform sampler2D source;
 out vec4 result;
 const float PI = 3.14159265358979;
+#if PASS < 2
+uniform bool sanitize;            // CINEMA-01/03: light whose luminance is not positive does not exist: black before any scattering
+
+vec3 valid(vec3 c) {               // colours outside the gamut (a negative component, positive luminance) pass unchanged
+    return !sanitize || dot(c, vec3(0.2126, 0.7152, 0.0722)) > 0.0 ? c : vec3(0.0);
+}
+#endif
 
 #if PASS == 0
 uniform float storage_scale;
@@ -28,7 +35,7 @@ void main() {
         int y = south ? k : size.y - 1 - k;
         float w = across[j] * sin((float(y) + 0.5) / float(size.y) * PI);
         for (int i = 0; i < 4; ++i) {
-            sum += w * tent[i] * texelFetch(source, ivec2((2 * at.x - 1 + i + size.x) % size.x, y), 0).rgb;
+            sum += w * tent[i] * valid(texelFetch(source, ivec2((2 * at.x - 1 + i + size.x) % size.x, y), 0).rgb);
         }
         total += w;
     }
@@ -42,10 +49,10 @@ void main() {
     float c = sin((float(at.y) + 0.5) / float(size.y) * PI);
     float half_width = min(0.5 / max(c, 1e-6), 0.5 * float(size.x));
     int n = int(ceil(half_width - 0.5));
-    vec3 sum = texelFetch(source, at, 0).rgb * min(2.0 * half_width, 1.0);
+    vec3 sum = valid(texelFetch(source, at, 0).rgb) * min(2.0 * half_width, 1.0);
     for (int k = 1; k <= n; ++k) {
         float w = clamp(half_width - float(k) + 0.5, 0.0, 1.0);
-        sum += w * (texelFetch(source, ivec2((at.x + k) % size.x, at.y), 0).rgb + texelFetch(source, ivec2((at.x - k + size.x) % size.x, at.y), 0).rgb);
+        sum += w * (valid(texelFetch(source, ivec2((at.x + k) % size.x, at.y), 0).rgb) + valid(texelFetch(source, ivec2((at.x - k + size.x) % size.x, at.y), 0).rgb));
     }
     result = vec4(sum / (2.0 * half_width) * storage_scale, 1.0);
 }

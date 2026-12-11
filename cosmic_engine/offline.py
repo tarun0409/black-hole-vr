@@ -49,6 +49,7 @@ import moderngl_window
 import numpy as np
 
 from .camera import Camera
+from .delivery import DELIVERY
 from .infall import InfallTimeline, RadialInfall
 
 FILM_SECONDS = 300.0
@@ -131,6 +132,7 @@ class RenderConfig:
     cinema_tone: str = ""
     cinema_exposure: float = 0.0      # stops added to the look's exposure
     output_bits: int = 8              # 10: uint16 frames for 10-bit encoding (cinema display)
+    delivery: str = ""                # CINEMA-01/03: a name in delivery.DELIVERY (output code and tag); "": the look's own code, tagged BT.709
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -174,6 +176,7 @@ class RenderConfig:
         if self.display != "legacy":
             args += ["--display", self.display, "--cinema-look", self.cinema_look, "--cinema-exposure", str(self.cinema_exposure), "--output-bits", str(self.output_bits)]
             args += [v for k, o in (("--cinema-glare", self.cinema_glare), ("--cinema-tone", self.cinema_tone)) if o for v in (k, o)]
+            args += ["--delivery", self.delivery] if self.delivery else []
         if self.disk_flux_limit > 0:
             args += ["--disk-flux-limit", str(self.disk_flux_limit)]
         if self.disk_flow != "off":
@@ -229,7 +232,7 @@ class RenderConfig:
 LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, disk_spec_scale=0.0, spectral_g_cap=0.0,
                       legacy_g_cap=4.0, scene_f32=False, scene_scale=1.0, disk_g_mode=0, disk_flux_power=1.0, disk_limb=False, disk_part_g=False,
                       disk_radiance_filter=False, disk_radiance_version=1, disk_flux_limit=0.0,
-                      disk_edge_exact=False, display="legacy", cinema_look="C1", cinema_glare="", cinema_tone="", cinema_exposure=0.0, output_bits=8)
+                      disk_edge_exact=False, display="legacy", cinema_look="C1", cinema_glare="", cinema_tone="", cinema_exposure=0.0, output_bits=8, delivery="")
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -255,6 +258,8 @@ PRESETS["I5-C"] = replace(PRESETS["I5-B"], name="I5-C", disk_t_peak=16434.0)
 PRESETS["I6-DEV"] = replace(PRESETS["I5-B"], name="I6-DEV", display="cinema", cinema_look="C1", disk_edge_exact=True)
 # CINEMA-01/02: the same physics through the refined look R1.
 PRESETS["I6-R1"] = replace(PRESETS["I6-DEV"], name="I6-R1", cinema_look="R1")
+# CINEMA-01/03: the I6 development reference: R1 with invalid light removed, a 10-bit master and an explicit, separately chosen delivery.
+PRESETS["I6-REF"] = replace(PRESETS["I6-R1"], name="I6-REF", cinema_look="I6", output_bits=10, delivery="srgb-bt709")
 FIELD_REUSE = ("exact", "adaptive", "midpoint", "endpoints")
 LENS_BANDS = 16   # scene-pass bands for the experimental lens-footprint modes
 FLAG_UNIT = 15    # texture unit of the LENS-01/03 two-pass flags
@@ -800,7 +805,7 @@ def _stream_segment(config, shot, frames, out, require_renderer, renderer, codec
     own = renderer is None
     renderer = renderer or OfflineRenderer(config, require_renderer)
     spherical = config.projection == "equirectangular"
-    encoders = [media.Encoder(video, renderer.size, config.fps, name, scale, spherical)
+    encoders = [media.Encoder(video, renderer.size, config.fps, name, scale, spherical, DELIVERY[config.delivery].tag if config.delivery else "bt709")
                 for video, (name, scale) in outputs.items()]
     metas, began_all = [], clock.perf_counter()
     try:

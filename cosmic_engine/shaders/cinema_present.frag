@@ -20,6 +20,11 @@ uniform float dither_step;
 uniform int seed;
 out vec4 fragment_color;
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+uniform bool sanitize;            // CINEMA-01/03: light whose luminance is not positive does not exist: black before any scattering
+
+vec3 valid(vec3 c) {               // colours outside the gamut (a negative component, positive luminance) pass unchanged
+    return !sanitize || dot(c, vec3(0.2126, 0.7152, 0.0722)) > 0.0 ? c : vec3(0.0);
+}
 
 vec3 smooth_fetch(sampler2D t, vec2 uv) {
     // Cubic B-spline magnification from four bilinear taps.
@@ -83,7 +88,7 @@ uint mix_bits(uint h) {
 
 void main() {
     ivec2 at = ivec2(gl_FragCoord.xy);
-    vec3 light = texelFetch(scene, at, 0).rgb;
+    vec3 light = valid(texelFetch(scene, at, 0).rgb);
     if (level_count > 0) {
         vec2 uv = gl_FragCoord.xy / vec2(textureSize(scene, 0));
         vec3 halo = weights[0] * smooth_fetch(level0, uv);

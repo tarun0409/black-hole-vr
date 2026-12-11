@@ -22,6 +22,7 @@ from importlib.resources import files
 import numpy as np
 
 from . import spectral as S
+from .delivery import DELIVERY
 
 TONES = ("legacy-curve", "shoulder-luminance", "hable", "khronos-neutral", "balanced", "linear", "radiant")
 # Point-spread functions: scattered fraction s, and Gaussians (sigma in degrees, weight). A hierarchy falling roughly as
@@ -50,7 +51,7 @@ class Look:
     tone: str = "balanced"
     toe: float = 1.0                      # exponent of the shadows below 2% (1: none)
     dither: bool = True
-    transfer: str = "srgb"         # the output code: "srgb", or "power 2.2" (CINEMA-01/02: closer to what most displays decode)
+    transfer: str = "srgb"         # the output code: "srgb", "power 2.2" or "power 2.4" (delivery.py; not part of the artistic look)
     # CINEMA-01/02, tone = "radiant" only: the curve works on Y^alpha P^(1 - alpha) (luminance Y, peak channel P) and is
     # x (1 + x / white^2) / (1 + x): linear in the shadows, steeper in the highlights than the accepted curve, then easing
     # toward 1 from 0.65 so that no highlight is cut off. Highlights lose `whiten` of their
@@ -61,6 +62,7 @@ class Look:
     whiten_from: float = 0.6
     contrast: float = 1.0         # dark-surround contrast: exponent of x above 0.03 (below it, the shadows stay linear)
     glare_scale: float = 1.0              # multiplies the scattered fraction
+    sanitize: bool = False                # CINEMA-01/03: light with luminance <= 0 (spectral-basis error) becomes black before the glare
 
 
 def adaptation(white_xy, strength=1.0, target_xy=None):
@@ -181,11 +183,11 @@ class CinemaDisplay:
                 while k <= f:
                     if ("reduced", k) not in done:
                         (scene if k == 2 else self.scratch["a", k // 2][1]).use(location=0)
-                        self._pass(self.reduce, self.scratch["a", k][0], source=0, storage_scale=self.storage_scale if k == 2 else 1.0)
+                        self._pass(self.reduce, self.scratch["a", k][0], source=0, storage_scale=self.storage_scale if k == 2 else 1.0, sanitize=self.look.sanitize)
                         done["reduced", k] = True
                     k *= 2
                 (scene if f == 1 else self.scratch["a", f][1]).use(location=0)
-                self._pass(self.longitude, self.scratch["b", f][0], source=0, storage_scale=self.storage_scale if f == 1 else 1.0)
+                self._pass(self.longitude, self.scratch["b", f][0], source=0, storage_scale=self.storage_scale if f == 1 else 1.0, sanitize=self.look.sanitize)
                 done[f] = True
             self.scratch["b", f][1].use(location=0)
             self._pass(self.gather, lv["out"][0][0], source=0, sigma=lv["sigma"], fixed_variance=1 / 12 / f ** 2, scaled_variance=INTERPOLATION + (1 - f ** -2) / 4, texel=lv["texel"], radius=min(MAX_RADIUS, int(math.ceil(3.3 * lv["sigma"] / SPACING))), spacing=SPACING)
@@ -201,7 +203,7 @@ class CinemaDisplay:
         u = {f"level{i}": 1 + i for i in range(n)}
         self._pass(self.present, destination, scene=0, level_count=n, fraction=self.fraction, storage_scale=self.storage_scale,
                    weights=[self.levels[i]["weight"] if i < n else 0.0 for i in range(6)], colour=tuple(m.T.ravel().tolist()),
-                   tone=TONES.index(look.tone), toe=look.toe, radiant=(look.alpha, look.white, look.whiten, look.whiten_from), contrast=look.contrast, transfer_power={"srgb": 0.0, "power 2.2": 1.0 / 2.2}[look.transfer], dither_step=1.0 / (2 ** self.bits - 1) if look.dither else 0.0, seed=self.seed, **u)
+                   tone=TONES.index(look.tone), toe=look.toe, radiant=(look.alpha, look.white, look.whiten, look.whiten_from), contrast=look.contrast, transfer_power={"srgb": 0.0, "power 2.2": 1.0 / 2.2, "power 2.4": 1.0 / 2.4}[look.transfer], dither_step=1.0 / (2 ** self.bits - 1) if look.dither else 0.0, seed=self.seed, sanitize=look.sanitize, **u)
 
     def release(self):
         self._free()
@@ -226,12 +228,16 @@ LOOKS = {
     # balance and 4.5% glare. The same radiance as every other look.
     "R1": Look(white_xy=hot_disk_white(), white_strength=0.4, tone="radiant", white=2.0, contrast=1.15, exposure_ev=-0.9, glare_scale=0.75),
 }
+# CINEMA-01/03, the I6 development reference: R1, with invalid light removed before the glare.
+LOOKS["I6"] = replace(LOOKS["R1"], sanitize=True)
 
 
 def display_from_options(context, vertex_shader, argv, panorama):
     """The display of a renderer configured with display = "cinema"."""
     look = LOOKS[argv.cinema_look]
     changes = {k: v for k, v in (("glare", argv.cinema_glare), ("tone", argv.cinema_tone)) if v}
+    if argv.delivery:
+        changes["transfer"] = DELIVERY[argv.delivery].transfer
     look = replace(look, exposure_ev=look.exposure_ev + argv.cinema_exposure, **changes)
     return CinemaDisplay(context, vertex_shader, look, panorama=panorama, scene_dtype="f4" if argv.scene_f32 else "f2", output_bits=argv.output_bits)
 
