@@ -13,6 +13,9 @@ uniform float storage_scale;
 uniform mat3 colour;             // exposure times white balance, on linear sRGB
 uniform int tone;
 uniform float toe;
+uniform float contrast;
+uniform float transfer_power;    // 0: the sRGB curve
+uniform vec4 radiant;            // CINEMA-01/02: alpha, white, whiten, whiten_from
 uniform float dither_step;
 uniform int seed;
 out vec4 fragment_color;
@@ -119,8 +122,28 @@ void main() {
             c = mix(vec3(y), c, clamp((max(eased, y) - y) / max(peak - y, 1e-6), 0.0, 1.0));
         }
     }
+    if (tone == 6 && y > 0.0) {
+        // Every component is >= 0 and y > 0 here, so the powers are defined.
+        float x = pow(y, radiant.x) * pow(max(c.r, max(c.g, c.b)), 1.0 - radiant.x);
+        float boost = x > 0.03 ? pow(x / 0.03, contrast - 1.0) : 1.0;
+        c *= boost; y *= boost; x *= boost;
+        float scale = wide_shoulder(x) / x;                  // white 0: the accepted curve
+        if (radiant.y > 0.0) {
+            float m = x * (1.0 + x / (radiant.y * radiant.y)) / (1.0 + x);
+            if (m > 0.65) m = 0.65 + 0.35 * (1.0 - exp(-(m - 0.65) / 0.35));      // white is approached, never reached
+            scale = m / x;
+        }
+        c *= scale;
+        y = min(y * scale, 1.0);
+        float peak = max(c.r, max(c.g, c.b));
+        float keep = 1.0 - radiant.z * smoothstep(radiant.w, 1.0, peak);
+        float limit = y + keep * (peak - y);
+        if (limit > 0.8) limit = 0.8 + 0.2 * (1.0 - exp(-(limit - 0.8) / 0.2));
+        c = mix(vec3(y), c, clamp((max(limit, y) - y) / max(peak - y, 1e-6), 0.0, 1.0));
+    }
     c = clamp(c, 0.0, 1.0);
     vec3 code = mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-9)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+    if (transfer_power > 0.0) code = pow(max(c, vec3(0.0)), vec3(transfer_power));
     if (dither_step > 0.0) {
         // Triangular noise of +- one step, fixed for a pixel and seed, the same in the three channels (no colour noise).
         uint h = mix_bits(uint(at.x) + 65536u * uint(at.y) + 0x9e3779b9u * uint(seed));

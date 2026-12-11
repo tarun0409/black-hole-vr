@@ -145,6 +145,10 @@ class Encoder:
 
         if rgb.shape != (self.size[1], self.size[0], 3) or rgb.dtype != np.dtype(self.dtype):
             raise ValueError("Frame does not match the encoder's size or format")
+        if self.dtype == "uint16":
+            # CINEMA-01/02: FFmpeg's scaler takes 65,280 (255 x 256), not 65,535, as full scale for 16-bit RGB; sent as
+            # they are, full-range values come out 0.4% too bright (a whole 8-bit code at white).
+            rgb = np.round(rgb * (65280.0 / 65535.0)).astype(np.uint16)
         began = time.perf_counter()
         self.process.stdin.write(memoryview(np.ascontiguousarray(rgb)).cast("B"))
         waited = time.perf_counter() - began

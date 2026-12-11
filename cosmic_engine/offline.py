@@ -253,6 +253,8 @@ PRESETS["I5-B"] = replace(PRESETS["D09-S1-R3"], name="I5-B", lens_footprint="poi
 PRESETS["I5-C"] = replace(PRESETS["I5-B"], name="I5-C", disk_t_peak=16434.0)
 # CINEMA-01/01: I5-B seen through the provisional presentation (look C1), without the rounding residue at the disk's edge.
 PRESETS["I6-DEV"] = replace(PRESETS["I5-B"], name="I6-DEV", display="cinema", cinema_look="C1", disk_edge_exact=True)
+# CINEMA-01/02: the same physics through the refined look R1.
+PRESETS["I6-R1"] = replace(PRESETS["I6-DEV"], name="I6-R1", cinema_look="R1")
 FIELD_REUSE = ("exact", "adaptive", "midpoint", "endpoints")
 LENS_BANDS = 16   # scene-pass bands for the experimental lens-footprint modes
 FLAG_UNIT = 15    # texture unit of the LENS-01/03 two-pass flags

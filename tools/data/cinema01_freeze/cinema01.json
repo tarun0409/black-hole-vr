@@ -1,0 +1,457 @@
+{
+ "size": [
+  1024,
+  512
+ ],
+ "presets_full_size": {
+  "I5-B": "af43d95d68a76cef",
+  "I5-C": "3b74e8510ab68209",
+  "I6-DEV": "56b76b6e276ea329"
+ },
+ "looks": {
+  "C0 off": {
+   "glare": "off",
+   "exposure_ev": -0.5,
+   "white_xy": null,
+   "white_strength": 1.0,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C0 compact": {
+   "glare": "compact",
+   "exposure_ev": -0.5,
+   "white_xy": null,
+   "white_strength": 1.0,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C0 restrained": {
+   "glare": "restrained",
+   "exposure_ev": -0.5,
+   "white_xy": null,
+   "white_strength": 1.0,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C0 strong": {
+   "glare": "strong",
+   "exposure_ev": -0.5,
+   "white_xy": null,
+   "white_strength": 1.0,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C1 off": {
+   "glare": "off",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.5,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C1 compact": {
+   "glare": "compact",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.5,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C1 restrained": {
+   "glare": "restrained",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.5,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C1 strong": {
+   "glare": "strong",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.5,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C2 off": {
+   "glare": "off",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 1.0,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C2 compact": {
+   "glare": "compact",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 1.0,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C2 restrained": {
+   "glare": "restrained",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 1.0,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C2 strong": {
+   "glare": "strong",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 1.0,
+   "target_xy": null,
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C3 off": {
+   "glare": "off",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 1.0,
+   "target_xy": [
+    0.3805,
+    0.3767
+   ],
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C3 compact": {
+   "glare": "compact",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 1.0,
+   "target_xy": [
+    0.3805,
+    0.3767
+   ],
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C3 restrained": {
+   "glare": "restrained",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 1.0,
+   "target_xy": [
+    0.3805,
+    0.3767
+   ],
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C3 strong": {
+   "glare": "strong",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 1.0,
+   "target_xy": [
+    0.3805,
+    0.3767
+   ],
+   "tone": "balanced",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C1 compact legacy-curve": {
+   "glare": "compact",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.5,
+   "target_xy": null,
+   "tone": "legacy-curve",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C1 compact shoulder-luminance": {
+   "glare": "compact",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.5,
+   "target_xy": null,
+   "tone": "shoulder-luminance",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C1 compact hable": {
+   "glare": "compact",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.5,
+   "target_xy": null,
+   "tone": "hable",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  },
+  "C1 compact khronos-neutral": {
+   "glare": "compact",
+   "exposure_ev": -0.5,
+   "white_xy": [
+    0.249,
+    0.247
+   ],
+   "white_strength": 0.5,
+   "target_xy": null,
+   "tone": "khronos-neutral",
+   "toe": 1.0,
+   "dither": true,
+   "glare_scale": 1.0
+  }
+ },
+ "glare": {
+  "off": [
+   0.0,
+   []
+  ],
+  "compact": [
+   0.06,
+   [
+    [
+     0.15,
+     0.5
+    ],
+    [
+     0.45,
+     0.3
+    ],
+    [
+     1.35,
+     0.2
+    ]
+   ]
+  ],
+  "restrained": [
+   0.08,
+   [
+    [
+     0.15,
+     0.4
+    ],
+    [
+     0.45,
+     0.27
+    ],
+    [
+     1.35,
+     0.19
+    ],
+    [
+     4.0,
+     0.14
+    ]
+   ]
+  ],
+  "strong": [
+   0.16,
+   [
+    [
+     0.15,
+     0.32
+    ],
+    [
+     0.45,
+     0.25
+    ],
+    [
+     1.35,
+     0.19
+    ],
+    [
+     4.0,
+     0.14
+    ],
+    [
+     12.0,
+     0.1
+    ]
+   ]
+  ]
+ },
+ "frames": {
+  "I5-B distant": {
+   "digest": "70fb1af8cc32921e",
+   "scene_linear": "f8ef11a034fb0821ea9a880a99cd3476a3a7dffda68d278f07436e55cb72b1f0",
+   "legacy": "2c553a9fe7ff78f432a8a59c794829793fb990c76a728ec0f8edf89c2d078676",
+   "C0 off 8-bit": "1680030acf18568f6fb644097a42aa3e5a8d66dfbf3332d6d7b7ff27ecd10c33",
+   "C0 compact 8-bit": "704c9cbad1c90eb0d905d3c6616587b5275fc888f29a1ef1983af6f8b698c89b",
+   "C0 restrained 8-bit": "9b530df0de442ed8ce05bacccd18b12a343b2e2f71eabffa35cca8a95a595f2f",
+   "C0 strong 8-bit": "dfb4ec06c2e6fbf32d097dcada16020a53628dfd89f82c6bbbbbb453062de00f",
+   "C1 off 8-bit": "45c244bd36131b67dde7de92b8d3ab3aa4ddb7ab5b71ab680684f6f8253dd13a",
+   "C1 compact 8-bit": "0fdfac6a0f51c1dec89c2573ea7027050eb1f7a04334fa9f8eaff1a466886c54",
+   "C1 restrained 8-bit": "f11254ff0d5f6524ee0eb5795e38ebdcea060caab69809ab469ada0780a741cf",
+   "C1 strong 8-bit": "666a5dff7a0a895a2801be9cd994989714e9f1081a5bacc742a4ac2fdfc0a312",
+   "C2 off 8-bit": "e6fb69b5700a56caff2218b83ab43085f57cef6ed51339e4bca69548b9752696",
+   "C2 compact 8-bit": "4855b3a9ba51f94cb1646a1555a81304aefa255846916858235a19aa74ab9462",
+   "C2 restrained 8-bit": "b4019fbca4b28cd0c204b60e386557f849b3c6b07e3ffeb10692f265d4fc4081",
+   "C2 strong 8-bit": "7cf24d33ae800ff38d8068776503b3a74186d57d70778c2be21beb99cd250638",
+   "C3 off 8-bit": "7958f9f5e069f2b1af1f5f5c1687794b1de8d8051dd6a98bf4a633847ba46b97",
+   "C3 compact 8-bit": "efdba0338f847b08ed43ffa9f7e86ee2737feeabc8971d923fef5a19d1646b06",
+   "C3 restrained 8-bit": "3a4eabb2189cd095ce68bfbeb1dc2de00cc4347406f9632b8948081435c45b5d",
+   "C3 strong 8-bit": "3ea4505a8202134a748a80fd534baea520a2dc2014b9e6328daf4a760c8b5313",
+   "C1 compact legacy-curve 8-bit": "b4b748d26bfffe8e19ea5b18fdaa66f6cb9415e331a9c7e5b16f3d74479d8dae",
+   "C1 compact shoulder-luminance 8-bit": "c6214c913bca84e8419637904b77762fb052edc7fe377a08ecba397ae65e7ad1",
+   "C1 compact hable 8-bit": "7988aa2fab0b2cfdbadcf82a00bd456ef55d5c0c56230b13f6fb73e0130c8e6f",
+   "C1 compact khronos-neutral 8-bit": "056e216c1fedf0476465106ba96148983d6860b9f4b43d24ac3aed617b0a1db4",
+   "C1 compact 10-bit": "28c534325d5c99f400d9498925368af3b5c8c493998259d86a69452d94174fc8"
+  },
+  "I5-B cut-14rg": {
+   "digest": "70fb1af8cc32921e",
+   "scene_linear": "4db1779f771392e77477a98cf2149c5ec3660a14001c14c43541cf6d7491d2a3",
+   "legacy": "2744d76a9460d5add9f58e4e0d8f87d3612c7a1bff807679f85d08e80158324e",
+   "C0 off 8-bit": "9e029140c94af2cbec37fce4bb466d6556636cfd37f51418dbc3c7a0f2414045",
+   "C0 compact 8-bit": "2ab9b8dfc7477c82ac893a049efbb428950397e1a7a5a5eb7190e56ab751ae94",
+   "C0 restrained 8-bit": "e49bd94287ed79afc8441c5473bde135913676abf2a84ab14b93c51ad868e043",
+   "C0 strong 8-bit": "7c3d4976c16e89091092375d6a9550128a0fdf5336f2564844b6bf3246d620ce",
+   "C1 off 8-bit": "37fd2c430da19a84efe3576f284b90c8b40dde74642aa5b540d71f50286b63d8",
+   "C1 compact 8-bit": "7171af98077d018e517d1452d668e9cfcc4c5130dba17c98d955f612309e7b7e",
+   "C1 restrained 8-bit": "cd7368911170c53aac10abf759811260704cbbe89a4cc0528b92526338f3f1ca",
+   "C1 strong 8-bit": "2179040606cb6bbdcf3f3ec34724462e90f75dc6ceedab4e609ad3d00d7c013f",
+   "C2 off 8-bit": "df64cf43b81ba222385bf1dac62471e7f46dfdafbd8a2790681aab34d593bdd6",
+   "C2 compact 8-bit": "3f0cc3e1581e369cc244bf03c24a813bc2d762bde8ca6105f35527c141bd9656",
+   "C2 restrained 8-bit": "b69fc9277c64588674e3831e4b09feb004aeede7ae1c2eafacaafde9115a1215",
+   "C2 strong 8-bit": "95664cdcca703941964b2716a0af41097171aaf6f802fa865436a6e488fd5905",
+   "C3 off 8-bit": "4ca198c0ab2de54961c45eddc70eed3836aff02adf010e1e3c564ff674734a87",
+   "C3 compact 8-bit": "5eb5302a1ecad67edba21bc3355ef44209a9b6acf758477db37cc21f8d8187de",
+   "C3 restrained 8-bit": "55f9ef4e975d8f6dfcb24f7e4eaa5d5c6fa7cfeb1f9e0062ea670a2ae5aa0ccf",
+   "C3 strong 8-bit": "b49fb5bcba8e54259ee49c35005c09b8cf03ce4dcd88634cc3754aee43ada10b",
+   "C1 compact legacy-curve 8-bit": "764046477b7956a805e9e59f4fcc87ff550ad7678ded5e11400025f1d10e93fc",
+   "C1 compact shoulder-luminance 8-bit": "6e0f3c8a998d11d835f15c45a9d4776b73d576283a58979150b31e335f6958e1",
+   "C1 compact hable 8-bit": "720a3d2b26f3e24f21298c4c5f8ae157e853bca97b76c9cd36c42df4bdac75c0",
+   "C1 compact khronos-neutral 8-bit": "5d77987738686a6f44c72b6b7693e00f36a76da0aa02ce5d80f8f1012c720b17",
+   "C1 compact 10-bit": "b7c3e832e8381ac4922b855b0b8b67d4a3a59efa58a05d0022cdd6fcc6b1216a"
+  },
+  "I5-B end": {
+   "digest": "70fb1af8cc32921e",
+   "scene_linear": "130a2afdfda4c757596a09a954f08698e7564cd80c41820cc6826392b5315897",
+   "legacy": "c371105a0b5a70c6617f450cef4192e450cb7fe6b4e4d8936de2b4dd1c09f506",
+   "C0 off 8-bit": "9c06771e0d0a17e38d908cc6d436e8a9b8b532342adba6d7881d3eab44686ef1",
+   "C0 compact 8-bit": "eb6da5cd3d99d54355ce7bcf058183c0b5a73d6281c509dfb7b6b18c3d67b22f",
+   "C0 restrained 8-bit": "84077d1a64b3f2af4579688c5c3828348b4e747db9fe8bc2083eab9e543b1778",
+   "C0 strong 8-bit": "a5be01c8c6602fa722f014a6fdad19ec2c5fca90caac4e504d8ec8ea9258bc3f",
+   "C1 off 8-bit": "460d81c9ac64a6e357133189bc4f9777e864ccc3d9ae878f4d224ca3dbe13fe2",
+   "C1 compact 8-bit": "d52e74e4d902484e4ab51d8fcf89cb99b4089a5584aec57b5a58972a67411fd0",
+   "C1 restrained 8-bit": "2503f76ecf256969ae2e4ae8c6d784aa624b00f96c541fd654b252bdfa060f0c",
+   "C1 strong 8-bit": "e033e9c820207338fe79f3828b6edb92849a0f77f193c09455d8aea8ed3f2dd9",
+   "C2 off 8-bit": "1dc62c89664540f1f9a3602fdc52a32515d9cebb071be520026c4514d0bcabdb",
+   "C2 compact 8-bit": "e01df89ed5b5e7f742c72b93289f45b4d5d3f43c8f586ffcebdc95cfecd72b44",
+   "C2 restrained 8-bit": "a3ada39ea9e866b17e9f435cf0e2e1d7ab8b61225e2bab48a1d75229cf5edd3b",
+   "C2 strong 8-bit": "3a9802becedfb93b2f884e092390ee1ae4a2a6838a9b50b38616fda3a2a7fcdf",
+   "C3 off 8-bit": "9940417dd6e6593155612c7618c1f687829eedd747dd32fa678a6fda8c119893",
+   "C3 compact 8-bit": "4367c5f763a823df22869b0e39b9c987bbb4823fe868b22b215a794c97b84c3d",
+   "C3 restrained 8-bit": "26cb7e8da92e044c4828de7df6f374cd17bdf7a1f76a2430896287e516648023",
+   "C3 strong 8-bit": "00d56cf1afe4e9f92dc18edf71670b5d410760f9e5d4c374319c29e55c7b969e",
+   "C1 compact legacy-curve 8-bit": "1f418dde17e7d06fc7de1df3988a6e618c75f11677d0d114887ea5d5a9253dd4",
+   "C1 compact shoulder-luminance 8-bit": "c8ef8f16bfc3496030faada879e8fc777b7cfb2528299ea8b7bd5d25bfb85015",
+   "C1 compact hable 8-bit": "6614f6be281c0fa95278ee2cf015b1de1de24e5c35e15ad2293e11f600896e63",
+   "C1 compact khronos-neutral 8-bit": "927a5192b0a8bd3d73ccb67da7a76c3b2296bfab8268530be9bbbddb802de47e",
+   "C1 compact 10-bit": "f5655744035ff5466b8c13213a4c5e1cca87ae830526f131ae07026554d487b8"
+  },
+  "I5-B disk_edge_exact distant": {
+   "digest": "15ba751f7f6ce87d",
+   "scene_linear": "061d010202cc40d82bbf61f635d16c6ec325868c19dc87c2455911a4a03e3d04",
+   "legacy": "6c5520dc0be50c8cd31b337ba28cda3152772bc4ff3f1899ae9492f30b04bae7"
+  },
+  "I5-B disk_edge_exact cut-14rg": {
+   "digest": "15ba751f7f6ce87d",
+   "scene_linear": "33fb3576ca397825b8d641ff8378f4e852a4388b269f992e997fd5b7e4aad143",
+   "legacy": "11a5dce99b7edb2d48bfcf3e59d0f1908d4637bca18f61529a8ab4096ed2cbe8"
+  },
+  "I5-B disk_edge_exact end": {
+   "digest": "15ba751f7f6ce87d",
+   "scene_linear": "490d7e0c154acb9c10b027af4a3cba1df86dbb5c1b0adc2ad65b084bd7d15f19",
+   "legacy": "c371105a0b5a70c6617f450cef4192e450cb7fe6b4e4d8936de2b4dd1c09f506"
+  }
+ }
+}

@@ -23,7 +23,7 @@ import numpy as np
 
 from . import spectral as S
 
-TONES = ("legacy-curve", "shoulder-luminance", "hable", "khronos-neutral", "balanced", "linear")
+TONES = ("legacy-curve", "shoulder-luminance", "hable", "khronos-neutral", "balanced", "linear", "radiant")
 # Point-spread functions: scattered fraction s, and Gaussians (sigma in degrees, weight). A hierarchy falling roughly as
 # 1 / angle^2 (the Stiles-Holladay law of disability glare) between 0.15 and the widest component; the strengths are artistic.
 GLARE = {
@@ -50,6 +50,16 @@ class Look:
     tone: str = "balanced"
     toe: float = 1.0                      # exponent of the shadows below 2% (1: none)
     dither: bool = True
+    transfer: str = "srgb"         # the output code: "srgb", or "power 2.2" (CINEMA-01/02: closer to what most displays decode)
+    # CINEMA-01/02, tone = "radiant" only: the curve works on Y^alpha P^(1 - alpha) (luminance Y, peak channel P) and is
+    # x (1 + x / white^2) / (1 + x): linear in the shadows, steeper in the highlights than the accepted curve, then easing
+    # toward 1 from 0.65 so that no highlight is cut off. Highlights lose `whiten` of their
+    # saturation as the mapped peak goes from `whiten_from` to 1; channels above 0.8 always ease into the display's limit.
+    alpha: float = 0.8
+    white: float = 3.0
+    whiten: float = 0.35
+    whiten_from: float = 0.6
+    contrast: float = 1.0         # dark-surround contrast: exponent of x above 0.03 (below it, the shadows stay linear)
     glare_scale: float = 1.0              # multiplies the scattered fraction
 
 
@@ -85,7 +95,7 @@ def halo(theta_deg, psf):
 class CinemaDisplay:
     """The same interface as postprocess.CinematicDisplay. buffer: dtype of the glare levels ("f2" scaled, or "f4")."""
 
-    def __init__(self, context, vertex_shader, look: Look = Look(), *, panorama=True, scene_dtype="f4", buffer="f2", output_bits=8):
+    def __init__(self, context, vertex_shader, look: Look = Look(), *, panorama=True, scene_dtype="f4", buffer="f2", output_bits=8, headroom=8.0):
         if not panorama:
             raise ValueError("The cinema display works on the whole sphere (equirectangular); extract perspective views from its output")
         if look.tone not in TONES or look.glare not in GLARE:
@@ -98,7 +108,7 @@ class CinemaDisplay:
         self.present = make(load("cinema_present.frag"))
         self.quads = {p: context.vertex_array(p, []) for p in (self.reduce, self.longitude, self.gather, self.present)}
         self.size, self.targets, self.levels = None, (), []
-        self.storage_scale = 1.0 if buffer == "f4" else 2.0 ** -3        # half float: 8 x more headroom, 65,504 x 8 in scene units
+        self.storage_scale = 1.0 if buffer == "f4" else 1.0 / headroom        # half float: holds 65,504 x headroom scene units (fixed, never per frame)
         self.seed = 0
 
     # ------------------------------------------------------------------ targets
@@ -132,6 +142,12 @@ class CinemaDisplay:
             if ("b", f) not in self.scratch:
                 self.scratch["b", f] = self._texture(s, self.buffer)
             self.levels.append(dict(factor=f, sigma=sigma, weight=weight, size=s, texel=math.radians(texel), out=[self._texture(s, self.buffer)]))
+
+    def glare_peak(self):
+        """The largest stored component of the reduced scene over the format's limit: 1 means clipped."""
+        kind = np.float32 if self.buffer == "f4" else np.float16
+        stored = [t for (k, f), (_, t) in self.scratch.items() if k == "a" and f == 2 or k == "b" and f == 1]
+        return max((float(np.abs(np.frombuffer(t.read(), kind)[:]).max()) for t in stored), default=0.0) / (65504.0 if self.buffer == "f2" else 3.4e38)
 
     @property
     def nbytes(self):
@@ -185,7 +201,7 @@ class CinemaDisplay:
         u = {f"level{i}": 1 + i for i in range(n)}
         self._pass(self.present, destination, scene=0, level_count=n, fraction=self.fraction, storage_scale=self.storage_scale,
                    weights=[self.levels[i]["weight"] if i < n else 0.0 for i in range(6)], colour=tuple(m.T.ravel().tolist()),
-                   tone=TONES.index(look.tone), toe=look.toe, dither_step=1.0 / (2 ** self.bits - 1) if look.dither else 0.0, seed=self.seed, **u)
+                   tone=TONES.index(look.tone), toe=look.toe, radiant=(look.alpha, look.white, look.whiten, look.whiten_from), contrast=look.contrast, transfer_power={"srgb": 0.0, "power 2.2": 1.0 / 2.2}[look.transfer], dither_step=1.0 / (2 ** self.bits - 1) if look.dither else 0.0, seed=self.seed, **u)
 
     def release(self):
         self._free()
@@ -206,6 +222,9 @@ LOOKS = {
     "C1": Look(white_xy=hot_disk_white(), white_strength=0.5),
     "C2": Look(white_xy=hot_disk_white()),
     "C3": Look(white_xy=hot_disk_white(), target_xy=WARM),
+    # CINEMA-01/02, the refined look: a curve that lets the hottest gas approach white, a dark-surround contrast, a 40% white
+    # balance and 4.5% glare. The same radiance as every other look.
+    "R1": Look(white_xy=hot_disk_white(), white_strength=0.4, tone="radiant", white=2.0, contrast=1.15, exposure_ev=-0.9, glare_scale=0.75),
 }
 
 
@@ -220,12 +239,12 @@ def display_from_options(context, vertex_shader, argv, panorama):
 class PostProcessor:
     """Presents stored scene-linear frames without the scene renderer (studies and tests)."""
 
-    def __init__(self, look=Look(), *, context=None, buffer="f2", bits=8):
+    def __init__(self, look=Look(), *, context=None, buffer="f2", bits=8, headroom=8.0):
         import moderngl
         self.own = context is None
         self.ctx = context or moderngl.create_standalone_context(require=330)
         vs = files("cosmic_engine").joinpath("shaders/preview.vert").read_text(encoding="utf-8")
-        self.display = CinemaDisplay(self.ctx, vs, look, buffer=buffer, output_bits=bits)
+        self.display = CinemaDisplay(self.ctx, vs, look, buffer=buffer, output_bits=bits, headroom=headroom)
         self.frame, self.bits = None, bits
 
     def load(self, linear):
