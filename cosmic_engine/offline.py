@@ -140,6 +140,8 @@ class RenderConfig:
     cinema_exposure: float = 0.0      # stops added to the look's exposure
     output_bits: int = 8              # 10: uint16 frames for 10-bit encoding (cinema display)
     delivery: str = ""                # CINEMA-01/03: a name in delivery.DELIVERY (output code and tag); "": the look's own code, tagged BT.709
+    boundary_refine: int = 0          # TEMPORAL-01/02: > 0: flagged pixels are integrated with n x m stratified samples (m = this)
+    boundary_tau: float = 0.1         # flag: (max - min) / mean of the base samples' luminance above tau, widened by one pixel
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -239,7 +241,8 @@ class RenderConfig:
 LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, disk_spec_scale=0.0, spectral_g_cap=0.0,
                       legacy_g_cap=4.0, scene_f32=False, scene_scale=1.0, disk_g_mode=0, disk_flux_power=1.0, disk_limb=False, disk_part_g=False,
                       disk_radiance_filter=False, disk_radiance_version=1, disk_flux_limit=0.0,
-                      disk_edge_exact=False, display="legacy", cinema_look="C1", cinema_glare="", cinema_tone="", cinema_exposure=0.0, output_bits=8, delivery="")
+                      disk_edge_exact=False, display="legacy", cinema_look="C1", cinema_glare="", cinema_tone="", cinema_exposure=0.0, output_bits=8, delivery="",
+                      boundary_refine=0, boundary_tau=0.1)
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -630,6 +633,10 @@ void main() {
             sync()
             timing["field_s"] += clock.perf_counter() - began
             program["footprint_scale"].value = 1.0 / self.config.spatial_samples
+            refining = self.config.boundary_refine > 0
+            if refining:
+                self._refine_setup()
+                self.sample_fbo.clear()
             for offset in offsets:
                 began = clock.perf_counter()
                 program["pixel_offset"].value = offset
@@ -638,17 +645,21 @@ void main() {
                 sync()
                 timing["scene_s"] += clock.perf_counter() - began
                 began = clock.perf_counter()
-                self.accum_fbo.use()
+                (self.sample_fbo if refining else self.accum_fbo).use()
                 self.scene_texture.use(location=0)
-                self.copy["weight"].value = weight
+                self.copy["weight"].value = weight * len(times) if refining else weight
                 self.ctx.enable(moderngl.BLEND)
                 self.ctx.blend_func = moderngl.ONE, moderngl.ONE
                 self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
                 self.ctx.disable(moderngl.BLEND)
                 sync()
                 timing["accumulate_s"] += clock.perf_counter() - began
+            if refining:
+                self._refine_add_sample(len(times), first=k == 0)
         program["pixel_offset"].value = (0.0, 0.0)
         program["footprint_scale"].value = 1.0
+        if self.config.boundary_refine > 0:
+            self._refine(times, shot, offsets, timing, sync)
         # Display once: the accumulated scene-linear radiance replaces the scene target.
         began = clock.perf_counter()
         self.scene.use()
@@ -673,6 +684,165 @@ void main() {
                 "field_times": getattr(self, "adaptive_times", None) if self.config.field_reuse == "adaptive" else None,
                 "renderer": self.renderer, "timing": timing}
         return rgb, meta
+
+    # ------------------------------------------------------------------ TEMPORAL-01/02 boundary refinement
+    def _refine_setup(self):
+        """Targets of the refinement (allocated once): the current temporal sample, the base samples' luminance minimum and
+        maximum, the flag (also a depth mask), the refined accumulation and the composite."""
+        if getattr(self, "sample_fbo", None) is not None:
+            return
+        ctx, size = self.ctx, self.size
+        self.sample_tex = ctx.texture(size, 4, dtype="f4")
+        self.sample_fbo = ctx.framebuffer(color_attachments=[self.sample_tex])
+        self.lmin = ctx.texture(size, 1, dtype="f4")
+        self.lmax = ctx.texture(size, 1, dtype="f4")
+        self.lmin_fbo = ctx.framebuffer(color_attachments=[self.lmin])
+        self.lmax_fbo = ctx.framebuffer(color_attachments=[self.lmax])
+        self.flag_tex = ctx.texture(size, 1, dtype="f1")
+        self.mask_depth = ctx.depth_texture(size)
+        self.flag_fbo = ctx.framebuffer(color_attachments=[self.flag_tex], depth_attachment=self.mask_depth)
+        self.refined = ctx.texture(size, 4, dtype="f4")
+        self.refined_fbo = ctx.framebuffer(color_attachments=[self.refined], depth_attachment=self.mask_depth)
+        self.scene_masked = ctx.framebuffer(color_attachments=[self.scene_texture], depth_attachment=self.mask_depth)
+        self.composite_tex = ctx.texture(size, 4, dtype="f4")
+        self.composite_fbo = ctx.framebuffer(color_attachments=[self.composite_tex])
+        vertex = "#version 330\nvoid main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1); gl_Position = vec4(4.0 * p - 1.0, 0.0, 1.0); }"
+        head = "#version 330\nconst vec3 luma = vec3(0.2126, 0.7152, 0.0722);\n"
+        self.lum_prog = ctx.program(vertex_shader=vertex, fragment_shader=head + """uniform sampler2D source;
+out vec4 color;
+void main() { color = vec4(dot(texelFetch(source, ivec2(gl_FragCoord.xy), 0).rgb, luma)); }
+""")
+        self.flag_prog = ctx.program(vertex_shader=vertex, fragment_shader=head + """uniform sampler2D lmin;
+uniform sampler2D lmax;
+uniform sampler2D mean;
+uniform float tau;
+uniform float floor_lum;
+uniform ivec2 size;
+out vec4 color;
+bool wide(ivec2 at) {
+    at = ivec2((at.x + size.x) % size.x, clamp(at.y, 0, size.y - 1));      // wraps across the longitude seam
+    float m = dot(texelFetch(mean, at, 0).rgb, luma);
+    return texelFetch(lmax, at, 0).r - texelFetch(lmin, at, 0).r > tau * max(m, floor_lum);
+}
+void main() {
+    ivec2 at = ivec2(gl_FragCoord.xy);
+    bool flagged = false;
+    for (int dy = -1; dy <= 1; ++dy)
+        for (int dx = -1; dx <= 1; ++dx)
+            flagged = flagged || wide(at + ivec2(dx, dy));
+    color = vec4(flagged ? 1.0 : 0.0);
+    gl_FragDepth = flagged ? 1.0 : 0.0;
+}
+""")
+        self.composite_prog = ctx.program(vertex_shader=vertex, fragment_shader="""#version 330
+uniform sampler2D base;
+uniform sampler2D refined;
+uniform sampler2D flag;
+out vec4 color;
+void main() {
+    ivec2 at = ivec2(gl_FragCoord.xy);
+    color = texelFetch(flag, at, 0).r > 0.5 ? texelFetch(refined, at, 0) : texelFetch(base, at, 0);
+}
+""")
+        self.lum_quad = ctx.vertex_array(self.lum_prog, [])
+        self.flag_quad = ctx.vertex_array(self.flag_prog, [])
+        self.composite_quad = ctx.vertex_array(self.composite_prog, [])
+
+    def _refine_add_sample(self, n: int, first: bool):
+        """Add the finished temporal sample to the accumulation (weight 1/n) and to the luminance minimum and maximum."""
+        ctx = self.ctx
+        self.accum_fbo.use()
+        self.sample_tex.use(location=0)
+        self.copy["weight"].value = 1.0 / n
+        ctx.enable(moderngl.BLEND)
+        ctx.blend_func = moderngl.ONE, moderngl.ONE
+        self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        self.sample_tex.use(location=0)
+        self.lum_prog["source"].value = 0
+        for fbo, equation, start in ((self.lmin_fbo, moderngl.MIN, 3.0e38), (self.lmax_fbo, moderngl.MAX, -3.0e38)):
+            if first:
+                fbo.clear(start, start, start, start)
+            fbo.use()
+            ctx.blend_equation = equation
+            self.lum_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        ctx.blend_equation = moderngl.FUNC_ADD
+        ctx.disable(moderngl.BLEND)
+
+    def _refine(self, times, shot, offsets, timing, sync):
+        """Flag, then integrate the flagged pixels with n x m stratified samples, each using its base stratum's field."""
+        ctx, c, program = self.ctx, self.config, self.view.program
+        if self.flags is not None:
+            raise ValueError("boundary_refine does not support the two-pass lens disk modes")
+        began = clock.perf_counter()
+        n, m = len(times), c.boundary_refine
+        self.flag_fbo.use()
+        ctx.enable(moderngl.DEPTH_TEST)
+        ctx.depth_func = "1"                                   # always: the flag pass writes the mask
+        for k, (tex, name) in enumerate(((self.lmin, "lmin"), (self.lmax, "lmax"), (self.accum, "mean"))):
+            tex.use(location=k)
+            self.flag_prog[name].value = k
+        self.flag_prog["tau"].value = float(c.boundary_tau)
+        self.flag_prog["floor_lum"].value = 0.0028       # scene units (the accumulation has scene_scale reversed)
+        self.flag_prog["size"].value = self.size
+        self.flag_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        ctx.depth_func = "<"                                    # the scene triangle (depth 0.5) passes where the mask is 1
+        self.scene_masked.depth_mask = False                    # moderngl keeps the depth write mask per framebuffer
+        self.refined_fbo.depth_mask = False
+        sync()
+        timing["refine_flag_s"] = clock.perf_counter() - began
+        duration = c.shutter_degrees / 360.0 / c.fps
+        centre = 0.5 * (times[0] + times[-1])
+        sub = [centre + ((i + 0.5) / (n * m) - 0.5) * duration for i in range(n * m)]
+        weight = 1.0 / (n * m * len(offsets)) / c.scene_scale
+        unmasked, self.scene = self.scene, self.scene_masked
+        # Clear the refined accumulation's colour only (a framebuffer clear would also erase the mask).
+        self.refined_fbo.use()
+        ctx.disable(moderngl.DEPTH_TEST)
+        self.copy["weight"].value = 0.0
+        self.accum.use(location=0)
+        self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        ctx.enable(moderngl.DEPTH_TEST)
+        refine_s = field_s = 0.0
+        try:
+            for i, t in enumerate(sub):
+                stratum = min(n - 1, int(i / m))
+                state = self.state(t)
+                self._set_camera(shot, state)
+                b0 = clock.perf_counter()
+                if self.flow is not None:
+                    self._field(self.state(times[stratum])["disk_time"])   # the base sample's field: no new field per sub-sample
+                    self.flow.bind(program)
+                field_s += clock.perf_counter() - b0
+                program["footprint_scale"].value = 1.0 / c.spatial_samples
+                for offset in offsets:
+                    b0 = clock.perf_counter()
+                    program["pixel_offset"].value = offset
+                    self.scene.use()
+                    # One draw: the early depth test leaves only the flagged pixels (a few percent), so the banding
+                    # that keeps full passes inside the GPU watchdog is not needed (two-pass lens modes are refused).
+                    self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+                    self.refined_fbo.use()
+                    self.scene_texture.use(location=0)
+                    self.copy["weight"].value = weight
+                    ctx.enable(moderngl.BLEND)
+                    ctx.blend_func = moderngl.ONE, moderngl.ONE
+                    self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+                    ctx.disable(moderngl.BLEND)
+                    sync()
+                    refine_s += clock.perf_counter() - b0
+        finally:
+            self.scene = unmasked
+            ctx.disable(moderngl.DEPTH_TEST)
+        b0 = clock.perf_counter()
+        self.composite_fbo.use()
+        for k, tex in enumerate((self.accum, self.refined, self.flag_tex)):
+            tex.use(location=k)
+        self.composite_prog["base"].value, self.composite_prog["refined"].value, self.composite_prog["flag"].value = 0, 1, 2
+        self.composite_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        self.ctx.copy_framebuffer(self.accum_fbo, self.composite_fbo)
+        flags = np.frombuffer(self.flag_tex.read(), np.uint8)
+        timing.update(refine_s=refine_s, refine_field_s=field_s, refine_composite_s=clock.perf_counter() - b0,
+                      refine_samples=n * m, refine_flagged_fraction=float((flags > 127).mean()))
 
     def _scene_pass(self):
         if self.config.lens_footprint == "off" and self.config.lens_disk == "off":

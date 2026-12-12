@@ -125,7 +125,7 @@ def analyse(argv):
         y = T.luminance
         yref = y(ref)
         unc = np.abs(y(ref_t) - y(ref_m))
-        cap = d["captured"]                                 # (129, H, W) captured fraction per 8th grid time
+        cap = np.clip(d["captured"] / 2.0 ** T1.config().exposure, 0, 1)   # (129, H, W); the view carries the scene exposure
         events = (cap.max(0) - cap.min(0)) > 0.01           # visibility changes within the exposure
         mixed = ((cap > 0.01) & (cap < 0.99)).any(0)         # spatial coverage partial at some time
         boundary = events | mixed
@@ -143,6 +143,19 @@ def analyse(argv):
                 finer, _ = midpoint(grid, 4 * m)          # flagged pixels: 4m stratified midpoints (base samples not reused)
                 cands[f"refine-tau{tau}-x{m}"] = np.where(flag[..., None], finer, base)
             cands[f"_flag{tau}"] = flag
+        # dilated range flag (computable on the GPU from the base samples: min, max, then a 3 x 3 maximum)
+        def dilate(m):
+            o = m.copy()
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    o |= np.roll(np.roll(m, dy, 0), dx, 1)
+            return o
+        for tau in (0.05, 0.1, 0.2):
+            flag = dilate(spread > tau)
+            for m in (4, 8, 16):
+                finer, _ = midpoint(grid, 4 * m)
+                cands[f"dilated-tau{tau}-x{m}"] = np.where(flag[..., None], finer, base)
+            cands[f"_flag{tau}d"] = flag
         codes_ref = look_codes(ref, post)
         row = {"radius": meta["radius"], "crop": meta["crop"], "pixels": SIZE * SIZE, "boundary_pixels": int(boundary.sum()),
                "event_pixels": int(events.sum()), "mixed_pixels": int(mixed.sum()),
@@ -184,9 +197,9 @@ def analyse(argv):
                         "code10_p95": float(np.percentile(dc[m], 95)), "code10_p99": float(np.percentile(dc[m], 99)),
                         "code10_p999": float(np.percentile(dc[m], 99.9)), "code10_max": float(dc[m].max()),
                         "pixels_over_1_code": int((dc[m] > 1).sum()), "pixels_over_4_codes": int((dc[m] > 4).sum())}
-            if cname.startswith("refine"):
+            if cname.startswith(("refine", "dilated")):
                 tau = float(cname.split("-")[1][3:])
-                fl = cands[f"_flag{tau}"]
+                fl = cands[f"_flag{tau}" + ("d" if cname.startswith("dilated") else "")]
                 m = int(cname.split("x")[-1])
                 r["flagged_fraction"] = float(fl.mean())
                 r["flag_recall_of_boundary"] = float((fl & boundary).sum() / max(boundary.sum(), 1))
