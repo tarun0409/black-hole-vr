@@ -8,7 +8,7 @@ During iteration 10 review the owner requested a verbatim log of incoming detail
 - **Branch:** `temporal-01-iteration-01` from `1614f2b`. [Report](docs/TEMPORAL-01-01.md); bundle `renders/refinements/TEMPORAL-01/01/independent-review.zip`.
 - **Review outcome before it:** CINEMA-01/03 accepted; I6 complete. `I6-REF` (digest `f1c79254b16d4052`) unchanged; the frozen I6 temporal baseline replays exactly.
 - **Next action:** independent review. Stop before TEMPORAL-01/02 or closing I7. Push only on request.
-- **Resources:** C: has about 8 GB free. `hevc-light10` peaks at 9.6 GiB committed on real 8K frames and grew the page file to within 2.5 GB of a full disk; never run an 8K analysis, decode or GL suite beside another memory-heavy job (16 GB).
+- **Resources:** C: has about 2.6 GB free: the page file grew to 19.9 GB (from 11.3) when 8K decodes ran beside the analysis; a restart should shrink it. The 8K masters were deleted (regenerable). `hevc-light10` peaks at 9.6 GiB committed on real 8K frames and grew the page file to within 2.5 GB of a full disk; never run an 8K analysis, decode or GL suite beside another memory-heavy job (16 GB).
 
 **Earlier status · CINEMA-01/03 delivered (2026-12-11), since accepted.**
 - **Branch:** `cinema-01-iteration-03` from `f9d46e0`. [Report](docs/CINEMA-01-03.md); [playback guide](docs/PLAYBACK-TEST.md); bundle `renders/refinements/CINEMA-01/03/independent-review.zip`.
