@@ -8,7 +8,7 @@ During iteration 10 review the owner requested a verbatim log of incoming detail
 - **Branch:** `temporal-01-iteration-01` from `1614f2b`. [Report](docs/TEMPORAL-01-01.md); bundle `renders/refinements/TEMPORAL-01/01/independent-review.zip`.
 - **Review outcome before it:** CINEMA-01/03 accepted; I6 complete. `I6-REF` (digest `f1c79254b16d4052`) unchanged; the frozen I6 temporal baseline replays exactly.
 - **Next action:** independent review. Stop before TEMPORAL-01/02 or closing I7. Push only on request.
-- **Resources:** C: has about 2.6 GB free: the page file grew to 19.9 GB (from 11.3) when 8K decodes ran beside the analysis; a restart should shrink it. The 8K masters were deleted (regenerable). `hevc-light10` peaks at 9.6 GiB committed on real 8K frames and grew the page file to within 2.5 GB of a full disk; never run an 8K analysis, decode or GL suite beside another memory-heavy job (16 GB).
+- **Resources:** after the owner's restart C: has about 208 GB free and the page file is back to 11.3 GB. Never run 8K decodes, analyses or encodes beside each other (16 GB). The 8K masters were regenerated (identical results). `hevc-light10` peaks at 9.6 GiB committed on real 8K frames and grew the page file to within 2.5 GB of a full disk; never run an 8K analysis, decode or GL suite beside another memory-heavy job (16 GB).
 
 **Earlier status · CINEMA-01/03 delivered (2026-12-11), since accepted.**
 - **Branch:** `cinema-01-iteration-03` from `f9d46e0`. [Report](docs/CINEMA-01-03.md); [playback guide](docs/PLAYBACK-TEST.md); bundle `renders/refinements/CINEMA-01/03/independent-review.zip`.
@@ -1695,15 +1695,17 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 - **Stars:** single stars keep 99.1–99.99% of their flux frame after frame, except one preserved failure (67–92%, jumps to 21%) at the photon sphere and horizon.
 - **Journey:** continuous; no horizon flash; the film clock's acceleration steps at 240 s by design. Shutter barely matters on this trajectory (motion is sub-pixel per frame); none selected.
 - **Fixed:** a 331 MiB-per-renderer VRAM leak (pyglet shadow window; also the teardown exceptions); 10-bit per-frame output and truncated-sidecar resume.
-- **Encoding and workflow:** the light 10-bit encoder needs 9.6 GiB committed on real 8K frames; recommended workflow: short lossless FFV1 segments, then one delivery encode. Joined segments need re-tagging and pulse at key frames.
+- **Encoding and workflow:** compression dominates the delivered error (3–7 codes RMS, about 10× the render's temporal error); 4:2:0 halves star saturation. On real 8K frames the standard x265 settings (`hevc-master10`) beat `hevc-light10` on error and memory (8.3 against 9.6 GiB), reversing CINEMA-01/03. Recommended workflow: short lossless FFV1 segments, then one delivery encode. Joined segments need re-tagging and pulse at key frames.
 - **Frozen:** the I6 temporal baseline (`tools/data/temporal01_freeze/`), exact after all changes. Failing cases: `tools/data/temporal01_failing/`.
 
 **Found and fixed during the work.** Ring crops recomputed per frame would have compared different pixels between frames (one layout per window). The 8K analyses ran out of memory beside other jobs (rerun alone). The two GL test failures were memory, not regressions (pass alone).
 
-**Alternatives rejected.** Temporal smoothing; changing the schedule, R3 or shutter before review; rerunning the standard 10-bit encoder (disk at risk); a local stellar fix ahead of I10.
+**Alternatives rejected.** Temporal smoothing; changing the schedule, R3 or shutter before review; a local stellar fix ahead of I10.
 
 **Verification.** RTX 3050. CPU 176 passed; GL 233 (two first failed only for memory). I6 temporal freeze exact twice, after every change. Crop sampler equals production to 2 × 10⁻⁷.
 
-**Open.** Shadow edges; the schedule; R3; delivery encoder settings; the 3.3-core to 4.6-compatibility context change from the leak fix (identical output and speed). Nothing viewed in a headset or uploaded.
+**Supplement (after the restart).** The masters were regenerated (an earlier candidate re-analysed identically) and the skipped candidates run, including the standard `hevc-master10`: it beats `hevc-light10` on error and memory on real 8K frames.
+
+**Open.** Shadow edges; the schedule; R3; delivery encoder settings (standard x265 at a lower CRF proposed); the 3.3-core to 4.6-compatibility context change from the leak fix (identical output and speed). Nothing viewed in a headset or uploaded.
 
 **Next authorized action.** Independent review. Stop before TEMPORAL-01/02.

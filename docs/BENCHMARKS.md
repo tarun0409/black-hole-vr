@@ -6,7 +6,7 @@ Production `I6-REF` 8K frames (offline throughput, unsynchronised phases; `rende
 
 Film estimate (18,000 frames, encoding excluded): 61 h with the production schedule (51–64 h), 30 h with 4 samples throughout, 110 h with 16 (`cost/film-estimate.json`).
 
-Memory, peak committed: renderer 4.7–5.2 GiB; FFV1 writer 2.6 GiB; x265 8-bit CRF 16 5.7–6.3 GiB at 0.6–0.7 s per 8K frame; `hevc-light10` 9.5–9.7 GiB at 0.8–0.9 s per frame (6.8 GiB in CINEMA-01/03 was measured on a sliding picture); 4:4:4 light 12.4 GiB at 1.4 s. The light encoder grew the page file by up to 7.7 GB (2.5 GB left free on C:).
+Memory, peak committed: renderer 4.7–5.2 GiB; FFV1 writer 2.6 GiB; x265 8-bit CRF 16 5.7–6.3 GiB at 0.6–0.7 s per 8K frame; `hevc-master10` 8.3–8.5 GiB at 0.8–0.9 s; `hevc-light10` 9.5–9.7 GiB at 0.8–1.0 s per frame (CINEMA-01/03's 10.7 and 6.8 GiB were measured on a sliding picture; real motion reverses them); 4:4:4 light 12.2–12.5 GiB at 1.3–1.6 s. The light encoder grew the page file by up to 7.7 GB (2.5 GB left free on C:).
 
 VRAM leak fixed: each OfflineRenderer closed in a process kept 331 MiB (pyglet shadow window); now 10 MiB after six.
 

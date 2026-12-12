@@ -588,7 +588,7 @@ Reference: `docs/CINEMA-01-02.md`, branch `cinema-01-iteration-02`.
 - **Stars:** single stars keep 99.1–99.99% of their flux frame after frame, except one preserved failure (67–92%, jumps to 21%) at the photon sphere and horizon.
 - **Journey:** continuous; no horizon flash; the film clock's acceleration steps at 240 s by design. Shutter barely matters on this trajectory (motion is sub-pixel per frame); none selected.
 - **Fixed:** a 331 MiB-per-renderer VRAM leak (pyglet shadow window; also the teardown exceptions); 10-bit per-frame output and truncated-sidecar resume.
-- **Encoding and workflow:** the light 10-bit encoder needs 9.6 GiB committed on real 8K frames; recommended workflow: short lossless FFV1 segments, then one delivery encode. Joined segments need re-tagging and pulse at key frames.
+- **Encoding and workflow:** compression dominates the delivered error (3–7 codes RMS, about 10× the render's temporal error); 4:2:0 halves star saturation. On real 8K frames the standard x265 settings (`hevc-master10`) beat `hevc-light10` on error and memory (8.3 against 9.6 GiB), reversing CINEMA-01/03. Recommended workflow: short lossless FFV1 segments, then one delivery encode. Joined segments need re-tagging and pulse at key frames.
 - **Frozen:** the I6 temporal baseline (`tools/data/temporal01_freeze/`), exact after all changes. Failing cases: `tools/data/temporal01_failing/`.
 
 **Decisions (recommended):**
@@ -597,8 +597,9 @@ Reference: `docs/CINEMA-01-02.md`, branch `cinema-01-iteration-02`.
 3. Keep the production schedule, R3 and the shutter unchanged in this iteration; propose a measured schedule in TEMPORAL-01/02.
 4. Offline renderers own their GL context (pyglet shadow window off).
 5. Production workflow: short lossless 10-bit segments, one delivery encode from the joined masters, free-disk checks before 8K encoding.
+6. Proposed: the development encoder returns to the standard x265 settings (`hevc-master10`, lower CRF); `hevc-light10` is not lighter on real frames.
 
-**Rejected:** temporal smoothing or denoising; larger stars or stronger glare to hide stellar defects; selecting a shutter before I8's journey; rerunning the standard 10-bit encoder (disk at risk); a local stellar correction ahead of I10's forward mapper.
+**Rejected:** temporal smoothing or denoising; larger stars or stronger glare to hide stellar defects; selecting a shutter before I8's journey; a local stellar correction ahead of I10's forward mapper.
 
 ## 2026-12-11 · CINEMA-01/02 accepted; CINEMA-01/03 consolidation (awaiting review)
 
