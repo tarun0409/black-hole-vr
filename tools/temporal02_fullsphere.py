@@ -22,7 +22,9 @@ CONFIGS = {"reference": dict(temporal_samples=64, strong_samples=64, field_reuse
            "production": dict(),
            "exact4": dict(temporal_samples=4, strong_samples=4, field_reuse="exact"),
            "refine": dict(temporal_samples=4, strong_samples=4, field_reuse="exact", boundary_refine=8, boundary_flag="geometric", boundary_k=2.0),
-           "r3-4": dict(temporal_samples=4, strong_samples=4)}
+           "r3-4": dict(temporal_samples=4, strong_samples=4),
+           "hybrid": dict(temporal_samples=4, strong_samples=4, field_reuse="exact", boundary_refine=8, boundary_flag="hybrid", boundary_k=2.0,
+                          boundary_tau=0.05, boundary_bright=10.0)}
 
 
 def render(name):
@@ -57,7 +59,7 @@ def analyse():
     L = np.array([0.2126, 0.7152, 0.0722])
     res = {}
     for name in CONFIGS:
-        if name == "reference":
+        if name == "reference" or not (OUT / f"{name}-timing.json").exists():
             continue
         row, prev = {}, None
         for f in FRAMES:

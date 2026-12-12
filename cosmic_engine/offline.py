@@ -142,8 +142,10 @@ class RenderConfig:
     delivery: str = ""                # CINEMA-01/03: a name in delivery.DELIVERY (output code and tag); "": the look's own code, tagged BT.709
     boundary_refine: int = 0          # TEMPORAL-01/02: > 0: flagged pixels are integrated with n x m stratified samples (m = this)
     boundary_tau: float = 0.1         # range flag: (max - min) / mean of the base samples' luminance above tau, widened by one pixel
-    boundary_flag: str = "geometric"  # geometric: within boundary_k pixels of the critical curve during the exposure | range
+    boundary_flag: str = "geometric"  # geometric: within boundary_k pixels of the critical curve during the exposure | range |
+                                      # hybrid: geometric, or range above boundary_tau where the brightest base sample exceeds boundary_bright
     boundary_k: float = 2.0           # half-width of the geometric band, in panorama pixels
+    boundary_bright: float = 10.0     # hybrid: scene luminance of the bright sources refined by the range test
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -244,7 +246,7 @@ LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, dis
                       legacy_g_cap=4.0, scene_f32=False, scene_scale=1.0, disk_g_mode=0, disk_flux_power=1.0, disk_limb=False, disk_part_g=False,
                       disk_radiance_filter=False, disk_radiance_version=1, disk_flux_limit=0.0,
                       disk_edge_exact=False, display="legacy", cinema_look="C1", cinema_glare="", cinema_tone="", cinema_exposure=0.0, output_bits=8, delivery="",
-                      boundary_refine=0, boundary_tau=0.1, boundary_flag="geometric", boundary_k=2.0)
+                      boundary_refine=0, boundary_tau=0.1, boundary_flag="geometric", boundary_k=2.0, boundary_bright=10.0)
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -635,7 +637,7 @@ void main() {
             sync()
             timing["field_s"] += clock.perf_counter() - began
             program["footprint_scale"].value = 1.0 / self.config.spatial_samples
-            refining = self.config.boundary_refine > 0 and self.config.boundary_flag == "range"
+            refining = self.config.boundary_refine > 0 and self.config.boundary_flag in ("range", "hybrid")
             if refining:
                 self._refine_setup()
                 self.sample_fbo.clear()
@@ -719,16 +721,32 @@ uniform sampler2D lmax;
 uniform sampler2D mean;
 uniform float tau;
 uniform float floor_lum;
+uniform float bright;            // hybrid: only sources whose brightest base sample exceeds this (0: every pixel, the range flag)
 uniform ivec2 size;
+uniform bool geometric;          // hybrid: also the band around the critical curve
+uniform vec3 camera_right;
+uniform vec3 camera_up;
+uniform vec3 camera_forward;
+uniform vec2 alpha_range;
+uniform float band;
 out vec4 color;
 bool wide(ivec2 at) {
     at = ivec2((at.x + size.x) % size.x, clamp(at.y, 0, size.y - 1));      // wraps across the longitude seam
     float m = dot(texelFetch(mean, at, 0).rgb, luma);
-    return texelFetch(lmax, at, 0).r - texelFetch(lmin, at, 0).r > tau * max(m, floor_lum);
+    float hi = texelFetch(lmax, at, 0).r;
+    return hi > bright && hi - texelFetch(lmin, at, 0).r > tau * max(m, floor_lum);
+}
+bool near_critical() {
+    const float pi = 3.141592653589793;
+    vec2 angle = (gl_FragCoord.xy / vec2(size) - 0.5) * vec2(2.0 * pi, pi);
+    float equator = cos(angle.y);
+    vec3 d = normalize(sin(angle.x) * equator * camera_right + sin(angle.y) * camera_up + cos(angle.x) * equator * camera_forward);
+    float alpha = atan(length(cross(vec3(0.0, 0.0, 1.0), d)), d.z);
+    return alpha > alpha_range.x - band && alpha < alpha_range.y + band;
 }
 void main() {
     ivec2 at = ivec2(gl_FragCoord.xy);
-    bool flagged = false;
+    bool flagged = geometric && near_critical();
     for (int dy = -1; dy <= 1; ++dy)
         for (int dx = -1; dx <= 1; ++dx)
             flagged = flagged || wide(at + ivec2(dx, dy));
@@ -804,7 +822,8 @@ void main() {
         self.flag_fbo.use()
         ctx.enable(moderngl.DEPTH_TEST)
         ctx.depth_func = "1"                                   # always: the flag pass writes the mask
-        if c.boundary_flag == "geometric":
+        geo_values = None
+        if c.boundary_flag in ("geometric", "hybrid"):
             if c.projection != "equirectangular":
                 raise ValueError("the geometric boundary flag needs the equirectangular projection")
             from .camera import Camera
@@ -818,11 +837,12 @@ void main() {
             mid = 0.5 * (times[0] + times[-1])
             ends = sorted(alpha_c(self.state(x)["observer_radius"]) for x in (mid - 0.5 * duration, mid + 0.5 * duration))
             basis = Camera(shot.position, radians(shot.yaw), radians(shot.pitch)).basis()
-            for name, value in zip(("camera_right", "camera_up", "camera_forward"), basis):
+            geo_values = dict(zip(("camera_right", "camera_up", "camera_forward"), basis))
+            geo_values.update(alpha_range=tuple(ends), band=float(c.boundary_k) * PI / self.size[1])
+        if c.boundary_flag == "geometric":
+            for name, value in geo_values.items():
                 self.geo_prog[name].value = value
             self.geo_prog["resolution"].value = self.size
-            self.geo_prog["alpha_range"].value = tuple(ends)
-            self.geo_prog["band"].value = float(c.boundary_k) * PI / self.size[1]
             self.geo_quad.render(mode=moderngl.TRIANGLES, vertices=3)
         else:
             for k, (tex, name) in enumerate(((self.lmin, "lmin"), (self.lmax, "lmax"), (self.accum, "mean"))):
@@ -831,6 +851,11 @@ void main() {
             self.flag_prog["tau"].value = float(c.boundary_tau)
             self.flag_prog["floor_lum"].value = 0.0028       # scene units (the accumulation has scene_scale reversed)
             self.flag_prog["size"].value = self.size
+            self.flag_prog["bright"].value = float(c.boundary_bright) if c.boundary_flag == "hybrid" else -3.0e38
+            self.flag_prog["geometric"].value = c.boundary_flag == "hybrid"
+            if geo_values:
+                for name, value in geo_values.items():
+                    self.flag_prog[name].value = value
             self.flag_quad.render(mode=moderngl.TRIANGLES, vertices=3)
         ctx.depth_func = "<"                                    # the scene triangle (depth 0.5) passes where the mask is 1
         self.scene_masked.depth_mask = False                    # moderngl keeps the depth write mask per framebuffer
@@ -865,9 +890,14 @@ void main() {
                     b0 = clock.perf_counter()
                     program["pixel_offset"].value = offset
                     self.scene.use()
-                    # One draw: the early depth test leaves only the flagged pixels (a few percent), so the banding
-                    # that keeps full passes inside the GPU watchdog is not needed (two-pass lens modes are refused).
-                    self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+                    if c.boundary_flag == "range":
+                        # The range flag can mark a fifth of an 8K frame: one masked draw then outlasted the GPU watchdog
+                        # (nvlddmkm event 153). Banded and synchronised, as full passes are.
+                        self._scene_pass()
+                    else:
+                        # Geometric and hybrid flags mark a thin band and rare bright sources: one draw (the early depth
+                        # test leaves only the flagged pixels; two-pass lens modes are refused).
+                        self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
                     self.refined_fbo.use()
                     self.scene_texture.use(location=0)
                     self.copy["weight"].value = weight
