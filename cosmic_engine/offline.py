@@ -141,7 +141,9 @@ class RenderConfig:
     output_bits: int = 8              # 10: uint16 frames for 10-bit encoding (cinema display)
     delivery: str = ""                # CINEMA-01/03: a name in delivery.DELIVERY (output code and tag); "": the look's own code, tagged BT.709
     boundary_refine: int = 0          # TEMPORAL-01/02: > 0: flagged pixels are integrated with n x m stratified samples (m = this)
-    boundary_tau: float = 0.1         # flag: (max - min) / mean of the base samples' luminance above tau, widened by one pixel
+    boundary_tau: float = 0.1         # range flag: (max - min) / mean of the base samples' luminance above tau, widened by one pixel
+    boundary_flag: str = "geometric"  # geometric: within boundary_k pixels of the critical curve during the exposure | range
+    boundary_k: float = 2.0           # half-width of the geometric band, in panorama pixels
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -242,7 +244,7 @@ LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, dis
                       legacy_g_cap=4.0, scene_f32=False, scene_scale=1.0, disk_g_mode=0, disk_flux_power=1.0, disk_limb=False, disk_part_g=False,
                       disk_radiance_filter=False, disk_radiance_version=1, disk_flux_limit=0.0,
                       disk_edge_exact=False, display="legacy", cinema_look="C1", cinema_glare="", cinema_tone="", cinema_exposure=0.0, output_bits=8, delivery="",
-                      boundary_refine=0, boundary_tau=0.1)
+                      boundary_refine=0, boundary_tau=0.1, boundary_flag="geometric", boundary_k=2.0)
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -633,7 +635,7 @@ void main() {
             sync()
             timing["field_s"] += clock.perf_counter() - began
             program["footprint_scale"].value = 1.0 / self.config.spatial_samples
-            refining = self.config.boundary_refine > 0
+            refining = self.config.boundary_refine > 0 and self.config.boundary_flag == "range"
             if refining:
                 self._refine_setup()
                 self.sample_fbo.clear()
@@ -734,6 +736,29 @@ void main() {
     gl_FragDepth = flagged ? 1.0 : 0.0;
 }
 """)
+        self.geo_prog = ctx.program(vertex_shader=vertex, fragment_shader="""#version 330
+// TEMPORAL-01/02: the view direction (universe.glsl scene_ray, equirectangular, pixel centre) and its angle from the outward
+// radial (ring_view.glsl): flagged within the band around the critical angle's range over the exposure.
+uniform vec3 camera_right;
+uniform vec3 camera_up;
+uniform vec3 camera_forward;
+uniform vec2 resolution;
+uniform vec2 alpha_range;
+uniform float band;
+out vec4 color;
+void main() {
+    const float pi = 3.141592653589793;
+    vec2 angle = (gl_FragCoord.xy / resolution - 0.5) * vec2(2.0 * pi, pi);
+    float equator = cos(angle.y);
+    vec3 d = normalize(sin(angle.x) * equator * camera_right + sin(angle.y) * camera_up + cos(angle.x) * equator * camera_forward);
+    vec3 radial = vec3(0.0, 0.0, 1.0);
+    float alpha = atan(length(cross(radial, d)), dot(radial, d));
+    bool flagged = alpha > alpha_range.x - band && alpha < alpha_range.y + band;
+    color = vec4(flagged ? 1.0 : 0.0);
+    gl_FragDepth = flagged ? 1.0 : 0.0;
+}
+""")
+        self.geo_quad = ctx.vertex_array(self.geo_prog, [])
         self.composite_prog = ctx.program(vertex_shader=vertex, fragment_shader="""#version 330
 uniform sampler2D base;
 uniform sampler2D refined;
@@ -775,16 +800,38 @@ void main() {
             raise ValueError("boundary_refine does not support the two-pass lens disk modes")
         began = clock.perf_counter()
         n, m = len(times), c.boundary_refine
+        self._refine_setup()
         self.flag_fbo.use()
         ctx.enable(moderngl.DEPTH_TEST)
         ctx.depth_func = "1"                                   # always: the flag pass writes the mask
-        for k, (tex, name) in enumerate(((self.lmin, "lmin"), (self.lmax, "lmax"), (self.accum, "mean"))):
-            tex.use(location=k)
-            self.flag_prog[name].value = k
-        self.flag_prog["tau"].value = float(c.boundary_tau)
-        self.flag_prog["floor_lum"].value = 0.0028       # scene units (the accumulation has scene_scale reversed)
-        self.flag_prog["size"].value = self.size
-        self.flag_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        if c.boundary_flag == "geometric":
+            if c.projection != "equirectangular":
+                raise ValueError("the geometric boundary flag needs the equirectangular projection")
+            from .camera import Camera
+            from math import acos, atan2, pi as PI, sqrt
+            def alpha_c(r):                                    # ring_view.glsl ring_critical_cosine, falling observer
+                s0 = (3.0 - r) * sqrt((r + 6.0) / r ** 3)
+                k2, v = 27.0 / r ** 2, sqrt(2.0 / r)
+                cc = max(-1.0, min(1.0, (s0 - k2 * v) / (1.0 + k2 * v * v)))
+                return atan2(sqrt(max(1.0 - cc * cc, 0.0)), cc)
+            duration = c.shutter_degrees / 360.0 / c.fps
+            mid = 0.5 * (times[0] + times[-1])
+            ends = sorted(alpha_c(self.state(x)["observer_radius"]) for x in (mid - 0.5 * duration, mid + 0.5 * duration))
+            basis = Camera(shot.position, radians(shot.yaw), radians(shot.pitch)).basis()
+            for name, value in zip(("camera_right", "camera_up", "camera_forward"), basis):
+                self.geo_prog[name].value = value
+            self.geo_prog["resolution"].value = self.size
+            self.geo_prog["alpha_range"].value = tuple(ends)
+            self.geo_prog["band"].value = float(c.boundary_k) * PI / self.size[1]
+            self.geo_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        else:
+            for k, (tex, name) in enumerate(((self.lmin, "lmin"), (self.lmax, "lmax"), (self.accum, "mean"))):
+                tex.use(location=k)
+                self.flag_prog[name].value = k
+            self.flag_prog["tau"].value = float(c.boundary_tau)
+            self.flag_prog["floor_lum"].value = 0.0028       # scene units (the accumulation has scene_scale reversed)
+            self.flag_prog["size"].value = self.size
+            self.flag_quad.render(mode=moderngl.TRIANGLES, vertices=3)
         ctx.depth_func = "<"                                    # the scene triangle (depth 0.5) passes where the mask is 1
         self.scene_masked.depth_mask = False                    # moderngl keeps the depth write mask per framebuffer
         self.refined_fbo.depth_mask = False

@@ -37,7 +37,7 @@ def render(tag, width, **kw):
 
 def main(width):
     OUT.mkdir(parents=True, exist_ok=True)
-    for tag, kw in (("n4", {}), ("refine", {"boundary_refine": 8, "boundary_tau": 0.1}), ("n32", {"n": 32, "n2": 32})):
+    for tag, kw in (("n4", {}), ("refine", {"boundary_refine": 8, "boundary_flag": "geometric", "boundary_k": 2.0}), ("n32", {"n": 32, "n2": 32})):
         subprocess.run([sys.executable, __file__, "--render", tag, str(width), json.dumps(kw)], check=True)
     L = np.array([0.2126, 0.7152, 0.0722])
     res = {}
