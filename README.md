@@ -168,7 +168,9 @@ Experimental, non-default (LIGHT-01/01, accepted as a development candidate): sp
 
 [Spectral transport](docs/LIGHT-01-01.md)
 
-Experimental, non-default (CINEMA-01/03, under review): `--preset I6-REF` is the I6 development reference: the look of `I6-R1`, a 10-bit master (`--encode hevc-light10`) and a separate delivery code (`--set delivery=srgb-bt709`, `power22` or `bt1886`). [Consolidation](docs/CINEMA-01-03.md), [playback tests](docs/PLAYBACK-TEST.md)
+Experimental, non-default (CINEMA-01/03, accepted): `--preset I6-REF` is the I6 development reference: the look of `I6-R1`, a 10-bit master (`--encode hevc-light10`) and a separate delivery code (`--set delivery=srgb-bt709`, `power22` or `bt1886`). [Consolidation](docs/CINEMA-01-03.md), [playback tests](docs/PLAYBACK-TEST.md)
+
+Temporal validation (TEMPORAL-01/01, under review): `tools/temporal01.py windows` builds 64-sample references on native 8K crops; `tools/temporal01_freeze.py verify` replays the frozen I6 temporal baseline. [Report](docs/TEMPORAL-01-01.md)
 
 Experimental, non-default (CINEMA-01/02, accepted): `--preset I6-R1` is the refined presentation: highlights that approach white, a dark-surround contrast, a 40% white balance and 4.5% glare. [Refinement and delivery](docs/CINEMA-01-02.md)
 

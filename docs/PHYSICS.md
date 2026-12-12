@@ -246,6 +246,15 @@ D09 (iteration 09) and its production sampling (`D09-S1-R3`, iteration 10) combi
 
 [Report](DISK-01-10.md)
 
+## TEMPORAL-01 / 01 temporal integration (I7; no change to the physics)
+
+- **What a frame is.** The exposure-integrated scene-linear radiance over a box shutter (180° at 60 FPS: 1/120 s), estimated by stratified midpoint samples; each sample evaluates the observer, camera and lensing at its own time, and the disk field at its own time or its R3 stratum's. Presentation is applied once to the average. Motion blur is a presentation choice; more samples only reduce quadrature error.
+- **Instantaneous-field approximation.** The whole disk is evaluated at one global disk time per sample. There is no retarded emission time: the near side, the far side and the higher-order images show the same material age, although their light left at times differing by order 10–20 r_g/c near the photon sphere. The disk clock (proper time / 4, almost stopped after the horizon) is cinematic. Both are I8 and I9 questions; neither causes a temporal discontinuity.
+- **Observer.** Radial free fall; film time maps to proper time continuously in value and rate; the rate's derivative steps at the horizon (240 s) by design.
+- **Stars.** A star's image is a Gaussian the width of the sample footprint, so its per-pixel shape depends on the spatial sample count (its flux does not). The explicit-star walk can lose up to a third of a compact image's light near the photon sphere (preserved for I10).
+
+[Report](TEMPORAL-01-01.md)
+
 ## CINEMA-01 / 03 presentation reference (not physics; preset I6-REF)
 
 - **Invalid light.** The spectral basis is an approximation; in a few pixels (at most 130 of a 4K frame) its error makes luminance negative. Such light does not exist. The display now drops it before scattering; the stored radiance keeps it. Valid colours with a negative sRGB channel are kept.

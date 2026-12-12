@@ -1,0 +1,3253 @@
+{
+ "size": [
+  2048,
+  1024
+ ],
+ "presets_full_size": {
+  "I6-REF": "f1c79254b16d4052",
+  "I6-R1": "2ad4b83b69dc5ec3",
+  "I6-DEV": "56b76b6e276ea329"
+ },
+ "configs": {
+  "I6-REF": {
+   "digest": "05973b119175df0e",
+   "config": {
+    "name": "I6-REF",
+    "video_minutes": 5.0,
+    "fall_start": 60.0,
+    "lensing": "schwarzschild",
+    "star_seed": 42,
+    "fov": 65.0,
+    "disk_luminosity": 1.0,
+    "disk_outer_radius": 18.0,
+    "disk_inclination": 68.0,
+    "bloom": 0.16,
+    "look": "cinematic",
+    "disk_flow": "O-BE-wide",
+    "field_size": 4096,
+    "flow_seed": 42,
+    "mapping": "E",
+    "intermittent_share": 0.3,
+    "temperature_exponent": 0.25,
+    "palette": "amber35",
+    "tone_curve": "wide-shoulder",
+    "exposure": -0.5,
+    "anisotropic": false,
+    "projection": "equirectangular",
+    "width": 2048,
+    "height": 1024,
+    "fps": 60.0,
+    "shutter_degrees": 180.0,
+    "temporal_samples": 4,
+    "strong_samples": 16,
+    "strong_radius": 5.0,
+    "ramp_seconds": 2.0,
+    "spatial_samples": 2,
+    "field_reuse": "adaptive",
+    "field_texel_bound": 1.0,
+    "clock": "film",
+    "lens_footprint": "point-strip",
+    "lens_disk": "line-emission-exact",
+    "ring_view": "off",
+    "sky_model": "sky02ga",
+    "disk_spectral": "D2",
+    "disk_t_peak": 29225.0,
+    "disk_fcol": 1.0,
+    "disk_spec_scale": 0.0,
+    "spectral_g_cap": 0.0,
+    "legacy_g_cap": 4.0,
+    "scene_f32": true,
+    "scene_scale": 1.0,
+    "disk_g_mode": 0,
+    "disk_flux_power": 2.0,
+    "disk_limb": true,
+    "disk_part_g": true,
+    "disk_radiance_filter": true,
+    "disk_radiance_version": 2,
+    "disk_flux_limit": 10.0,
+    "disk_edge_exact": true,
+    "display": "cinema",
+    "cinema_look": "I6",
+    "cinema_glare": "",
+    "cinema_tone": "",
+    "cinema_exposure": 0.0,
+    "output_bits": 10,
+    "delivery": "srgb-bt709"
+   }
+  },
+  "I6-REF 8-bit": {
+   "digest": "ba02e7e35859ac5a",
+   "config": {
+    "name": "I6-REF",
+    "video_minutes": 5.0,
+    "fall_start": 60.0,
+    "lensing": "schwarzschild",
+    "star_seed": 42,
+    "fov": 65.0,
+    "disk_luminosity": 1.0,
+    "disk_outer_radius": 18.0,
+    "disk_inclination": 68.0,
+    "bloom": 0.16,
+    "look": "cinematic",
+    "disk_flow": "O-BE-wide",
+    "field_size": 4096,
+    "flow_seed": 42,
+    "mapping": "E",
+    "intermittent_share": 0.3,
+    "temperature_exponent": 0.25,
+    "palette": "amber35",
+    "tone_curve": "wide-shoulder",
+    "exposure": -0.5,
+    "anisotropic": false,
+    "projection": "equirectangular",
+    "width": 2048,
+    "height": 1024,
+    "fps": 60.0,
+    "shutter_degrees": 180.0,
+    "temporal_samples": 4,
+    "strong_samples": 16,
+    "strong_radius": 5.0,
+    "ramp_seconds": 2.0,
+    "spatial_samples": 2,
+    "field_reuse": "adaptive",
+    "field_texel_bound": 1.0,
+    "clock": "film",
+    "lens_footprint": "point-strip",
+    "lens_disk": "line-emission-exact",
+    "ring_view": "off",
+    "sky_model": "sky02ga",
+    "disk_spectral": "D2",
+    "disk_t_peak": 29225.0,
+    "disk_fcol": 1.0,
+    "disk_spec_scale": 0.0,
+    "spectral_g_cap": 0.0,
+    "legacy_g_cap": 4.0,
+    "scene_f32": true,
+    "scene_scale": 1.0,
+    "disk_g_mode": 0,
+    "disk_flux_power": 2.0,
+    "disk_limb": true,
+    "disk_part_g": true,
+    "disk_radiance_filter": true,
+    "disk_radiance_version": 2,
+    "disk_flux_limit": 10.0,
+    "disk_edge_exact": true,
+    "display": "cinema",
+    "cinema_look": "I6",
+    "cinema_glare": "",
+    "cinema_tone": "",
+    "cinema_exposure": 0.0,
+    "output_bits": 8,
+    "delivery": "srgb-bt709"
+   }
+  },
+  "I6-R1": {
+   "digest": "2c2e6cc33172241b",
+   "config": {
+    "name": "I6-R1",
+    "video_minutes": 5.0,
+    "fall_start": 60.0,
+    "lensing": "schwarzschild",
+    "star_seed": 42,
+    "fov": 65.0,
+    "disk_luminosity": 1.0,
+    "disk_outer_radius": 18.0,
+    "disk_inclination": 68.0,
+    "bloom": 0.16,
+    "look": "cinematic",
+    "disk_flow": "O-BE-wide",
+    "field_size": 4096,
+    "flow_seed": 42,
+    "mapping": "E",
+    "intermittent_share": 0.3,
+    "temperature_exponent": 0.25,
+    "palette": "amber35",
+    "tone_curve": "wide-shoulder",
+    "exposure": -0.5,
+    "anisotropic": false,
+    "projection": "equirectangular",
+    "width": 2048,
+    "height": 1024,
+    "fps": 60.0,
+    "shutter_degrees": 180.0,
+    "temporal_samples": 4,
+    "strong_samples": 16,
+    "strong_radius": 5.0,
+    "ramp_seconds": 2.0,
+    "spatial_samples": 2,
+    "field_reuse": "adaptive",
+    "field_texel_bound": 1.0,
+    "clock": "film",
+    "lens_footprint": "point-strip",
+    "lens_disk": "line-emission-exact",
+    "ring_view": "off",
+    "sky_model": "sky02ga",
+    "disk_spectral": "D2",
+    "disk_t_peak": 29225.0,
+    "disk_fcol": 1.0,
+    "disk_spec_scale": 0.0,
+    "spectral_g_cap": 0.0,
+    "legacy_g_cap": 4.0,
+    "scene_f32": true,
+    "scene_scale": 1.0,
+    "disk_g_mode": 0,
+    "disk_flux_power": 2.0,
+    "disk_limb": true,
+    "disk_part_g": true,
+    "disk_radiance_filter": true,
+    "disk_radiance_version": 2,
+    "disk_flux_limit": 10.0,
+    "disk_edge_exact": true,
+    "display": "cinema",
+    "cinema_look": "R1",
+    "cinema_glare": "",
+    "cinema_tone": "",
+    "cinema_exposure": 0.0,
+    "output_bits": 8,
+    "delivery": ""
+   }
+  },
+  "I6-DEV": {
+   "digest": "be91d4b0af95db0c",
+   "config": {
+    "name": "I6-DEV",
+    "video_minutes": 5.0,
+    "fall_start": 60.0,
+    "lensing": "schwarzschild",
+    "star_seed": 42,
+    "fov": 65.0,
+    "disk_luminosity": 1.0,
+    "disk_outer_radius": 18.0,
+    "disk_inclination": 68.0,
+    "bloom": 0.16,
+    "look": "cinematic",
+    "disk_flow": "O-BE-wide",
+    "field_size": 4096,
+    "flow_seed": 42,
+    "mapping": "E",
+    "intermittent_share": 0.3,
+    "temperature_exponent": 0.25,
+    "palette": "amber35",
+    "tone_curve": "wide-shoulder",
+    "exposure": -0.5,
+    "anisotropic": false,
+    "projection": "equirectangular",
+    "width": 2048,
+    "height": 1024,
+    "fps": 60.0,
+    "shutter_degrees": 180.0,
+    "temporal_samples": 4,
+    "strong_samples": 16,
+    "strong_radius": 5.0,
+    "ramp_seconds": 2.0,
+    "spatial_samples": 2,
+    "field_reuse": "adaptive",
+    "field_texel_bound": 1.0,
+    "clock": "film",
+    "lens_footprint": "point-strip",
+    "lens_disk": "line-emission-exact",
+    "ring_view": "off",
+    "sky_model": "sky02ga",
+    "disk_spectral": "D2",
+    "disk_t_peak": 29225.0,
+    "disk_fcol": 1.0,
+    "disk_spec_scale": 0.0,
+    "spectral_g_cap": 0.0,
+    "legacy_g_cap": 4.0,
+    "scene_f32": true,
+    "scene_scale": 1.0,
+    "disk_g_mode": 0,
+    "disk_flux_power": 2.0,
+    "disk_limb": true,
+    "disk_part_g": true,
+    "disk_radiance_filter": true,
+    "disk_radiance_version": 2,
+    "disk_flux_limit": 10.0,
+    "disk_edge_exact": true,
+    "display": "cinema",
+    "cinema_look": "C1",
+    "cinema_glare": "",
+    "cinema_tone": "",
+    "cinema_exposure": 0.0,
+    "output_bits": 8,
+    "delivery": ""
+   }
+  }
+ },
+ "sequences": {
+  "start": {
+   "0": {
+    "I6-REF": {
+     "output": "053a890493170f6f12c5a73f003908ac2be7f236a9b0a0e90225ea8f67db7654",
+     "scene_linear": "e6833953a7ebd4ac2d4b107db779dec882d78c17ae25035680187ed8ce1d3485",
+     "display_half": "951f89de4b2cad62af1dad16f261afb52712fb560d98ce7ccee2ada41b806a12",
+     "sample_scene_linear": [
+      "d4f9a381c5b5316213ea4127539e9db2de9b21b71ca15ff79eebbe15685f940b",
+      "f067209f0385fbf92a66d375a1636bc507f82089ccf4327a26aee9a1d1e82f16",
+      "eb2b39709769b2778113da047a132fb7af082960cfe2672fa97c7cda25159d97",
+      "1cd66385bf01703ae1a042d7d1ba0c8cf6cdd34c3b72910e53dbf4f8417581a1",
+      "347f9d450c1fb57bcdf59fe04145e8c51854a173da1e161cd690da94a4bbc6ca",
+      "91cae0e8dc1fa3c52281b6c2ecb967182723127370ca2330c7c2ba53ab68becf",
+      "6ba91d01389cdb8bd5ace126b9944695c1990b92af1e621774d2e424e6d10d3d",
+      "ab9c249bdb0353d5e5c8fc37b04041a055c100750c390a1ab28c47b27267b7e8",
+      "bc97e0f04b392151f62fd8a6ba586c24135811af699b3ec42657e472cd4c3680",
+      "d56adbde1f47f50e78202e6d31433539a1d5dc804f4c23fe54fa1efd9f4a359b",
+      "4c70f06313a1a4f7980ea66c528b6cdc156e692daa0a2fd09753ddab26272ed3",
+      "8aad53f3f6c655fbc3fe3254260f8e0aae13b43643dceb28018643f754b21f73",
+      "34c7ea4f9468b924ed8fab8ef5e61e6d79e08c04ed7e63c320a8f3588b7c50d7",
+      "ba94414616a0a1ccb0703fcd6ccd9c8a878e3fb241dffde987892b4ea99a40e1",
+      "cd95db1883f6fb5ff33022660cbd287f79603d0b3ecc290d7f6ba5d7bfd88d20",
+      "38b44fa33b92f32b5b1ed2691c2521e251560966fd943eb9ca5bc8f0711f05f4"
+     ],
+     "film_seconds": 0.0,
+     "exposure_shift_s": 0.004166666666666667,
+     "sample_film_seconds": [
+      0.0010416666666666664,
+      0.003125,
+      0.005208333333333333,
+      0.007291666666666667
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 0.0010416666666666664,
+       "proper_time": 0.0009451242055228907,
+       "observer_radius": 59.999827444593585,
+       "disk_time": 0.00023628105138072267
+      },
+      {
+       "film_seconds": 0.003125,
+       "proper_time": 0.002835396764268332,
+       "observer_radius": 59.99948232862763,
+       "disk_time": 0.000708849191067083
+      },
+      {
+       "film_seconds": 0.005208333333333333,
+       "proper_time": 0.00472570151924792,
+       "observer_radius": 59.99913720579088,
+       "disk_time": 0.00118142537981198
+      },
+      {
+       "film_seconds": 0.007291666666666667,
+       "proper_time": 0.006616038469623182,
+       "observer_radius": 59.99879207608342,
+       "disk_time": 0.0016540096174057954
+      }
+     ],
+     "field_times": [
+      0.0020833333333333333,
+      0.00625
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 4,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.007019357363524883,
+      0.006430586511275746,
+      0.007575185424522127
+     ],
+     "output_mean": 1878.843911965688
+    },
+    "I6-REF 8-bit": {
+     "output": "07a8010f6f669cd14cada3a7de2028fe3272a44c2a9ef4c4d36cce77ba26a71b"
+    },
+    "I6-R1": {
+     "output": "07a8010f6f669cd14cada3a7de2028fe3272a44c2a9ef4c4d36cce77ba26a71b"
+    },
+    "I6-DEV": {
+     "output": "6a481f1d639cf2cbc61b053b4b588fabafc99276d782b815d282c663050ed5e1"
+    }
+   },
+   "1": {
+    "I6-REF": {
+     "output": "649c9927a1946254cf78ae987e4ee95348cfe847e22f1c42a8f97f3529602d1a",
+     "scene_linear": "43b42e4998b90e8c72dd831452d8cd2ae92eae119cbc2831a7229c6f79cad1b7",
+     "display_half": "bcd088917b8c14254cee946533bfb88faefd0b2743946e449658ec35d95f4a02",
+     "sample_scene_linear": [
+      "1eeab9bade49038c8881e01c6f1b99e19718c2955859732218dfce9e8ccf6c56",
+      "aa9fbd80238138f35f362f3bda3cfa7065b2ffe8b5d52aa83fb0ef82a8e9264d",
+      "4fa371dad6a6e06b17d02407cc11a90607606034dced713c734f90860d20216a",
+      "b57eb6a305d0c013bdde6f7b3e822087be6f7d59b1d3af527d89ce9a2450b647",
+      "e09971fc60ec794cddc63472c7e4053c89cf3907193c1d7851a42beeabe240ff",
+      "5aebb4e100b39e3b8b4e726c2e7faa214e4b8661264650b9da06c0335cca6888",
+      "071ad457f88314a5d23d4464d72be12ba485ee9ab2ac5a0e6325364487ded9b2",
+      "15bd3603d6376b298773de3ab38adc21555f5e1e8ede6fe767e91dde33af442c",
+      "ad2fdd7a7d09f788e4dab0d8deeac62fcb913bf7611f2afbad5691a6aeac7535",
+      "a98ddd355e6d48abcdfce7479c1e7c301299201654e75c3e6c80d1d7a9ba2874",
+      "89dd64502402766e488834d4988a17cb31a944df43d200c17ef0f905426c2184",
+      "15f4f04dc7cac76572b378869000ed3957ddd391860009f00aad2d330a2c9fec",
+      "7c083cf844e9364127c57c4a0adb8650fba98190da9628eb0cf97302c8b4c51b",
+      "6719556876384002ca1799091795dcb993da25fad98693478fa511552495272b",
+      "f29cf18437de7a038324b71bd1e8781c466819a357e1623f197fb0ecc45b5cbe",
+      "d881bf0693b58027aa9f9d2951561c3738a647e6e3b8b85716ab9fa2f4b0ee8d"
+     ],
+     "film_seconds": 0.016666666666666666,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      0.013541666666666667,
+      0.015625,
+      0.017708333333333333,
+      0.019791666666666666
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 0.013541666666666667,
+       "proper_time": 0.012287242484738238,
+       "observer_radius": 59.99775664573772,
+       "disk_time": 0.0030718106211845594
+      },
+      {
+       "film_seconds": 0.015625,
+       "proper_time": 0.014177708208311421,
+       "observer_radius": 59.997411488548344,
+       "disk_time": 0.0035444270520778552
+      },
+      {
+       "film_seconds": 0.017708333333333333,
+       "proper_time": 0.0160682061230879,
+       "observer_radius": 59.99706632448872,
+       "disk_time": 0.004017051530771975
+      },
+      {
+       "film_seconds": 0.019791666666666666,
+       "proper_time": 0.01795873622822919,
+       "observer_radius": 59.996721153558944,
+       "disk_time": 0.004489684057057297
+      }
+     ],
+     "field_times": [
+      0.014583333333333334,
+      0.01875
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 4,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.007019402708448146,
+      0.006430622377336536,
+      0.007575231902414911
+     ],
+     "output_mean": 1878.8537866274517
+    },
+    "I6-REF 8-bit": {
+     "output": "5f367a8e3aa6d6563154b47f3b6c90bf9fe21ac10424e0a091d6e73907ceb78a"
+    },
+    "I6-R1": {
+     "output": "5f367a8e3aa6d6563154b47f3b6c90bf9fe21ac10424e0a091d6e73907ceb78a"
+    },
+    "I6-DEV": {
+     "output": "30ded7de44e45c94854ebe07c1fd996d811d4416f210f0159969e8056a250ac3"
+    }
+   },
+   "2": {
+    "I6-REF": {
+     "output": "1570f6249f48b70a24e1572048d269f038e676cf2cd3c6b3bd62dd8a095304bc",
+     "scene_linear": "9cfd372e3c9fda04d388f7990caf4315954aa9fb2b9733debb088692d6b5da72",
+     "display_half": "5c3359c1e671093077651564106ebb831c87bc5c92fff3ee1dda2f6e8514cba0",
+     "sample_scene_linear": [
+      "310f3a86e0aaf905a2c3c79daa9ce8de29ee23e090c33f79734ade867839a093",
+      "7a0586e0858f51e4f9859e520e600ca291410c6dc5d759d6ac7b6132699035f5",
+      "b49b2ed6c904dfd95df3dcc7b4c1bcb5c86f61a7168fa34af832bc0ae1d60653",
+      "373b0cd8a93b43a3d335bb04c63ad6c348412019b16b85fa538b1fdd102490c6",
+      "243cc5bce7d542dcddfd1c108039dc9981bcda474aa20789bed94fe9b8cb45b9",
+      "96120281b3308b84fc93af383d190fa4cd2a413106f1d7793facde2f6508f83a",
+      "2e886fe520634c2c16543917878341bcef41236552e99e6fcbc37521855e9bdf",
+      "3f8cbba7a214aeacfa8dad04d04eed664a225be1d19702a5a47a3859d9be3346",
+      "c1d99cd97a6a958215669b5469f78a430b57f69579aba8ecfce4da29ce9e52ce",
+      "cfa54f359cf76c6e5760aefb61c4ebb86353b6cd5e60c6a9a351df9bfd196f81",
+      "de11b0260d98f3ca259b65270796cb6226fbb43c348d22812526e978ec17306f",
+      "63244437dd7fa7c40577a1d493f03d74391cccd0646d4cead5eb670fee1f7745",
+      "787e6cf89d7d87e83e21fc48c453cc2934484c42c8812f6e52e3f42c0daa6f6a",
+      "bb17f08eacbde92db596d0cd8bd319a765a0a0e28d8b5dc75dec5b5e2b11d413",
+      "7de6dc93b2fd3f6ee79ccd0fb1d41dadca784c39815da8dd8a0871ab9c5894d7",
+      "cfe4c740a7c8e331b38f85035fe9f47d23896858fa84274adbb15abcd75706f9"
+     ],
+     "film_seconds": 0.03333333333333333,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      0.030208333333333334,
+      0.03229166666666666,
+      0.034375,
+      0.036458333333333336
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 0.030208333333333334,
+       "proper_time": 0.02741186958006118,
+       "observer_radius": 59.9949951958608,
+       "disk_time": 0.006852967395015295
+      },
+      {
+       "film_seconds": 0.03229166666666666,
+       "proper_time": 0.029302592809783347,
+       "observer_radius": 59.994649983711966,
+       "disk_time": 0.007325648202445837
+      },
+      {
+       "film_seconds": 0.034375,
+       "proper_time": 0.031193348224001004,
+       "observer_radius": 59.99430476469361,
+       "disk_time": 0.007798337056000251
+      },
+      {
+       "film_seconds": 0.036458333333333336,
+       "proper_time": 0.03308413582187566,
+       "observer_radius": 59.99395953880582,
+       "disk_time": 0.008271033955468915
+      }
+     ],
+     "field_times": [
+      0.03125,
+      0.035416666666666666
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 4,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.007019478914821161,
+      0.006430685728366489,
+      0.007575318697381389
+     ],
+     "output_mean": 1878.8655811945598
+    },
+    "I6-REF 8-bit": {
+     "output": "a316bb607df5bc01aaf7f06b94e31fd88eeb278288935d72a22581d35607eb0d"
+    },
+    "I6-R1": {
+     "output": "a316bb607df5bc01aaf7f06b94e31fd88eeb278288935d72a22581d35607eb0d"
+    },
+    "I6-DEV": {
+     "output": "54f1a285e1b6e5d044db7c026d38d0a3a9ca1b9008759b86757c66464e007b9c"
+    }
+   },
+   "video": {
+    "I6-REF": {
+     "codec": "hevc-light10",
+     "decoded": "edcba201fa07a69ffba4ec80952ec6254e56a594d3aba6b5f4b76e0e964a0a71",
+     "pix_fmt": "yuv420p10le",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-REF 8-bit": {
+     "codec": "hevc-master",
+     "decoded": "83b150397085f2712d87da4f13af55539ac739297a46c062c7a1d9b37bbfd612",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-R1": {
+     "codec": "hevc-master",
+     "decoded": "83b150397085f2712d87da4f13af55539ac739297a46c062c7a1d9b37bbfd612",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-DEV": {
+     "codec": "hevc-master",
+     "decoded": "d1274f2f2f433bf154777b007433ebd8d14e535b4f7ca202543169bad749a34d",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    }
+   }
+  },
+  "step-4to8": {
+   "12935": {
+    "I6-REF": {
+     "output": "10e0c4e0612d24f095cba8222a626552709e0b15c8b4232a8991a55385984cb5",
+     "scene_linear": "12e204dda1b265d604be2e168f5c671893981ad8195acca9b838dfb2b3cf490b",
+     "display_half": "c3e10f483865007789f1a012ddebd41f678e7d7ba85ddcaca73913ee7bf1b7f2",
+     "sample_scene_linear": [
+      "5b3ec4bd56e15a45c16a9454ef5ee817a5daaeff3d1c8908b534fbab71692732",
+      "32c10cf5e2eaecef6616795c8c7be2ad77115aaed9a75363be7f5d242ab7901e",
+      "5e1cdbfe0d076624c82506423966402430367a5d83e5ec59cd9bed4b00a673a2",
+      "4a50ce8325bd2de1f7ba1f1ef00fe837a823327c619ba6c26265f13cdaf7ad65",
+      "7f970d593482559eb9c7ee3521d26037cbfb72629bcfbab5cfa7ec152ace035e",
+      "6b8671f3f9145e242a62f73ef6a57741f9ce8ce126521d2983aee394cac3e89b",
+      "57d991f92efc036bc0d2e41b4abbe0dff9e0177176afe31875307f6d35e4be3c",
+      "88d86b9bfa8abdb1d6b33b0a23180a7457ff888ade479929ea04ce649e41baa3",
+      "7d0aa639bbec066e619cd1d37feaecd763de3b1eaaae08f7a44462d4b1fa9daa",
+      "e275875f53510df9aabbdc7a18abe20acb12a6e3cee51faf847295013da78263",
+      "66f95930e8f6a669cadec9c213de70331005e53b2107e9a43bd1d8d10cf16c3c",
+      "e51ad68c75cebcc6abf5fca029a6125b2b3465db1d138ccb122da419cf210bfb",
+      "d9bddc5d2fc7d1c3c5e1e06a641c70c2fd236eebc7c2f5625328a06a03d43474",
+      "73a8b445ba9507264897d08a57cef531b0f924f8e1e859f682296e16305d8dce",
+      "e1cdb62890519a5ddc6580f4d9a135a4585d06120fc1f77d66089aa58705eb91",
+      "508dac3d3d562922576a747f91b323c70f184ac2d13d41de48ef281646043b76"
+     ],
+     "film_seconds": 215.58333333333334,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      215.58020833333333,
+      215.58229166666666,
+      215.58437500000002,
+      215.58645833333335
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 215.58020833333333,
+       "proper_time": 213.13897150383775,
+       "observer_radius": 5.421065495672257,
+       "disk_time": 53.28474287595944
+      },
+      {
+       "film_seconds": 215.58229166666666,
+       "proper_time": 213.13970434656005,
+       "observer_radius": 5.420620360034558,
+       "disk_time": 53.28492608664001
+      },
+      {
+       "film_seconds": 215.58437500000002,
+       "proper_time": 213.14043713471472,
+       "observer_radius": 5.420175239266029,
+       "disk_time": 53.28510928367868
+      },
+      {
+       "film_seconds": 215.58645833333335,
+       "proper_time": 213.1411698683009,
+       "observer_radius": 5.41973013336824,
+       "disk_time": 53.28529246707522
+      }
+     ],
+     "field_times": [
+      215.58333333333334
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 4,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.07534547658097349,
+      0.09057971678377491,
+      0.15764054324532728
+     ],
+     "output_mean": 10527.026291688284
+    },
+    "I6-REF 8-bit": {
+     "output": "fdc33040e7d502d3b1296b75493491b5930dd6ffc2b4c506026cb2227ae0fda9"
+    },
+    "I6-R1": {
+     "output": "8da44fc3a0d0b45baef95d1e7813d832a2335dc7fb8da607262580bc3fab64ca"
+    },
+    "I6-DEV": {
+     "output": "421243b1560e7214a0af2823a44476df1a8de805124d2f1430a24b5387deea02"
+    }
+   },
+   "12936": {
+    "I6-REF": {
+     "output": "b4ef012800c8a82aa969e622809bc506acd30169e2ef728642fb7e777c050165",
+     "scene_linear": "246198741e32fcc4edc43e36540daa3d61638167f39e02a64182372599263ea6",
+     "display_half": "d95fdab7bde0618b80b0be8e48d791173c78149b35f0202ee1c1728028e1c216",
+     "sample_scene_linear": [
+      "f1bc96087e20dd3882c3a8d61c9a94f6a66515ecabc96f46a9a7f50be858eac0",
+      "6a100891ef9789ea605fa252a20b2c320a4765f17c1af28a9a09e2978777f582",
+      "510054eef1ce13b2f559c0a76aea83a829f4b12aaa2c67f429ecfdff6167e5c3",
+      "0aa0fdcb457d1df72a0595f0cbfe1f8ef41f91ca903f1e345d1e4ff5014a7c40",
+      "cb57a59ff2c1018051b18475f426e161fd375eb677370657b09bcd5ff014b13a",
+      "cb299e333b58f23f390817820f51c1ce42e58b1b2ba036bebe7f445fcdacc528",
+      "832816d1a53ac1c004915f0df806fef0378235f74b53c9c7833221b0de05f4fe",
+      "6d4ddc2a759b46b0cd7f3b18dc0158f97c8065469891bf4e3be8a68dee43314d",
+      "739fbc094b3d380e984b65f2a7be849a4c923de42c817f3c938f1bf766d177e7",
+      "45f1db1144444deca00df82eef2839fab81bddddd89d9a0d71cc420f1a5dde4d",
+      "07bd74cb5ef798c64eb80d512372ca2c7357e489b6566977b9eccd1cf6480c01",
+      "2786317e6ba2695338accfdaba9da917d259f85cb7df4f485f8a38f236daa2b6",
+      "447640da737625acb63cb1779588026b0c3b53bbb8df319e82fcaf5b203381f6",
+      "6365314fc582d84689c81efb79b6445eb27c987e09c829c07096b31f122288e2",
+      "8bb1bf53cab8aeb71f3727e32f6b6f95b0e0813c2b63285463ee1f5ca4bd4f0b",
+      "d4ef9662d1efff1300f24a18d0088ad5535e53328194c322baf785129e4b4cd8",
+      "aba166f1facb731667225879ded926b9d27eb41464d9e7f9e2862c2fc72db6f0",
+      "2ac1640df991d0f7eace2452c2bf01d43f33bb7d40e4a40eb9f5cca79cafec19",
+      "d43537a3d316955df1c61168a544efb011e36afb9e4e41f92693f7b8038c7929",
+      "b2d14a6d9024a5ee615a7aaebb24f0bddb88741c973e11680ccb4c993bd20797",
+      "68537eec18e6798ba43adb6e18bc75ea7540ed4754396126704b17e1cfe274ab",
+      "f2a5314d700125b7d15eb1a1cf0e07c70332014abf6075094a3ab7e05b6e7823",
+      "377d7175a10e04b6fe94c5570c46bb5ceb26fcce48db9f3fbe68c673a57458f8",
+      "7a2f2ab7afe36aed23a028c1dac2dc0d3883e0d1faee901d92a424ca21d31b00",
+      "6b38a659de1a7ee9292404edf17789ee94f776a57e94f226c027cf24454841f2",
+      "8dca88cfd25b6175402f9930fa47bea23acfea126cf2e1ee94c276c14df38000",
+      "6be17271fb72989dae8ec3ba339e5064a1e5d78610ba6501ea98ac49344f0e71",
+      "112fe2a8e354e637094a34e73e3983b92cb3e96a33a84fb8cff2e5b014466303",
+      "a9dcc112058b8746d10b913b831dc5e6442cfed037c37d84682e8a15dba5b1f5",
+      "2b5d081b3c9b6b98adc43e19da50c5d640117a2eb2f478cfb8663fcef1649572",
+      "5cb9e2f98793d47c42170e633baeeee46502557c0d9b8df48375e9297e34aa0c",
+      "b701bbfa1834446b26360c573f89b64e2b3fe7836fd5e4920a937cf44346fe25"
+     ],
+     "film_seconds": 215.6,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      215.59635416666666,
+      215.59739583333334,
+      215.5984375,
+      215.59947916666667,
+      215.60052083333332,
+      215.6015625,
+      215.60260416666665,
+      215.60364583333333
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 215.59635416666666,
+       "proper_time": 213.144649607609,
+       "observer_radius": 5.417616083481119,
+       "disk_time": 53.28616240190225
+      },
+      {
+       "film_seconds": 215.59739583333334,
+       "proper_time": 213.14501582433138,
+       "observer_radius": 5.417393571440928,
+       "disk_time": 53.286253956082845
+      },
+      {
+       "film_seconds": 215.5984375,
+       "proper_time": 213.14538202741028,
+       "observer_radius": 5.417171063120952,
+       "disk_time": 53.28634550685257
+      },
+      {
+       "film_seconds": 215.59947916666667,
+       "proper_time": 213.14574821684567,
+       "observer_radius": 5.416948558521326,
+       "disk_time": 53.28643705421142
+      },
+      {
+       "film_seconds": 215.60052083333332,
+       "proper_time": 213.14611439263746,
+       "observer_radius": 5.416726057642249,
+       "disk_time": 53.286528598159364
+      },
+      {
+       "film_seconds": 215.6015625,
+       "proper_time": 213.14648055478548,
+       "observer_radius": 5.416503560483956,
+       "disk_time": 53.28662013869637
+      },
+      {
+       "film_seconds": 215.60260416666665,
+       "proper_time": 213.14684670328964,
+       "observer_radius": 5.416281067046646,
+       "disk_time": 53.28671167582241
+      },
+      {
+       "film_seconds": 215.60364583333333,
+       "proper_time": 213.14721283814987,
+       "observer_radius": 5.416058577330488,
+       "disk_time": 53.28680320953747
+      }
+     ],
+     "field_times": [
+      215.6
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 8,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.07528243740355331,
+      0.09048564596576028,
+      0.15744272749434451
+     ],
+     "output_mean": 10519.242997169495
+    },
+    "I6-REF 8-bit": {
+     "output": "f46a6153dadeabc7b069dd1eb73f9fc2f44df03e31507b94b7dd270c28e9a0d6"
+    },
+    "I6-R1": {
+     "output": "bfa0631639e8b62c34d356fb848060ca31fb6be7f7b8d48e7ad3393ee02b7425"
+    },
+    "I6-DEV": {
+     "output": "5e603f8625ee015296d9001e539f5df4c9b1d2b271c2de23718a22c477a8cc64"
+    }
+   },
+   "12937": {
+    "I6-REF": {
+     "output": "66d7de3634f8ead6cc69f57216a02977014f5a4f14817153997e48271f79af00",
+     "scene_linear": "393fc4d9d36332efce9eb5698b930eb2c3238ceb8ecc40ab0f4356a1b171030e",
+     "display_half": "88a4cc1963bcf3cf9e8874afd5ffb919873263b3378bd2fcb997fb655a36532c",
+     "sample_scene_linear": [
+      "1f0837a18602c74322ec1c1deba8c179678f10f2a681342e826b8e372597c1b7",
+      "d84b03c6a9348693b26cc5c05a714b2293992f00a070d68d46e16e8c57a710c8",
+      "6415fc786f56bc4fa9be1f74ef42346b72009316f60837b44315d341363a2c0b",
+      "bad86db989ff50fe39909cc304525438031aef6d5107e86fbcfe0995aa1d6f5c",
+      "f78af6205ec48f33e5fc3864127df6dec32c08ab7fca4cd6452dfcb4a89bfdec",
+      "524f7ee2489a7ca3dcde750b460624bfaf186830d52cef5cccfd9d6950b3ad70",
+      "8e4eb7f1f8d9db81449da5d48cbb3cb5adf341a4a91843e93e8009b9d4d51f87",
+      "8a18bceddd672a96e7d43c1f1730d45a7647b4b2a6c1bfc3601b7944c6daf0b6",
+      "39baac4fd8568696228de513169498cfb84c8e564bb143e98c1173dad8a1f770",
+      "d5c6f41d8a750004903a7acf72f1820a2f0f8d535d7cd852d32167ec48626a4f",
+      "421c96bc0ade9d75dcf300e0e6f90e042b87f5f4a5f6b9f57a85d187448d1312",
+      "4b92ebec73d64d3985b45a3d1152792be444b0c8154f19e5f04cde98ba1017b1",
+      "326d151fb615fb692c7c008856894159717d9a1c27ebb2c1a18debcaa2fb622a",
+      "dde02712fb393da224b1c85d1c66073aafe2e3dfae33f7a78f61848650f14830",
+      "718b2ed008725cdef57937683305c548353a3ed1b862db88fcb074ff242e93c4",
+      "7e02726b6038835584765fe46bd92ccb970d9d5f7cca5569f3381ebe11871d64",
+      "cd577179a468185145c69ebb2769b853ebdb79ab9e5df9a6b97d77494bf73968",
+      "3545964b43fede1d81b0d7a67241849bc04650aa88b7078033c64005769771ee",
+      "e02aab7de7ee11ea1807b80cb80875d463b26a21fee6aab3fc0305a91f7b505c",
+      "f6bde0034eb5297de1d92a126defe214fb516b229c70bc7ed863aeef207b5cc6",
+      "0ab57140853064eae8852962c84109c562eefdb6ce9737b064e86b57a1c8a6b0",
+      "860ff8284ebabe85d199e8b421d8b86ad84a688f9458b22c40e70fa424fabb6a",
+      "a197622c231d0c1d80a9ea49dfe3031109f7a4ed04c04a52b103acabfddce669",
+      "0a4637610db37dfeafb5f074adbd40b9836bfc821efa9d2eb528eb4ccec11d4b",
+      "79bfdd3ae0438722aec91d9efdd4b133890deee92c4e919248c75cc11dfbf375",
+      "410e36a3d3b83714eff24c6a2b5ee6151ed1fb2a8412ebad458070a095fa367c",
+      "b72f00752036c56a0e9d5d8972694cdc0c730968c570a85c6db52c05fd9407fd",
+      "111c7c02839835264d74767361fb1409e18acb44a1563c34a51b27dd5bed28ff",
+      "9b454c79533e2dbef4c409f515c225e72d0f32df5b088dcfdf82134326938641",
+      "8c90c2c68a3505dd91ab2e49168fba23f6fd5fbcd88e51f2df85e4a08bd70339",
+      "3eaebdb8bec13887127e1645e550735522f3e8e5923f1bb30b2302e895020589",
+      "9469a620a18618ce1adf150590cab62093084e27f16bc36559fc3049ba5367d6"
+     ],
+     "film_seconds": 215.61666666666667,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      215.61302083333334,
+      215.61406250000002,
+      215.61510416666667,
+      215.61614583333335,
+      215.6171875,
+      215.61822916666668,
+      215.61927083333333,
+      215.6203125
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 215.61302083333334,
+       "proper_time": 213.15050743789692,
+       "observer_radius": 5.414056337370443,
+       "disk_time": 53.28762685947423
+      },
+      {
+       "film_seconds": 215.61406250000002,
+       "proper_time": 213.1508734363119,
+       "observer_radius": 5.413833884876901,
+       "disk_time": 53.28771835907798
+      },
+      {
+       "film_seconds": 215.61510416666667,
+       "proper_time": 213.15123942108175,
+       "observer_radius": 5.413611436106749,
+       "disk_time": 53.28780985527044
+      },
+      {
+       "film_seconds": 215.61614583333335,
+       "proper_time": 213.15160539220645,
+       "observer_radius": 5.413388991060109,
+       "disk_time": 53.28790134805161
+      },
+      {
+       "film_seconds": 215.6171875,
+       "proper_time": 213.15197134968577,
+       "observer_radius": 5.413166549737261,
+       "disk_time": 53.28799283742144
+      },
+      {
+       "film_seconds": 215.61822916666668,
+       "proper_time": 213.15233729351974,
+       "observer_radius": 5.412944112138342,
+       "disk_time": 53.288084323379934
+      },
+      {
+       "film_seconds": 215.61927083333333,
+       "proper_time": 213.1527032237081,
+       "observer_radius": 5.412721678263617,
+       "disk_time": 53.288175805927025
+      },
+      {
+       "film_seconds": 215.6203125,
+       "proper_time": 213.15306914025092,
+       "observer_radius": 5.412499248113207,
+       "disk_time": 53.28826728506273
+      }
+     ],
+     "field_times": [
+      215.61666666666667
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 8,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.0752277093347907,
+      0.09040323038386915,
+      0.15726930194076796
+     ],
+     "output_mean": 10511.910099029541
+    },
+    "I6-REF 8-bit": {
+     "output": "e2d3574a490cea4f77eea9c9e0ed472f71ccfe9c76cf7463be2285458a6cd554"
+    },
+    "I6-R1": {
+     "output": "3b95360438c68e080a70670e4cd9059ad2344cb7ed332d04cb50d1076f495027"
+    },
+    "I6-DEV": {
+     "output": "64855badba9baca436af21da91a1a88ee8702dd70dca8e8a7c548917b0d2e5ce"
+    }
+   },
+   "video": {
+    "I6-REF": {
+     "codec": "hevc-light10",
+     "decoded": "d68f65bc09e4f163dd968de04976073d1e1c75dfb1de73937fa8b2be3f7d651a",
+     "pix_fmt": "yuv420p10le",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-REF 8-bit": {
+     "codec": "hevc-master",
+     "decoded": "c86f2367ec6af0faff35f8162708c31389807b97f80189b3322751ec873272a3",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-R1": {
+     "codec": "hevc-master",
+     "decoded": "c86f2367ec6af0faff35f8162708c31389807b97f80189b3322751ec873272a3",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-DEV": {
+     "codec": "hevc-master",
+     "decoded": "fd874b74403e4d5e138bbfea38364e2800f86f97cca7b46c6bb7d5b85ce2c4d7",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    }
+   }
+  },
+  "photon-sphere": {
+   "13682": {
+    "I6-REF": {
+     "output": "e5c0c2f279ab89483085b5c1a8877db02a515bb5e9d27e4dfbed016665ca2c20",
+     "scene_linear": "b1178a1257a3d4d4d33716ba65f8de718bb50f7445bf1be0c04024a7fb638852",
+     "display_half": "c3c679ccb36006b7831319f240e19707ea4bf7df7c1b0aab0ac691fb4d751626",
+     "sample_scene_linear": [
+      "b4f5b0ba0bf9da9e4b03016f2326d097015ab863c9a962abcfa816ebfb92aaf9",
+      "8631d2672ae1477d51e7e34f130a3c374cb8f3ea2e4bcc218242ed3cb9e5db0f",
+      "1d2dec970a04bf1caa3f26f0b79e6d84bdc4aab506849dc5773b5c67a80cd426",
+      "5e30e1bf9490c62a1dd059d6934fc43a3866245fb4809b7d9360acdca246cf33",
+      "ae0ff4aeb332ba7f81c0ceefa1ff26cb5a1f5ec69de54de7494469231a9965d2",
+      "104013265278f262accff82890d9497e435e0874b20c7987b2ca0650282aac21",
+      "79e63449a8f70e723eb1c11f34df209504ccc130be9d4a5f07a9a683fb81299e",
+      "59499e2ac0171284160057e2b660aa4b0a7a9562b89efa694e028c92e3f60f57",
+      "8958b224b9c751a6cb411e9a2d919eb97ba8b715bf180fc2035dd807205191f5",
+      "aa1307b7d8860ca24b9e7769667e1635ee5a8c752e4697a4c6409bb96b3b6c22",
+      "7c720428e888de6f02545711a85dd5a9988489b77c7b41ab3eab18a0d06d1b50",
+      "fadb0e76b5d8c875c9640cadfadcf70bff0c9674115fdae9ddb5671403c3004b",
+      "0fa4ba128eadf96d89cd3c82c05c074bba7419ef23aa33656a74fe630aaaaa47",
+      "91818bc87d1245953eff5e5722a4e81566c68d0b42fca33a69eee2a775a3f636",
+      "4e193ab9178966f05072254ecbaa96d496563687cc8770858bda1dbcb7165867",
+      "e8390ccb2e32ec6a5a8f782238d6a716bcf7f5b7066e5ed88115b5e2108792d2",
+      "3da6b2f83757f3ce4d0cf31c529afbc240883ec2f2b889ce320344da60c18d76",
+      "f0c88b23d27bcbce31ff2de6d843b1897cd6f28ee4a6d23a8b354c19308a4b7f",
+      "d4aeeb4bc2cd450a7ad67d72ffc0310b7feb84603579c61b8222cb3059b296c8",
+      "1ee5f8530c15bda6bb92f8b8da5d1c5bdbed5a31109c56de04c8191ee41a6b52",
+      "b53e68a840306bf5c16934df98a8a6175d8ee606b957a79f0387321ac8800989",
+      "8e5283a9b5428ca54af63add6909e4c5d5ee6d27bf0a596db90951fde4859d48",
+      "69ae57cbe399a8da59aa972d3d5995910a4522f40c0b32f073aa5a5af54cb7f8",
+      "a6f5528483d8431f6b94b55ea38b1beb5fe573948ee918efb63ab4b34d5d0766",
+      "fdbb2fe3336fe5de4c90f0a5d99c57970f81a267a91a70ed933f3a07e4637bfe",
+      "c558a59bd8f290b953f66ba75c052a90f623e2727fa828401f0cf6b60f96e140",
+      "aaa2f1c73b04bfcccdd3f2e44c8b41168f898994dc232bc6167d673831fe36dc",
+      "adea1fe6c2b04a57b617cd604322e3e0b696a487606b984e8f43a1e100d050d2",
+      "0c6ee037927ad46ddca0bb233ff7bcb64bcf69be0b703ec1151fef372b600700",
+      "4fb2c5e04b01cd66aff33a3973d2d491160adaa18b8baf560abd8af551fa32c1",
+      "9807ac8036977a93e2f84bb65cad2896252fe4ceb040b7090da5ec1eef326849",
+      "6db293ba3c85d7c88c85215a9bbaa06e8be0f4baf99764e686588cdfbb4d9137",
+      "e4a436a646339654a8881dcd3256be6a252151c578d8cdbec452f211efaac8ea",
+      "13355d69c67c01ea0630fabf0a8ca09e0c9d1133c173bc7504f3e9c498cd226b",
+      "70abca735f7789f538d03e0f16a9036ff4aef3b008674a06bdb2e8946843385c",
+      "f3fe37618a944aa087595a573c7d5369bea6bacc0923ef1e823fe4613702edb5",
+      "3bcab1d0be629a71e01e042b9c8551e5860f98de4cbf2fd06d6e981138f341c5",
+      "6f1fb236b2eef3630a07e7efc1e83de373790df55b1a739fe7a02d740f8cba03",
+      "481d0af316543d10e508c5dc0db777b240d2650f248f84a57a1d0871de5726a8",
+      "f0ed333f0b6c701be04d017ae4e591a76e8eb4cd6f95a4e7fa8a71759c121860",
+      "104f29f3406f6b8aab74f160ab82846ddb4f444150edd4be61c2ebb8b201214e",
+      "f222b5709baf40f0997cd86a8431e07eb188a23c46e169b3b2b36907834a011e",
+      "dabe500123e0afb6283f34f3190ed792dba36d4c08542edbc9e455fc5b1a4968",
+      "c89dfaa348e542e69296dc2de03a647439be4adec5dd3b309aadbff490c15b65",
+      "00fd6bf63afc03c3365826da0980e29cca5454a46e21e32ad68df34ba602808d",
+      "d8d3686e59e72933e20432d9254129b6a151be3100284aeb07ec659778eb5b2e",
+      "993304e30347397f2eb3fb9d40dff8a7970b0c30f8575ccf682c2d1039aa3556",
+      "8e1555c25d9233daaa3073a6124fc69ecdf1b6dd2bda2eb8c87dca11cf713ffb",
+      "b268ba2e76846707bee508c229ca5edafb4cc804eb322bffc19c51d4eed653a7",
+      "1b93dfd9ef6ca1537697e75e285bde3bbb3759e6482b74ea7bc2d6010565cb6a",
+      "d8ed61a34e8811e76beb5788acf3e3bb5a57128e13d5eda5d06822ba30f7055f",
+      "85f89148584714c013b4f39de92e8d65400868630eabe4809b57a0fd4bb23a16",
+      "16fbc893f1b4f9090b6906f81499e4c48c120014f1207eac5d36ca22679c14f7",
+      "7779e485ed4ec56d3285274dca8c27eba87e7cd3afff3e99c951cd1620f52fe0",
+      "9f86f4d99d0e68d9fe65630a9927fe7db2af7130d977b80560e53d51e790262c",
+      "30e83e74d2b58a99afaf0b3f54fd3a5dc2629377eb6ea9e5ba39a933786162fc",
+      "58f3ba4430bdda739e94a1b6565d2f91655b4b0fa07512c1d49ad861c92486c0",
+      "ccfef5bee221062f9c6ce654534ceea6d8a5f7564bb6a92c9584f9bd5fbf1fc1",
+      "b082bb0e4df972b2e52f1475d4784da6206a510725658bd4556c6f53fedc1709",
+      "b0214625da9921bbdcff66ff66344cd7eb5acdea92fa48a3ce4eed96c420ebdd",
+      "bbfcd2304dac044cf8d31d64cc7861b3dbf35c1e176f2c97a6678746a9b06ef5",
+      "b2b78105ca2c76f14d455e1e008d6226a0ec23560bf97e0d6ea9d11837233535",
+      "ec33bc46a517eeda020b82117a3e041e928a01aa3fd6108fd0adfa406022dc36",
+      "c03419282b255779ff580b0aed7f8a452aafa03c70063b734e9fd0df1d47c9c7"
+     ],
+     "film_seconds": 228.03333333333333,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      228.02942708333333,
+      228.02994791666666,
+      228.03046875,
+      228.03098958333334,
+      228.03151041666666,
+      228.03203125,
+      228.03255208333334,
+      228.03307291666667,
+      228.03359375,
+      228.03411458333332,
+      228.03463541666667,
+      228.03515625,
+      228.03567708333333,
+      228.03619791666665,
+      228.03671875,
+      228.03723958333333
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 228.02942708333333,
+       "proper_time": 216.51427115725903,
+       "observer_radius": 3.101423618779728,
+       "disk_time": 54.12856778931476
+      },
+      {
+       "film_seconds": 228.02994791666666,
+       "proper_time": 216.5143691126912,
+       "observer_radius": 3.101344956644331,
+       "disk_time": 54.1285922781728
+      },
+      {
+       "film_seconds": 228.03046875,
+       "proper_time": 216.51446706439978,
+       "observer_radius": 3.101266296501616,
+       "disk_time": 54.128616766099945
+      },
+      {
+       "film_seconds": 228.03098958333334,
+       "proper_time": 216.51456501238476,
+       "observer_radius": 3.101187638351582,
+       "disk_time": 54.12864125309619
+      },
+      {
+       "film_seconds": 228.03151041666666,
+       "proper_time": 216.5146629566461,
+       "observer_radius": 3.1011089821943782,
+       "disk_time": 54.12866573916153
+      },
+      {
+       "film_seconds": 228.03203125,
+       "proper_time": 216.51476089718386,
+       "observer_radius": 3.1010303280300247,
+       "disk_time": 54.128690224295966
+      },
+      {
+       "film_seconds": 228.03255208333334,
+       "proper_time": 216.51485883399795,
+       "observer_radius": 3.1009516758586058,
+       "disk_time": 54.12871470849949
+      },
+      {
+       "film_seconds": 228.03307291666667,
+       "proper_time": 216.5149567670884,
+       "observer_radius": 3.1008730256802064,
+       "disk_time": 54.1287391917721
+      },
+      {
+       "film_seconds": 228.03359375,
+       "proper_time": 216.51505469645514,
+       "observer_radius": 3.100794377494933,
+       "disk_time": 54.128763674113785
+      },
+      {
+       "film_seconds": 228.03411458333332,
+       "proper_time": 216.51515262209824,
+       "observer_radius": 3.100715731302784,
+       "disk_time": 54.12878815552456
+      },
+      {
+       "film_seconds": 228.03463541666667,
+       "proper_time": 216.51525054401765,
+       "observer_radius": 3.1006370871038658,
+       "disk_time": 54.12881263600441
+      },
+      {
+       "film_seconds": 228.03515625,
+       "proper_time": 216.51534846221335,
+       "observer_radius": 3.100558444898263,
+       "disk_time": 54.12883711555334
+      },
+      {
+       "film_seconds": 228.03567708333333,
+       "proper_time": 216.5154463766853,
+       "observer_radius": 3.10047980468606,
+       "disk_time": 54.128861594171326
+      },
+      {
+       "film_seconds": 228.03619791666665,
+       "proper_time": 216.51554428743353,
+       "observer_radius": 3.1004011664673206,
+       "disk_time": 54.12888607185838
+      },
+      {
+       "film_seconds": 228.03671875,
+       "proper_time": 216.51564219445805,
+       "observer_radius": 3.1003225302420643,
+       "disk_time": 54.12891054861451
+      },
+      {
+       "film_seconds": 228.03723958333333,
+       "proper_time": 216.5157400977588,
+       "observer_radius": 3.100243896010441,
+       "disk_time": 54.1289350244397
+      }
+     ],
+     "field_times": [
+      228.03333333333333
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 16,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.059160799729157394,
+      0.05849778530732575,
+      0.08043772105710119
+     ],
+     "output_mean": 5756.688225746155
+    },
+    "I6-REF 8-bit": {
+     "output": "a927c8a358346b31a67524860bcf74ba3414f5e0e3db9290d39fd59051915867"
+    },
+    "I6-R1": {
+     "output": "9006482221af01fc371ba221ab5b758768d28626ddc64b4c76d972506671d0d5"
+    },
+    "I6-DEV": {
+     "output": "c42dc663b1b0d113fc52d4d3480c1e0090517b542bf05506ceacb8dfb7f4d1f4"
+    }
+   },
+   "13683": {
+    "I6-REF": {
+     "output": "2e82137b6d0bc94de8078562c5dbe9aa7d0fe266d09094008babf416375b1a04",
+     "scene_linear": "d6594da93fce8790b8f6dce97d0cd6d17b7da9592d933d8f81dc8460aa112b2e",
+     "display_half": "550f50bc90e10a7cd0fac87c4b119154853afe9d51975149065e18f8bc4aa5f4",
+     "sample_scene_linear": [
+      "196d076f76831bd671c310f5550697f631ba720fde41a50b5af56fb3c2b76591",
+      "5ec5a734a714374449ef1c8300aed17a218b4d8b19ebf5cefb7aa1524b2f82ca",
+      "3fe5af4a7f0515b5b20f676a4055dbb441f076448bf36a8b367adf12cbe53460",
+      "311a43f752820a1cb6ab906f3c39ddf37b88bd13ac903a7be43299a101367320",
+      "b162376386b6def9ddcf53d7fa91483ea623e0962ede167f0188c1b2c100e118",
+      "a06f322a6201e93ed9ec4c5a26be27127090afc4efbc1f6cdda091760aa3ed2e",
+      "5204b2c5e93a816c9b8589aecda1dd0ee5e5b5a37733375c6d8dc690527c7099",
+      "e25a87d06f36aa789798d81c59d1ab00e1b621178967a6681e320690d9006ad9",
+      "06ede611f7a27911b9385f9fc040d3b5c2651d36b428d7e33db743e341ea4003",
+      "962237ac3f28002c3bdabb549e00656e489c3ed39aa784a1f610226c544ece8e",
+      "da865355facf8ab5b3a8f092c2b7fe7bfc25885dbaf331c3f2d082ccbb6a6aea",
+      "c3c8e0ebcc1b9d22e55d1970935348a753017c9db057849167da60a1f238bbb8",
+      "d5cdf034f71579dff71cd61efc2ef9850c256009b270e86c727c0edb234d86ca",
+      "d432d75df101dc3538f02ca8d7ad7a67082eec5770b828b406fd0e75fd975ea5",
+      "e1b587c492700484316411c4d1dcff15bbdcd3038e4a98d7ae8f66718c97802a",
+      "a71da06bc4b14c7e918a8e1ae376944e2c452376cf2b7cee535fff977c629dd4",
+      "eac70091cb3413cd07ec8fc4a9ff6e9a5661084997b08fd557e29064e0631362",
+      "38c6b29644a0536163845e2c14248b653c2344c876dc5b7c6eb205ad4acef982",
+      "e70f270d4fe7a17b29fb0d747bc334b7680cfebe4bf357609930a1ffb9cb6b99",
+      "d704ec5acc0f4cfdfa3b208f5278de57077bdacea4a9a867589048fb43a085a3",
+      "48a0716f1c33f09f32200d2231bba72263c037e6167df2f7304bb54e9d8bd061",
+      "5d56aa9a3f4bd42bd0a7eab7387d1a98411326831de9b4e2faa7f89a63e7f7fc",
+      "1b060b577de64bcdc4a8566ad775e1142ef3fbafe025ff77ac3df5de49d00035",
+      "c7bead9856f885ee33783e1533aa97dfc78b61b857757e469d29fc6f2af93e5f",
+      "d833057686b29731a5c230e74abf50576ad41be9999cf5cb95a3eca49a8b4d22",
+      "5ff678c1bb79dd2365f4166cebde16caca844a9ef057ab88298001db25edff36",
+      "d092238c92bac3502b3080db10e516f5dca9a4d653e1fab955b11670548cf8bd",
+      "851ac872606cb58bc2feba60a4c6a216406c31a407479d266babd8a80ed0c046",
+      "fc6f1cd8a682472b5616db91929db3cd94abe45687afae143a561780db46a95c",
+      "f4e8b9903a41201aee582de4c327b2d85535a6c5ee392471309ed69134057c89",
+      "ee301537b45b70a6e73f1754cced01dc9b64b8d45b37579c017adf3a15ef8ec3",
+      "d8e3c9ab9758287603ea988b2df00d1595906b630f17ede726dad0a319c87f2a",
+      "2453d6094bbe8191568f8074821e1cdef2d9a25b2e2c389e46a02db8b1def6c1",
+      "4bb5e6af606f1773441f279824a8103bc9faf72b99eb2d66a121989b79a939ca",
+      "cf2ed901d3a1b9a8199c124f7cb53411bfb060b78dbee361d7f141bdb75736c0",
+      "ef4486a70e854899d1eb1d095cc944daf2b3b556a909e8eda13f71117884d52c",
+      "cfd9ae4d759d3a88c2779afa4f42bb75a2b814737c35397386e4999e5e0b55fe",
+      "f68ae851f38d7654ef582c91a02bd9c2b279acc7d81eb8405a877f9525fb72c2",
+      "2192a0b4f220118b109d2d1e203978655cbc9cf1b6dd732dfd762f8d1ec6685c",
+      "7a5a11a33495305cffd5da83e4702483a303046565b09bd399d0ec88eb0c8aa1",
+      "6cf77606254e4f71f514369e5d2b70f5ae4205e559bfdf4a8bba676ee0091afb",
+      "eabc12d633f964464d64078221d3f98b0767c1a5f87b4127bf359a1a88ebb70a",
+      "d3371d04df3694e80caceb3735230d865aac658359c50a02803d556b60796089",
+      "c29b6116b1e0d10a5a973f3d54495ca4b9be9fbf5c1dd8add272c22527f997d9",
+      "a9c2f796127e6908594ed628c884f006236a92c922cc62eca234089f8ea2f331",
+      "0b8ccb5b8af8c9c82a79b2d0103ccb0629465a3ff3b34e99db6c05562f35f65c",
+      "fa3c0c01c7a139f200de7238a490e16e6246d991560dfa6d3dd1a4a535667fd2",
+      "82bef104d24e8887799c3dc05189cc4a90054c5763fc312b22b12b0142772160",
+      "7773ed6881fdebb2dbdb6f6e72b0b0db547a28c8ce6cdc46723e6f53313f2d48",
+      "91aaa3460baf458aacf44fb2ac9ce6ffdc3c72c89d30890c982ed64a45c29bcc",
+      "8513e275ce7f42462ec8073420f4291c70b892f7972eb072a870825ad8bfce77",
+      "cb111181011e368642adf9fc00ca21b721cc44e43da2e4a2eddf6f0e1c1600cb",
+      "d1afe12ab7830e4c0b25dea4ffa8e2ecefc418d252de8fdb1a60b37bdaf96790",
+      "0b1a986799472f50eaba61228fe60c9b80b5a7bb18b6779930d45b33bfc16ea2",
+      "e91f4ea692088700514eb7c0610b9bdfe066701a7907ac68cadad882422d9084",
+      "ef644d94538cd67fea0a495c0563e1dc7edba116453bdd1b1010e18787617aea",
+      "d60ebba69e8c98845da15a35b65f85cc4669a8abb8723133cabf623652b7bc85",
+      "8c3113ec0b6af4067475b6ffd7ec75c56395e835dadd807fb6e741f7a36b9fcf",
+      "7f2e6d4e73a2a0ed9e4d87de65b80a3fcb21a0318a52feb8c4a0a121ddb7aba0",
+      "0fa69ccd46dfb53a306dedd8816ebf872ed687d276bdf0af42cc6e63de5d2fc8",
+      "a58bf21e7260051f7be3ee190ae47cc79450f78eb6a6f6c056045e17447be1d1",
+      "4a4ef84776e5393e04e93e289042e3227b75268980f84841b17bdd65769bc51e",
+      "af94fae62c6b8702ca9a957301bfbe8a5f36fc18b4d7e04f470a2e1fafb1e500",
+      "f2ef51af70ca3321f93f2ced1dada1d33e9e3aff8b61fab66e14eb56cc65590f"
+     ],
+     "film_seconds": 228.05,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      228.04609375,
+      228.04661458333334,
+      228.0471354166667,
+      228.04765625000002,
+      228.04817708333334,
+      228.04869791666667,
+      228.04921875000002,
+      228.04973958333335,
+      228.05026041666667,
+      228.05078125,
+      228.05130208333335,
+      228.05182291666668,
+      228.05234375,
+      228.05286458333333,
+      228.05338541666669,
+      228.05390625
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 228.04609375,
+       "proper_time": 216.51740388412355,
+       "observer_radius": 3.098907419165796,
+       "disk_time": 54.12935097103089
+      },
+      {
+       "film_seconds": 228.04661458333334,
+       "proper_time": 216.5175017203944,
+       "observer_radius": 3.098828820831663,
+       "disk_time": 54.1293754300986
+      },
+      {
+       "film_seconds": 228.0471354166667,
+       "proper_time": 216.51759955294122,
+       "observer_radius": 3.0987502244925578,
+       "disk_time": 54.129399888235305
+      },
+      {
+       "film_seconds": 228.04765625000002,
+       "proper_time": 216.51769738176404,
+       "observer_radius": 3.098671630148501,
+       "disk_time": 54.12942434544101
+      },
+      {
+       "film_seconds": 228.04817708333334,
+       "proper_time": 216.51779520686281,
+       "observer_radius": 3.0985930377996196,
+       "disk_time": 54.129448801715704
+      },
+      {
+       "film_seconds": 228.04869791666667,
+       "proper_time": 216.51789302823755,
+       "observer_radius": 3.0985144474459343,
+       "disk_time": 54.12947325705939
+      },
+      {
+       "film_seconds": 228.04921875000002,
+       "proper_time": 216.51799084588822,
+       "observer_radius": 3.098435859087573,
+       "disk_time": 54.129497711472055
+      },
+      {
+       "film_seconds": 228.04973958333335,
+       "proper_time": 216.51808865981482,
+       "observer_radius": 3.098357272724599,
+       "disk_time": 54.129522164953705
+      },
+      {
+       "film_seconds": 228.05026041666667,
+       "proper_time": 216.51818647001733,
+       "observer_radius": 3.098278688357054,
+       "disk_time": 54.12954661750433
+      },
+      {
+       "film_seconds": 228.05078125,
+       "proper_time": 216.51828427649576,
+       "observer_radius": 3.0982001059850224,
+       "disk_time": 54.12957106912394
+      },
+      {
+       "film_seconds": 228.05130208333335,
+       "proper_time": 216.51838207925007,
+       "observer_radius": 3.09812152560859,
+       "disk_time": 54.12959551981252
+      },
+      {
+       "film_seconds": 228.05182291666668,
+       "proper_time": 216.51847987828023,
+       "observer_radius": 3.09804294722784,
+       "disk_time": 54.12961996957006
+      },
+      {
+       "film_seconds": 228.05234375,
+       "proper_time": 216.51857767358626,
+       "observer_radius": 3.0979643708428375,
+       "disk_time": 54.129644418396566
+      },
+      {
+       "film_seconds": 228.05286458333333,
+       "proper_time": 216.51867546516817,
+       "observer_radius": 3.097885796453645,
+       "disk_time": 54.12966886629204
+      },
+      {
+       "film_seconds": 228.05338541666669,
+       "proper_time": 216.51877325302587,
+       "observer_radius": 3.0978072240603685,
+       "disk_time": 54.12969331325647
+      },
+      {
+       "film_seconds": 228.05390625,
+       "proper_time": 216.5188710371594,
+       "observer_radius": 3.0977286536630286,
+       "disk_time": 54.12971775928985
+      }
+     ],
+     "field_times": [
+      228.05
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 16,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.05919991059539152,
+      0.05853038733585423,
+      0.08046419452721697
+     ],
+     "output_mean": 5755.813561439514
+    },
+    "I6-REF 8-bit": {
+     "output": "03de7e5af499cdb0728aa4b1ebea0e94b7dbc69a6489acb08c1c683f7df47a78"
+    },
+    "I6-R1": {
+     "output": "5fd42add7d4ebe94f1053224522e75497ccd945cdeb438f02b6c17b668375c97"
+    },
+    "I6-DEV": {
+     "output": "770fac82497c3b6d3ff4bfc0cde066eb17de58bde4fcf33d0a39eb447c13a699"
+    }
+   },
+   "13684": {
+    "I6-REF": {
+     "output": "aa637cf94c925b69e6953c1754f3f06edfd88713e8ad5c0ef8bc67c40165bed5",
+     "scene_linear": "e9f7c5e382287b53f49275d78eae18c3e215cda7f143c193e319b7a317e95f08",
+     "display_half": "b2980a8f90a4e4326721dbbdfdcb77449a87899fa26bf216e46ad1219d51f103",
+     "sample_scene_linear": [
+      "507416604b7298ecba25fabf09d3bf3488fb1975a5a150e2bd0d6cfd451a5585",
+      "206bfd671d86f4b0bc92bcfba13ef530229d16437fa2d417f3234fba7fb4f6bd",
+      "1c8517b1f75dc740a9f326d3a4da33d3727d2586e456bb9acbb278cc4de7ce0e",
+      "26ccc55dc1be876f0c8f60707b726cf40b15e9e631d2e6aeed8b44c786fb12cb",
+      "d0f77bb905e5be55fbe7b382d79ec0e1ad520a60ed9330e08a83dde4a21a0260",
+      "174fed77e56976bb93ebfbe8be5431451738b84d89f11cd470a02460948c930a",
+      "4bf7262005d6dce519aa51a1366c3cdda4185862db6a30de61a202fd57219db9",
+      "e198a531824f3d438e2915d767dafdd8e306b7719e5cb753728c7c7ba8caad03",
+      "7143b0e0e34b427f3397422a28dd42d6532d46a0fdb30c01e74345871897fc5f",
+      "51c63a1b34e404accf58d8a922afee935c431514a629b8b7754a717613763719",
+      "205f8534fd256113faf8fff8ddd052b82fa1146a29d03938ed16b5ab5ba06e9c",
+      "f824df7cefc060cf2e49ecf54433108a9946a604089edbd573b69e45e6a668f9",
+      "ad133938dfda13770db06fbf8c7632dd8deaea403599b53897506debe6a428d8",
+      "f1a15a2248e39ad00501c0838e9e5d093056ea3f7ac2e45119fef23a79c6f21d",
+      "e885d39e6236205632ee253eac1bc886ac466ee3352890e562dbdec19a19a9c1",
+      "dcb3538967413b16f1410c35d6ef0e2ba437af1c55b67daf48bf9feed75e89d4",
+      "cfe98a864f1157c15a1f4d2439aa760f8567cb4f04011cd807003ba678a40ba5",
+      "ac0d31cae00e6d71543a9757a8ba841840185d6a873cfacb48b6a17bdb46489a",
+      "d3d45960e1670a306a92c794059a5e8325252cc26a7235c79585c8cc642564dd",
+      "abc495edcbb72649bbcca772adec46995cd7706023ab97ce6d392464df91936b",
+      "1da35383d70dfd469bef0ba9e340b2119b23f7cbe2f1fa904077fbbb0f4e9d2c",
+      "adf792c8c2cddf995e7e34b62746d198a0d0be883b4729e7a658785130561051",
+      "8ae396282e390f342a7bdb92265ab6a58d1f23373b07b306e4321fe2c3f6f419",
+      "3664dd5b776e5801945ec0dfa2a7e62b7c6e9d2f59de051f67dfa6023b3fa87f",
+      "80e3918319d6457149a828557c3b263ee3a0b48680100745a3afdcd4c91c198a",
+      "3a8bae1f9e879ddc32d1910b146445ef464e7823c17f0fe7730b391ca85d0cb5",
+      "99796189235c006e71e7fd557fdb8ce7cb2203ada8b0c8af4f10100de926f22a",
+      "34d3840115f04827a3fe470361af16fd495876c50dea0c3b677e0259d3c1e997",
+      "ff93a114267ef3f27bc62fabef5bd6a695a0b5d969c81b628b17eaae06a2c5e0",
+      "a5556fa1bf1090e7f25154b9f3ff8509f49f592037e0e1d9ca67a076dc2132ed",
+      "d0bdbeacb02cce8b1719a59339bd38f68a8265a8edd1ab060142d2b963b219d6",
+      "55d06603a638b3c9a82cd94bb857e422054393cdb1646c5b2bcf54cd513ed5bf",
+      "69cff173f0282bee42711b5cbde1110e00e4550f4b67de600e1c85fc6b84bd9e",
+      "c746a9fd3087732feedec758cc55066352bca4594b8984faf26cdf5dd9af3b29",
+      "dd172eff8e7db42352dcbb0034b503b699013102876d47d1531e172531e37830",
+      "9dacf98baa41d20c93f642bb59d760738c6c97861f7184c6ee6c6069c3f13787",
+      "e62abf93eda69694df7999c0fd0fae01af6733d55b1606a8fbd7f33b46904b6b",
+      "2a2ea797cb8264b0ffdec712618c42cfb47817147565443eda167de9a1ccf405",
+      "342956ccf47037371319bf1ffea6d026fc9cea8751784af211e7d6780ff6e0b0",
+      "b888fc6bfe8eba5e0ceb35f5a2e9a764ea5738b705d712916465deafd84705da",
+      "628d0a268711925f6abdd5d7fea25151d9d9457cddaf08cc7d930dc434f82392",
+      "3e2cd6baa65afac4b4fa926d92a051ac758657eff025ad1a4d8f2c5daf54eef3",
+      "79d046bf4a66f808fbd53dcc4500e4a25ea34f3bbf85f84d5ae97b0f5e9b4e9f",
+      "f12abf9ed7e6f70a03a66df646fbc8101804339e844ab4bf585f8dd44ddeaada",
+      "07d05401eb48d45739984e25516d6902dbd611b79d239d09a49c4ee10fca3105",
+      "b71485b967f2805a6736808c3e0f5a4d949dcadcad1d1d0bcc70819f01aa09ee",
+      "cb22038f23d8706f34891ec85bf8ebb5fef0855dfe8b0c72c2ee87f95c4e1a82",
+      "30a2a3468f3a46f359031757c7f4d76d6eb64433b1b51136ecc94e106b98bc3c",
+      "b9c94505e69ae528610d225c7c2e097abdb16f0d3390287ff38016156f31f129",
+      "6f907716a62cb445217a0592b82d2be0290c8a2a9e55a65d9f9e3b363dd6a212",
+      "e331b8704af673580fcc23913c308da2fcd0f330b6411a0696d8b0e0f17b05f7",
+      "8921e065b728667573c92606bc2b8705e129c6bd0814d420806d19ffa290b478",
+      "9beb520b3932e102f502c34c5fe8ec1b5841bf9b402d3d068b735da46b8064e5",
+      "d9b73d6899751de4a3b3167475dd4885f4f1070dce02ea4eb1825b060090ba84",
+      "15656664bb318712654121f548a6e6c98f13f6dab75f04eabbec66b7146b2f14",
+      "bd3be92e26effd193bfc754b34e9ec809f24a74a022a1299410e02b5a14348bb",
+      "7915334e7adbfbc91c8ae0dd973b1dabd505d20ade64a62a2e2c606c11deacc2",
+      "1e60bed9983a0bb7627b2601526f795cb4dffbf334ee34b6c327985f9d0b44f7",
+      "2e6b2397edc901695c10dd5a3da0ce102cb1888a7cd25c770f8be106796a83f0",
+      "213139a5eddc2af7532c0137267ce820c7b16c29fbc01f18beca6c08eb0a841a",
+      "40945fdf74e01143ee4f4fb02527fc5086fb637b1683c90487ad84c6e8c2066c",
+      "c6b280e991d5d7bdc7f9d1a0b2be13ad0a8af6eb4e4c69b43ca76267ff3815be",
+      "752e81afa5e79df8d9cef3b738416a41281501f41b78902ddbe8f1ee7efda1b0",
+      "a38bdc6c47bcd2bfa1502fef70dce083350bb8e0c5e611d87c687940172520ad"
+     ],
+     "film_seconds": 228.06666666666666,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      228.06276041666666,
+      228.06328125,
+      228.06380208333334,
+      228.06432291666667,
+      228.06484375,
+      228.06536458333332,
+      228.06588541666667,
+      228.06640625,
+      228.06692708333333,
+      228.06744791666665,
+      228.06796875,
+      228.06848958333333,
+      228.06901041666666,
+      228.06953124999998,
+      228.07005208333334,
+      228.07057291666666
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 228.06276041666666,
+       "proper_time": 216.52053279761776,
+       "observer_radius": 3.0963932623625814,
+       "disk_time": 54.13013319940444
+      },
+      {
+       "film_seconds": 228.06328125,
+       "proper_time": 216.52063051471384,
+       "observer_radius": 3.0963147279052747,
+       "disk_time": 54.13015762867846
+      },
+      {
+       "film_seconds": 228.06380208333334,
+       "proper_time": 216.52072822808552,
+       "observer_radius": 3.096236195445301,
+       "disk_time": 54.13018205702138
+      },
+      {
+       "film_seconds": 228.06432291666667,
+       "proper_time": 216.52082593773278,
+       "observer_radius": 3.096157664982768,
+       "disk_time": 54.130206484433195
+      },
+      {
+       "film_seconds": 228.06484375,
+       "proper_time": 216.52092364365555,
+       "observer_radius": 3.096079136517781,
+       "disk_time": 54.13023091091389
+      },
+      {
+       "film_seconds": 228.06536458333332,
+       "proper_time": 216.52102134585385,
+       "observer_radius": 3.096000610050361,
+       "disk_time": 54.13025533646346
+      },
+      {
+       "film_seconds": 228.06588541666667,
+       "proper_time": 216.5211190443277,
+       "observer_radius": 3.0959220855806144,
+       "disk_time": 54.13027976108192
+      },
+      {
+       "film_seconds": 228.06640625,
+       "proper_time": 216.52121673907706,
+       "observer_radius": 3.0958435631085828,
+       "disk_time": 54.130304184769265
+      },
+      {
+       "film_seconds": 228.06692708333333,
+       "proper_time": 216.52131443010188,
+       "observer_radius": 3.0957650426344157,
+       "disk_time": 54.13032860752547
+      },
+      {
+       "film_seconds": 228.06744791666665,
+       "proper_time": 216.52141211740218,
+       "observer_radius": 3.0956865241581117,
+       "disk_time": 54.130353029350545
+      },
+      {
+       "film_seconds": 228.06796875,
+       "proper_time": 216.52150980097798,
+       "observer_radius": 3.0956080076797567,
+       "disk_time": 54.130377450244495
+      },
+      {
+       "film_seconds": 228.06848958333333,
+       "proper_time": 216.52160748082923,
+       "observer_radius": 3.0955294931994346,
+       "disk_time": 54.13040187020731
+      },
+      {
+       "film_seconds": 228.06901041666666,
+       "proper_time": 216.52170515695593,
+       "observer_radius": 3.095450980717209,
+       "disk_time": 54.13042628923898
+      },
+      {
+       "film_seconds": 228.06953124999998,
+       "proper_time": 216.52180282935802,
+       "observer_radius": 3.0953724702331864,
+       "disk_time": 54.130450707339506
+      },
+      {
+       "film_seconds": 228.07005208333334,
+       "proper_time": 216.52190049803556,
+       "observer_radius": 3.0952939617474087,
+       "disk_time": 54.13047512450889
+      },
+      {
+       "film_seconds": 228.07057291666666,
+       "proper_time": 216.5219981629885,
+       "observer_radius": 3.0952154552599613,
+       "disk_time": 54.130499540747124
+      }
+     ],
+     "field_times": [
+      228.06666666666666
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 16,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.05923740528346491,
+      0.05856220788680044,
+      0.08049101049866804
+     ],
+     "output_mean": 5755.0158284505205
+    },
+    "I6-REF 8-bit": {
+     "output": "65dee99b53f4fce4f6dda3d7d5b57227d8a0159dbf14a9895df8e2eff6c708d7"
+    },
+    "I6-R1": {
+     "output": "c2d2b9dbe105d33d37ab85ba274f538fe3b26f65532d71c7fc0b1f8c02a39eb0"
+    },
+    "I6-DEV": {
+     "output": "3998e63934b5584940ac7bce331525ab9778461ce42303a636dab27e6429da55"
+    }
+   },
+   "video": {
+    "I6-REF": {
+     "codec": "hevc-light10",
+     "decoded": "3dc38a79247f55588408c0f46437f568ffe0583265048a624a9e2da2bb195f60",
+     "pix_fmt": "yuv420p10le",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-REF 8-bit": {
+     "codec": "hevc-master",
+     "decoded": "f96cb44b61f4520f35a0de1e4ab3fecbf630afb1ac026c5d26842238a2ef98b9",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-R1": {
+     "codec": "hevc-master",
+     "decoded": "db79880a49ff3bcbe26a37d3774703ff96d52f1cba83c4982b5b51cda1a22388",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-DEV": {
+     "codec": "hevc-master",
+     "decoded": "16376ea27b77b0b7657f2b80e54ae5395f27010da5f50eb0636f71db86899c5a",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    }
+   }
+  },
+  "horizon": {
+   "14399": {
+    "I6-REF": {
+     "output": "b5ac5b2dc8f9ff2ecd8357b03f64398348c5d8b8366f6b0ec1c84d67f4db4e4e",
+     "scene_linear": "ddfdad3387fa2d298add8bb2ad7240c835ff5cbe24cbdeadc9add29ae9a82144",
+     "display_half": "98908137db2ed6290528c37670f57ae4ca3307e24ca0624563a85d6ce5dc71a9",
+     "sample_scene_linear": [
+      "1e97618e6062be0b1755663c17a11b58a90b85fdc9e939bc565bf71b7b817a19",
+      "60b30852d2c1f52a351156ba6d988a68a45740d18db737d13fb3a881201482d4",
+      "548c421845b8e3cb17c3f4d874354bf801dea52d2f5bb31353497ec23f003eba",
+      "0f5f73fc6f1ffe263c4e4158c635775e279ca2219a469a29f7304728e1fce700",
+      "1942a445d018eb04ca974cda42dfb4ef28b7626841babeaabe0fd4d9dbf0eb39",
+      "ef33fdaa0ff5e5fddccc5c9940baf11abed15d4b38f3fa699439e9b4730d872f",
+      "9e532f8926037f0175c34dc7ed00e2b5f787ae60ac451242dece072c23c5cfa8",
+      "abde724d53b8768cbd3dd1faf8b132eacacd6705507e7e080527af5c81415313",
+      "823e0f2d2065509a1ff0f19e5e94b85af0944c4d8f5be250a28750f743c96aa9",
+      "78e401477a5a5e2feb8c1920299a7110c5c4d5af7e9561d546113ff70af9d951",
+      "c47b96a7066bba566ae2c14c3ebd6abaeb53dc5fd64fcab5e95c587fd78d0333",
+      "6e1e502839e4e37254f758365e97aae085817138a9dffb1cb724e830d9475208",
+      "a452d42ae8e88ca4adbd8f8e13f36e8a8f1cff451ab4b2bdf3a6b0d25af47da2",
+      "dbd020674917ab23202146ac950d25d20007bec650b48793541e065d6b0f88d6",
+      "2fe21d8badaed60f7562d960fc261b8fa799f7271e985ae50b0a1d812bdb6dbf",
+      "b5283dd2df9a8c31d3df96a2700c21c3447277828154c334a17a3c2bac8e2d0e",
+      "ddb4d20eb9f250e8ef9a1cfc4a538c19f889e8237411eb6738217d2c0e308ab3",
+      "01cb553516806bada37a1db450390b814236c92b86a86f709748ad9c6e64f407",
+      "9efd25eb946e44dee6a7589a9343efa982f12a128da2eafa9862c98c0a3023f4",
+      "ba0271662162ce53e76eb5f8224dc04df46a2f5753111593bc0ca25f08aed25d",
+      "63b25a0f672e17990e379524c72b21a7141bfa09e6848f2549323cfc87820272",
+      "392575eb000705422587b7450f59d00473622cc9425442ecfb7daf80dcb29be1",
+      "ff4d715dd2a15dc3995caaea7d259cbe1efe2d099ab9112a3cf2332054f84cab",
+      "352f28a60b7cbefd67c235c763b278d03bb01b160db17c8edc31f5510adb7aa6",
+      "4b32bc0c5c0b67f2044a8bee4b3b2287c675af149ee9c4abe53d82154b61daf6",
+      "7dc3501014e5b88f740962b7121295fbb5ec94e1650af2fe4a8ce603a3b8e1e6",
+      "0666b273020c0e87663f8126670eadbb4d008369b957a071e56a01b84bfe434d",
+      "0fb9c3c7fca761d10fd50d7c7b26a40fe25328844717b8d5429ba3e2737f1121",
+      "93d67e8300ea01ef9522cd78e15cc60ec1d10b933ae216285999e3a6ac037f21",
+      "ed3541f423c3713224f366bd91834add2feb194e373b5d345bb062c2d431f9a0",
+      "ae5332176378234cce04707f78e481a70fad6519d9005bb09cda6d1265928532",
+      "6b74e3f23c6a88f7106e8655b7c998ca8283e02e9421d933e5c3b0c7bdd35663",
+      "22ca53fffb92895a9970638168fed57a929ab929f2f793a2e8bcec3915bdce03",
+      "f03f74c15e0f28584090716d48c2fa313012de88fbeb636558516e21f6bc8fd2",
+      "23542c8a0d04ed224fa6ee9824fa2cb428ab96ec72a94b4e603497639bef2adb",
+      "0aa7caf35407f0849ee56e4926a8801d36faa0012fc91e5fbed5ae1d8b138993",
+      "931e4c08eea0532d40b7897015453462b1af0aaf8e89ac02d5d2173f38b098d3",
+      "1e19dd252ac3aee785dd8e23cf992d2d87c819aaa5c8d3fdba467f4779d51bc6",
+      "75d54b4a3c4c04f188a2916a54244b905875a3bc6612ded785ff242b9b4e12a8",
+      "9964ec127e948ad3c4e1840a8cc9cc9879da541164380b2a7869d2d623c32860",
+      "99a3de803a6fef0fe7f990a807493dde03b518eac255b5f24aa9c7181b2617a3",
+      "97655cbcbcfe00fcf47e3b15475c6da67ba9d3ef1f6b9dbfc0f4a4123d8f3958",
+      "b2b2745272ce789d61d6137da32d85d898129bc4ba72dae41e6a6ef11761aaac",
+      "537cfbfe4ed6f35e50c1995e4783d1e5129100c992526df42c4b543cf082e7eb",
+      "db24abc46f309266aed30d7b46af3037bcb34d0d9024188548c048ba06801b7f",
+      "f8eb0614f0616df01b1690531d605d9d16e638b76624fa9fbb7adec61ac8a443",
+      "6221ec6fb3dd27a7078e21744fc84d52886acac216b80bb0784aa3eadc015820",
+      "8c8565b0715bf1dcaabb9c15ab0c3d41f234a9698e4dc9aa3e84f7e55e264c69",
+      "f01d9116d6a1338d3f7f2a254bab7dc75d3dda9720da01760d772e28d1f6a593",
+      "222ebb46564d28fd40d491954d8c8115722f1921b8bd3ff9e1069c46d8ae2441",
+      "62f7216ac01588cfef50c014cd939b27be6224f3bccc5c83c5211881f74eb60c",
+      "23224e5ae755259ce67b09511e0847215f69223497d294109505588b14ebd14a",
+      "4f3d865d52447967b1474fade6d3de4f43b905b0b38e329a1577a6e247ae1c83",
+      "555b5a6b77bb6b83323e3fffb402a5594e3d3d6f19f320f67463f9215fa3d0ee",
+      "f78aa2f7d9ea525405811797a3b97d8256648639a3654b2b9573c9b60af5c5a2",
+      "309d19faff9e59618639b432302de2ebbc3c68c512f95687e76598ff7d256263",
+      "66023821bb824c5772e3ddfe01983839c4ae9863fe3bf62f7f111a5eafc9c77e",
+      "9e59c087bf1665256cc9398f81f330df0bd4c179234447cdcc704c8d4978976e",
+      "fab16fae3abd6b65b2b87d16b51f6d0f887eb69c2626af7c827c179bba729aca",
+      "2a56365943a0f3cc8f306377356c141ce7952205916b9f6434385dfe418ecebd",
+      "8f3e7a0de2c1c6cf95b18fd54e543e8d0f1f8ec58c5bdf462ab0083addc7b528",
+      "67268e97cfed702fd104bf9cf7fe95306db5924fafb002506c26d54a15da77a6",
+      "b436ce491da7154c64d0378d27fe9cbb25db71a2204c44f11bf2f1e69cb0f4c4",
+      "d6c251e2821c2713c48e309becaff210897272757b3557cce31dbd2d663bc880"
+     ],
+     "film_seconds": 239.98333333333332,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      239.97942708333332,
+      239.97994791666665,
+      239.98046875,
+      239.98098958333333,
+      239.98151041666665,
+      239.98203124999998,
+      239.98255208333333,
+      239.98307291666666,
+      239.98359374999998,
+      239.9841145833333,
+      239.98463541666666,
+      239.98515625,
+      239.98567708333331,
+      239.98619791666664,
+      239.98671875,
+      239.98723958333332
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 239.97942708333332,
+       "proper_time": 217.75533433890894,
+       "observer_radius": 2.0003553140435915,
+       "disk_time": 54.438833584727234
+      },
+      {
+       "film_seconds": 239.97994791666665,
+       "proper_time": 217.75534341206935,
+       "observer_radius": 2.0003462416787405,
+       "disk_time": 54.43883585301734
+      },
+      {
+       "film_seconds": 239.98046875,
+       "proper_time": 217.75535248120556,
+       "observer_radius": 2.0003371733171833,
+       "disk_time": 54.43883812030139
+      },
+      {
+       "film_seconds": 239.98098958333333,
+       "proper_time": 217.75536154631757,
+       "observer_radius": 2.0003281089589473,
+       "disk_time": 54.43884038657939
+      },
+      {
+       "film_seconds": 239.98151041666665,
+       "proper_time": 217.7553706074054,
+       "observer_radius": 2.000319048604006,
+       "disk_time": 54.43884265185135
+      },
+      {
+       "film_seconds": 239.98203124999998,
+       "proper_time": 217.75537966446902,
+       "observer_radius": 2.000309992252466,
+       "disk_time": 54.438844916117255
+      },
+      {
+       "film_seconds": 239.98255208333333,
+       "proper_time": 217.7553887175084,
+       "observer_radius": 2.0003009399043563,
+       "disk_time": 54.4388471793771
+      },
+      {
+       "film_seconds": 239.98307291666666,
+       "proper_time": 217.7553977665235,
+       "observer_radius": 2.0002918915597827,
+       "disk_time": 54.43884944163087
+      },
+      {
+       "film_seconds": 239.98359374999998,
+       "proper_time": 217.75540681151435,
+       "observer_radius": 2.000282847218639,
+       "disk_time": 54.43885170287859
+      },
+      {
+       "film_seconds": 239.9841145833333,
+       "proper_time": 217.75541585248095,
+       "observer_radius": 2.0002738068810597,
+       "disk_time": 54.43885396312024
+      },
+      {
+       "film_seconds": 239.98463541666666,
+       "proper_time": 217.75542488942324,
+       "observer_radius": 2.0002647705470986,
+       "disk_time": 54.43885622235581
+      },
+      {
+       "film_seconds": 239.98515625,
+       "proper_time": 217.75543392234124,
+       "observer_radius": 2.000255738216756,
+       "disk_time": 54.43885848058531
+      },
+      {
+       "film_seconds": 239.98567708333331,
+       "proper_time": 217.75544295123493,
+       "observer_radius": 2.000246709890085,
+       "disk_time": 54.43886073780873
+      },
+      {
+       "film_seconds": 239.98619791666664,
+       "proper_time": 217.7554519761043,
+       "observer_radius": 2.000237685567114,
+       "disk_time": 54.438862994026074
+      },
+      {
+       "film_seconds": 239.98671875,
+       "proper_time": 217.75546099694932,
+       "observer_radius": 2.0002286652479224,
+       "disk_time": 54.43886524923733
+      },
+      {
+       "film_seconds": 239.98723958333332,
+       "proper_time": 217.75547001376998,
+       "observer_radius": 2.0002196489325113,
+       "disk_time": 54.438867503442495
+      }
+     ],
+     "field_times": [
+      239.98333333333332
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 16,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.08129532939372235,
+      0.08943984574501854,
+      0.11845641913312571
+     ],
+     "output_mean": 5612.110942363739
+    },
+    "I6-REF 8-bit": {
+     "output": "6e224ab932f5e28978e8b13ac5610f7c41aab8d44c768ffe95a135edfe7e28dd"
+    },
+    "I6-R1": {
+     "output": "47802bb76e45f07a2f11b497f9189b2a32f5d3c8b3a8b6a98721482d474c8b30"
+    },
+    "I6-DEV": {
+     "output": "205cd7f0ddcd0ff927e948e205c62d57d12479bc4a63f7921133f5a63d03786a"
+    }
+   },
+   "14400": {
+    "I6-REF": {
+     "output": "fa2faf9cf9502e78001e746cd86fe1251cd60e3341ad4bb0f34bbbfd040b7e9c",
+     "scene_linear": "7aab55b225fce41b34bcb990108dd0de9b453e61e65ab5aaa917e4fc2f53c65f",
+     "display_half": "43924fba2182a17d691d5e2bc5e66f5d0ed2da1b3058ef79c9c0bfb6691084ba",
+     "sample_scene_linear": [
+      "31a6f5369327a236596a6fd18f0722ae5fd84a39192007059c208ba5ccbb6055",
+      "9bbbfd9bb0286a3c0c64e9f3d56fcde493f00fb9c38c62309bf4ee9e53333623",
+      "100213e502ed9741909dd32d5aecc9100dc7fbc67f818283450438f2b4fc6885",
+      "b4f539636ea5714cee14a765f3e28b3b4b158799211dfc0b693d7b288fbf7033",
+      "af42b3af379c33c86cc991d28a9ec76dc44376a0074848848f58f300a37b1a81",
+      "a2ce1e6834fe39515a33fa2669efb1303c977f4eb76945f30f332c808654b436",
+      "c8964078e11a96230cd31142fe990715afb36041bde838038e99c45f598c909f",
+      "815c21fa4a9fafadd8c3f9cfbaf31c5400efeaf62efd2b00f87f77bf72d93917",
+      "ede2e98039dcf8cccbba57b42d4b392727ac7f9f3e8c5f49c4eae6460fc93909",
+      "a15fa33cd6d6c4efa6bfa6f79ed704ecbd191589ba360ee3b98144220cd9b229",
+      "0156dcd1b5f969cac6ff9a3a09dfa848961b7e62091f025c8255d3c9fe868252",
+      "2b0a6cbdb03daef92c36fa39b0ca392fa9418c39aa3185a85c12af69fba2be44",
+      "afc4c8562a8f1cf165a5cdc904bbade0887ca834e377689e36e9ad57627e8876",
+      "036e547d95472a8f86b24ac0a3aad271d63b0b656f811f4319deb6f55bcbd0d2",
+      "6822b60f11a50a07907c52615c22de0f35f5702de548cc6bb0af812c0f032ca2",
+      "fe9e4e3790461b2a1cf3e1bc8d2b5071f24cb84b3292797269bbc8ba386251e7",
+      "dd3efeb5327c95abe87525973e98c7a2a607023058439be9d90a01bbb7486378",
+      "faf879c8c5d9e1d0fc1cd0acf097f5ecab6777097e5c7cf85eb9eb13b88c79f2",
+      "722923d9c5d7556ff28ca35dbdd96b669670c01824a54cd1c433ebe7552fe481",
+      "fb862fd8094f629dfa43568b0e162fc7e4db672deba128d9c4100251bf8ab32c",
+      "b3a18d58132bbc4947cc9a09962bd71bd4d2d222478d8d8180c445cc3578b7fd",
+      "15e03e2a7484f7a9846acb2642b57811d94ec853aa5b966eef0929f355433b00",
+      "6376d1cd8cc30251ef39ea23c22e700fb236b5c47740d5b95f70f1011cc3ea37",
+      "b0008b16089f720ffe7d438c41515665ea4a0213b8c3161bda21a3c0bb69b91c",
+      "bddaa1b0f9a3a94eac1c9c1cca92209608c927fcde2ad80ae040c2d71b81f923",
+      "db84bee8920c0d11c710f97ef6cd50e00abcd05f07f6fadaac20667ff34c840b",
+      "f7cd70130bc3d530a4381d7100d1af02926829dde3301e54d22fca17a5d9ab3f",
+      "02ad3055b0243bafd37e6efcc687c099b31c77c1494b899542cdf9741e44ce7b",
+      "15215d690c7ad1da0136c47ecb73260a95281318e68bd4c4cd3669ea2a97f517",
+      "88f1e31931b73404e5b919ebad38f0bc1a1d337ccad185e670b11328444ebf85",
+      "e1a9573fec1dddc209afd0f8d20f72d2702d2c58b4f7d348d5ff84190e3b8e92",
+      "ef365ee7d83223695fd397b773ae245584e68cc8c9565ed7c3f24d3c6b6e3bfb",
+      "2d73c455820166eee33319cbb099c8ef4a2ef84156662ae7022de2b93bf1df73",
+      "c99eb404668420aa3207952347df15dbbc230f7edc939091e5de8b2c8f56cce2",
+      "d4ba0c77b417976690b0925002ae127364283e1fb153b45fec15a7c706256055",
+      "a429dbb5f2b32589c0a585c87b41f363487bd1c6f817f4d87bf53746cec5b5d3",
+      "e193b4a047715849af723980b588048e7fb2b55883f6e1c6ec4fb719dfe44053",
+      "43ea8384ef069200ed680f572f56d8a67fe27f01381757856c9e29a274b1b630",
+      "813912ccf382a1b8cd30f8dbdb6d30f705833f2cfac21fde5a6c39c6b3c9627e",
+      "1fba7b91bdb6d762a0451cdd4f1a99323cbb9e54b666dbedef45a22a50ceefc4",
+      "721b2cd4d7f33c9e2a153fc8de622a44d837f56b7493180429c43f334e25c8e3",
+      "e3a26810b2ffe8cbe78cb4056e2415e73d03aa0b15115d7e45e8e20d30f8037a",
+      "41510c35fa4e9ef7e07e21d95cdde335613eb2c26d9f50c90fdf66c6f331d175",
+      "5ba311fd1ead8f9006ce634427c9fbddacc1aa1eda86846b5f23539bbb828483",
+      "ccea33e526a214b72e90b7ab2a837c34b0177c491bfad55480e4065d8416b280",
+      "31da6a5b696aa9f6bbb693a507435ed73a14cb510f54edc0af3633abb3f288ec",
+      "1e027699695beef0036f2c38d5cae060683155928695af7291fc9df73fde8557",
+      "8fa2f750a2b5540a4938c262669701314966ae804e422d62ab5a81523e6654da",
+      "bfece4a0de342625a3892928b42dd28ec4ee5cbd1b390de84b95fd4954d82bd7",
+      "d64d5183ae1a730c9915e692022f2605dcd09962bf67d1859a215e1fc31d276a",
+      "3e37c9497b8fa118184891bdbd5e8e9ccbbb4740955675c5628797e6bdbf2369",
+      "d1d4f6f19e90fd4badde7056a87838b40f5e4371763e79959d010577939c932d",
+      "cb8a086ec18a55c5cc603c674a3baf439503575db1943d8e5b7d2eeaac3ae276",
+      "7f127ce7886d7d982236b1bc52b391815d590997d5b4fe6aede0fe0d822c4d59",
+      "d13a0c17fea317b087898e1580f924669d745245170e4ee0e4728a824093e0a5",
+      "50dfa22caf9c0e08ef384352b47cb5320059fcd45e51146deb6251ccea4a6423",
+      "a9319997700494379bfdb18f739a1dc8e6fc0442c4bddfbfed2320eb93e007e5",
+      "57347fdaf5d46d5bd163ffc94e071b8dbdbf68197cf7bba240b061e4b6cb29c8",
+      "7b051ed73c4ea3b58766a3767ce35693d23000dbdbcaad7a365c13f47dc71e29",
+      "31d4fa19c063cb1c5edc9ead7a68263213fbca4b11953ae895f7facd728c4974",
+      "7ee53bdbc4cc92a2625634c2818ebd377fbec655afd1becf880e93447741e4a3",
+      "7c160b67e488f66bac7d286f19cbce3ea766f489627207a746bc0b2ed51d0cd8",
+      "e9c8cec985b3687ff6c53797c2ea00edd79f830823d20a61da651642fea1d129",
+      "62f2d8966f7ab4d40311284abeaa518da54ff460ec7c63eef7b076e592e9bc52"
+     ],
+     "film_seconds": 240.0,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      239.99609375,
+      239.99661458333333,
+      239.99713541666668,
+      239.99765625,
+      239.99817708333333,
+      239.99869791666666,
+      239.99921875,
+      239.99973958333334,
+      240.00026041666666,
+      240.00078125,
+      240.00130208333334,
+      240.00182291666667,
+      240.00234375,
+      240.00286458333332,
+      240.00338541666667,
+      240.00390625
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 239.99609375,
+       "proper_time": 217.7556226839827,
+       "observer_radius": 2.000066984189528,
+       "disk_time": 54.43890567099567
+      },
+      {
+       "film_seconds": 239.99661458333333,
+       "proper_time": 217.75563162836278,
+       "observer_radius": 2.0000580399492356,
+       "disk_time": 54.438907907090694
+      },
+      {
+       "film_seconds": 239.99713541666668,
+       "proper_time": 217.75564056871826,
+       "observer_radius": 2.0000490997134754,
+       "disk_time": 54.438910142179566
+      },
+      {
+       "film_seconds": 239.99765625,
+       "proper_time": 217.75564950504912,
+       "observer_radius": 2.0000401634823293,
+       "disk_time": 54.43891237626228
+      },
+      {
+       "film_seconds": 239.99817708333333,
+       "proper_time": 217.75565843735538,
+       "observer_radius": 2.000031231255769,
+       "disk_time": 54.438914609338845
+      },
+      {
+       "film_seconds": 239.99869791666666,
+       "proper_time": 217.75566736563698,
+       "observer_radius": 2.0000223030339295,
+       "disk_time": 54.438916841409245
+      },
+      {
+       "film_seconds": 239.99921875,
+       "proper_time": 217.75567628989393,
+       "observer_radius": 2.0000133788167838,
+       "disk_time": 54.43891907247348
+      },
+      {
+       "film_seconds": 239.99973958333334,
+       "proper_time": 217.7556852101262,
+       "observer_radius": 2.0000044586044115,
+       "disk_time": 54.43892130253155
+      },
+      {
+       "film_seconds": 240.00026041666666,
+       "proper_time": 217.7556941268369,
+       "observer_radius": 1.9999955418937134,
+       "disk_time": 54.43892353170922
+      },
+      {
+       "film_seconds": 240.00078125,
+       "proper_time": 217.7557030430445,
+       "observer_radius": 1.9999866256662393,
+       "disk_time": 54.43892576076112
+      },
+      {
+       "film_seconds": 240.00130208333334,
+       "proper_time": 217.7557119592521,
+       "observer_radius": 1.9999777094188902,
+       "disk_time": 54.438927989813024
+      },
+      {
+       "film_seconds": 240.00182291666667,
+       "proper_time": 217.75572087545967,
+       "observer_radius": 1.999968793151666,
+       "disk_time": 54.43893021886492
+      },
+      {
+       "film_seconds": 240.00234375,
+       "proper_time": 217.75572979166728,
+       "observer_radius": 1.9999598768645668,
+       "disk_time": 54.43893244791682
+      },
+      {
+       "film_seconds": 240.00286458333332,
+       "proper_time": 217.75573870787488,
+       "observer_radius": 1.9999509605575918,
+       "disk_time": 54.43893467696872
+      },
+      {
+       "film_seconds": 240.00338541666667,
+       "proper_time": 217.7557476240825,
+       "observer_radius": 1.9999420442307412,
+       "disk_time": 54.43893690602062
+      },
+      {
+       "film_seconds": 240.00390625,
+       "proper_time": 217.7557565402901,
+       "observer_radius": 1.9999331278840147,
+       "disk_time": 54.43893913507252
+      }
+     ],
+     "field_times": [
+      240.0
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 16,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.08130463236170171,
+      0.08945656809118002,
+      0.1184836701611533
+     ],
+     "output_mean": 5612.151804765065
+    },
+    "I6-REF 8-bit": {
+     "output": "9aa7b90c67291ddfa904ee9e77e0ec069513a2419f878795e1d933d7e4ff5ef7"
+    },
+    "I6-R1": {
+     "output": "38434c6330e5d828e8a44d3e18d3938f5c41c301fcfa06d7437ed4928bca7c11"
+    },
+    "I6-DEV": {
+     "output": "002b683cf217213b72c605db14140cd8c93a79517e7f456670cab953eb93cc0d"
+    }
+   },
+   "14401": {
+    "I6-REF": {
+     "output": "1fc9bbe0bb09163e4c4378323a14ab56c3b39fcf9275727d62d7781cca51a2d5",
+     "scene_linear": "e0993a14cbdb0320304b0a114b9eeb81b9918466b953ebba2ae5e3c289f6e589",
+     "display_half": "8bfdf0c979c0dd4b060c35657a9f726230904384d116a406c46045b736750b52",
+     "sample_scene_linear": [
+      "f2c59875d98bd9fbaa4db4312f6fdb202171f1832646911bedbed02e3e8c84b1",
+      "b0bc5d0f21c2acf30e13a5216dda8f9dd38133817d9ae0744d701c155860ee0b",
+      "5dec9555b014bc1321cf2c2655682f7aea7a4a4dd02ef6ec0426efb6982c752b",
+      "d231c5313e1c32d529fb896b7a44738f85de8e725bdf2e763fc4934537b0736b",
+      "c657a2fa460dd6d789c5b5707bb7a10cdb386fb95099e030aecaed559b7b070a",
+      "86443e1ed5ce24b7bec9c84dc63784286181d0bb7f02722f1e898b3bb27a2f76",
+      "d4b2185c25925a79d10845b893af62acfe5cadcf4f613e42e70aca343ef2cff0",
+      "18912d5e73a4925b1358c2738250aa36c6e23c65f415c7d6a7bb12e289758c42",
+      "cf3838d69e9b3db59243722fe82f172f4b98ab4e719168b251526361939d3df5",
+      "5aaa85c73af8959bc0e0d2e6fa19cc6033a52fe6177c36e212653efc29d6792a",
+      "541fb38e25de9b85de5f1035113f7a9981517563491c2eb61ce5b2b21da370d9",
+      "e53ce87306ffef38bf08a0d6ce52f1efbed479cb56ac9de12e0a71466fca3bc7",
+      "5b42627922c9590bcfc188080d5c3c6d0b8a4592bfe79b5f0828824ceb4adb7d",
+      "a8e2b701ad31f829f9b1f5b1763c891be07c891756382594fa26387d64f6b80d",
+      "47198c4662e102756e0301cda3e163715233fd4ad238321a514ccd96b33cc089",
+      "38b72cc8848257995201cf99e232a42f6b9a93db123ffa6e3ef51ec29d6f8d6f",
+      "82d6f2b5f6f04138aa6caf11c260c04713699c8e76ca4dee3c24f5a97713b37a",
+      "1bc120ef223dcb492ceb13ebee73b384924b64a94065f4164ddb0ec71a0adeea",
+      "f8ade0a609fcafa3f37ce55f9ac828e75ba4d55cae846385ab53737eca171837",
+      "683b111d25072ea5aaa1d4a0999cbb0b4ba39297a7ceeaca44afc0674e398223",
+      "2707ce9a9c9a337a5d7602ee4e78ed0e6ae42078a9f09c1dc70984723233dab0",
+      "3b23c0beb83742ca314b1d85b83280a38038417ecb8de2d599f228ea488fc7f9",
+      "0ddde3280b0e0f637c71f9a9bf43056657df88622a607d99c42f03b45b13aad9",
+      "f2714bcd17ce741bd9bb1247fd93c016259213bd4afded6c91f263a6e4081130",
+      "44385331d3cc5ce71ffa8eb65e24f0960a996e87e1b8753e4461bba1aedaa0ba",
+      "7f26e449182614e228069a94a1cdf475b36c1e2ba1f381f46eb2d7fce31fa827",
+      "d41f4c9920f8c55215833aa269f603c4b5e6c87a1107a6718fa5b574bb9914b3",
+      "6f280a21b967532c5248950900f8bcf3584a60541a80b684b01ef9496844e657",
+      "c0bf9e14a4d5046bf6c9189f1f9a9a828383d4bbe17a9bd98332674bb74e9d79",
+      "c7ecd1ee5fd66d290e521a8ee645f15bbf9d5e79f7cc256f78ce1762b490b263",
+      "e2ac769c6252684ae5c4a5953c8ba2413ef2535ff791093202eb49553aa8f45c",
+      "5521f0fe402aa7b327201d95f61dd5d0001b1cd1398f11a3a568d32bf969461f",
+      "61562756d6a8f9695c95117a765bdbdded8cd9720e7ddf9a747c6bd6a1f099f2",
+      "406b860fa043c6b338e8c8688312a30efddb13cae583bb4a5205f6a3af547a9a",
+      "7a6f6c62e0217b9651c1c5903ac2f58d60b9b288b29b6a661c3178f022ab1238",
+      "2a1c824f624784979af5a1f0ad7ed5136bad06696b4993bbe3f08da93ca6b3d4",
+      "773049f49c9de006a5ee6bdd5e41f4e6f2c0b362aedcc8d544395abd293174a4",
+      "77ee2f2853f10f25f8d3fa944783dce61f46a92aa2ac24243ce11eec04794034",
+      "a39f7f7f1a070cdf75633fcc8f4421aa20f5a319456174b82a6fea593f4837c3",
+      "e7a865d545cea818613655300bf95c340a94f88dc4a21c4f1a1f8a3691dcacf2",
+      "ce96b5e7d4837d4aa749bc4b90afce5bec19261efafc3c71e2d4251a02e7fa47",
+      "ac1e29aa9d3dcf8580da90676da3ccf29e5d0d22ae5b75337edbbacfc6d64b2b",
+      "235b39c84b5406ea6f83b6ad5018a0b2222a1b89215033b7ee28e4300a3c2a05",
+      "293db3cbb211308a55e7c7b829721a6392921bb3fdcca4afa9cdfb2118c7c58f",
+      "24b87347f690cc794733b919826810712256ecddcb4887600e236d8f97c6cb8d",
+      "86989466c7b4f02d9a4ad95031cb2184404d36144014fff34ca728fb30b2637a",
+      "38497b8d05f495ef934c1c2658171d968c4ceb363ea3f3e3b1ca518f48775854",
+      "9541839fd3871a3a4591bec607e77e2664881780cf733b0774d372eeffacc542",
+      "3a3cf389ab12b279acfb39e1fcf5c8bc47ca89c8705e8a13a73b947e4562c6cd",
+      "cff188f546325d7510a225e37085addd3358aa02dcddfdc3c9db3b4905d26f65",
+      "893988ee30a4a3e3469303a057a46e8846585b377ad359ff4434e1d968ca0248",
+      "6149558a5a3cbf4fea0809923fd1562c8cbee170e0deca14a631126d9cfe4a80",
+      "2b561431eba05e4580791c62de6700a532ff0fcb3b7a37835f057f8414bdecf6",
+      "5f8c7c2c56a283d947ce4e802ad0ec29af82414a594f7140cf2a4edc8da3d0aa",
+      "73d1835e1dcd8f20f8ef8332ce75e6245bb52adf9e23c70ae384d68bcf4f4edd",
+      "5650cd1d0b3841c7e2e0435b283fc20dbea56485a592c3e22518757bd8409abd",
+      "c344bb919e12bcc1cffecf5cd8cdc5f11dfea25ab0b2cc3277606b2a91cab8d8",
+      "d22c3b6d2dd8682238c1b99b8492e43e24547087f213b88d1f6ac7438261ca01",
+      "c2edf2a64ea85299ea11f6f710721fe564b20639c0c15cdb3d7ff044d8aaf384",
+      "f3dad7cc52dd1751eb56489533b7d17ca10615ca80c69be6d050d70204180d89",
+      "7bfabba45aece0469376021eb7980b536cd982f9609722bda7b2a0f017e95d70",
+      "a62db44bd992874ac008a2ed4014aded7e337c9127b8c7f35c4a49cb6e19a853",
+      "a3936dbe71739216f8d56ac81f936e7584954844a22443df58b9415a6d326964",
+      "5b8c34ea4c14edf601eaccb42a207535920195c1bb63212d1243fd6d360a1fe0"
+     ],
+     "film_seconds": 240.01666666666668,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      240.01276041666668,
+      240.01328125,
+      240.01380208333336,
+      240.01432291666669,
+      240.01484375,
+      240.01536458333334,
+      240.0158854166667,
+      240.01640625000002,
+      240.01692708333334,
+      240.01744791666667,
+      240.01796875000002,
+      240.01848958333335,
+      240.01901041666667,
+      240.01953125,
+      240.02005208333335,
+      240.02057291666668
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 240.01276041666668,
+       "proper_time": 217.75590811581927,
+       "observer_radius": 1.9997815469484899,
+       "disk_time": 54.43897702895482
+      },
+      {
+       "film_seconds": 240.01328125,
+       "proper_time": 217.75591703202687,
+       "observer_radius": 1.999772630243968,
+       "disk_time": 54.43897925800672
+      },
+      {
+       "film_seconds": 240.01380208333336,
+       "proper_time": 217.75592594823448,
+       "observer_radius": 1.9997637135195667,
+       "disk_time": 54.43898148705862
+      },
+      {
+       "film_seconds": 240.01432291666669,
+       "proper_time": 217.75593486444208,
+       "observer_radius": 1.9997547967752596,
+       "disk_time": 54.43898371611052
+      },
+      {
+       "film_seconds": 240.01484375,
+       "proper_time": 217.7559437806497,
+       "observer_radius": 1.9997458800110994,
+       "disk_time": 54.43898594516242
+      },
+      {
+       "film_seconds": 240.01536458333334,
+       "proper_time": 217.75595269685726,
+       "observer_radius": 1.9997369632270865,
+       "disk_time": 54.438988174214316
+      },
+      {
+       "film_seconds": 240.0158854166667,
+       "proper_time": 217.75596161306487,
+       "observer_radius": 1.9997280464231668,
+       "disk_time": 54.43899040326622
+      },
+      {
+       "film_seconds": 240.01640625000002,
+       "proper_time": 217.75597052927247,
+       "observer_radius": 1.999719129599367,
+       "disk_time": 54.43899263231812
+      },
+      {
+       "film_seconds": 240.01692708333334,
+       "proper_time": 217.75597944548008,
+       "observer_radius": 1.99971021275566,
+       "disk_time": 54.43899486137002
+      },
+      {
+       "film_seconds": 240.01744791666667,
+       "proper_time": 217.75598836168768,
+       "observer_radius": 1.9997012958920997,
+       "disk_time": 54.43899709042192
+      },
+      {
+       "film_seconds": 240.01796875000002,
+       "proper_time": 217.75599727789526,
+       "observer_radius": 1.9996923790086851,
+       "disk_time": 54.438999319473815
+      },
+      {
+       "film_seconds": 240.01848958333335,
+       "proper_time": 217.75600619410287,
+       "observer_radius": 1.9996834621053632,
+       "disk_time": 54.43900154852572
+      },
+      {
+       "film_seconds": 240.01901041666667,
+       "proper_time": 217.75601511031047,
+       "observer_radius": 1.9996745451821603,
+       "disk_time": 54.43900377757762
+      },
+      {
+       "film_seconds": 240.01953125,
+       "proper_time": 217.75602402651808,
+       "observer_radius": 1.9996656282390495,
+       "disk_time": 54.43900600662952
+      },
+      {
+       "film_seconds": 240.02005208333335,
+       "proper_time": 217.75603294272568,
+       "observer_radius": 1.999656711276084,
+       "disk_time": 54.43900823568142
+      },
+      {
+       "film_seconds": 240.02057291666668,
+       "proper_time": 217.75604185893326,
+       "observer_radius": 1.9996477942932638,
+       "disk_time": 54.439010464733315
+      }
+     ],
+     "field_times": [
+      240.01666666666668
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 16,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.0813106419459836,
+      0.08946847107577399,
+      0.11850458551558049
+     ],
+     "output_mean": 5612.146735827128
+    },
+    "I6-REF 8-bit": {
+     "output": "9fea055be0f86fd1288e855d043f6dcd8a33fb7fc2335f82a9183f04e321acf8"
+    },
+    "I6-R1": {
+     "output": "953f916d5b76f248976d2ce7247e65e4e4a74272a384daa2397b98012d55f9e0"
+    },
+    "I6-DEV": {
+     "output": "f321fb34c46b6044bf638593b01afeaa9ffdfbc686bc1f1260ff6d952e799868"
+    }
+   },
+   "video": {
+    "I6-REF": {
+     "codec": "hevc-light10",
+     "decoded": "c772e80c84b4118f1893747dc1e89b04f8e4a5aa1aec9ebd86204aa8d1c4fbd4",
+     "pix_fmt": "yuv420p10le",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-REF 8-bit": {
+     "codec": "hevc-master",
+     "decoded": "ea1e1ae9f7459e95679a600c391183be1de8bfc2b45b5bc84bfc512d38bcbfc9",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-R1": {
+     "codec": "hevc-master",
+     "decoded": "6212c3f19a76d7342c1edd8555e67d37bb74955ed3740e2967ed67605e0f7f74",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-DEV": {
+     "codec": "hevc-master",
+     "decoded": "a42891d3182b201093c4e5bd89f608bd02eed3c955884617562d93769c6fb388",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    }
+   }
+  },
+  "end": {
+   "17997": {
+    "I6-REF": {
+     "output": "78e6fa837a8c3b3085297956bb1f227ad1ba54810ad77204734efa322c4a837a",
+     "scene_linear": "d45d904729b68a65e6f04d6220ec735b61ab5819827906013ab387938865eb1e",
+     "display_half": "c2a765241583bac244a02766c646ee8efebe4acce19b02412a3c611e88d1a483",
+     "sample_scene_linear": [
+      "7aef80090f8478841c1a0085e27b3518dfbe81e06926f86d9605cb50d5b4ec7d",
+      "1a4711c0f8c459d0fd2cae317b9d4aa7bd127eac62b62b0c1f8eb9c257edec80",
+      "658bd0b3601955a19050371e4247b6fdd726af0fa39599184315d2b4643b953b",
+      "2c07c20ea2ef65521896ee6b07a417ab222cc4c947ba636a3d4f8e873ef269ba",
+      "96d20fc58929bc3f95521a7a3f55362ea4fb0ed02de80cdd394733ba7843fd72",
+      "d91ff57436de9b19defbda57f2cc25b9898b4d6ac0cf6dcc91d1feb7a153f370",
+      "6582ac19dc9653b2072b5c541fd163a6e0e55fa461fad47ca0bd5778aa3d480a",
+      "a34399f32a9b29a8e463d092baf94163a4d2f99e1465237b9f7fd476d923d557",
+      "22686441e331007e063ad551c2894c532c0ec5a9b6299d6812d5fd09968a804a",
+      "9b3e87ef49ba008f201ea31009588e4d38d8fe2f7b0b3f1469080f54acf03b36",
+      "275bbc61ae4fff98d1fd8ff570eebc962dd8477a70ad2d5560849feb0559f282",
+      "9504650dc6cafe7a56257e7f768465662f533d5dba84b99dfc191e194ab47891",
+      "87fe76db8213ecfe87e4de599334a157b4908aa67c2887d590828949788019ab",
+      "89a4e218cb3196f98e4aba37d6a87fc0a8b78195d9f4a0129b0f0106572904c1",
+      "59058752dc1186cbf1b4035631e52e1ea8e8dc78f5d2fbfecd7d7a84890df7a0",
+      "2a5a97ea7666e52efc95b9940ef213e595fd64ada50fc1bec204a46e23e0de98",
+      "1d03a50edceedbe662e30fbf08564e51809ca23ae8bcb9fbc549e41f24158e1c",
+      "eb75bb1c60e6c822d169702865eccac03171d49b35df4aab3ba57241b7486100",
+      "20a87d82310df1b1a8606710bd3ee09a246bd7989e6c2e7577b584e07658b94e",
+      "26eabc1372b377543a39950afec1dd009c653bbb77221746254a935fca565f28",
+      "e9d06073f1a0f2f2e04fba5ed2ef26d76c74c19453e922baca518ed7d57d7948",
+      "64a073ff9fbfd4f0140afc07c09a23c987de1a43c823d1426129d73fe8724677",
+      "9d6144be45917f69d581fd867c801f8a3aebcb5684fa784fa35f7737222d521d",
+      "6020d10d5244d41fb2e85b01e86085224c64dcdf3158b697ed0e8dfa3f7351a3",
+      "7e2a9f96f55721751d72bbb89d35518628d9f9dfe65d15fdf37477603033940d",
+      "6613740445307bd8a84f304de641a5b6b35ea2362dba6d41250312508693e497",
+      "4fb50d65e20fa939ae7f9e4b01b0e2995d086f5130ea1747e3ae7e1e1cfdeb5c",
+      "a44d97091e1c1de24b490e313538780b8c6d0c33ed092a82892007d44c1924f9",
+      "727c58e7c7c780b03ceb92b4cffed2df0eb3fffaa952a2a98676620b816f106e",
+      "8e651ec492752448c37874b9daf2c74fd5a787f2bc2dcd4c6c0419b633e0b665",
+      "cb29e77b20888ed6e59a9688904be2d47befc833c80f9b29d258a992e9624f7e",
+      "f70a5cb3c22ec90d1bcafbff0ce0858af1b570994be6dbe2074c36f4e99e93ef",
+      "135c49a3886637666583d0a4bd068bd065fd51a0612185e2a134287c4d9cce2e",
+      "261663986080d91e6eda08ba9ea589fe9485f83ffb7ac02c0a4be7bfc91bc3e5",
+      "3614dc0b051f39d9e3ed48bb301e670f101755d1e6c05f82a571fbd9e7a4cb78",
+      "c486143adae9348daf4764297eda994afc65cbba84aa63b35e77b33c86401bcd",
+      "507597bbb6b35d3a1797acd0c88cb3a3b13d56d5418d88682fab1271d43e69d9",
+      "fefdca7859489437deb0bb4e2cebb15f6615fbb8c3fac9eb77448083807497ad",
+      "712262557ed0ab12a0914007cf48dc2cc1be8094dded5bfcf86bc60c460a1bda",
+      "3ea8c36ff4e6837db957dea8161a330e4e2dead971beb4b6a1d94db0582ac36f",
+      "39513bfeec28fc5f158093862d64bd2cdc1fde0427e7d8797a7331d04f64cc95",
+      "65efbfefc0d5d5b7639a1c5f84b21e22d943215af69703d472b379b48ded5de8",
+      "c9976fb82a28a56e5b2f50db21fdfdf224dd80e9457bb5467d1b155a30adfe80",
+      "3635399762d4ccfa91f93b17fb5516b1d1003cb692ca2b646f8e5228b42feecc",
+      "a2eafdb8a0bdf97cd434cbbb51d20042b14c13274932765a289c0c3fbc15e938",
+      "ec740241159b4bbc403b91741942b3c375cbc40075ab6ba38269e2c18ac04589",
+      "713619f4d312141b82e9d057bfe177bd34ba74f6f29a125987f2a4885743a591",
+      "e5f0866d7ab2c38bf3001bba3ab14e599708c234acc2bfefeda8451c00d2b9ab",
+      "7855eeae10ad0eed40903f80dd467885493c3a6f3a1432544b984c8fc53fd315",
+      "20ce0c70c7540a4c094a73c7c5908ce532972795f70f3006558b24d84d20e5ef",
+      "5b97fcb044bbac4b145e45f6e61626fb0ccbd22938e1cfe0a0f6791a39f2e25a",
+      "07e2c63ff46891f097b1bb405287dfee4916ef25b65f070a5b7efd5d6713c702",
+      "48cc18185fad7fbb24dbec154aa6823274e51b72f37e730231620293c03731a2",
+      "0386aae82f8a3c23100553547ff9357780a6cbfc5f344a337959b2964453a8d0",
+      "f1c340a98f182d785e09bc688f1fc912cdf324e6593761ca3e790ffd8e74d0b1",
+      "bdc9e81d5cc65bfaf80bdb89b1a58bf38f4c3533f8e6b13de96ac05f880b021c",
+      "1fd50ee1f7cdc53b00be1cffdc2c54d818504858c2c8cba545fbe64721e09718",
+      "8a5aafb74cc32a44af7e6fd630c0157d5d50b8702a88506c6358356d132b7fc3",
+      "9f6de460d894ab901d150b2ccf298b3134cf05e9d23bc49d3e23eaf9b557dfe3",
+      "3649108a1df3046cfebb710948a9fc0f8863f97b19e1f1882cb75f239876824a",
+      "babc208a7a75b0f4fabf34be0b6ebe3315b762158a3d9dd9746bdb68a19ecf6e",
+      "caf7f481c281a26b072903135593e7aa77e2fb98fe4dc775c43b132e31cc271d",
+      "17c018f4b19f54bc7a2ee20087b94effbb06ed003c9dc590260d77b384d1474e",
+      "1c7ed6877d57b8e3446644811c1177af4f7b0ebfa4ab4e2646c66f9deaba9748"
+     ],
+     "film_seconds": 299.95,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      299.94609375,
+      299.9466145833333,
+      299.94713541666664,
+      299.94765624999997,
+      299.94817708333335,
+      299.9486979166667,
+      299.94921875,
+      299.9497395833333,
+      299.95026041666665,
+      299.95078125,
+      299.9513020833333,
+      299.95182291666663,
+      299.95234375,
+      299.95286458333334,
+      299.95338541666666,
+      299.95390625
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 299.94609375,
+       "proper_time": 218.78191395673196,
+       "observer_radius": 0.7515062150001963,
+       "disk_time": 54.69547848918299
+      },
+      {
+       "film_seconds": 299.9466145833333,
+       "proper_time": 218.78192287293956,
+       "observer_radius": 0.7514916694222222,
+       "disk_time": 54.69548071823489
+      },
+      {
+       "film_seconds": 299.94713541666664,
+       "proper_time": 218.78193178914714,
+       "observer_radius": 0.7514771237034775,
+       "disk_time": 54.695482947286784
+      },
+      {
+       "film_seconds": 299.94765624999997,
+       "proper_time": 218.78194070535474,
+       "observer_radius": 0.7514625778439568,
+       "disk_time": 54.695485176338686
+      },
+      {
+       "film_seconds": 299.94817708333335,
+       "proper_time": 218.78194962156235,
+       "observer_radius": 0.7514480318436545,
+       "disk_time": 54.69548740539059
+      },
+      {
+       "film_seconds": 299.9486979166667,
+       "proper_time": 218.78195853776995,
+       "observer_radius": 0.7514334857025653,
+       "disk_time": 54.69548963444249
+      },
+      {
+       "film_seconds": 299.94921875,
+       "proper_time": 218.78196745397756,
+       "observer_radius": 0.7514189394206836,
+       "disk_time": 54.69549186349439
+      },
+      {
+       "film_seconds": 299.9497395833333,
+       "proper_time": 218.78197637018513,
+       "observer_radius": 0.7514043929980041,
+       "disk_time": 54.695494092546284
+      },
+      {
+       "film_seconds": 299.95026041666665,
+       "proper_time": 218.78198528639274,
+       "observer_radius": 0.7513898464345212,
+       "disk_time": 54.695496321598185
+      },
+      {
+       "film_seconds": 299.95078125,
+       "proper_time": 218.78199420260034,
+       "observer_radius": 0.7513752997302297,
+       "disk_time": 54.695498550650086
+      },
+      {
+       "film_seconds": 299.9513020833333,
+       "proper_time": 218.78200311880795,
+       "observer_radius": 0.7513607528851238,
+       "disk_time": 54.69550077970199
+      },
+      {
+       "film_seconds": 299.95182291666663,
+       "proper_time": 218.78201203501555,
+       "observer_radius": 0.7513462058991547,
+       "disk_time": 54.69550300875389
+      },
+      {
+       "film_seconds": 299.95234375,
+       "proper_time": 218.78202095122313,
+       "observer_radius": 0.7513316587724478,
+       "disk_time": 54.69550523780578
+      },
+      {
+       "film_seconds": 299.95286458333334,
+       "proper_time": 218.78202986743074,
+       "observer_radius": 0.7513171115048666,
+       "disk_time": 54.695507466857684
+      },
+      {
+       "film_seconds": 299.95338541666666,
+       "proper_time": 218.78203878363834,
+       "observer_radius": 0.7513025640964494,
+       "disk_time": 54.695509695909585
+      },
+      {
+       "film_seconds": 299.95390625,
+       "proper_time": 218.78204769984595,
+       "observer_radius": 0.7512880165471906,
+       "disk_time": 54.69551192496149
+      }
+     ],
+     "field_times": [
+      299.95
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 16,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.1240969861623162,
+      0.15987266556985352,
+      0.286034469150159
+     ],
+     "output_mean": 5274.124864260356
+    },
+    "I6-REF 8-bit": {
+     "output": "2807215c97d6e6abd3a941f1a3a8da7aec5e0eea4c7192ee72f53f0c7568cb31"
+    },
+    "I6-R1": {
+     "output": "2807215c97d6e6abd3a941f1a3a8da7aec5e0eea4c7192ee72f53f0c7568cb31"
+    },
+    "I6-DEV": {
+     "output": "bb5618bb6410727025be8ce88fa97a8b9f100665cd0ec7edab1494f2ba08fbf0"
+    }
+   },
+   "17998": {
+    "I6-REF": {
+     "output": "974efebdd8dda89c0b0a5278a4af94b84b34a451057574377684333713feca3a",
+     "scene_linear": "bb9ce48fc9cf1f62e33bea698d0513e66f8c3ec2532cf00d18df5d4635bfbc51",
+     "display_half": "6334fe4947a3baca51e06fbbd517845ebc8fde9e5b0a4a1edc79f46e4c895f53",
+     "sample_scene_linear": [
+      "f3e50f2ce7d5c98bdf1c5057c0835b2ea6106f96bbb272814c103b120cdcef24",
+      "900e322a94f4cb6c883fb863c1ee774cc1de266b5bb1d5e99f1fbf299929f6ad",
+      "6cf20c905a09abf4a022367070a896024c19f903192a9b7a1c4c33af457c9160",
+      "7d1f620c42b3f385f377fd870620f601783303be9aafef5bb2a77cae567bf068",
+      "e7a7e99e7a82420f9c9b2f7d389e013eff4c2696301f9472484604e169ca74ac",
+      "20637aa150ce499937b263e94f1f7afbc133f355d77bffbd26be8b30b9f94e7b",
+      "c2cdadef7af1e5bfa34d4706da5a471ed21656d8fab1009e41e8ee104c88a0e2",
+      "18f934e8d8a41e19846aab32ff6b083bb18464446e9ab88f06bd80dd6eced75a",
+      "afbe52a5fbf1feda86c059f7e1705c75c28850cccf8173150ab21bbde0dd125c",
+      "d7d688f610426b5675e045afcfefb683febb300bad672b5dc622ee508c9c41ae",
+      "a48b7d8b552f4a4ccd26f2e10ec92890472bb190f8e043abb7d521949bf5f5f6",
+      "285a383842ca2dd24a931c4cf90c40406e70e407592d231acf8035ed52fb4769",
+      "7ddbd2fa714b49879d777199e24e3339e32985420ab0cb50617571760bcf1539",
+      "6c47941b61860b5f981e3e064a5ec03e934423301d74d9f664b88ebaf6eda5dd",
+      "a9f5c277e2f4791fb8c5ef5a37add646e28fcca0deda8a13806bb37699fd035d",
+      "27cabebb283a12c7a373be59387e1997ad69e14006521e9ed91127ba38a3035a",
+      "1da5a1e229c919db44be557829cd87fbd0e1de5157c145c76b80485abfe1d488",
+      "807ee9dd48d94d2878512f166eba493227127fd82dc6535f51b6b0ecd25c4f94",
+      "39079d83fc6efe2d3acd9e05cec0172cc175d3a60475b07b068c3ae44149e1e0",
+      "aeb699e3d84f089bca583917ab62a16106ac61c790d3878abf78595415ab721d",
+      "1146ba654667823db418fac6507e48adcf767040832ea4f4c1096bbb6f4af8d4",
+      "18df5397bfd58ee1520b91687501e74d35903818d3280a41d214524a0af83565",
+      "564a626107181b69aeabb25d2e9745abe00e34311cde178e50e9286ebd94d2a6",
+      "8dd8a4d36e257926c1b4982253c00cc340491c04ee4ddfc81284c0e7290fce15",
+      "640bdc93622420e93329224de6850e8d587b257e624134addc10320a051ce9b5",
+      "b3e56770e1b84da52e7819915eb7523e60a4190b8d61e677f66e4493201df183",
+      "dc9438dbdb02a87a5b0f7482ea6302b4884ddb0b0879090457172be5b1cb2eee",
+      "bafccd89c639a726a6bf01767c57124869c3a0a9a525a0039cda8b8a54d8e997",
+      "f3e58dfe6673b0f3c63a0e3e38114de59bf2909e1510b32495798c1954cec5b2",
+      "8bde77ab9b8c83524d9bb14df1b86c365b8fb34f137d62c2272597dd7f0a0550",
+      "9159bc5307b0bacd2b493844d8732fcff6995993b4e97705d6b1364bfcf5658b",
+      "cd45f9158cdaa6babd1ba892ee19a7c148ad9a30f3a6aa3e274f7fc9ff39b37b",
+      "65277b761a2d3e33a436b595c0a0f421aceb1b83b94ad8291277347b06d5021c",
+      "9a716f53e542f637d7ed366bac5847e183a6afbb03917a1cf9c6300058803a78",
+      "698bcfba8fe20b78b0e6d9cbac13cca7c181338a947b0aa6673d040a61c6d418",
+      "6743e0fe7b251a2f947b8cb0db0e4eaf8e904690798fc693fb512b7e20ada980",
+      "07178532665eedc4dee7cc8fa8c936e8444b3ed7c10bba5f965422785dc5ad26",
+      "ea29cdea3f27b431712b08e43443f40b9a9faa27d45742fd3b5c15f016679306",
+      "da32819082732c6af05a82f0e91e898d71e16aeb979be06fa116a9d6950836b6",
+      "6cfd37e1c5bc6307ba6940b3c71aff9e29fedd6c3be32ebee87e803ae89c2888",
+      "93f58d0fc21c051a69e8348babfb279faf08db9276c5416e6883961f68b4c823",
+      "e22b3bbe9b32ba7e982f622aa71749f96df44b35f49d0281c54bc04d1e3867e1",
+      "38021a3913443cbcd2c3ccd9abe53de6684976bf222242a8469752ac2e0ba192",
+      "b78e570b9940e461a512b622555c914f6ac3925cb8737ce6584993c7a4dbfa1a",
+      "cfe15f6ff653e943c195d5b711d6dc8e174dc850fbaa5fbfa07692ec5b5bf9ef",
+      "967b12458f87df5b88275552497d3467d48fe18c41ae7fe194cb2161915db751",
+      "e307796a36c2cd1a7ff60eda3ac9b25d303b26306c6feb74dc0601c6b5b7b172",
+      "ca0b677f16963260f7b44980467d4791322e379052bd1fdc1d6caa6d545a0187",
+      "4048c032a0b6bb35a00204649bca449740baed590465e1a9f270bebbc58a65b1",
+      "9fb5fb8814c4d53c670e3dd3ba891bac55d5a2f3e4da3c32b1bd88fd0bc636f0",
+      "029745aa1cf09b1700e92a41fe6792219a2e6094d69b3295cba651594cc3fac6",
+      "9b117e0e11908ba371b60d0caf3f18a8635b91cf6a477c4c51142dbdbc0a97aa",
+      "1bb03492b674afc20bfc5f8c5759ef9ec66292cd1b6f458d13e40065dc531017",
+      "e393115c1585348a962ecbe490e8520ff6d67d387b4170995bbbee0ac097cab3",
+      "e388592f10a72d84f603f5b3d949fbe327052d7d2a4ac18c05b843e0745d9ae2",
+      "54d106d6271f06e5e4f63363f165ed070d56a383d7649b7561dd716d17001a43",
+      "aa957f726b5873b63fcf78f04d12ef8905b3a5ffc1569a2ece36e5568b5c80fb",
+      "bd270b884ff166248127854ac224cae4ef59b44d6d7b76ae8885941c9a5b70ee",
+      "d25b215b83088022f021cc34262975287d64a577041a9dddbcd6273f4e4ace42",
+      "ad7c61bd9dd930af06c633265b065b920153b5cf17d4b3d28a805b445841935a",
+      "0475a00045309b73749c0cc9a864ba873f404cf2dc8df0b21b50eb2ff8d21917",
+      "f4894976574dd3d0e950f4c996e9a5443636b9c2f7f80d1e3794e06cf3ecf60d",
+      "a1056dafeab0d9070620e7b474d21c01f6daa6cf051ef8a110280b0222f5c191",
+      "a913e621cb3df3ce81c5983c034fcaf31fa815a2224fdb5f38a0c6f7a71b3157"
+     ],
+     "film_seconds": 299.96666666666664,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      299.96276041666664,
+      299.96328124999997,
+      299.9638020833333,
+      299.9643229166666,
+      299.96484375,
+      299.9653645833333,
+      299.96588541666665,
+      299.96640625,
+      299.9669270833333,
+      299.96744791666663,
+      299.96796874999995,
+      299.9684895833333,
+      299.96901041666666,
+      299.96953125,
+      299.9700520833333,
+      299.97057291666664
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 299.96276041666664,
+       "proper_time": 218.78219927537515,
+       "observer_radius": 0.7510406866557144,
+       "disk_time": 54.69554981884379
+      },
+      {
+       "film_seconds": 299.96328124999997,
+       "proper_time": 218.78220819158273,
+       "observer_radius": 0.7510261365704196,
+       "disk_time": 54.69555204789568
+      },
+      {
+       "film_seconds": 299.9638020833333,
+       "proper_time": 218.78221710779033,
+       "observer_radius": 0.7510115863441359,
+       "disk_time": 54.69555427694758
+      },
+      {
+       "film_seconds": 299.9643229166666,
+       "proper_time": 218.78222602399794,
+       "observer_radius": 0.7509970359769016,
+       "disk_time": 54.695556505999484
+      },
+      {
+       "film_seconds": 299.96484375,
+       "proper_time": 218.78223494020554,
+       "observer_radius": 0.7509824854686673,
+       "disk_time": 54.695558735051385
+      },
+      {
+       "film_seconds": 299.9653645833333,
+       "proper_time": 218.78224385641315,
+       "observer_radius": 0.7509679348195153,
+       "disk_time": 54.69556096410329
+      },
+      {
+       "film_seconds": 299.96588541666665,
+       "proper_time": 218.78225277262072,
+       "observer_radius": 0.7509533840294399,
+       "disk_time": 54.69556319315518
+      },
+      {
+       "film_seconds": 299.96640625,
+       "proper_time": 218.78226168882833,
+       "observer_radius": 0.7509388330983483,
+       "disk_time": 54.69556542220708
+      },
+      {
+       "film_seconds": 299.9669270833333,
+       "proper_time": 218.78227060503593,
+       "observer_radius": 0.7509242820262351,
+       "disk_time": 54.69556765125898
+      },
+      {
+       "film_seconds": 299.96744791666663,
+       "proper_time": 218.78227952124354,
+       "observer_radius": 0.7509097308131821,
+       "disk_time": 54.695569880310885
+      },
+      {
+       "film_seconds": 299.96796874999995,
+       "proper_time": 218.78228843745114,
+       "observer_radius": 0.7508951794591403,
+       "disk_time": 54.695572109362786
+      },
+      {
+       "film_seconds": 299.9684895833333,
+       "proper_time": 218.78229735365875,
+       "observer_radius": 0.750880627964104,
+       "disk_time": 54.69557433841469
+      },
+      {
+       "film_seconds": 299.96901041666666,
+       "proper_time": 218.78230626986633,
+       "observer_radius": 0.7508660763281119,
+       "disk_time": 54.69557656746658
+      },
+      {
+       "film_seconds": 299.96953125,
+       "proper_time": 218.78231518607393,
+       "observer_radius": 0.7508515245510268,
+       "disk_time": 54.69557879651848
+      },
+      {
+       "film_seconds": 299.9700520833333,
+       "proper_time": 218.78232410228154,
+       "observer_radius": 0.7508369726329748,
+       "disk_time": 54.695581025570384
+      },
+      {
+       "film_seconds": 299.97057291666664,
+       "proper_time": 218.78233301848914,
+       "observer_radius": 0.7508224205739065,
+       "disk_time": 54.695583254622285
+      }
+     ],
+     "field_times": [
+      299.96666666666664
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 16,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.12411268091447031,
+      0.15991201863948473,
+      0.2861280294617157
+     ],
+     "output_mean": 5273.387203057607
+    },
+    "I6-REF 8-bit": {
+     "output": "a54b5280bec06f2ef37ff56005aeffd696fd3a972e44913737769c3f8ef46864"
+    },
+    "I6-R1": {
+     "output": "a54b5280bec06f2ef37ff56005aeffd696fd3a972e44913737769c3f8ef46864"
+    },
+    "I6-DEV": {
+     "output": "ddc5a40c9d5dc4bb04bad2e99dd8e41247c8c14f8a43f0f32760d41ccd20d1df"
+    }
+   },
+   "17999": {
+    "I6-REF": {
+     "output": "32449cdc7a4c6c49769e6eb4f344a57af6a269ffc836adb55af010043b0e01d6",
+     "scene_linear": "4e06949de28c18914cd4d10c7de481ca21a6b08f9e03d2a125d388e793938a57",
+     "display_half": "175cc50e12133bb81acf6ce4f9eb32b807e485f71767b85382702c1bd5184b0d",
+     "sample_scene_linear": [
+      "656a1b6256799982fa6cff999e6c27f32f45c5c7c5e26008f1a0a024d2f4b676",
+      "bfd42fee8cec7adf33730256bcf51d20441ee202c6813973351071f565262a86",
+      "d95c7db272cfff7fc34bfff21c7dc788bdb7e44a2e48c9fc5dd1b0200ea9ded4",
+      "42e4dde9f56cabe0ce31606a85aa95031ae906d665165647ef8cf2b394e8fe97",
+      "0be21764017cbbc05818a849b9b22c3298e1bd46f12244f2f92bffd9a8a9053f",
+      "087893b16c955c68e4401bdf1523bcd6164252fa49cf1b5ad50320c19ee39248",
+      "e9377f68ded2dfffe59b27a7fef1ece9ad9cb56c5f79d17a53dd01559cce3b4e",
+      "7418447935b313f586835f23364b42ccfa8faa91185dcdc444f7fc777d7785c3",
+      "60b50cf1bebd203a878555b9814def0141fabe506719f52ea323575e66a7c953",
+      "d14b628e87362fd7fc40f5dc37c7be340c8f4d95bdb6eab1dd0acd55587e2bb5",
+      "9f06a656120da550a03bf5fecede3be905c72d6eb2d70e45a576deb490b836d7",
+      "f0b93a958b2a0cdeffef6f78d780be0d074a6a612094d63e8be38c3b71392c1d",
+      "63c7d38b22e6fe8e1db41d2ae83b6a7e0b6c8f4c1d32a42dd909a60f4db48ab7",
+      "f869ef5f6a2092c91b754cc9069575bbda5de5561ef0d1d55718501a45ff9501",
+      "d8872fd1681ccd8ed156916475430bace72407646e672ab2034164777d64c3f7",
+      "69223d69b45ad346723abcc3ecfc7c2f9a92222b2eb58e80c883e6a11f7f26f0",
+      "4f86414051d624f5356785d59c01b84ab83412e1ce10c9689adc595e6e6adfb1",
+      "08ac9df58d797d68ba4c731c99263e69a3c4ad7b7583fba826faf68159463c7c",
+      "e767c4c4199671c5500ed2905e59600cb612bdf61ed1a0ed280705c0b9701df1",
+      "b899f68cab182b17ee982e5cff357f70162b828506eeebc08fd52f866429473b",
+      "45a9a12362af544e58bbc8ad34fc3f37a8da66830ca25da82585081ede65a684",
+      "8e1021f428e0b8cabb5be380e19d96034a1267000441751c9eca630718602edb",
+      "7e02b3b7150fbfc3b56ad59e76987ff07bdd7deeccfe394455453c691cd84eac",
+      "e4d884016eb45a8f7e08b94494c5cc0d98d20c2c864d106c3db18a34a8109565",
+      "412b9caf88305e7b041825c0a8e1826ba07699083f1b9d06a32d91d97b6dafe2",
+      "caa367ff46140cab5146dd0938243c5e8f30b7f3d321912b705af7bf9dbf73a3",
+      "edd5e846af1a5e26d3661f8670ec28a80dc2be5730c9c7a3bb4456e400fe0b5a",
+      "b33f0bd7b13e8c32b449a2df8f408f9082c1bc9abae205e2cca21d6aff8cb79d",
+      "ec52a945b21af1d0eaef741278155a87306618597f1c9caff8b100cfce2195ab",
+      "fc3382ad2e8ef449d78595d37ad8fbdb551c74a5f884c4b2a1431052668c13df",
+      "ba269f78160c9af219eba0112981af4f872e6101cd9e07002b1103e8e0c72a9a",
+      "c1a900242b3ac9d1da6f98e1c6f0af358c38381184a79d3640b1294700519897",
+      "bd0eeccf2b431b1d9d899299b24f744029242bd610031e3f04c32cf2731e3568",
+      "805f5f8cdd68ffe157ef01336f50195a1ca8bfae46abfd987c1018023889a95e",
+      "02a5605cec71015b6393fb8c6c9c828c1e8231aa9a298d9f2644770893791945",
+      "96195cf7b01dd418e81ba56729d6ff0abb2b9c597d7baca30f31ec0c6c02f6ed",
+      "bd18339fd21158bc5309ebb62d38f04eda18fada6994ae932a3e9a76e2995111",
+      "6c2df07e587fb8ec0e872ad637519870dbde37269cee5fca2b36d33c6b08f663",
+      "6df8b5d94d7c1ffbfdb146cceb57e82fff3163886c1cc048d1777387b159ed9e",
+      "7d7cf62346f5d3a205b02dcd71f8eb29568543f01af4bfcdeef6ef876971075a",
+      "d0f648e041c0d5f7016c01b2d8a36f7026ec08fdcea9f4b01a597dbb08bf2c23",
+      "fcd8bb718c0efd1c95edcd4c86035ae5abcc5dbb6b5d701191ba0f950a74b7dd",
+      "5ef98aedf92429a32e926b3e3953ffbbf5de867706d3884f538a1a34c0355643",
+      "4971e250b0aeba34a11f6d6b46903aa23336f5b406165372f30cb83818130813",
+      "cd1d13883ac2b05f9a72b9e6fc5e500e3c9b95eb0c1ff9569af2017e2c55f0b5",
+      "4e0fe6d90fc110aa9f9a5fd5170223a42f65a346eb1850ec22ce4388af52b7fe",
+      "0a2b55e1d9e554bcd7cc913530b2d3c6b82f0e66ca4cc6b4cd129d23ad7805b4",
+      "68e6a4372986dee6829015f9abae10a5474796b0e5cacc02e44501dce4b73af4",
+      "98d8be79f6df09030a8320579b11ab58a8ece2144d14b3a914aba6564e0d0f09",
+      "8ba28667d3a2290a2014f8462ab749b82fef65f3fb50eaf53beaa5bf0378e6b2",
+      "7c35045bce8aea85aa0ac2d3ecd90c0b3fed253c068433f5d841de39e3dd8731",
+      "9a4b1aa895d4b11330183103e05d9de9d6108cb10f95bebb9d3ad947f519dbba",
+      "634f56bb471af2c64415470e2420cfc135496c9752d96c5a61d975cd62225359",
+      "0e8f0370ec23eccb675dcedf83250fe22001370efffb033644da53ab69c8e047",
+      "3d1b909c6a27dab3dbced71906ddf8f871438fdd437448341b5099478b1e2b18",
+      "0024ee95516f2f885020b9b1aad13be8fc9cb98756651953e69ae3438842feaa",
+      "b863cb4edc7a981349abbcd5730164ff96f606099b3cd108aeca3fbded3fa760",
+      "090e625a21b1cf204856fd86da2cc0c769541a25d8aceb363d685686f3c83a25",
+      "ee1c8c23331237e32d392cea8c54a37e818bef5bf4ee8cc77dca5fca8ec29f60",
+      "7ae9da37f0b3e1d87e1a246f63d43ebaccad37705d9b27fff0e032d420ae37df",
+      "b485dba567464b47aff950143ec01d062c3ffaec053ee9a6eec91867410332b4",
+      "d158c710fd64210fcb173390a9ad780a8bcc9cd278a2ee720ab0364139a32cc8",
+      "80ba911bbb8932ff42a85b6b39e5cd3f5823598c4247c99005c4cdecd7599890",
+      "22239977a57a24d5993bb8a452c88040a70029195864e20b0f9d713ba6466292"
+     ],
+     "film_seconds": 299.98333333333335,
+     "exposure_shift_s": 0.0,
+     "sample_film_seconds": [
+      299.97942708333335,
+      299.9799479166667,
+      299.98046875,
+      299.9809895833333,
+      299.9815104166667,
+      299.98203125000003,
+      299.98255208333336,
+      299.9830729166667,
+      299.98359375,
+      299.98411458333334,
+      299.98463541666666,
+      299.98515625,
+      299.98567708333337,
+      299.9861979166667,
+      299.98671875,
+      299.98723958333335
+     ],
+     "sample_states": [
+      {
+       "film_seconds": 299.97942708333335,
+       "proper_time": 218.78248459401834,
+       "observer_radius": 0.7505750139889239,
+       "disk_time": 54.695621148504586
+      },
+      {
+       "film_seconds": 299.9799479166667,
+       "proper_time": 218.78249351022592,
+       "observer_radius": 0.7505604593906725,
+       "disk_time": 54.69562337755648
+      },
+      {
+       "film_seconds": 299.98046875,
+       "proper_time": 218.78250242643352,
+       "observer_radius": 0.7505459046512573,
+       "disk_time": 54.69562560660838
+      },
+      {
+       "film_seconds": 299.9809895833333,
+       "proper_time": 218.78251134264113,
+       "observer_radius": 0.7505313497707163,
+       "disk_time": 54.69562783566028
+      },
+      {
+       "film_seconds": 299.9815104166667,
+       "proper_time": 218.78252025884873,
+       "observer_radius": 0.7505167947490443,
+       "disk_time": 54.695630064712184
+      },
+      {
+       "film_seconds": 299.98203125000003,
+       "proper_time": 218.78252917505634,
+       "observer_radius": 0.7505022395861921,
+       "disk_time": 54.695632293764085
+      },
+      {
+       "film_seconds": 299.98255208333336,
+       "proper_time": 218.78253809126392,
+       "observer_radius": 0.7504876842822853,
+       "disk_time": 54.69563452281598
+      },
+      {
+       "film_seconds": 299.9830729166667,
+       "proper_time": 218.78254700747152,
+       "observer_radius": 0.7504731288371872,
+       "disk_time": 54.69563675186788
+      },
+      {
+       "film_seconds": 299.98359375,
+       "proper_time": 218.78255592367913,
+       "observer_radius": 0.7504585732509362,
+       "disk_time": 54.69563898091978
+      },
+      {
+       "film_seconds": 299.98411458333334,
+       "proper_time": 218.78256483988673,
+       "observer_radius": 0.7504440175235266,
+       "disk_time": 54.69564120997168
+      },
+      {
+       "film_seconds": 299.98463541666666,
+       "proper_time": 218.78257375609434,
+       "observer_radius": 0.7504294616549095,
+       "disk_time": 54.695643439023584
+      },
+      {
+       "film_seconds": 299.98515625,
+       "proper_time": 218.7825826723019,
+       "observer_radius": 0.7504149056452104,
+       "disk_time": 54.69564566807548
+      },
+      {
+       "film_seconds": 299.98567708333337,
+       "proper_time": 218.78259158850952,
+       "observer_radius": 0.7504003494942927,
+       "disk_time": 54.69564789712738
+      },
+      {
+       "film_seconds": 299.9861979166667,
+       "proper_time": 218.78260050471712,
+       "observer_radius": 0.7503857932021947,
+       "disk_time": 54.69565012617928
+      },
+      {
+       "film_seconds": 299.98671875,
+       "proper_time": 218.78260942092473,
+       "observer_radius": 0.7503712367689107,
+       "disk_time": 54.69565235523118
+      },
+      {
+       "film_seconds": 299.98723958333335,
+       "proper_time": 218.78261833713233,
+       "observer_radius": 0.7503566801943917,
+       "disk_time": 54.69565458428308
+      }
+     ],
+     "field_times": [
+      299.98333333333335
+     ],
+     "spatial_offsets": [
+      [
+       -0.25,
+       -0.25
+      ],
+      [
+       0.25,
+       -0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.25
+      ]
+     ],
+     "temporal_samples": 16,
+     "digest": "05973b119175df0e",
+     "scene_mean_rgb": [
+      0.12413339147657183,
+      0.15994800130592826,
+      0.28621167282407556
+     ],
+     "output_mean": 5272.672157128652
+    },
+    "I6-REF 8-bit": {
+     "output": "2135817836772b36268b52c7e93a05537fb64ac1761368d0659533e91713dd80"
+    },
+    "I6-R1": {
+     "output": "2135817836772b36268b52c7e93a05537fb64ac1761368d0659533e91713dd80"
+    },
+    "I6-DEV": {
+     "output": "15cc240ccff80912b01ea9afe08a50cd936d598f3559de0d6de233ce690f6a7a"
+    }
+   },
+   "video": {
+    "I6-REF": {
+     "codec": "hevc-light10",
+     "decoded": "8c3234ba2ff216c7a82925fe0c515f50a7011cd964d799a6d6bbaa6ccb93eb68",
+     "pix_fmt": "yuv420p10le",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-REF 8-bit": {
+     "codec": "hevc-master",
+     "decoded": "bf343bb41e8429a456be364300e41a190dae1e464470b39cf7fee96be7e39091",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-R1": {
+     "codec": "hevc-master",
+     "decoded": "bf343bb41e8429a456be364300e41a190dae1e464470b39cf7fee96be7e39091",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    },
+    "I6-DEV": {
+     "codec": "hevc-master",
+     "decoded": "02d644eaf490d06f5f5662f9407e628ceb249aeb17af4012df6004e5c9bb816e",
+     "pix_fmt": "yuv420p",
+     "color": [
+      "tv",
+      "bt709",
+      "bt709",
+      "bt709"
+     ]
+    }
+   }
+  }
+ }
+}

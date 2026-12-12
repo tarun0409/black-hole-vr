@@ -575,6 +575,31 @@ Reference: `docs/CINEMA-01-01.md`, branch `cinema-01-iteration-01`.
 
 Reference: `docs/CINEMA-01-02.md`, branch `cinema-01-iteration-02`.
 
+## 2026-12-12 · CINEMA-01/03 accepted (I6 complete); TEMPORAL-01/01 (I7, awaiting review)
+
+**Review.** CINEMA-01/03 accepted; `I6-REF` is the preferred configuration, `hevc-light10` the development encoder, `srgb-bt709` provisional.
+
+**Findings and changes:**
+- **Temporal methodology:** definitions of a frame (exposure-integrated scene-linear light), a 129-sample dyadic reference per frame carrying every midpoint rule to 64, trapezoid and Simpson, a native-8K crop sampler equal to the production renderer to 2 × 10⁻⁷; reusable (`cosmic_engine/temporal.py`, `tools/temporal01*.py`).
+- **Production is converged at p99:** 0.03–0.15% scene-linear, 0.05–0.30 ten-bit codes after the look, in 11 windows from 60 r_g to the film's end; its frame-to-frame change is 100–400× below the scene's.
+- **Weak spots:** shadow edges (1–8.5% p99), R3 field reuse (as large as the quadrature at 14–30 r_g).
+- **Schedule:** a film-time heuristic; 4 samples would suffice in every measured window. 16 samples inside 5 r_g cost about two-thirds of the film's 61 h. Not changed yet.
+- **Spatial dominates:** star images depend on the sample count (no convergence); disk and diffuse sky converge. An I10 problem.
+- **Stars:** single stars keep 99.1–99.99% of their flux frame after frame, except one preserved failure (67–92%, jumps to 21%) at the photon sphere and horizon.
+- **Journey:** continuous; no horizon flash; the film clock's acceleration steps at 240 s by design. Shutter barely matters on this trajectory (motion is sub-pixel per frame); none selected.
+- **Fixed:** a 331 MiB-per-renderer VRAM leak (pyglet shadow window; also the teardown exceptions); 10-bit per-frame output and truncated-sidecar resume.
+- **Encoding and workflow:** the light 10-bit encoder needs 9.6 GiB committed on real 8K frames; recommended workflow: short lossless FFV1 segments, then one delivery encode. Joined segments need re-tagging and pulse at key frames.
+- **Frozen:** the I6 temporal baseline (`tools/data/temporal01_freeze/`), exact after all changes. Failing cases: `tools/data/temporal01_failing/`.
+
+**Decisions (recommended):**
+1. The temporal target is the exposure-integrated scene-linear frame; convergence is always measured at a fixed shutter, against a reference whose own error is estimated.
+2. Errors are judged in scene-linear radiance with a luminance floor at the near-black display level, and in 10-bit display codes; never by reduced frame-to-frame variation alone.
+3. Keep the production schedule, R3 and the shutter unchanged in this iteration; propose a measured schedule in TEMPORAL-01/02.
+4. Offline renderers own their GL context (pyglet shadow window off).
+5. Production workflow: short lossless 10-bit segments, one delivery encode from the joined masters, free-disk checks before 8K encoding.
+
+**Rejected:** temporal smoothing or denoising; larger stars or stronger glare to hide stellar defects; selecting a shutter before I8's journey; rerunning the standard 10-bit encoder (disk at risk); a local stellar correction ahead of I10's forward mapper.
+
 ## 2026-12-11 · CINEMA-01/02 accepted; CINEMA-01/03 consolidation (awaiting review)
 
 **Review.** CINEMA-01/02 accepted. The reviewer recommends R1 as the film's primary look; the warm disk stays an artistic alternative.

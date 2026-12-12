@@ -180,6 +180,32 @@ class Encoder:
         self.target.unlink(missing_ok=True)
 
 
+def write_png(path: Path, rgb, level: int = 1) -> None:
+    """TEMPORAL-01/01: write a top-down RGB frame as PNG, 8-bit (uint8) or 16-bit (uint16; PIL cannot write 16-bit RGB).
+    The file is written beside the target and renamed, so an interrupted write never leaves a valid-looking frame."""
+    import zlib
+
+    import numpy as np
+
+    rgb = np.ascontiguousarray(rgb)
+    if rgb.ndim != 3 or rgb.shape[2] != 3 or rgb.dtype not in (np.uint8, np.uint16):
+        raise ValueError("write_png takes (h, w, 3) uint8 or uint16")
+    h, w, _ = rgb.shape
+    depth = 8 if rgb.dtype == np.uint8 else 16
+    rows = rgb.astype(">u2") if depth == 16 else rgb
+    raw = np.concatenate([np.zeros((h, 1), np.uint8), rows.view(np.uint8).reshape(h, -1)], axis=1)
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+    body = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, depth, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw.tobytes(), level)) + chunk(b"IEND", b""))
+    path = Path(path)
+    partial = path.with_name(path.name + ".partial")
+    partial.write_bytes(body)
+    partial.replace(path)
+
+
 def probe(path: Path) -> dict:
     """FFprobe stream facts plus the spherical boxes found in the file."""
     result = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)],

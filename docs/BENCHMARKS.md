@@ -1,5 +1,15 @@
 # Benchmarks
 
+## TEMPORAL-01 iteration 01 (2026-12-12, RTX 3050, GL_RENDERER checked)
+
+Production `I6-REF` 8K frames (offline throughput, unsynchronised phases; `renders/refinements/TEMPORAL-01/01/encode/*/source.json`): distant 6.0 s (4 samples), close disk 6.8 s (4), photon sphere 28.3 s (16), interior 32.0 s (16). Of these, readback 0.6 s, field regeneration 0.16–0.31 s, writing an FFV1 master 0.14 s; the rest is scene passes (one temporal sample = 4 spatial passes, 1.0–1.9 s). A full 8K scene pass (one spatial sample, measured synchronised with the diagnostic hooks compiled) costs 1.45× more inside the horizon than far out. VRAM 2,064 MiB.
+
+Film estimate (18,000 frames, encoding excluded): 61 h with the production schedule (51–64 h), 30 h with 4 samples throughout, 110 h with 16 (`cost/film-estimate.json`).
+
+Memory, peak committed: renderer 4.7–5.2 GiB; FFV1 writer 2.6 GiB; x265 8-bit CRF 16 5.7–6.3 GiB at 0.6–0.7 s per 8K frame; `hevc-light10` 9.5–9.7 GiB at 0.8–0.9 s per frame (6.8 GiB in CINEMA-01/03 was measured on a sliding picture); 4:4:4 light 12.4 GiB at 1.4 s. The light encoder grew the page file by up to 7.7 GB (2.5 GB left free on C:).
+
+VRAM leak fixed: each OfflineRenderer closed in a process kept 331 MiB (pyglet shadow window); now 10 MiB after six.
+
 ## CINEMA-01 iteration 03
 
 RTX 3050 (`GL_RENDERER` checked), driver 576.28 (`tools/cinema03_final.py bench`). 7680 × 3840, production schedule, warm frames, one process each, control first and last.

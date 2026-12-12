@@ -1,6 +1,21 @@
 # Project status
 
-## CINEMA-01 / 03 · 2026-12-11 (delivered; awaiting independent review)
+## TEMPORAL-01 / 01 · 2026-12-12 (delivered; awaiting independent review)
+
+I7 opened. Branch `temporal-01-iteration-01` from `1614f2b`. [Report](TEMPORAL-01-01.md); bundle `renders/refinements/TEMPORAL-01/01/independent-review.zip`.
+- **Temporal methodology:** definitions of a frame (exposure-integrated scene-linear light), a 129-sample dyadic reference per frame carrying every midpoint rule to 64, trapezoid and Simpson, a native-8K crop sampler equal to the production renderer to 2 × 10⁻⁷; reusable (`cosmic_engine/temporal.py`, `tools/temporal01*.py`).
+- **Production is converged at p99:** 0.03–0.15% scene-linear, 0.05–0.30 ten-bit codes after the look, in 11 windows from 60 r_g to the film's end; its frame-to-frame change is 100–400× below the scene's.
+- **Weak spots:** shadow edges (1–8.5% p99), R3 field reuse (as large as the quadrature at 14–30 r_g).
+- **Schedule:** a film-time heuristic; 4 samples would suffice in every measured window. 16 samples inside 5 r_g cost about two-thirds of the film's 61 h. Not changed yet.
+- **Spatial dominates:** star images depend on the sample count (no convergence); disk and diffuse sky converge. An I10 problem.
+- **Stars:** single stars keep 99.1–99.99% of their flux frame after frame, except one preserved failure (67–92%, jumps to 21%) at the photon sphere and horizon.
+- **Journey:** continuous; no horizon flash; the film clock's acceleration steps at 240 s by design. Shutter barely matters on this trajectory (motion is sub-pixel per frame); none selected.
+- **Fixed:** a 331 MiB-per-renderer VRAM leak (pyglet shadow window; also the teardown exceptions); 10-bit per-frame output and truncated-sidecar resume.
+- **Encoding and workflow:** the light 10-bit encoder needs 9.6 GiB committed on real 8K frames; recommended workflow: short lossless FFV1 segments, then one delivery encode. Joined segments need re-tagging and pulse at key frames.
+- **Frozen:** the I6 temporal baseline (`tools/data/temporal01_freeze/`), exact after all changes. Failing cases: `tools/data/temporal01_failing/`.
+- **Next:** independent review. Stop before TEMPORAL-01/02 or closing I7.
+
+## CINEMA-01 / 03 · 2026-12-11 (accepted 2026-12-12; I6 complete)
 
 Branch `cinema-01-iteration-03` from `f9d46e0`. [Report](CINEMA-01-03.md); [playback guide](PLAYBACK-TEST.md); bundle `renders/refinements/CINEMA-01/03/independent-review.zip`.
 - **`I6-REF`:** the I6 development reference. R1 unchanged, plus invalid light removed before the glare, a 10-bit master and a separately chosen delivery.

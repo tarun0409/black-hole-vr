@@ -45,8 +45,15 @@ from pathlib import Path
 import time as clock
 
 import moderngl
-import moderngl_window
 import numpy as np
+import pyglet
+
+# TEMPORAL-01/01: pyglet's hidden shadow window shares its object space with every window, so the GL objects of a closed
+# renderer stayed allocated (331 MiB of VRAM per 1024 x 512 renderer, without bound) and pyglet's own objects were deleted
+# later, after their context (the "glDeleteProgram is not exported" exceptions at teardown). Offline renderers own their
+# context outright; set before any pyglet window exists. The interactive preview is unaffected.
+pyglet.options["shadow_window"] = False
+import moderngl_window  # noqa: E402
 
 from .camera import Camera
 from .delivery import DELIVERY
@@ -757,7 +764,10 @@ def render_segment(config: RenderConfig, shot: Shot, frames: range, out: Path,
         for index in frames:
             png, sidecar = out / f"frame_{index:06d}.png", out / f"frame_{index:06d}.json"
             if png.exists() and sidecar.exists():
-                meta = json.loads(sidecar.read_text(encoding="utf-8"))
+                try:
+                    meta = json.loads(sidecar.read_text(encoding="utf-8"))
+                except (ValueError, OSError):
+                    meta = {}            # TEMPORAL-01/01: a sidecar cut short by an interruption means the frame is not done
                 if meta.get("digest") == config.digest():
                     skipped += 1
                     continue
@@ -768,10 +778,16 @@ def render_segment(config: RenderConfig, shot: Shot, frames: range, out: Path,
             rgb, meta = renderer.render(t, shot)
             meta["frame_index"] = index
             begin_write = clock.perf_counter()
-            Image.fromarray(rgb).save(png, compress_level=1)
+            if rgb.dtype == np.uint16:
+                from .media import write_png
+                write_png(png, rgb)      # TEMPORAL-01/01: 16-bit RGB PNG (10-bit output; PIL cannot write it)
+            else:
+                Image.fromarray(rgb).save(png, compress_level=1)
             meta["timing"]["write_s"] = clock.perf_counter() - begin_write
             meta["timing"]["frame_s"] = clock.perf_counter() - began
-            sidecar.write_text(json.dumps(meta, indent=1), encoding="utf-8")
+            partial = sidecar.with_name(sidecar.name + ".partial")       # TEMPORAL-01/01: the sidecar marks a finished frame,
+            partial.write_text(json.dumps(meta, indent=1), encoding="utf-8")   # so it appears whole or not at all
+            partial.replace(sidecar)
             wall += meta["timing"]["frame_s"]
             done += 1
     finally:
