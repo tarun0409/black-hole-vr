@@ -7754,7 +7754,7 @@ Stop for independent review before proceeding to I7.
 ## 2026-12-12 · TEMPORAL-01 / 01 — Temporal convergence, numerical stability and motion-delivery foundations
 
 - **Received:** 2026-12-12, pasted into the Claude Code session; work on branch `temporal-01-iteration-01` from `1614f2b`.
-- **Status:** delivered on 2026-12-12, awaiting independent review. Opens I7. CINEMA-01/03 accepted; I6 complete. See [TEMPORAL-01-01.md](docs/TEMPORAL-01-01.md).
+- **Status:** accepted on 2026-12-12 (TEMPORAL-01 / 02 brief, section 1); I7 open. See [TEMPORAL-01-01.md](docs/TEMPORAL-01-01.md).
 - **Note:** the sample-count list in section 8 arrived flattened in the paste (bullets holding "1.", "2.", "4." ...). It is kept as received; it reads as 1, 2, 4, 8, 16, 32 and 64 where needed.
 
 ```text
@@ -8421,4 +8421,605 @@ Do not mistake aggregate radiance conservation for preserved astronomical image 
 Every experiment must deliver meaningful scientific, visual, numerical, architectural or diagnostic progress.
 The first I7 iteration should establish the problems, their causes and the reference methodology before attempting a broad temporal-rendering redesign.
 Stop for independent review before proceeding to TEMPORAL-01/02 or closing I7.
+```
+
+## 2026-12-12 · TEMPORAL-01 / 02 — Targeted temporal integration, efficient scheduling and recoverable production
+
+- **Received:** 2026-12-12, pasted into the Claude Code session; work on branch `temporal-01-iteration-02` from `1d6b626`.
+- **Status:** in progress. TEMPORAL-01/01 accepted; I7 open.
+
+```text
+TEMPORAL-01 / Iteration 02 — Targeted temporal integration, efficient scheduling and recoverable production
+1. Independent review decision
+TEMPORAL-01/01 is accepted.
+The independent reviewer accessed the 285-entry archive, verified that the bundled report matches the separately uploaded Markdown report byte for byte, inspected representative native display comparisons, temporal residual maps, joint spatial-temporal residual maps, numerical JSON, encoder diagnostics, resume results and regression logs.
+Accepted:
+
+* Scene-linear exposure integration.
+* Temporal reference methodology within its demonstrated scope.
+* Full-journey diagnostic survey.
+* Separation of temporal, spatial and material-reuse errors.
+* Material continuity.
+* Observer and horizon-crossing continuity.
+* Spherical temporal consistency within tested limits.
+* Ten-bit master preference.
+* Native 8K real-motion encoder methodology.
+* Lossless intermediate architecture in principle.
+* Atomic per-frame output and sidecars.
+* Interrupted-render recovery.
+* Pyglet shadow-window VRAM retention correction.
+* Preservation of the frozen I6 temporal baseline.
+
+I7 remains open.
+Preferred physical and cinematic reference remains I6-REF, digest f1c79254b16d4052.
+Keep the interactive default unchanged.
+The current production temporal schedule is a frozen control, not the preferred future schedule.
+2. Primary objectives
+A. Diagnose and correct shadow-boundary temporal integration.
+B. Replace excessive global temporal sampling with a justified, measured schedule.
+C. Bound or remove significant R3 material field approximation errors.
+D. Improve video encoding quality using representative native 8K motion.
+E. Consolidate recoverable, memory-efficient and storage-aware production.
+F. Complete isolated regression validation.
+Do not reopen accepted material morphology, physical spectra, astronomical populations, cinematic grading or geodesic geometry without evidence of a specific significant defect.
+Do not undertake I10's stellar forward-mapping architecture during this iteration.
+3. Freeze TEMPORAL-01/01
+Preserve:
+
+* Existing I6-REF production schedule.
+* Existing R3 field reuse.
+* Exact-field temporal controls.
+* All eleven temporal reference windows.
+* Shadow-boundary residual maps.
+* Joint spatial-temporal references.
+* Single-star failing cases.
+* Capacity comparison.
+* Native 8K source-master hashes.
+* Encoder benchmark configurations.
+* Resume and interruption tests.
+* GPU teardown results.
+
+Record actual sample positions, exposure intervals, spatial offsets, component masks, field times and configuration digests.
+Preserve every earlier frozen reference.
+4. Reference methodology qualifications
+The 129-point exposure grid is accepted as an efficient way to derive multiple midpoint, trapezoid and Simpson estimates.
+However, these estimates share an underlying sample grid.
+For smooth integrands, their agreement provides useful convergence evidence. For discontinuous moving boundaries, they may share similar sampling errors.
+For selected difficult shadow-boundary pixels, construct a more independent reference using:
+
+* Additional time samples at different positions.
+* Higher spatial sampling where relevant.
+* Explicit visibility-transition localization.
+* Independent interval subdivision.
+* Another justified high-accuracy integration method.
+
+Do not simply declare 64 samples converged in every boundary pixel because aggregate P99 error is small.
+Report the uncertainty of the localized reference.
+Retain the existing reference grid for ordinary regions.
+5. Diagnose shadow-boundary error
+The production renderer exhibits:
+
+* Shadow-boundary P99 relative error of approximately 1–8.5%.
+* Individual display differences reaching approximately 50 ten-bit codes.
+* A narrow elevated-error line in representative residual maps.
+
+Investigate whether the principal causes are:
+
+* Binary visibility changes within the exposure.
+* Inadequate spatial coverage.
+* Changes in captured-versus-escaping classification.
+* Near-critical ray behaviour.
+* Narrow higher-order disk images.
+* Partial occultation.
+* Incorrect interaction between footprint integration and temporal integration.
+* Material variation.
+* Stellar integration.
+
+Separate these causes rather than treating every residual near the shadow as the same defect.
+Use native 8K diagnostic crops and isolated component views.
+Include distant, intermediate, 14 r_g, close disk, photon sphere, horizon and interior states.
+Measure the width, spatial coherence and persistence of the residual boundary.
+6. Targeted shadow-boundary integration
+Investigate inexpensive, physically consistent approaches such as:
+A. Existing uniform temporal quadrature.
+B. Higher temporal sampling restricted to affected regions.
+C. Fractional spatial-temporal coverage integration.
+D. Visibility-event localization and interval splitting.
+E. Conservative boundary-region classification followed by refinement.
+These are candidate approaches, not mandatory implementations.
+A moving visibility transition can sometimes be integrated more accurately by locating its crossing time than by uniformly increasing the number of full-scene evaluations.
+However, do not assume that fractional shadow coverage multiplied by one radiance value is exact. Visible radiance can vary substantially near the critical curve.
+Preserve the actual time-dependent emission and optical mapping.
+Investigate:
+
+* Multiple transitions within an exposure.
+* Tangential boundary motion.
+* Different spatial sample locations.
+* Extended luminous arcs.
+* Stellar images near the boundary.
+* Disk occultation.
+
+Do not artificially blur the shadow, enlarge the photon ring or suppress higher-order images.
+Do not introduce screen-space smoothing as a substitute for coverage integration.
+7. Shadow-boundary acceptance
+Use the improved localized reference.
+Report:
+
+* Absolute scene-linear error.
+* Guarded relative luminance error.
+* Display-domain P95, P99 and P99.9.
+* Maximum display difference.
+* Number and angular extent of affected pixels.
+* First and second temporal differences of the residual.
+* Integrated radiance.
+* Actual native visual comparisons.
+
+The desired result is a meaningful reduction in the localized error without compromising the accepted shadow geometry or narrow physical images.
+Aim to reduce the existing 1–8.5% boundary P99 errors substantially, and eliminate large coherent display residuals where practical.
+Do not impose an unsupported universal maximum-error threshold merely to declare convergence.
+Establish justified bounds from reference uncertainty, angular extent and actual visual significance.
+Retain any unresolved numerical defect as an explicit failing case.
+8. Temporal schedule redesign
+The existing schedule is:
+
+* 4 samples for 12,936 frames.
+* 8 samples for 60 frames.
+* 16 samples for 5,004 frames.
+
+The existing estimated rendering cost is 60.64 hours, excluding encoding.
+The fixed four-sample estimate is 30.43 hours.
+The exact-field four-sample measurements achieve approximately 0.09–0.17% P99 error in the tested strong-field regions.
+Compare:
+
+* Existing production schedule.
+* Fixed four samples.
+* Fixed eight samples.
+* Four samples with targeted boundary refinement.
+* A simple measured adaptive schedule.
+* Other configurations only where they demonstrate a meaningful benefit.
+
+Use the established displacement indicators:
+
+* Shadow-edge motion.
+* Narrow critical-image motion.
+* Stellar angular motion.
+* Material displacement within the exposure.
+
+A displacement criterion alone is not proof of convergence. Validate it against actual residuals.
+Prefer the simplest schedule that meets the required accuracy.
+Do not introduce an unnecessarily expensive adaptive estimator.
+9. Sampling schedule validation
+Re-evaluate all eleven temporal reference windows.
+Include additional windows at:
+
+* 212–216 seconds.
+* Existing sample-count transitions.
+* Maximum shadow-edge displacement.
+* Maximum material displacement.
+* Strongest stellar aberration.
+* Horizon crossing.
+
+Use identical exposure targets.
+The proposed general-region target is P99 below 0.5 equivalent ten-bit display codes.
+Also measure:
+
+* Component-specific errors.
+* Boundary-specific errors.
+* Bright-source errors.
+* Frame-to-frame residual.
+* High-percentile and maximum differences.
+* Spatial extent of errors.
+
+Do not use general-region P99 to hide narrow coherent defects.
+The display comparisons in iteration 01 omit glare because they operate on crops. Retain that diagnostic, but validate selected successful candidates on complete panoramas with the actual I6-REF display pipeline.
+Check schedule transitions for changes in numerical error and visible continuity.
+Preserve the current 180-degree shutter provisionally.
+The final shutter decision remains dependent on the I8 observer journey.
+10. R3 material field reuse
+The current R3 approximation contributes as much error as temporal quadrature in some regions.
+At 30 r_g:
+
+* Four-sample exact-field P99 error: 0.033%.
+* R3 field-reuse P99 error: 0.096%.
+
+At 14 r_g:
+
+* Exact-field error: 0.077%.
+* Field-reuse error: 0.097%.
+
+With fewer temporal samples, exact field regeneration may become an inexpensive alternative.
+Compare:
+A. Existing adaptive field reuse.
+B. Exact field evaluation for every temporal sample.
+C. A stricter displacement-based reuse criterion.
+D. Interpolation between bracketing fields, only if justified.
+Measure:
+
+* Material-specific scene-linear error.
+* Display-domain error.
+* Temporal residual.
+* Local feature coherence.
+* Radiance-filtering consequences.
+* GPU update cost.
+* Peak VRAM.
+* Total frame cost.
+
+If investigating interpolation, distinguish interpolating the underlying material from interpolating emitted radiance.
+D5's thermal response is nonlinear.
+Do not introduce field interpolation without verifying that it preserves the intended energy and material behaviour.
+Prefer exact-field evaluation if its cost is acceptable.
+11. Rendering performance
+Repeat representative native 8K benchmarks for the selected schedule and field configuration.
+Measure:
+
+* Number of temporal evaluations.
+* Number of spatial passes.
+* Targeted boundary-refinement cost.
+* Field updates.
+* Physical rendering.
+* Display processing.
+* Readback.
+* Intermediate writing.
+* Peak VRAM.
+* System committed memory.
+
+Update the complete-film cost estimate using measured configurations across the current journey.
+Distinguish measured costs from extrapolated costs.
+The previous estimate's range reflects calibration spread, not a complete statistical confidence interval.
+Do not claim that the final production film will render in 30 hours. I8 and I10 may substantially alter the workload.
+12. Preserve stellar failing cases for I10
+The stellar investigation establishes a fundamental limitation.
+The Gaussian image width depends on the numerical sample footprint, so increasing spatial sampling changes the target image rather than converging toward a fixed image.
+I10 must distinguish:
+
+* Physical source angular extent.
+* Lensed image geometry.
+* Final pixel reconstruction.
+* Numerical sample footprint.
+* Optical glare.
+
+Preserve the failing 30-degree star:
+
+* Photon sphere flux recovery: approximately 75–93%.
+* Horizon flux recovery: approximately 67–92%.
+* Frame-to-frame flux-ratio changes up to 21%.
+
+Retain the proposed I10 acceptance criteria:
+
+* Flux ratio within 1% of the validated reference.
+* Frame-to-frame ratio change below 0.5% in the preserved failing case.
+
+Also preserve:
+
+* 4,096 versus 16,384 explicit-source comparison.
+* Sample-count-dependent stellar PSF.
+* Mean-map representation limitation.
+* Existing strong-field stellar convergence cases.
+
+These acceptance criteria apply to the defined diagnostic cases, not all possible astrophysical image transitions.
+Do not smooth, enlarge or recolour stars to conceal the defects.
+13. Physical clock and source time
+Preserve the existing observer trajectory during this iteration.
+Carry to I8:
+
+* The deliberate acceleration discontinuity in the cinematic clock at the horizon.
+* Near-stationary material evolution after the horizon.
+* Physical observer time.
+* Material pattern speed.
+* Shutter selection after the journey is revised.
+
+Clarify whether proper time and material time in the implementation are expressed in geometric units or physical seconds.
+For scenario B, one gravitational time unit is approximately 4,925 physical seconds.
+The instantaneous-field approximation is documented and accepted only as an explicit approximation.
+Carry to I9:
+
+* Different emission times for direct and higher-order images.
+* The reported 10–20 r_g/c delay scale.
+* The effect of those delays on evolving thermal material.
+* Whether retarded emission-time modelling is necessary for the final scientific interpretation.
+
+Do not implement retarded-time rendering during this iteration.
+14. Metric consistency
+Keep scene-linear, display-linear and encoded-domain residuals separate.
+The previous report compares encoding RMS residuals with rendering P99 residuals.
+That is useful qualitatively but does not establish an exact numerical ratio between the two.
+For selected matched sequences, measure both rendering and delivery errors using compatible:
+
+* Numerical domains.
+* Regions.
+* Frame sets.
+* Residual definitions.
+* Statistical measures.
+
+Preserve absolute residual measures independently of relative-error floors.
+The current guarded luminance floor derives from a provisional LCD visibility assumption. It must not conceal physically meaningful faint-sky or stellar errors.
+Include sensitivity to the floor where relevant.
+Do not make definitive claims of headset invisibility without actual playback evidence.
+15. Native 8K encoder selection
+The current tests favour standard x265 settings over lightweight settings on real motion.
+However, the available standard encoder comparison is primarily CRF 16.
+Evaluate:
+
+* Standard 10-bit CRF 16.
+* Standard 10-bit CRF 13.
+* Standard 10-bit CRF 12.
+* Selected higher-quality reference.
+* Existing lightweight CRF 12 control.
+* Relevant bitrate-controlled comparison around 240 Mbit/s.
+
+Do not repeat every previously investigated candidate.
+Use the same lossless source masters whenever possible.
+Extend selected real-motion sequences beyond the current 24-frame windows.
+Include enough frames to evaluate multiple GOPs, lookahead and rate-control behaviour.
+Prefer short native 8K sequences of manageable rendering cost over a complete film render.
+Measure:
+
+* Overall and regional RMS.
+* P99 and high-percentile error.
+* Fine material detail.
+* Stellar peaks.
+* Stellar saturation.
+* Dark-sky fidelity.
+* Temporal residual.
+* Compression stability.
+* Bitrate.
+* File size.
+* Encoder speed.
+* Working set and committed memory.
+
+The current 16 GB laptop must not run simultaneous memory-intensive encoding analyses.
+Do not assume that standard CRF 12 has the same memory requirements as standard CRF 16.
+16. GOP structure and compression boundaries
+The interrupted-render tests establish that separately encoded short delivery segments produce periodic quality changes at their keyframes.
+Investigate:
+
+* Continuous delivery encoding.
+* Fixed closed GOPs.
+* Longer independently encoded delivery batches.
+* Keyframe alignment.
+* Scene-cut behaviour.
+* Rate-control recovery.
+* Concatenation without re-encoding.
+
+Distinguish lossless recovery checkpoints from delivery GOP boundaries.
+A two-second lossless intermediate segment need not imply a two-second independently encoded delivery segment.
+Measure quality pulses using consecutive decoded frames near segment and GOP boundaries.
+Verify timestamps, frame counts, audio synchronization and metadata.
+Prefer the simplest reliable configuration.
+17. Chroma subsampling and colour metadata
+The current results establish that 4:2:0 alone retains only approximately 55–59% of measured stellar saturation in the tested sources.
+Preserve the 4:4:4 diagnostic reference.
+Do not adopt 4:4:4 delivery solely because it provides a higher saturation metric.
+The previous lossy 4:4:4 test provides limited improvement at substantial memory and processing cost.
+Verify:
+
+* Actual chroma siting.
+* RGB-to-YCbCr matrix.
+* Limited-range conversion.
+* Primaries.
+* Transfer metadata.
+* Encoder and decoder conventions.
+
+The report notes that the encoder's chroma location was left to defaults and not measured.
+Resolve that ambiguity in the preferred encoding configuration.
+Preserve the independent delivery transformations established during I6.
+Actual Quest and YouTube response remains unvalidated.
+18. Production intermediate architecture
+Accept lossless FFV1 10-bit RGB as the preferred candidate for preserving rendered delivery frames.
+The measured average is approximately 29 MB per 8K frame.
+At 60 FPS:
+
+* Two-second segment: approximately 3.48 GB.
+* Five-minute film: approximately 522 GB.
+
+The full scene-linear intermediate is considerably larger.
+Explicitly distinguish:
+
+* Physical scene-linear master.
+* Display-linear master.
+* Display-encoded RGB master.
+* Delivery video.
+
+Each preserves a different range of later editing options.
+A lossless display-encoded master does not allow arbitrary changes to the cinematic look without loss or physical rerendering.
+Do not represent it as a substitute for the physical scene-linear reference.
+19. Resolve the storage and concatenation strategy
+The previous recommendation proposes discarding intermediate masters after processing each passage while also recommending a single final encode from all joined lossless masters.
+These objectives need an explicit storage strategy.
+Investigate at least:
+A. Full lossless-master retention followed by one delivery encode.
+B. Bounded-storage batch rendering and encoding.
+C. Larger verified delivery batches with aligned closed GOPs.
+D. External intermediate storage.
+Do not assume the owner has an additional 522 GB available.
+Do not require purchasing hardware before establishing the practical alternatives.
+Develop a configurable production workflow supporting:
+
+* Full-master retention where storage permits.
+* Bounded temporary storage.
+* Configurable segment length.
+* Configurable delivery-batch length.
+* Recovery checkpoints.
+* Verified output before intermediate deletion.
+* Explicit preservation or deletion policy.
+
+Default to preserving expensive completed work.
+Do not automatically delete the only recoverable source of a rendered passage.
+20. Disk-space and memory safeguards
+The previous experiments encountered critically low free system-drive space and substantial page-file growth.
+Add practical safeguards before long-running rendering and encoding:
+
+* Available disk-space checks.
+* Estimated intermediate size.
+* Estimated output size.
+* Page-file growth allowance.
+* Configurable minimum free-space reserve.
+* Detection of existing partial outputs.
+* Safe interruption before disk exhaustion.
+* Explicit error reporting.
+
+Monitor peak committed memory and working set separately.
+Do not launch multiple heavy encoders automatically.
+Where appropriate, isolate renderer and encoder processes.
+Measure the overhead of creating a renderer per segment versus keeping a renderer alive across several recoverable checkpoints now that the VRAM leak is corrected.
+Choose the most reliable practical option.
+21. Resume and integrity consolidation
+Retain the atomic PNG and JSON-sidecar changes.
+Extend recovery tests to the selected lossless intermediate format.
+Verify:
+
+* Interruption during rendering.
+* Interruption during intermediate writing.
+* Interruption during final encoding.
+* Missing or corrupted manifests.
+* Truncated intermediate files.
+* Duplicate and omitted frames.
+* Configuration mismatch.
+* Exact resumed timestamps.
+* Material state reproducibility.
+* Deterministic dither.
+* Segment integrity.
+* Recovery without unnecessary physical rerendering.
+
+Do not treat a segment as complete merely because a file exists.
+Verify expected frame counts and appropriate integrity records.
+Test the chosen bounded-storage workflow using a small reproducible sequence.
+22. Spherical metadata and final muxing
+The current concatenation test loses spherical metadata.
+Integrate metadata restoration and verification into the final assembly workflow.
+Validate:
+
+* Monoscopic equirectangular projection.
+* Spherical metadata.
+* Frame rate.
+* Resolution.
+* Colour metadata.
+* Signal range.
+* Codec.
+* Frame count.
+* Continuous timestamps.
+* Audio synchronization, where applicable.
+
+Do not claim actual headset or YouTube compatibility solely from container metadata.
+The existing playback tests and future actual device validation remain required.
+23. GPU resource lifetime
+Accept the shadow-window correction.
+The supplied diagnostic shows approximately 2,002 MiB of retained VRAM after six renderer instances before the correction, and 10 MiB after the correction.
+Preserve the repeated-create/destroy regression.
+Investigate the offline context contract sufficiently to document it accurately.
+The new diagnostic reports OpenGL 4.6 with a profile mask of zero, while the previous context reports OpenGL 3.3 with a core-profile bit.
+A zero profile mask alone is insufficient to establish the exact context profile.
+Verify:
+
+* Context creation attributes.
+* Validity of the profile-mask query.
+* Core versus compatibility behaviour.
+* Shader version.
+* Relevant renderer capabilities.
+* Repeated initialization and cleanup.
+
+Do not undertake a broad pyglet migration solely to restore the old context version.
+If the changed context is acceptable and frozen output remains exact, retain the memory correction.
+24. Regression
+Run the complete CPU suite.
+Run the entire OpenGL suite in isolation, with no simultaneous high-memory encoding or analysis.
+Iteration 01 recorded 231 passes and two allocation failures in its initial full OpenGL run, followed by two successful isolated reruns.
+This is not the same as a single clean full-suite run.
+Require a clean isolated full-suite result before final I7 acceptance, or explicitly diagnose and document any remaining failure.
+Verify:
+
+* Frozen I6 temporal baseline.
+* Earlier display and physical references.
+* Deterministic rendering.
+* Temporal schedule independence.
+* Exact-field and reuse controls.
+* Resume integrity.
+* GPU resource lifetime.
+* Signed colour.
+* HDR safety.
+* Spherical seams and poles.
+* Stellar failing cases.
+* Crossing-5+ failing case.
+
+Record new regression tests and actual logs.
+25. Preserve later-phase requirements
+I8:
+
+* Mandatory outer-disk investigation.
+* Revised reach and occultation.
+* Outer material and thermal spectrum.
+* Radial flux normalization.
+* Physical observer and material clocks.
+* Journey composition.
+* Shutter selection.
+* Exposure and white balance.
+* Temporal revalidation.
+
+I9:
+
+* Stellar population limitations.
+* Temperature-floor sensitivity.
+* Phenomenological thermal material.
+* Absolute photometry.
+* Instantaneous-field approximation and retarded emission-time significance.
+
+I10:
+
+* Mandatory stellar spatial and temporal convergence.
+* Sample-count-independent stellar image definition.
+* Robust image-branch enumeration.
+* Forward-mapped stars or equivalent.
+* Preserved 30-degree-star failure.
+* Explicit-star capacity and mean-map limitations.
+* Crossing-5+ correction.
+* Higher-order image scheduling.
+* GPU architecture.
+* Glare headroom.
+* Readback optimization.
+* Final temporal revalidation.
+
+I11:
+
+* Actual Quest playback.
+* Actual YouTube delivery.
+* Angular resolution.
+* Viewer comfort.
+* Final delivery settings.
+
+Do not close a known production-quality defect merely because its correction belongs to a later phase.
+26. Deliverables
+Create docs/TEMPORAL-01-02.md and a compact independent-review ZIP containing:
+
+1. Shadow-boundary error attribution.
+2. Independent localized reference validation.
+3. Targeted integration candidates.
+4. Accepted or preferred boundary correction.
+5. Temporal schedule comparisons.
+6. R3 field-reuse findings.
+7. Native visual and residual comparisons.
+8. Full-sphere validation of selected candidates.
+9. Updated temporal convergence tables.
+10. Native 8K performance.
+11. Revised film-cost estimates.
+12. Standard high-quality 10-bit encoder experiments.
+13. Longer real-motion compression comparisons.
+14. GOP and segment-boundary findings.
+15. Chroma and metadata validation.
+16. Storage-aware production workflow.
+17. Lossless recovery tests.
+18. Resource-lifetime and context findings.
+19. Raw isolated regression logs.
+20. Preferred new temporal configuration.
+21. Explicit outstanding defects and I7 closure recommendations.
+
+Update PROJECT_CONTEXT.md, DECISION_LOG.md, CURRENT_STATE.md, PHYSICS.md, BENCHMARKS.md and applicable repository records.
+27. Acceptance philosophy
+Quality takes precedence over iteration count.
+A reduced temporal sample count is acceptable only when supported by reference convergence.
+Do not sacrifice a scientifically meaningful narrow image to improve performance.
+Do not confuse rendering residuals with video compression residuals.
+Do not conceal stellar instability using blur or temporal smoothing.
+Do not trade away recovery reliability merely to simplify encoding.
+The objective is a visually coherent, numerically defensible and practically producible VR film.
+Stop for independent review before closing I7 or proceeding to TEMPORAL-01/03.
 ```

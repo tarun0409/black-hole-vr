@@ -1,6 +1,6 @@
 # TEMPORAL-01 / 01 — Temporal convergence, numerical stability and motion-delivery foundations
 
-**Status:** delivered for independent review (2026-12-12). Branch `temporal-01-iteration-01` from `1614f2b`. Opens I7. Scene-linear radiance, `I6-REF` and every earlier preset are unchanged: the frozen I6 temporal baseline replays bit for bit after the changes. The interactive default is unchanged.
+**Status:** accepted (2026-12-12). Branch `temporal-01-iteration-01` from `1614f2b`. Opens I7. Scene-linear radiance, `I6-REF` and every earlier preset are unchanged: the frozen I6 temporal baseline replays bit for bit after the changes. The interactive default is unchanged.
 
 Artifacts: `renders/refinements/TEMPORAL-01/01/`; bundle `independent-review.zip`. All GPU work on the NVIDIA GeForce RTX 3050 4GB Laptop GPU (GL_RENDERER checked in every process). **Nothing was viewed in a headset or uploaded.**
 

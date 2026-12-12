@@ -4,7 +4,12 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · TEMPORAL-01/01 delivered (2026-12-12), awaiting independent review. I7 open.**
+**Current status · TEMPORAL-01/02 in progress (2026-12-12). I7 open.**
+- **Branch:** `temporal-01-iteration-02` from `1d6b626`. Brief logged in requirements.md.
+- **Review outcome:** TEMPORAL-01/01 accepted. `I6-REF` stays the reference; the production schedule is now a frozen control.
+- **Next action:** shadow-boundary diagnosis and correction, schedule and R3, encoder, storage-aware workflow, isolated regression. Stop before closing I7 or TEMPORAL-01/03.
+
+**Earlier status · TEMPORAL-01/01 delivered (2026-12-12), since accepted.**
 - **Branch:** `temporal-01-iteration-01` from `1614f2b`. [Report](docs/TEMPORAL-01-01.md); bundle `renders/refinements/TEMPORAL-01/01/independent-review.zip`.
 - **Review outcome before it:** CINEMA-01/03 accepted; I6 complete. `I6-REF` (digest `f1c79254b16d4052`) unchanged; the frozen I6 temporal baseline replays exactly.
 - **Next action:** independent review. Stop before TEMPORAL-01/02 or closing I7. Push only on request.
@@ -1709,3 +1714,9 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Open.** Shadow edges; the schedule; R3; delivery encoder settings (standard x265 at a lower CRF proposed); the 3.3-core to 4.6-compatibility context change from the leak fix (identical output and speed). Nothing viewed in a headset or uploaded.
 
 **Next authorized action.** Independent review. Stop before TEMPORAL-01/02.
+
+### TEMPORAL-01 / 01 accepted; TEMPORAL-01 / 02 opened · 2026-12-12
+
+**Independent review.** TEMPORAL-01/01 accepted: exposure integration, the reference methodology within its scope, the survey, error separation, continuity, spherical consistency, the 10-bit master, the 8K encoder methodology, lossless intermediates in principle, atomic output, recovery and the shadow-window fix. I7 stays open; the production schedule becomes a frozen control.
+
+**Next.** TEMPORAL-01/02: shadow-boundary integration with an independent local reference, a measured schedule, R3, standard-x265 encoding on longer 8K motion, GOPs, chroma and metadata, storage-aware recoverable production, context contract, a clean isolated GL suite.
