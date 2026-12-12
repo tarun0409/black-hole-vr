@@ -16,13 +16,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 BASE = ROOT / "renders/refinements/TEMPORAL-01/01"
 OUT = BASE / "clips"
-CROPS = {"distant": (3328, 1664), "close-disk": (3328, 1600), "photon-sphere": (2880, 1664), "interior": (2300, 1664)}
+CROPS = {"distant": (3328, 1664), "close-disk": (3328, 1600), "photon-sphere": (2600, 1664), "interior": (2200, 1664)}
 FONT = "C\\:/Windows/Fonts/arial.ttf"
 
 
-def label(text):
+def label(text, y="12"):
     text = text.replace(",", " -").replace(":", " ").replace("(", "").replace(")", "")   # filter-graph separators
-    return f"drawtext=fontfile='{FONT}':text='{text}':x=12:y=12:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.6"
+    return f"drawtext=fontfile='{FONT}':text='{text}':x=12:y={y}:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.6"
 
 
 def run(cmd):
@@ -43,9 +43,9 @@ def encoding():
         layout = "|".join(["0_0", "w0_0", "0_h0", "w0_h0"][:len(names)])
         grid = "".join(f"[v{k}]" for k in range(len(names))) + f"xstack=inputs={len(names)}:layout={layout}:fill=black[g]"
         fc = ";".join(chains) + ";" + grid
-        base = ["-filter_complex", fc + ";[g]" + label(f"{w}, frames as rendered, 60 FPS") + "[o]", "-map", "[o]"]
+        base = ["-filter_complex", fc + ";[g]" + label(f"{w}, frames as rendered, 60 FPS", "h-40") + "[o]", "-map", "[o]"]
         run(inputs + base + ["-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv444p", "-r", "60", str(OUT / f"encoding-{w}-realtime.mp4")])
-        slow = ["-filter_complex", fc + ";[g]setpts=4*PTS," + label(f"{w}: SLOWED 4x by repeating frames (no interpolation)") + "[o]", "-map", "[o]"]
+        slow = ["-filter_complex", fc + ";[g]setpts=4*PTS," + label(f"{w}: SLOWED 4x by repeating frames (no interpolation)", "h-40") + "[o]", "-map", "[o]"]
         run(inputs + slow + ["-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv444p", "-r", "60", str(OUT / f"encoding-{w}-slow4x.mp4")])
         print(w, flush=True)
 

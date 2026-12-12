@@ -7754,7 +7754,7 @@ Stop for independent review before proceeding to I7.
 ## 2026-12-12 · TEMPORAL-01 / 01 — Temporal convergence, numerical stability and motion-delivery foundations
 
 - **Received:** 2026-12-12, pasted into the Claude Code session; work on branch `temporal-01-iteration-01` from `1614f2b`.
-- **Status:** in progress. Opens I7. CINEMA-01/03 accepted; I6 complete.
+- **Status:** delivered on 2026-12-12, awaiting independent review. Opens I7. CINEMA-01/03 accepted; I6 complete. See [TEMPORAL-01-01.md](docs/TEMPORAL-01-01.md).
 - **Note:** the sample-count list in section 8 arrived flattened in the paste (bullets holding "1.", "2.", "4." ...). It is kept as received; it reads as 1, 2, 4, 8, 16, 32 and 64 where needed.
 
 ```text

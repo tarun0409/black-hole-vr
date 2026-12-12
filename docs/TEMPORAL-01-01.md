@@ -16,7 +16,7 @@ Artifacts: `renders/refinements/TEMPORAL-01/01/`; bundle `independent-review.zip
 | Do stars pop? | Mostly no: single stars keep 99.1–99.99% of their exact flux, frame after frame. **One preserved failure**: a compact star image at the photon sphere and the horizon keeps only 67–92% of its flux, jumping by up to 21% between frames. Assigned to I10. |
 | Is the journey continuous? | Yes. Radius and proper time are strictly monotonic. No flash at the horizon: the sphere's light changes by 0.04% per 0.05 s across it. The film clock's *acceleration* steps at 240 s by design (cinematic time compression); its rate is continuous. |
 | Does the material step? | No. Births and deaths use a sin² envelope; the field is regenerated per sample (or stratum). Disk time all but stops after the horizon (cinematic clock). The whole disk is evaluated at one time (no retarded emission time). |
-| Encoding | See section 13. The 10-bit light encoder peaks at **9.6 GiB committed** on real 8K frames, not the 6.8 GiB measured on a sliding picture. |
+| Encoding | Compression dominates the delivered error: 3–7 ten-bit codes RMS against 0.4 for the conversion alone, and 2–4 codes of frame-to-frame residual, about 10× the render's own temporal error. 4:2:0 alone halves star colour saturation. CRF 12 or 240 Mbit/s keeps materially more than the current CRF 16 or 120 Mbit/s. The light 10-bit encoder peaks at **9.6 GiB committed** on real 8K frames, not the 6.8 GiB measured on a sliding picture. |
 | Workflow | Render to short lossless segments (FFV1 10-bit, 29 MB a frame), encode the delivery once from them. Section 14. |
 | Resume | Fixed two defects: 10-bit frames could not be written in the resumable per-frame mode, and a sidecar cut short by a kill crashed the resume. Both fixed and tested by killing a real render. Joined segments lose their 360° tags (re-tag after joining) and pulse in quality at every segment start. |
 | Regression | Fixed a VRAM leak: every renderer closed in one process kept 331 MiB of VRAM (pyglet's shadow window). This was the source of the teardown exceptions in the GL logs. CPU 176 passed; GL 233 passed (two first failed only for memory, beside an 8K analysis). All freezes exact. |
@@ -234,7 +234,42 @@ The I6 look applied to production and reference crops (glare off: crops are not 
 
 ## 13. Native 8K real-motion encoding (sections 19–21)
 
-INSERT_ENCODING
+`tools/temporal01_encode.py`. Four genuine 8K motion windows rendered once through the production path (`I6-REF`, 24 frames each, 0.4 s): the distant starfield and hole (frames 360–383), the close evolving material (12262–), the photon sphere's narrow structures (13682–) and the interior, whose sphere is mostly dark rear-facing sky (17421–). Each is stored as a lossless 10-bit RGB master (FFV1, 29 MB per frame) and every candidate is encoded from the same master, one encoder at a time. Decoded candidates are compared with the master in 10-bit RGB codes over 8 consecutive frames, by region: the disk (bright, extended), star peaks (local maxima outside the disk) and near-black sky. Two references without any encoder isolate the conversion itself: R′G′B′ → Y′CbCr BT.709 limited range → back, at 4:2:0 and at 4:4:4.
+
+| Window | Candidate | Mbit/s | All: RMS / p99 (10-bit codes) | Residual change per frame, RMS | Disk detail kept | Disk RMS | Star peaks kept, median / p10 | Star saturation kept | Near-black RMS | Near-black levels kept | s per frame | Peak committed (GiB) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| distant | yuv420p10-only | — | 0.45 / 1.0 | 0.16 | 100.0% | 0.39 | 100% / 99% | 57% | 0.46 | 790 of 792 | 0.00 | 0.0 |
+| distant | 8bit-crf16 | 116 | 3.22 / 10.8 | 0.51 | 93.0% | 6.40 | 97% / 84% | 45% | 2.56 | 414 of 792 | 0.63 | 5.7 |
+| distant | light10-crf16 | 94 | 3.58 / 13.3 | 0.60 | 90.5% | 7.20 | 93% / 75% | 44% | 2.54 | 789 of 792 | 0.84 | 9.6 |
+| close-disk | yuv420p10-only | — | 0.40 / 1.0 | 0.39 | 100.0% | 0.38 | 100% / 98% | 55% | 0.40 | 690 of 690 | 0.00 | 0.0 |
+| close-disk | yuv444p10-only | — | 0.36 / 1.0 | 0.37 | 100.1% | 0.38 | 100% / 99% | 100% | 0.35 | 690 of 690 | 0.00 | 0.0 |
+| close-disk | 8bit-crf16 | 129 | 4.12 / 14.9 | 3.22 | 89.9% | 4.19 | 91% / 67% | 42% | 2.99 | 374 of 690 | 0.69 | 5.8 |
+| close-disk | light10-crf16 | 109 | 4.14 / 16.8 | 2.43 | 86.5% | 3.91 | 88% / 59% | 40% | 2.81 | 681 of 690 | 0.90 | 9.5 |
+| close-disk | light10-crf12 | 183 | 2.93 / 11.5 | 2.00 | 90.6% | 2.85 | 92% / 74% | 41% | 2.00 | 687 of 690 | 0.92 | 9.6 |
+| close-disk | light10-crf20 | 63 | 5.82 / 24.2 | 2.98 | 81.2% | 5.43 | 81% / 24% | 47% | 3.73 | 682 of 690 | 0.82 | 9.6 |
+| close-disk | light10-120M | 115 | 5.15 / 20.9 | 2.88 | 82.4% | 5.06 | 85% / 50% | 42% | 3.27 | 684 of 690 | 0.88 | 9.6 |
+| close-disk | light10-240M | 233 | 3.08 / 12.3 | 2.10 | 89.7% | 3.06 | 92% / 73% | 41% | 2.01 | 687 of 690 | 0.92 | 9.4 |
+| close-disk | light444-crf16 | 111 | 4.16 / 16.9 | 2.44 | 86.4% | 3.93 | 88% / 59% | 47% | 2.83 | 684 of 690 | 1.42 | 12.4 |
+| photon-sphere | yuv420p10-only | — | 0.39 / 1.0 | 0.35 | 100.0% | 0.40 | 100% / 98% | 59% | 0.37 | 737 of 735 | 0.00 | 0.0 |
+| photon-sphere | yuv444p10-only | — | 0.35 / 1.0 | 0.31 | 100.0% | 0.38 | 100% / 98% | 100% | 0.34 | 736 of 735 | 0.00 | 0.0 |
+| photon-sphere | 8bit-crf16 | 176 | 4.58 / 17.0 | 3.38 | 89.6% | 7.12 | 91% / 69% | 44% | 2.71 | 393 of 735 | 0.69 | 5.8 |
+| photon-sphere | light10-crf16 | 144 | 4.84 / 19.2 | 3.15 | 87.8% | 7.52 | 89% / 62% | 45% | 2.53 | 727 of 735 | 0.88 | 9.6 |
+| photon-sphere | light10-crf12 | 238 | 3.43 / 13.5 | 2.53 | 91.7% | 5.34 | 93% / 75% | 45% | 1.85 | 728 of 735 | 0.94 | 9.6 |
+| photon-sphere | light10-crf20 | 83 | 6.80 / 27.4 | 3.83 | 82.3% | 10.51 | 83% / 36% | 50% | 3.37 | 724 of 735 | 0.82 | 9.6 |
+| photon-sphere | light10-120M | 125 | 6.51 / 26.0 | 3.95 | 82.0% | 10.63 | 85% / 54% | 46% | 3.11 | 726 of 735 | 0.84 | 9.5 |
+| photon-sphere | light10-240M | 253 | 3.87 / 15.5 | 2.85 | 90.1% | 6.22 | 92% / 73% | 46% | 1.96 | 727 of 735 | 0.90 | 9.5 |
+| photon-sphere | light444-crf16 | 145 | 4.86 / 19.3 | 3.16 | 87.7% | 7.54 | 89% / 62% | 51% | 2.54 | 728 of 735 | 1.38 | 12.3 |
+| interior | yuv420p10-only | — | 0.34 / 1.0 | 0.28 | 99.9% | 0.42 | 100% / 98% | 59% | 0.31 | 690 of 690 | 0.00 | 0.0 |
+| interior | 8bit-crf16 | 129 | 3.78 / 14.2 | 2.20 | 93.6% | 7.06 | 93% / 72% | 44% | 2.18 | 372 of 690 | 0.59 | 6.3 |
+| interior | light10-crf16 | 104 | 4.07 / 16.3 | 2.03 | 92.2% | 7.82 | 91% / 65% | 44% | 1.99 | 684 of 690 | 0.79 | 9.6 |
+
+- **CINEMA-01/03's result is reproduced on real motion:** compression dominates. The 10-bit conversion alone costs 0.34–0.45 codes RMS; every encoder costs 3–7 codes RMS (10–15×). The encoders' frame-to-frame residual, 2.0–4.0 codes RMS on moving content, is about 10× the production render's whole temporal error (0.07–0.42 codes p99). Lower variation after encoding is lost detail, not stability: the disk keeps 81–94% of its fine-detail energy.
+- **4:2:0 versus compression.** Chroma subsampling alone keeps only 55–59% of a star's colour saturation (4:4:4 keeps 100%) and no luminance detail is lost. Compression then removes a little more colour (40–47% kept at 4:2:0; 47–51% with 4:4:4 compression) and most of the luminance error. 4:4:4 encoding costs 1.6× the time and 12.4 GiB committed, and gains only star colour; not recommended for delivery.
+- **8 against 10 bits.** At CRF 16 the 8-bit encode has a similar overall error but keeps only 372–414 of 690–792 near-black luminance levels (banding); 10-bit keeps 98–100%. The 10-bit master stays preferred.
+- **Rate.** CRF 16 (`hevc-light10`) gives 94–144 Mbit/s; CRF 12 183–238 Mbit/s with 30% less error, 90–92% disk detail and 92–93% star peaks. A fixed 240 Mbit/s matches CRF 12; a fixed 120 Mbit/s is worse than CRF 16 at similar size (82% disk detail, star peaks p10 50–54%). CRF 20 loses star peaks badly (p10 24–36%).
+- **YouTube** (section 21): the official 8K 48–60 FPS SDR guidance is 120–240 Mbit/s. The 25 s test file at 18 Mbit/s (CINEMA-01/03) is far below that and is a compatibility test only. On these windows HEVC at 120 Mbit/s already loses 18% of disk detail; **a 240 Mbit/s (or CRF 12) upload preserves materially more**. The guidance's codec differs from HEVC, so the figures are comparison points, not equivalences. Nothing was uploaded; no YouTube rendition was supplied. YouTube Studio's downloadable copy would not show the highest-quality playback stream.
+- **Encoder parameters held** (all candidates): x265 preset medium, the light settings (frame threads 1, lookahead 8, 3 B-frames) except the 8-bit control (x265 defaults), default GOP (one key frame in 24 frames), BT.709 primaries and matrix, limited range, chroma location left unset (FFmpeg default; not measured), colour tags as production. The standard 10-bit master encoder was **not** rerun (disk safety; 10.7 GiB in CINEMA-01/03).
+- **Recommended for the next encoder decision:** `hevc-light10` at CRF 12, or 240 Mbit/s for an upload, 4:2:0, 10-bit, fixed closed GOPs aligned with segments. Not yet adopted.
 
 ## 14. Memory and the production workflow (section 22)
 

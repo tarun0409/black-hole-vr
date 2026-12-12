@@ -4,11 +4,11 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · TEMPORAL-01/01 in progress (2026-12-12). I7 opened.**
-- **Branch:** `temporal-01-iteration-01` from `1614f2b`. Brief logged in requirements.md.
-- **Review outcome:** CINEMA-01/03 accepted; I6 complete. Preferred configuration `I6-REF` (digest `f1c79254b16d4052`), encoder `hevc-light10`, delivery `srgb-bt709` provisional.
-- **Next action:** the I7 temporal audit, references and diagnostics. Stop for independent review before TEMPORAL-01/02 or closing I7.
-- **Resources:** 14 GB free on C: at the start. 8K 10-bit encoding can fill memory and disk; one encoder at a time.
+**Current status · TEMPORAL-01/01 delivered (2026-12-12), awaiting independent review. I7 open.**
+- **Branch:** `temporal-01-iteration-01` from `1614f2b`. [Report](docs/TEMPORAL-01-01.md); bundle `renders/refinements/TEMPORAL-01/01/independent-review.zip`.
+- **Review outcome before it:** CINEMA-01/03 accepted; I6 complete. `I6-REF` (digest `f1c79254b16d4052`) unchanged; the frozen I6 temporal baseline replays exactly.
+- **Next action:** independent review. Stop before TEMPORAL-01/02 or closing I7. Push only on request.
+- **Resources:** C: has about 8 GB free. `hevc-light10` peaks at 9.6 GiB committed on real 8K frames and grew the page file to within 2.5 GB of a full disk; never run an 8K analysis, decode or GL suite beside another memory-heavy job (16 GB).
 
 **Earlier status · CINEMA-01/03 delivered (2026-12-11), since accepted.**
 - **Branch:** `cinema-01-iteration-03` from `f9d46e0`. [Report](docs/CINEMA-01-03.md); [playback guide](docs/PLAYBACK-TEST.md); bundle `renders/refinements/CINEMA-01/03/independent-review.zip`.
@@ -1681,3 +1681,29 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Independent review.** CINEMA-01/03 is accepted and I6 is complete within its engineering scope. Accepted: R1, compact spherical glare, sanitation before the glare, signed RGB, separate delivery transforms, HDR glare diagnostics, fixed dither, the 10-bit master, `hevc-light10` and `I6-REF`. Headset playback, final artistic choices, the effective transfer function and YouTube reproduction stay unvalidated and do not block I7.
 
 **Next.** TEMPORAL-01/01 (I7): audit, freeze, temporal references, journey survey, diagnostics, 8K motion encoding, workflow and resume. Stop for review before TEMPORAL-01/02.
+
+### TEMPORAL-01 / 01 delivered · 2026-12-12
+
+**Objective.** Open I7: define the frame, build reusable temporal references, survey the journey, find the temporal problems and their causes; encoding, workflow and resume foundations.
+
+**Outcome.**
+- **Temporal methodology:** definitions of a frame (exposure-integrated scene-linear light), a 129-sample dyadic reference per frame carrying every midpoint rule to 64, trapezoid and Simpson, a native-8K crop sampler equal to the production renderer to 2 × 10⁻⁷; reusable (`cosmic_engine/temporal.py`, `tools/temporal01*.py`).
+- **Production is converged at p99:** 0.03–0.15% scene-linear, 0.05–0.30 ten-bit codes after the look, in 11 windows from 60 r_g to the film's end; its frame-to-frame change is 100–400× below the scene's.
+- **Weak spots:** shadow edges (1–8.5% p99), R3 field reuse (as large as the quadrature at 14–30 r_g).
+- **Schedule:** a film-time heuristic; 4 samples would suffice in every measured window. 16 samples inside 5 r_g cost about two-thirds of the film's 61 h. Not changed yet.
+- **Spatial dominates:** star images depend on the sample count (no convergence); disk and diffuse sky converge. An I10 problem.
+- **Stars:** single stars keep 99.1–99.99% of their flux frame after frame, except one preserved failure (67–92%, jumps to 21%) at the photon sphere and horizon.
+- **Journey:** continuous; no horizon flash; the film clock's acceleration steps at 240 s by design. Shutter barely matters on this trajectory (motion is sub-pixel per frame); none selected.
+- **Fixed:** a 331 MiB-per-renderer VRAM leak (pyglet shadow window; also the teardown exceptions); 10-bit per-frame output and truncated-sidecar resume.
+- **Encoding and workflow:** the light 10-bit encoder needs 9.6 GiB committed on real 8K frames; recommended workflow: short lossless FFV1 segments, then one delivery encode. Joined segments need re-tagging and pulse at key frames.
+- **Frozen:** the I6 temporal baseline (`tools/data/temporal01_freeze/`), exact after all changes. Failing cases: `tools/data/temporal01_failing/`.
+
+**Found and fixed during the work.** Ring crops recomputed per frame would have compared different pixels between frames (one layout per window). The 8K analyses ran out of memory beside other jobs (rerun alone). The two GL test failures were memory, not regressions (pass alone).
+
+**Alternatives rejected.** Temporal smoothing; changing the schedule, R3 or shutter before review; rerunning the standard 10-bit encoder (disk at risk); a local stellar fix ahead of I10.
+
+**Verification.** RTX 3050. CPU 176 passed; GL 233 (two first failed only for memory). I6 temporal freeze exact twice, after every change. Crop sampler equals production to 2 × 10⁻⁷.
+
+**Open.** Shadow edges; the schedule; R3; delivery encoder settings; the 3.3-core to 4.6-compatibility context change from the leak fix (identical output and speed). Nothing viewed in a headset or uploaded.
+
+**Next authorized action.** Independent review. Stop before TEMPORAL-01/02.
