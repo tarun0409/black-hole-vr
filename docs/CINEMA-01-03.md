@@ -1,6 +1,6 @@
 # CINEMA-01 / 03 — Final cinematic consolidation and playback validation
 
-**Status:** delivered for independent review (2026-12-11). Branch `cinema-01-iteration-03` from `f9d46e0`. Presentation only: scene-linear radiance, all earlier configurations and the interactive default are unchanged. New: the preset **`I6-REF`**, separately chosen delivery transforms, removal of invalid light before the glare, and playback test files.
+**Status:** accepted (2026-12-12; delivered 2026-12-11). Branch `cinema-01-iteration-03` from `f9d46e0`. Presentation only: scene-linear radiance, all earlier configurations and the interactive default are unchanged. New: the preset **`I6-REF`**, separately chosen delivery transforms, removal of invalid light before the glare, and playback test files.
 
 Artifacts: `renders/refinements/CINEMA-01/03/`; bundle `independent-review.zip`. **No headset feedback has been received. Nothing was viewed in a headset or uploaded.**
 

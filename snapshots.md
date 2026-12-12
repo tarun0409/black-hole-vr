@@ -4,7 +4,13 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · CINEMA-01/03 delivered (2026-12-11), awaiting independent review.**
+**Current status · TEMPORAL-01/01 in progress (2026-12-12). I7 opened.**
+- **Branch:** `temporal-01-iteration-01` from `1614f2b`. Brief logged in requirements.md.
+- **Review outcome:** CINEMA-01/03 accepted; I6 complete. Preferred configuration `I6-REF` (digest `f1c79254b16d4052`), encoder `hevc-light10`, delivery `srgb-bt709` provisional.
+- **Next action:** the I7 temporal audit, references and diagnostics. Stop for independent review before TEMPORAL-01/02 or closing I7.
+- **Resources:** 14 GB free on C: at the start. 8K 10-bit encoding can fill memory and disk; one encoder at a time.
+
+**Earlier status · CINEMA-01/03 delivered (2026-12-11), since accepted.**
 - **Branch:** `cinema-01-iteration-03` from `f9d46e0`. [Report](docs/CINEMA-01-03.md); [playback guide](docs/PLAYBACK-TEST.md); bundle `renders/refinements/CINEMA-01/03/independent-review.zip`.
 - **Reference preset:** `I6-REF`. All earlier presets and the interactive default are unchanged.
 - **Wanted from the owner, not blocking:** the headset test; later an unlisted YouTube upload.
@@ -1669,3 +1675,9 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Open.** Headset curve, black level, faint-sky visibility and 10-bit playback; YouTube's conversion; encoder settings under real motion (I7).
 
 **Next authorized action.** Independent review. Stop before I7.
+
+### CINEMA-01 / 03 accepted, I6 complete; TEMPORAL-01 / 01 opened · 2026-12-12
+
+**Independent review.** CINEMA-01/03 is accepted and I6 is complete within its engineering scope. Accepted: R1, compact spherical glare, sanitation before the glare, signed RGB, separate delivery transforms, HDR glare diagnostics, fixed dither, the 10-bit master, `hevc-light10` and `I6-REF`. Headset playback, final artistic choices, the effective transfer function and YouTube reproduction stay unvalidated and do not block I7.
+
+**Next.** TEMPORAL-01/01 (I7): audit, freeze, temporal references, journey survey, diagnostics, 8K motion encoding, workflow and resume. Stop for review before TEMPORAL-01/02.

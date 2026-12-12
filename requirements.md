@@ -7386,7 +7386,7 @@ Stop for independent review before closing I6 or proceeding to CINEMA-01/03.
 ## 2026-12-11 · CINEMA-01 / 03 — Final cinematic consolidation and playback validation
 
 - **Received:** 2026-12-11, pasted into the Claude Code session; work on branch `cinema-01-iteration-03` from `f9d46e0`.
-- **Status:** delivered on 2026-12-11, awaiting independent review. I6 remains open. See [CINEMA-01-03.md](docs/CINEMA-01-03.md).
+- **Status:** accepted on 2026-12-12 (TEMPORAL-01 / 01 brief, section 1); I6 complete. See [CINEMA-01-03.md](docs/CINEMA-01-03.md).
 
 ```text
 CINEMA-01 / Iteration 03 — Final cinematic consolidation and playback validation
@@ -7749,4 +7749,676 @@ Do not introduce another iteration merely to choose between nearly indistinguish
 Do not close a meaningful numerical or delivery defect simply to satisfy an iteration forecast.
 If the engineering requirements are satisfied but headset feedback remains unavailable, recommend closing I6's architecture with provisional artistic and delivery selections.
 Stop for independent review before proceeding to I7.
+```
+
+## 2026-12-12 · TEMPORAL-01 / 01 — Temporal convergence, numerical stability and motion-delivery foundations
+
+- **Received:** 2026-12-12, pasted into the Claude Code session; work on branch `temporal-01-iteration-01` from `1614f2b`.
+- **Status:** in progress. Opens I7. CINEMA-01/03 accepted; I6 complete.
+- **Note:** the sample-count list in section 8 arrived flattened in the paste (bullets holding "1.", "2.", "4." ...). It is kept as received; it reads as 1, 2, 4, 8, 16, 32 and 64 where needed.
+
+```text
+TEMPORAL-01 / Iteration 01 — Temporal convergence, numerical stability and motion-delivery foundations
+1. Independent review decision
+CINEMA-01/03 is accepted.
+I6 — Cinematic post-processing — is complete within its engineering scope.
+The independent reviewer accessed the 66-entry archive, verified that the bundled Markdown report matches the separately uploaded report byte for byte, inspected the principal I6-REF visual comparisons and simulated display-response images, examined selected numerical JSON and regression logs, and extracted and verified the metadata of the compact 69-second spherical calibration video.
+Accepted:
+
+* R1 tone-mapping architecture.
+* Compact spherical optical glare.
+* Invalid luminance sanitation before glare.
+* Preservation of valid signed RGB.
+* Independent delivery transformations.
+* Pre-conversion HDR glare diagnostics.
+* Fixed deterministic dither.
+* Preferred 10-bit master.
+* Memory-efficient development encoding.
+* I6-REF development configuration.
+
+Preferred configuration:
+
+* I6-REF, full-size digest f1c79254b16d4052.
+* I5-B physical scenario.
+* Exact disk edge.
+* Bounded D5 material.
+* Refined atmosphere sky.
+* Compact 4.5% glare.
+* R1 tone curve.
+* 40% partial Bradford adaptation.
+* Total exposure −1.4 EV.
+* Invalid-light sanitation enabled.
+* Glare storage scale 8.
+* Provisional delivery=srgb-bt709.
+* Development encoder hevc-light10.
+
+Retain every earlier accepted and frozen configuration.
+Keep the interactive default unchanged.
+Actual headset playback, final artistic preferences, the effective delivery transfer function and YouTube reproduction remain unvalidated.
+These do not block I7.
+2. Begin I7 — Temporal consistency
+The primary objective is a temporally coherent immersive video, not merely attractive individual frames.
+Investigate the complete chain:
+Physical scene evolution → numerical scene evaluation → spatial integration → temporal integration → cinematic presentation → quantization → encoding → playback.
+Distinguish genuine physical variation from numerical instability.
+Do not suppress scientifically meaningful motion merely to improve a flicker statistic.
+Do not introduce arbitrary frame smoothing, optical-flow interpolation or temporal denoising as a substitute for correct rendering.
+3. Scope and sequencing
+I7 must establish reusable temporal-validation infrastructure and correct significant defects that can be addressed within the existing architecture.
+The current compact inner disk, observer trajectory and material clock remain the development controls.
+I8 may substantially change:
+
+* Disk extent.
+* Outer material.
+* Observer journey.
+* Cinematic time compression.
+* Physical material clock.
+* Composition and presentation.
+
+I10 will substantially improve:
+
+* Strong-field stellar integration.
+* Explicit-star convergence.
+* Forward-mapped stellar images or equivalent.
+* Higher-order disk integration.
+* Rendering cost.
+
+Do not spend excessive computing resources attempting definitive final-film convergence for configurations known to be provisional.
+However, do not defer readily correctable defects merely because later stages exist.
+Preserve failing cases and establish measurable acceptance criteria for future revalidation.
+4. Freeze the I6 baseline
+Freeze representative I6-REF temporal sequences.
+Include:
+
+* Existing production temporal schedule.
+* Individual scene-linear samples.
+* Accumulated scene-linear frames.
+* Unquantized display output.
+* Quantized 8-bit and 10-bit output.
+* Encoded and decoded output.
+* Exact timestamps.
+* Observer states.
+* Material times.
+* Random seeds and sample positions.
+* Configuration digests.
+
+Retain the I6-R1 and I6-DEV controls where necessary.
+Do not alter the accepted scene-linear references.
+5. Audit the current temporal rendering implementation
+Inspect actual source code rather than relying only on documentation.
+Identify:
+
+* Video frame timestamp convention.
+* Frame centres.
+* Shutter interval.
+* Temporal sample count.
+* Temporal sample positions and weights.
+* Observer interpolation.
+* Material evolution.
+* Procedural field updates.
+* Astronomical environment evaluation.
+* Spatial sampling.
+* Geodesic and orbit-table reuse.
+* Adaptive integration scheduling.
+* Accumulation format and precision.
+* Display processing order.
+* Frame output.
+* Resume and replay behaviour.
+
+Establish whether every temporal sample uses a mutually consistent observer and material state.
+Identify which quantities are evaluated independently per sample and which are reused from a frame-centre approximation.
+Document potential temporal approximations.
+6. Define temporal integration
+Clearly distinguish:
+
+* An instantaneous image at a selected cinematic time.
+* An exposure-integrated image.
+* Temporal quadrature used to approximate that exposure.
+* Motion blur as a presentation choice.
+* Temporal supersampling used to reduce numerical integration error.
+
+For an exposure-integrated frame, define the target as the weighted integral of scene-linear radiance across the selected shutter interval.
+Do not average gamma-encoded or tone-mapped frames as a substitute for scene-linear integration.
+Investigate the correctness of the current accumulation and presentation ordering.
+Distinguish integrating different physical timestamps from evaluating multiple numerical samples at the same timestamp.
+The desired frame must be defined before convergence can be measured.
+7. Frame-rate and shutter investigation
+Retain 60 FPS as the primary development target.
+Compare selected 30 FPS controls where useful.
+Investigate representative shutter intervals:
+
+* Instantaneous.
+* 90 degrees.
+* 180 degrees.
+* 360 degrees.
+
+These are diagnostic presentation choices, not automatic production requirements.
+Measure:
+
+* Stellar motion visibility.
+* Fine disk filament readability.
+* Higher-order ring clarity.
+* Motion aliasing.
+* Apparent blur.
+* Rapid angular expansion.
+* Headset-like perspective views.
+
+Do not assume a conventional 180-degree cinema shutter is optimal for pre-rendered 360-degree VR.
+Do not permanently select the final shutter until the I8 observer journey is established.
+8. Independent temporal reference integration
+Construct an independently verifiable temporal-reference workflow.
+Compare the current production schedule against progressively denser temporal quadrature.
+Use appropriate sequences of sample counts such as:
+
+* 
+   1. 
+* 
+   2. 
+* 
+   4. 
+* 
+   8. 
+* 
+   16. 
+* 
+   32. 
+* 64, where needed.
+
+Do not assume that the largest chosen count is automatically converged.
+For difficult cases, compare quadrature families or further refinement.
+Use deterministic sample positions.
+When comparing different temporal sample counts, hold the exposure interval fixed.
+Changing the shutter interval changes the target image and is not a convergence test.
+Perform selected joint spatial and temporal convergence experiments so that spatial error is not incorrectly attributed to temporal integration.
+9. Error metrics
+CINEMA-01/03 established that lower temporal variation does not necessarily indicate higher quality.
+The encoded close disk varies less because compression removes genuine detail.
+Use reference-based residuals in the appropriate numerical domain.
+For each frame, define:
+error = candidate − converged reference.
+Measure:
+
+* Absolute radiance error.
+* Relative error with appropriate low-light handling.
+* Integrated radiance error.
+* Luminance error.
+* Chromaticity error.
+* Display-code differences.
+* Temporal first differences of the residual.
+* Temporal second differences of the residual.
+* Persistent spatially coherent errors.
+* Maximum and high-percentile errors.
+
+Report errors separately for:
+
+* Disk pixels.
+* Direct disk images.
+* Higher-order disk images.
+* Stellar images.
+* Diffuse sky.
+* Shadow boundaries.
+* Near-black regions.
+
+Avoid allowing relative errors in almost-black pixels to dominate the assessment.
+Preserve actual difference images and temporal residual maps.
+Do not rely exclusively on whole-frame average brightness or one aggregate error statistic.
+10. Survey the complete journey
+Construct an economical temporal survey over the existing 300-second cinematic trajectory.
+The purpose is to identify difficult regions, not to produce a complete high-quality film.
+Use:
+
+* Coarse sampling throughout the entire journey.
+* Denser sampling where instability is detected.
+* Representative consecutive-frame windows.
+* Selected full-sphere and perspective views.
+
+Include at minimum:
+
+* Distant approach.
+* Intermediate approach.
+* Close disk.
+* Near-edge-on geometry where relevant.
+* 14 r_g.
+* 4.9 r_g.
+* Photon sphere.
+* Immediately before and after horizon crossing.
+* Interior.
+* Film endpoint.
+* Rear-facing universe.
+
+Use exact observer states and timestamps.
+Identify intervals with unusual changes in brightness, image structure, integration cost or sample-count requirements.
+Recommend a targeted set of difficult temporal reference windows.
+Do not render the entire film at expensive final-quality settings.
+11. Stellar temporal stability
+Strong-field stellar convergence remains a known mandatory production requirement for I10.
+Investigate the temporal consequences of the existing hybrid architecture.
+Measure:
+
+* Explicit-source selection changes.
+* Candidate-list changes.
+* Individual image appearance and disappearance.
+* Source flux continuity.
+* PSF motion.
+* Changes between explicit and unresolved representations.
+* Partial disk occultation.
+* Critical-curve crossing.
+* Changes in lens magnification.
+* Chromaticity changes from frequency shift.
+* Contributions near the panorama seam and poles.
+
+Use controlled individual-source experiments and selected dense-population scenes.
+Distinguish:
+
+* Physical image creation and disappearance near lensing caustics.
+* Numerical popping.
+* Under-sampled image motion.
+* Changes caused by the explicit-star capacity.
+* Legitimate source brightness variation.
+
+Compare the existing 4,096-star configuration with selected deeper references.
+Do not treat the current unresolved or mean-map fallback as a converged individual-star renderer.
+Do not conceal its defects using temporal smoothing, larger artificial stars or stronger glare.
+Preserve a compact suite of failing temporal cases for I10.
+If a small local correction can be implemented without prejudicing the future forward-mapping architecture, evaluate it.
+Do not implement the entire production stellar forward mapper during this iteration.
+12. Higher-order disk temporal stability
+Preserve the accepted RING-01/03 integration architecture.
+Investigate:
+
+* Narrow image motion across pixels.
+* Changes in intersection count.
+* Changes in integration classification.
+* Orbit-table transitions.
+* Graded sampling transitions.
+* Adaptive scheduling.
+* Shadow-edge stability.
+* Partial occultation.
+* Per-part spectral evaluation.
+
+Use reference comparisons for second-, third-, fourth- and higher-order disk contributions.
+Preserve and evaluate the crossing-5+ defect under I6-REF.
+The known numerical excess remains assigned to I10 unless a straightforward correction is demonstrated.
+Do not remove physical images to improve temporal statistics.
+Distinguish genuine motion of a narrow luminous image from sampling instability.
+13. Material temporal coherence
+Preserve the accepted bounded D5 field.
+Investigate whether the current material evolution is sufficiently smooth under the existing cinematic clock.
+Measure:
+
+* Local feature displacement.
+* Differential rotation.
+* Filament persistence.
+* Changes in temperature.
+* Material birth and decay.
+* Temporal field interpolation.
+* Local radiance continuity.
+* Radiance filtering during motion.
+* Numerical reproducibility.
+
+Inspect whether texture-update timing or quantized simulation ticks introduce visible steps.
+Do not reopen the accepted morphology or thermal material unless a specific significant defect is identified.
+The physical orbital clock, thermal timescales and their relationship to cinematic time remain I8 requirements.
+Distinguish the current renderer's treatment of source time from retarded emission-time rendering.
+Do not claim that every observed source is evaluated at its physically correct past emission time if the current model uses an instantaneous-field approximation.
+Document the significance of this limitation for later scientific review.
+14. Observer and camera continuity
+Audit the observer's cinematic trajectory and orientation.
+Investigate:
+
+* Position continuity.
+* Velocity and acceleration.
+* Orientation continuity.
+* Basis-vector continuity.
+* Interpolation across keyframes.
+* Near-horizon numerical behaviour.
+* Apparent angular-size changes.
+* Forward and rear hemisphere motion.
+* Panorama coordinate changes.
+
+The event horizon must not introduce an artificial visual discontinuity.
+Do not introduce an arbitrary horizon-crossing flash.
+Separate numerical problems from deliberate cinematic changes in traversal speed.
+Preserve the existing trajectory.
+I8 remains responsible for the final physical and cinematic journey.
+15. Adaptive temporal scheduling
+Inspect the current production sample-count schedule.
+Determine whether it is based on:
+
+* Observer radius.
+* Estimated screen-space motion.
+* Apparent angular velocity.
+* Material evolution.
+* Strong-field classification.
+* Heuristics.
+* Measured error.
+
+Compare fixed and adaptive sample counts on selected windows.
+Investigate whether sample-count transitions themselves introduce discontinuities.
+Develop measurable criteria for allocating temporal samples.
+Potential indicators:
+
+* Maximum expected angular displacement.
+* Estimated local radiance variation.
+* Narrow-image motion.
+* Material frequency content.
+* Exposure duration.
+* Reference-based convergence data.
+
+Do not introduce an expensive adaptive estimator without measuring its benefit.
+Do not optimize solely to reduce sample counts.
+The goal is a demonstrably adequate rendering approximation.
+16. Deterministic sample sequences
+Investigate the numerical properties of the temporal sample sequence.
+Compare existing samples against appropriate deterministic stratified or low-discrepancy alternatives where justified.
+Measure:
+
+* Convergence.
+* Temporal aliasing.
+* Correlation between adjacent frames.
+* Periodicity.
+* Seam consistency.
+* Reproducibility.
+
+Avoid introducing frame-dependent random noise that merely converts coherent artifacts into flicker.
+Preserve bit-exact resume and replay where the current architecture supports it.
+Explicitly document any unavoidable non-determinism.
+17. Spherical temporal consistency
+Evaluate temporal stability over the complete celestial sphere.
+Include:
+
+* Longitude seam.
+* Zenith.
+* Nadir.
+* High latitudes.
+* Rotated panorama orientations.
+* Features crossing the seam.
+* Stars passing near a pole.
+* Extended luminous arcs.
+
+Distinguish errors originating from the physical renderer, spherical projection, glare and perspective viewport resampling.
+Retain the accepted compact spherical glare architecture.
+Do not use only forward-facing perspective images to assess temporal quality.
+Full headset angular sampling remains I11.
+18. Display-domain temporal response
+Use I6-REF.
+Compare:
+
+* Scene-linear reference.
+* Unquantized display transform.
+* Glare off and on.
+* Fixed exposure.
+* Fixed white balance.
+* Highlight shoulder.
+* Gamut handling.
+* 8-bit output.
+* 10-bit output.
+* Fixed dither.
+
+Determine how the display transform amplifies or compresses existing residuals.
+Do not interpret a reduction in displayed variation as proof of improved physical convergence.
+Do not alter the accepted look simply to conceal rendering instability.
+The final look and delivery transform remain independently configurable.
+19. Video compression baseline
+CINEMA-01/03 found that compression-related temporal residuals substantially exceed 10-bit quantization residuals in selected sequences.
+Reproduce this result.
+Investigate the complete encoding path, including:
+
+* Input frame format.
+* RGB-to-YCbCr conversion.
+* Quantization.
+* Chroma subsampling.
+* Chroma siting.
+* Encoder preset.
+* CRF or bitrate.
+* GOP structure.
+* B-frames.
+* Reference frames.
+* Lookahead.
+* Threading.
+* Rate control.
+* Decoding.
+* Output colour metadata.
+
+Preserve a high-quality decoded reference where practical.
+Distinguish 4:2:0 chroma loss from lossy compression.
+20. Native 8K real-motion encoding
+The previous experiments largely used short reduced-resolution sequences, held panoramas or a synthetic translating image.
+Generate selected genuine native 8K motion windows.
+Choose representative intervals of manageable length.
+Include:
+
+* Distant starfield and black hole.
+* Close evolving material.
+* Strong-field narrow luminous structures.
+* Dark rear-facing sky.
+
+Render each source window once and reuse its frames across encoding experiments.
+Compare meaningful encoding candidates rather than an unnecessarily exhaustive Cartesian parameter search.
+Investigate:
+
+* 8-bit control.
+* 10-bit standard master.
+* 10-bit lightweight master.
+* Selected CRF levels.
+* Practical higher-quality bitrates.
+* Lossless or 4:4:4 diagnostic where feasible.
+
+Measure:
+
+* Spatial residual.
+* Temporal residual.
+* Disk filament retention.
+* Small stellar image retention.
+* Stellar colour saturation.
+* Near-black gradient quality.
+* Banding.
+* Output size.
+* Encoding time.
+* Peak resident and committed memory.
+
+Do not evaluate the complete final film.
+21. YouTube upload-quality considerations
+The supplied 25-second YouTube test uses approximately 18 Mbps.
+This is suitable as a preliminary compatibility diagnostic, but it is not necessarily a production-quality upload reference.
+Current YouTube official SDR guidance recommends:
+
+* 8K at 24–30 FPS: 80–160 Mbps.
+* 8K at 48–60 FPS: 120–240 Mbps.
+
+The documented recommended codec and our HEVC source differ, so do not assume identical quality at identical bitrates.
+Treat these figures as useful comparison points rather than guaranteed optimal HEVC settings.
+Reference:
+https://support.google.com/youtube/answer/1722171
+Investigate whether a higher-quality short diagnostic materially improves source quality.
+If the owner supplies actual YouTube playback feedback or a genuine transcoded rendition, incorporate it.
+Do not confuse YouTube Studio's downloadable copy with a guaranteed reproduction of the highest-quality playback stream.
+Do not upload anything without authorization.
+22. Memory-efficient production workflow
+The owner's system has:
+
+* NVIDIA RTX 3050 4 GB Laptop GPU.
+* Intel Core i5-13500H.
+* 16 GB system RAM.
+* Windows 11.
+
+CINEMA-01/03 measured approximately:
+
+* Standard 10-bit x265 encoder: 10.7 GiB peak committed memory.
+* Lightweight 10-bit encoder: 6.8 GiB peak committed memory.
+
+The standard configuration caused substantial page-file growth and nearly exhausted disk space.
+Investigate the practical architecture for final rendering and encoding.
+Compare:
+A. Existing simultaneous rendering and streaming encode.
+B. Separate rendering and encoding phases.
+C. Recoverable short intermediate segments.
+D. Compressed intermediate frames or masters.
+E. Other justified memory-efficient approaches.
+Measure:
+
+* System committed memory.
+* Process working set.
+* VRAM.
+* Peak disk usage.
+* Intermediate storage.
+* Rendering overhead.
+* Encoding overhead.
+* Recovery after interruption.
+* Quality loss from intermediate encoding.
+* Ability to change delivery settings without repeating expensive physical rendering.
+
+Do not assume that intermediate storage must retain every raw frame.
+Consider the difference between preserving raw physical radiance, preserving display-linear output and preserving already encoded delivery frames.
+Each supports different subsequent changes.
+Recommend a scalable workflow appropriate to the actual system constraints.
+23. Resume, replay and segment boundaries
+The eventual full film may require substantial rendering time.
+Validate:
+
+* Interruption and resume.
+* Exact timestamp restoration.
+* Material-state restoration.
+* Sample-sequence restoration.
+* Dither reproducibility.
+* Duplicate or omitted frame detection.
+* Segment ordering.
+* Timestamp continuity.
+* Audio compatibility where applicable.
+* Encoder segment joining.
+
+Investigate whether separately encoded segments introduce visible GOP, bitrate or brightness discontinuities.
+Preserve meaningful recovery checkpoints.
+Do not require restarting the entire render after a failure near the film's end.
+24. Performance
+Measure temporal integration cost separately from:
+
+* Spatial integration.
+* Material updates.
+* Stellar evaluation.
+* Higher-order disk evaluation.
+* Display processing.
+* GPU readback.
+* Encoder cost.
+* Storage overhead.
+
+Use representative RTX 3050 measurements.
+Estimate the cost of alternative temporal schedules across the current journey using measured data.
+Do not extrapolate a single expensive photon-sphere frame to the entire film.
+Report the uncertainties of any full-film cost estimate.
+The full production performance redesign remains I10.
+25. Required visual deliverables
+Generate compact, clearly labelled comparisons.
+Include:
+
+* Production temporal sampling against reference.
+* Slow-motion diagnostics for selected unstable features.
+* Real-time motion comparisons.
+* Temporal residual maps.
+* Stellar-source continuity examples.
+* Higher-order ring stability.
+* Material motion.
+* Horizon-crossing continuity.
+* Spherical seam and pole motion.
+* Encoding comparisons.
+
+Use matched timestamps and identical source conditions.
+Where a comparison uses an altered shutter or playback speed, label it clearly.
+Do not interpolate frames merely to make a diagnostic look smoother.
+26. Regression
+Run complete CPU and OpenGL regression suites.
+Preserve:
+
+* All frozen I6 and earlier configurations.
+* Scene-linear reproducibility.
+* Exact accepted display presets.
+* Deterministic dither.
+* Resume functionality.
+* HDR safety.
+* Signed colour handling.
+* Geodesic validation.
+* Spherical seams and poles.
+* Strong-field stellar convergence cases.
+* Crossing-5+ failing cases.
+
+Investigate the OpenGL teardown warnings in the supplied regression logs.
+The previous full suite passed, but pyglet reports resource-deletion exceptions during cleanup.
+Establish whether these are harmless context-lifetime warnings or evidence of resource leaks that could affect long-running rendering.
+Correct locally if appropriate.
+Do not undertake an unrelated dependency migration.
+27. Preserve later-phase requirements
+I8:
+
+* Mandatory outer-disk extension investigation.
+* Re-derived reach and occultation.
+* Outer material and thermal spectrum.
+* Radial normalization.
+* Physical time and material clock.
+* Final observer journey.
+* Reassessment of cinematic presentation.
+* Temporal revalidation after major changes.
+
+I9:
+
+* Stellar population uncertainties.
+* Temperature-floor sensitivity.
+* Phenomenological material limitations.
+* Absolute photometry.
+* Source-time approximations and scientific implications.
+
+I10:
+
+* Mandatory stellar convergence.
+* Robust forward-mapped image integration or equivalent.
+* Crossing-5+ correction.
+* Higher-order image scheduling.
+* GPU architecture.
+* Final glare headroom.
+* Readback optimization.
+* Final temporal revalidation after renderer changes.
+
+I11:
+
+* Actual headset playback.
+* YouTube delivery.
+* Angular resolution.
+* Comfort.
+* Final delivery settings.
+
+28. Deliverables
+Create docs/TEMPORAL-01-01.md and a compact independent-review ZIP.
+Include:
+
+1. Existing temporal implementation audit.
+2. Frozen temporal controls.
+3. Exposure and temporal-integration definitions.
+4. Full-journey economical survey.
+5. Representative temporal reference convergence.
+6. Spatial-versus-temporal error attribution.
+7. Stellar temporal diagnostics.
+8. Higher-order disk diagnostics.
+9. Material and observer continuity.
+10. Adaptive-schedule findings.
+11. Spherical temporal diagnostics.
+12. Display and quantization comparisons.
+13. Native 8K real-motion encoding results.
+14. Memory and production-workflow investigation.
+15. Resume and segment-boundary validation.
+16. Representative matched motion clips.
+17. Residual maps and numerical data.
+18. Performance measurements.
+19. Raw regression logs.
+20. Recommended next temporal iteration.
+21. Explicit preserved failing cases and later-phase responsibilities.
+
+Update PROJECT_CONTEXT.md, DECISION_LOG.md, CURRENT_STATE.md, PHYSICS.md, BENCHMARKS.md and applicable repository records.
+29. Acceptance philosophy
+Quality takes precedence over iteration count.
+Do not mistake physical brightness variation for numerical flicker.
+Do not mistake temporal smoothing for correct integration.
+Do not mistake reduced motion after compression for improved temporal fidelity.
+Do not mistake aggregate radiance conservation for preserved astronomical image structure.
+Every experiment must deliver meaningful scientific, visual, numerical, architectural or diagnostic progress.
+The first I7 iteration should establish the problems, their causes and the reference methodology before attempting a broad temporal-rendering redesign.
+Stop for independent review before proceeding to TEMPORAL-01/02 or closing I7.
 ```
