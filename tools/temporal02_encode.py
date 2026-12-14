@@ -141,8 +141,9 @@ def analyse(window):
     folder = OUT / window
     res = json.loads((folder / "analyse.json").read_text()) if (folder / "analyse.json").exists() else {}
     detail_frames = set(range(0, N, 15))
+    skip = {"close-disk": {"std-crf8"}}.get(window, set())     # the high-quality reference is analysed on the distant window only (time)
     for name in list(CANDIDATES) + ["std-crf12-batch60"]:
-        if name in res or not (folder / f"{name}.mp4").exists():
+        if name in res or name in skip or not (folder / f"{name}.mp4").exists():
             continue
         sizes, keys, pts = packets(folder / f"{name}.mp4")
         per = {"luma_rms": [], "luma_p99": [], "d1_rms": []}
@@ -195,5 +196,34 @@ def _master_frames(lst):
         p.wait()
 
 
+def summary(window):
+    """Compact per-candidate figures from encode.json and analyse.json, including GOP and batch-boundary pulses."""
+    folder = OUT / window
+    enc = json.loads((folder / "encode.json").read_text())
+    ana = json.loads((folder / "analyse.json").read_text())
+    out = {}
+    for name, a in ana.items():
+        rms, d1 = np.array(a["luma_rms"]), np.array(a["d1_rms"])
+        keys = [k for k in a["keyframes"] if k > 0]
+        nonkey = np.array([i for i in range(1, len(rms)) if i not in keys])
+        pulse = lambda v, idx: float(np.mean([v[i] for i in idx]) / np.median(v[nonkey[nonkey < len(v)]])) if idx else None
+        e = enc.get(name, {})
+        reg = {}
+        for row in a["regional"].values():
+            for g, v in row.items():
+                if isinstance(v, (int, float)) and v is not None:
+                    reg.setdefault(g, []).append(v)
+        out[name] = {"mbps": round(e.get("mbps", 0), 1), "encode_s_per_frame": round(e.get("encode_s", 0) / N, 3),
+                     "peak_committed_gib": e.get("peak_committed_gib"), "keyframes": a["keyframes"], "pts_steps": a["pts_steps"],
+                     "luma_rms_mean": round(float(rms.mean()), 3), "luma_rms_max": round(float(rms.max()), 3),
+                     "luma_p99_mean": round(float(np.mean(a["luma_p99"])), 3), "luma_p99_max": round(float(np.max(a["luma_p99"])), 3),
+                     "d1_rms_mean": round(float(d1.mean()), 3), "d1_rms_max": round(float(d1.max()), 3),
+                     "keyframe_rms_pulse": pulse(rms, keys), "keyframe_d1_pulse": pulse(d1, [k - 1 for k in keys]),
+                     "regional_rms_mean": {g: round(float(np.mean(v)), 3) for g, v in reg.items()}}
+    (folder / "summary.json").write_text(json.dumps(out, indent=1))
+    for name, r in out.items():
+        print(window, name, {k: v for k, v in r.items() if k not in ("keyframes", "regional_rms_mean")})
+
+
 if __name__ == "__main__":
-    {"source": source, "encode": encode, "analyse": analyse}[sys.argv[1]](sys.argv[2])
+    {"source": source, "encode": encode, "analyse": analyse, "summary": summary}[sys.argv[1]](sys.argv[2])

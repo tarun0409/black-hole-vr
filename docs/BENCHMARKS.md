@@ -1,5 +1,24 @@
 # Benchmarks
 
+## TEMPORAL-01 iteration 02 (2026-12-13, RTX 3050, GL_RENDERER checked)
+
+Full 8K panoramas through the I6-REF display (wall-clock per frame through readback; one renderer per process; `renders/refinements/TEMPORAL-01/02/fullsphere/*-timing.json`):
+
+| Configuration | 14 r_g (4 samples) | Photon sphere (16) | Horizon (16) | Peak VRAM | Peak committed |
+| --- | --- | --- | --- | --- | --- |
+| production (frozen) | 5.3–5.8 s | 27.5 s | 28.9 s | 2,247 MiB | 4.1 GiB |
+| exact field (production counts) | 5.6–6.0 s | 29.6 s | 31.1 s | 2,063 MiB | 4.1 GiB |
+| exact 4 + geometric refinement ×8 | 8.3–8.8 s | 14.1 s | 15.3 s | 3,129 MiB | 5.2 GiB |
+| **preferred: exact field + 32 boundary samples** | 8.3–9.0 s | 37.8 s | 40.0 s | 3,129 MiB | 5.2 GiB |
+| exact field + refinement ×8 at every n | 8.3–8.9 s | 54.4 s | 59.1 s | 3,129 MiB | 5.2 GiB |
+| 64-sample reference | 81.5–82.2 s | 117.1 s | 123.5 s | | |
+
+Field update 0.15–0.26 s each; one masked refinement sub-sample 0.09–0.28 s whatever the flagged fraction (0.03–0.08% of the panorama); readback 0.55–0.63 s. Per-stage times were not GPU-synchronised in these runs. Production workflow render stage (distant, 180 frames, three 60-frame FFV1 segments): 5.7 s per frame rendering, 8.1 s with deep verification; renderer peak committed 4.25 GiB, FFV1 writer 2.58 GiB, 1.74 GB per 60 frames. Renderer creation 7.1–7.3 s.
+
+Film estimate (rendering only, calibrated on TEMPORAL-01/01's model): production 61 h (51–64); preferred ~87 h (73–93); exact 4 + refinement ~53 h; plus ~11.5 h of master verification and 5–6.5 h of delivery encoding. Estimates, not measurements of the whole film.
+
+x265 on 180-frame native 8K motion (`encode/*/summary.json`, CPU): standard 10-bit 0.99–1.30 s per frame, **14.2 GiB committed** (8.3 GiB at 24 frames: memory grows with sequence length; a 600-frame batch is unmeasured); light 0.64–0.76 s, 10.4 GiB. Page file 12.9 GB.
+
 ## TEMPORAL-01 iteration 01 (2026-12-12, RTX 3050, GL_RENDERER checked)
 
 Production `I6-REF` 8K frames (offline throughput, unsynchronised phases; `renders/refinements/TEMPORAL-01/01/encode/*/source.json`): distant 6.0 s (4 samples), close disk 6.8 s (4), photon sphere 28.3 s (16), interior 32.0 s (16). Of these, readback 0.6 s, field regeneration 0.16–0.31 s, writing an FFV1 master 0.14 s; the rest is scene passes (one temporal sample = 4 spatial passes, 1.0–1.9 s). A full 8K scene pass (one spatial sample, measured synchronised with the diagnostic hooks compiled) costs 1.45× more inside the horizon than far out. VRAM 2,064 MiB.

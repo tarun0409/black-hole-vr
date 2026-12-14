@@ -170,7 +170,9 @@ Experimental, non-default (LIGHT-01/01, accepted as a development candidate): sp
 
 Experimental, non-default (CINEMA-01/03, accepted): `--preset I6-REF` is the I6 development reference: the look of `I6-R1`, a 10-bit master (`--encode hevc-light10`) and a separate delivery code (`--set delivery=srgb-bt709`, `power22` or `bt1886`). [Consolidation](docs/CINEMA-01-03.md), [playback tests](docs/PLAYBACK-TEST.md)
 
-Temporal validation (TEMPORAL-01/01, under review): `tools/temporal01.py windows` builds 64-sample references on native 8K crops; `tools/temporal01_freeze.py verify` replays the frozen I6 temporal baseline. [Report](docs/TEMPORAL-01-01.md)
+Temporal validation (TEMPORAL-01/01, accepted): `tools/temporal01.py windows` builds 64-sample references on native 8K crops; `tools/temporal01_freeze.py verify` replays the frozen I6 temporal baseline. [Report](docs/TEMPORAL-01-01.md)
+
+Boundary refinement and production workflow (TEMPORAL-01/02, under review; non-default): `--preset I6-REF --set field_reuse=exact boundary_total=32` refines the shadow boundary with 32 samples per frame and replaces R3 with the exact disk field; `python -m cosmic_engine.production run|status|verify|assemble` renders recoverable FFV1 segments, encodes closed-GOP delivery batches and assembles the tagged film. [Report](docs/TEMPORAL-01-02.md)
 
 Experimental, non-default (CINEMA-01/02, accepted): `--preset I6-R1` is the refined presentation: highlights that approach white, a dark-surround contrast, a 40% white balance and 4.5% glare. [Refinement and delivery](docs/CINEMA-01-02.md)
 

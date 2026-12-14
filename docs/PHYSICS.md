@@ -246,6 +246,16 @@ D09 (iteration 09) and its production sampling (`D09-S1-R3`, iteration 10) combi
 
 [Report](DISK-01-10.md)
 
+## TEMPORAL-01 / 02 boundary integration, clocks and units (I7; no change to the physics)
+
+- **Units.** The observer model (`cosmic_engine/infall.py`) uses geometric units, G = c = M = 1. `proper_time` is the observer's proper time in units of M (GM/c³), `observer_radius` is in M, and the disk's material clock is `disk_time = proper_time / 4` (an artistic slowdown of the material relative to the observer), also in M. Film time is playback seconds. For scenario B, 1 M ≈ 4,925 s: the fall from 30 to 0.75 r_g takes 77.2 M of proper time (about 3.8 × 10⁵ s, 4.4 days), shown in 300 s of film, and the material clock advances 19.3 M (about 9.5 × 10⁴ s).
+- **Shadow boundary.** The higher-order disk images lie on and just outside the critical curve, a few pixels wide, and move across pixels within an exposure; a boundary pixel is the time integral of that narrow, bright, moving feature, so four time samples see it in four places. The geometric refinement (`boundary_refine`/`boundary_total`) flags the band the critical angle α_c(r) sweeps over the exposure (the falling observer's aberrated critical cosine, `ring_critical_cosine`), ± 2 pixels, and integrates only those pixels with more samples. It is exact geometry; it neither blurs the shadow nor widens or suppresses the ring.
+- **Spatial limit at the boundary.** Far from the hole (14–60 r_g) the narrow higher-order images are unresolved by the 2 × 2 spatial footprint: 4 × 4 spatial samples change the boundary pixel values by 110–430% (p99). Temporal integration converges to the 2 × 2 estimate of the pixel, not to the converged pixel. Recorded for the footprint work (I10 or a RING follow-up).
+- **Material field.** The exact field per temporal sample replaces the R3 reuse in the preferred configuration (R3 was the largest non-boundary error at 5–42 r_g). Interpolating fields was not adopted: D5's thermal response is non-linear in the advected material.
+- **Retarded time** is still not modelled (instantaneous-field approximation, documented and accepted only as an approximation). The 10–20 r_g/c emission-delay scale between direct and higher-order images is about 0.6–1.1 days for scenario B: an I9 question.
+
+[Report](TEMPORAL-01-02.md)
+
 ## TEMPORAL-01 / 01 temporal integration (I7; no change to the physics)
 
 - **What a frame is.** The exposure-integrated scene-linear radiance over a box shutter (180° at 60 FPS: 1/120 s), estimated by stratified midpoint samples; each sample evaluates the observer, camera and lensing at its own time, and the disk field at its own time or its R3 stratum's. Presentation is applied once to the average. Motion blur is a presentation choice; more samples only reduce quadrature error.

@@ -4,10 +4,14 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · TEMPORAL-01/02 in progress (2026-12-12). I7 open.**
-- **Branch:** `temporal-01-iteration-02` from `1d6b626`. Brief logged in requirements.md.
-- **Review outcome:** TEMPORAL-01/01 accepted. `I6-REF` stays the reference; the production schedule is now a frozen control.
-- **Next action:** shadow-boundary diagnosis and correction, schedule and R3, encoder, storage-aware workflow, isolated regression. Stop before closing I7 or TEMPORAL-01/03.
+**Current status · TEMPORAL-01/02 delivered (2026-12-13/14), awaiting independent review. I7 open.**
+- **Branch:** `temporal-01-iteration-02` from `1d6b626`. [Report](docs/TEMPORAL-01-02.md); bundle `renders/refinements/TEMPORAL-01/02/independent-review.zip`.
+- **Preferred configuration (opt-in, not a preset):** `I6-REF` + `field_reuse=exact boundary_total=32` (digest `9b36b2ea94a628da`); quality option `boundary_total=64`. `I6-REF` (`f1c79254b16d4052`) and the interactive default unchanged; all freezes exact.
+- **Open:** GL full-suite crash in `test_sky01` (layout-sensitive, diagnosed not resolved); keyframe pulse; 600-frame encode memory; ring-line 32 vs 64; band width near the hole; spatial resolution of the boundary far out.
+- **Next action:** independent review. Stop before closing I7 or TEMPORAL-01/03. Push only on request.
+- **Resources:** C: about 168 GB free. x265 8K standard commits 14.2 GiB at 180 frames. Run every 8K analysis, encode or GL suite alone. The laptop sleeps if idle: keep it awake for long queues.
+
+**Earlier status · TEMPORAL-01/02 in progress (2026-12-12).** TEMPORAL-01/01 accepted; the production schedule frozen as a control.
 
 **Earlier status · TEMPORAL-01/01 delivered (2026-12-12), since accepted.**
 - **Branch:** `temporal-01-iteration-01` from `1614f2b`. [Report](docs/TEMPORAL-01-01.md); bundle `renders/refinements/TEMPORAL-01/01/independent-review.zip`.
@@ -1720,3 +1724,28 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Independent review.** TEMPORAL-01/01 accepted: exposure integration, the reference methodology within its scope, the survey, error separation, continuity, spherical consistency, the 10-bit master, the 8K encoder methodology, lossless intermediates in principle, atomic output, recovery and the shadow-window fix. I7 stays open; the production schedule becomes a frozen control.
 
 **Next.** TEMPORAL-01/02: shadow-boundary integration with an independent local reference, a measured schedule, R3, standard-x265 encoding on longer 8K motion, GOPs, chroma and metadata, storage-aware recoverable production, context contract, a clean isolated GL suite.
+
+### TEMPORAL-01 / 02 delivered · 2026-12-14
+
+**Objective.** Diagnose and correct shadow-boundary temporal error; measure a schedule; bound R3; standard 10-bit encoding on longer native 8K motion; storage-aware recoverable production; clean regression.
+
+**Outcome.**
+- **Freeze:** TEMPORAL-01/01 recorded (`tools/data/temporal02_freeze/temporal01.json`), verified exact; I6 temporal freeze exact after every change.
+- **Boundary error:** narrow higher-order disk images moving across pixels within the exposure (83–93% at 8–60 r_g), not coverage; independent localized reference (1,025 + 997 instants) uncertain to 0.06–0.30%.
+- **Correction:** geometric critical-curve flag (± 2 px, ~0.03% of a panorama) + masked refinement; `boundary_total` fixes the boundary samples per frame. Opt-in; digests unchanged.
+- **Preferred:** production counts + exact field + 32 boundary samples (`9b36b2ea94a628da`): better than production in all 16 windows and four 8K panoramas; ring line p99 1.0–2.3, max 7–8 codes (production up to 42); ~87 h estimated film render (production 61). Quality option 64 samples (~104 h).
+- **R3:** replaced by the exact field (R3 2–8× its disk error at 5–42 r_g; +5–8% per frame).
+- **Reference finding:** the 64-sample full-frame reference shares a 64-boundary-sample candidate's instants and is 3–5 codes off on the ring line; an independent 256-instant ring reference was built for the band.
+- **Encoding:** standard 10-bit CRF 12 ≈ 2.8 codes RMS; delivery ≥ 50× rendering error on matched frames and regions; keyframe pulse ×2.3–6.9; chroma siting fixed (left); x265 14.2 GiB at 180 frames.
+- **Production:** `cosmic_engine/production.py`; recovery tests A–H identical to the uninterrupted run; keep-by-default retention; master types and storage strategies A–D documented.
+- **Clocks:** geometric units; 1 M ≈ 4,925 s for scenario B.
+
+**Found and fixed during the work.** A watchdog reset from an unbanded 8K masked draw (range flag; now banded). A first-frame display defect when refinement targets were created mid-frame (texture creation binds unit 31, used by the disk material): targets are now allocated before the frame, with a GL test that fails on the pre-fix code. 768 MiB of unused 8K buffers. Delivery chroma sampled at the centre while signalled left. Python `write_text` turned four LF docs into CRLF (restored).
+
+**Alternatives rejected.** Range and hybrid flags (cost without benefit), field interpolation, 128 boundary samples at 16-sample frames, screen-space smoothing.
+
+**Verification.** RTX 3050. CPU 182 passed. GL: the full suite crashes at `test_sky01` in this checkout (7 of 7); without collecting `test_temporal02` 233 passed; the baseline passes in full; diagnosis in the report §16 (layout-sensitive, unresolved). Freezes exact.
+
+**Open.** GL crash; keyframe pulse; 600-frame batch memory; ring line 32 vs 64; band width near the hole; spatial resolution far out; nothing viewed in a headset or uploaded.
+
+**Next authorized action.** Independent review. Stop before closing I7 or TEMPORAL-01/03.

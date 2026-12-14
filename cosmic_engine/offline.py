@@ -146,6 +146,9 @@ class RenderConfig:
                                       # hybrid: geometric, or range above boundary_tau where the brightest base sample exceeds boundary_bright
     boundary_k: float = 2.0           # half-width of the geometric band, in panorama pixels
     boundary_bright: float = 10.0     # hybrid: scene luminance of the bright sources refined by the range test
+    boundary_total: int = 0           # > 0: m = max(1, boundary_total // n) per frame (the same boundary sample count whatever n), overriding boundary_refine
+    boundary_field: str = "stratum"   # refinement sub-samples: "stratum" reuses the base stratum's disk field; "exact" computes each
+                                      # sub-sample's own (R3 inside the refinement otherwise biases moving material)
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -246,7 +249,7 @@ LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, dis
                       legacy_g_cap=4.0, scene_f32=False, scene_scale=1.0, disk_g_mode=0, disk_flux_power=1.0, disk_limb=False, disk_part_g=False,
                       disk_radiance_filter=False, disk_radiance_version=1, disk_flux_limit=0.0,
                       disk_edge_exact=False, display="legacy", cinema_look="C1", cinema_glare="", cinema_tone="", cinema_exposure=0.0, output_bits=8, delivery="",
-                      boundary_refine=0, boundary_tau=0.1, boundary_flag="geometric", boundary_k=2.0, boundary_bright=10.0)
+                      boundary_refine=0, boundary_tau=0.1, boundary_flag="geometric", boundary_k=2.0, boundary_bright=10.0, boundary_field="stratum", boundary_total=0)
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -595,6 +598,10 @@ void main() {
     def render(self, t: float, shot: Shot) -> tuple[np.ndarray, dict]:
         """Render the frame at film time t; returns top-down RGB8 and its metadata."""
         self._shot_start = shot.start
+        if self.refines:
+            # Allocate the refinement targets before anything is bound for the frame: creating a texture binds it to the
+            # context's default unit, and allocated mid-frame it displaced a binding the remaining base samples read.
+            self._refine_setup()
         times, shift = self.exposure_times(t, shot)
         self._prebuild_orbit_tables(times)
         offsets = self.offsets()
@@ -637,7 +644,7 @@ void main() {
             sync()
             timing["field_s"] += clock.perf_counter() - began
             program["footprint_scale"].value = 1.0 / self.config.spatial_samples
-            refining = self.config.boundary_refine > 0 and self.config.boundary_flag in ("range", "hybrid")
+            refining = self.refines and self.config.boundary_flag in ("range", "hybrid")
             if refining:
                 self._refine_setup()
                 self.sample_fbo.clear()
@@ -662,7 +669,7 @@ void main() {
                 self._refine_add_sample(len(times), first=k == 0)
         program["pixel_offset"].value = (0.0, 0.0)
         program["footprint_scale"].value = 1.0
-        if self.config.boundary_refine > 0:
+        if self.refines:
             self._refine(times, shot, offsets, timing, sync)
         # Display once: the accumulated scene-linear radiance replaces the scene target.
         began = clock.perf_counter()
@@ -690,16 +697,22 @@ void main() {
         return rgb, meta
 
     # ------------------------------------------------------------------ TEMPORAL-01/02 boundary refinement
+    @property
+    def refines(self) -> bool:
+        return self.config.boundary_refine > 0 or self.config.boundary_total > 0
+
     def _refine_setup(self):
         """Targets of the refinement (allocated once): the current temporal sample, the base samples' luminance minimum and
         maximum, the flag (also a depth mask), the refined accumulation and the composite."""
         if getattr(self, "sample_fbo", None) is not None:
             return
-        ctx, size = self.ctx, self.size
+        ctx = self.ctx
+        size = self.size if self.config.boundary_flag != "geometric" else (1, 1)    # the geometric flag never reads them (768 MiB at 8K)
         self.sample_tex = ctx.texture(size, 4, dtype="f4")
         self.sample_fbo = ctx.framebuffer(color_attachments=[self.sample_tex])
         self.lmin = ctx.texture(size, 1, dtype="f4")
         self.lmax = ctx.texture(size, 1, dtype="f4")
+        size = self.size
         self.lmin_fbo = ctx.framebuffer(color_attachments=[self.lmin])
         self.lmax_fbo = ctx.framebuffer(color_attachments=[self.lmax])
         self.flag_tex = ctx.texture(size, 1, dtype="f1")
@@ -817,7 +830,8 @@ void main() {
         if self.flags is not None:
             raise ValueError("boundary_refine does not support the two-pass lens disk modes")
         began = clock.perf_counter()
-        n, m = len(times), c.boundary_refine
+        n = len(times)
+        m = max(1, c.boundary_total // n) if c.boundary_total > 0 else c.boundary_refine
         self._refine_setup()
         self.flag_fbo.use()
         ctx.enable(moderngl.DEPTH_TEST)
@@ -882,7 +896,8 @@ void main() {
                 self._set_camera(shot, state)
                 b0 = clock.perf_counter()
                 if self.flow is not None:
-                    self._field(self.state(times[stratum])["disk_time"])   # the base sample's field: no new field per sub-sample
+                    field_time = state if c.boundary_field == "exact" else self.state(times[stratum])
+                    self._field(field_time["disk_time"])                   # "stratum": the base sample's field, no new field per sub-sample
                     self.flow.bind(program)
                 field_s += clock.perf_counter() - b0
                 program["footprint_scale"].value = 1.0 / c.spatial_samples
@@ -890,13 +905,13 @@ void main() {
                     b0 = clock.perf_counter()
                     program["pixel_offset"].value = offset
                     self.scene.use()
-                    if c.boundary_flag == "range":
-                        # The range flag can mark a fifth of an 8K frame: one masked draw then outlasted the GPU watchdog
-                        # (nvlddmkm event 153). Banded and synchronised, as full passes are.
+                    if c.boundary_flag != "geometric":
+                        # The range flag can mark a fifth of an 8K frame (the hybrid a quarter, on a moving disk): one masked draw
+                        # then outlasted the GPU watchdog (nvlddmkm event 153). Banded and synchronised, as full passes are.
                         self._scene_pass()
                     else:
-                        # Geometric and hybrid flags mark a thin band and rare bright sources: one draw (the early depth
-                        # test leaves only the flagged pixels; two-pass lens modes are refused).
+                        # The geometric flag marks a thin band: one draw (the early depth test leaves only the flagged pixels;
+                        # two-pass lens modes are refused).
                         self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
                     self.refined_fbo.use()
                     self.scene_texture.use(location=0)

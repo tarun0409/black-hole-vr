@@ -116,6 +116,39 @@ class Refinement(unittest.TestCase):
         self.assertTrue(0.0 < flag.mean() < 0.2)
         np.testing.assert_array_equal(out["base"][~flag], out["refine"][~flag])
 
+    def test_boundary_total_sets_the_refinement_per_frame(self):
+        # boundary_total fixes the boundary's sample count whatever the frame's base count: m = total // n.
+        from cosmic_engine import offline as O
+        shot = O.Shot("film", 0.0, O.FILM_SECONDS)
+        for n, expected in ((4, 8), (16, 2)):
+            cfg = replace(O.PRESETS["I6-REF"], width=256, height=128, temporal_samples=n, strong_samples=n, field_reuse="exact", boundary_total=32)
+            r = O.OfflineRenderer(cfg)
+            try:
+                _, meta = r.render(13682 / 60.0, shot)
+            finally:
+                r.close()
+            self.assertEqual(meta["timing"]["refine_samples"], n * expected)
+
+    def test_hybrid_first_frame_display_matches_outside_the_flag(self):
+        # Allocated inside the first frame's base loop, the refinement targets once changed a quarter of that frame's display
+        # output (bright disk ~1 code darker) although the scene was unchanged; later frames were unaffected.
+        from cosmic_engine import offline as O
+        shot = O.Shot("film", 0.0, O.FILM_SECONDS)
+        out = {}
+        for tag, kw in (("base", {}), ("hybrid", dict(boundary_refine=2, boundary_flag="hybrid", boundary_tau=0.05, boundary_bright=10.0))):
+            cfg = replace(O.PRESETS["I6-REF"], width=1024, height=512, temporal_samples=4, strong_samples=4, field_reuse="exact", **kw)
+            r = O.OfflineRenderer(cfg)
+            try:
+                out[tag], _ = r.render(10885 / 60.0, shot)
+                if kw:
+                    out["flag"] = (np.frombuffer(r.flag_tex.read(), np.uint8).reshape(512, 1024) > 127)[::-1]
+            finally:
+                r.close()
+        un = ~out["flag"]
+        diff = np.abs(out["hybrid"].astype(np.int64) - out["base"].astype(np.int64)).max(-1)[un] * 1023.0 / 65535.0
+        self.assertLess((diff > 0).mean(), 0.01)
+        self.assertLess(diff.max(), 1.0)
+
 
 @GL
 class Lifetime(unittest.TestCase):

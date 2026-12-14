@@ -575,6 +575,33 @@ Reference: `docs/CINEMA-01-01.md`, branch `cinema-01-iteration-01`.
 
 Reference: `docs/CINEMA-01-02.md`, branch `cinema-01-iteration-02`.
 
+## 2026-12-13 · TEMPORAL-01/01 accepted; TEMPORAL-01/02 (I7, awaiting review)
+
+**Review.** TEMPORAL-01/01 accepted; I7 open; the production schedule frozen as a control.
+
+**Findings and changes:**
+- **Shadow boundary:** the error is narrow higher-order disk images moving across pixels within the exposure (83–93% of it at 8–60 r_g), not coverage or classification; visibility events are rare. Localized reference (1,025 + 997 instants) uncertain to 0.06–0.30%.
+- **Geometric boundary refinement:** flag the critical curve's band over the exposure (± 2 px, about 0.03% of a panorama) analytically and integrate only those pixels with more samples. The boundary equals a 32-sample frame; no blur, ring and shadow untouched. Opt-in (`boundary_total`, `boundary_refine`, `boundary_flag`); digests unchanged.
+- **Preferred configuration:** production sample counts, exact field, 32 boundary samples (`9b36b2ea94a628da`). Better than the frozen production schedule in every window and 8K panorama (photon sphere: pixels over 4 codes 184 → 107; 14 r_g: 197 → 15); about 1.4–1.6× its frame cost (~87 h estimated for the film against 61).
+- **R3 replaced by the exact field:** R3 is the largest non-boundary error at 5–42 r_g (2–8×); the exact field costs 5–8% per frame.
+- **Remaining:** the photon-ring line keeps 7–8-code single-pixel maxima with 32 boundary samples (3–5 with 64, about 17% more render time; measured against an independent 256-instant ring reference, since the 64-sample full-frame reference shares a 64-sample candidate's instants and is itself 3–5 codes off on the ring); far from the hole the boundary is spatially unresolved by the 2 × 2 footprint (4 × 4 changes it 110–430%): temporal refinement cannot fix that.
+- **Encoding:** delivery error is at least 50× the rendering error on the same frames and regions; standard 10-bit CRF 12 ≈ 2.8 codes RMS (CRF 8 1.9; 240 Mbit/s 1.4–2.6). Keyframes pulse (frame-to-frame residual ×2.3–6.9 at a closed GOP or batch boundary). x265 memory grows with sequence length (14.2 GiB at 180 frames).
+- **Defects fixed:** delivery chroma sampled at the centre while signalled left; a first-frame display defect when textures were created mid-frame (they bind to unit 31); 768 MiB of unused 8K buffers; an unbanded masked 8K draw caused a watchdog reset.
+- **Production workflow:** `cosmic_engine/production.py` (hashed frame logs, atomic manifests, deep verification, closed-GOP batches, assembly with spherical metadata); eight recovery tests identical to the uninterrupted run; default retention keeps every master.
+- **Clocks:** geometric units (G = c = M = 1); 1 M ≈ 4,925 s for scenario B; the fall is 77.2 M (4.4 days). Retarded time not implemented (I9).
+
+**Decisions (recommended):**
+1. Adopt geometric boundary refinement with a fixed boundary sample count per frame (`boundary_total`); no screen-space smoothing, no widening or suppression of the ring.
+2. Replace R3 with the exact field per sample. Do not interpolate fields (D5 is non-linear).
+3. Preferred temporal configuration for TEMPORAL-01/03's production trials: production counts + exact field + 32 boundary samples. `I6-REF` stays frozen. Quality option: 64 boundary samples (ring line halved, ~17% more render time); the review chooses.
+4. Allocate GPU textures before a frame begins (texture creation binds the default unit, 31, which the disk material uses).
+5. Delivery: standard x265 10-bit, left chroma sited and signalled, closed GOPs; CRF 12 by default, lower where bitrate allows; the keyframe pulse to be mitigated before production.
+6. Production: segments with hashed frame logs; never delete the only recoverable source; masters on a second drive for the film (strategy C).
+
+**Rejected:** range and hybrid flags (cost without benefit; the range flag's large masked draws risk the watchdog); field interpolation; 128 boundary samples at 16-sample frames (twice the cost for the last few codes); claiming a film render time.
+
+Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
+
 ## 2026-12-12 · CINEMA-01/03 accepted (I6 complete); TEMPORAL-01/01 (I7, awaiting review)
 
 **Review.** CINEMA-01/03 accepted; `I6-REF` is the preferred configuration, `hevc-light10` the development encoder, `srgb-bt709` provisional.
