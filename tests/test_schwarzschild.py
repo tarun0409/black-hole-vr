@@ -80,7 +80,7 @@ class SchwarzschildShaderTests(unittest.TestCase):
             window.ctx.vertex_array(program, []).render(vertices=3)
             data = list(struct.iter_unpack("=4f", target.read(components=4, dtype="f4")))
         finally:
-            window.destroy()
+            window.close()
 
         for mode, tolerance in enumerate((0.05, 0.001)):
             with self.subTest(mode=mode):

@@ -172,7 +172,7 @@ Experimental, non-default (CINEMA-01/03, accepted): `--preset I6-REF` is the I6 
 
 Temporal validation (TEMPORAL-01/01, accepted): `tools/temporal01.py windows` builds 64-sample references on native 8K crops; `tools/temporal01_freeze.py verify` replays the frozen I6 temporal baseline. [Report](docs/TEMPORAL-01-01.md)
 
-Boundary refinement and production workflow (TEMPORAL-01/02, under review; non-default): `--preset I6-REF --set field_reuse=exact boundary_total=32` refines the shadow boundary with 32 samples per frame and replaces R3 with the exact disk field; `python -m cosmic_engine.production run|status|verify|assemble` renders recoverable FFV1 segments, encodes closed-GOP delivery batches and assembles the tagged film. [Report](docs/TEMPORAL-01-02.md)
+Boundary refinement and production workflow (TEMPORAL-01/02, accepted): `--preset I7-DEV` (the I7 development configuration, TEMPORAL-01/03; equivalent to `--preset I6-REF --set field_reuse=exact boundary_total=32`) refines the shadow boundary with 32 samples per frame and replaces R3 with the exact disk field; `python -m cosmic_engine.production run|status|verify|assemble --preset I7-DEV ...` renders recoverable FFV1 segments, encodes content-checked closed-GOP delivery batches (x265 `frame-threads=1:pools=8`: 12.2 GiB committed at 8K; close memory-heavy applications) and assembles the tagged film. [Report](docs/TEMPORAL-01-02.md), [consolidation](docs/TEMPORAL-01-03.md)
 
 Experimental, non-default (CINEMA-01/02, accepted): `--preset I6-R1` is the refined presentation: highlights that approach white, a dark-surround contrast, a 40% white balance and 4.5% glare. [Refinement and delivery](docs/CINEMA-01-02.md)
 

@@ -8426,7 +8426,7 @@ Stop for independent review before proceeding to TEMPORAL-01/02 or closing I7.
 ## 2026-12-12 · TEMPORAL-01 / 02 — Targeted temporal integration, efficient scheduling and recoverable production
 
 - **Received:** 2026-12-12, pasted into the Claude Code session; work on branch `temporal-01-iteration-02` from `1d6b626`.
-- **Status:** delivered on 2026-12-13; awaiting independent review. TEMPORAL-01/01 accepted; I7 open. See [TEMPORAL-01-02.md](docs/TEMPORAL-01-02.md).
+- **Status:** delivered on 2026-12-13; accepted by independent review on 2026-12-14 (see TEMPORAL-01 / 03). I7 open. See [TEMPORAL-01-02.md](docs/TEMPORAL-01-02.md).
 
 ```text
 TEMPORAL-01 / Iteration 02 — Targeted temporal integration, efficient scheduling and recoverable production
@@ -9022,4 +9022,462 @@ Do not conceal stellar instability using blur or temporal smoothing.
 Do not trade away recovery reliability merely to simplify encoding.
 The objective is a visually coherent, numerically defensible and practically producible VR film.
 Stop for independent review before closing I7 or proceeding to TEMPORAL-01/03.
+```
+
+## 2026-12-14 · TEMPORAL-01 / 03 — Temporal consolidation, production validation and native resource safety
+
+- **Received:** 2026-12-14, pasted into the Claude Code session; work on branch `temporal-01-iteration-03` from `90954ad`.
+- **Status:** delivered on 2026-12-14; awaiting independent review. TEMPORAL-01/02 accepted; I7 open. See [TEMPORAL-01-03.md](docs/TEMPORAL-01-03.md).
+
+```text
+TEMPORAL-01 / Iteration 03 — Temporal consolidation, production validation and native resource safety
+1. Independent review decision
+TEMPORAL-01/02 is accepted. I7 remains open.
+The independent reviewer accessed the 253-entry archive, verified ZIP integrity and byte-identical report correspondence, inspected actual boundary and photon-ring comparisons, checked numerical JSON, encoder results, production recovery diagnostics and regression logs.
+The supplied assembled films A, B, G and H were independently verified to have identical SHA-256 hashes. The A film decoded successfully and its stream characteristics were verified.
+Accepted:
+
+* Independent localized temporal reference methodology.
+* Attribution of boundary errors primarily to higher-order disk images.
+* Geometry-driven selective temporal refinement.
+* Exact material evaluation per base temporal sample.
+* Retention of the 4/8/16 base schedule.
+* 32 boundary samples as the development candidate.
+* 64 boundary samples as a quality alternative.
+* First-frame texture allocation correction.
+* Removal of unused refinement buffers.
+* Corrected chroma siting.
+* FFV1 lossless intermediate architecture.
+* Verified recovery and manifest reconstruction.
+* Configurable retention policies.
+* Automatic spherical metadata restoration.
+
+Preferred configuration:
+replace(PRESETS["I6-REF"], field_reuse="exact", boundary_total=32, boundary_flag="geometric", boundary_k=2.0)
+Reported digest: 9b36b2ea94a628da.
+Establish this as I7-DEV, preserving every earlier preset and the interactive default.
+2. Scope
+This should be a focused consolidation iteration.
+Primary objectives:
+A. Diagnose the reproducible native OpenGL crash.
+B. Consolidate the boundary-refinement configuration.
+C. Establish manageable native 8K encoder resource requirements.
+D. Investigate and reduce keyframe quality pulsing.
+E. Validate I7-DEV through the complete recoverable production workflow.
+F. Prepare I7 closure and I8 handover.
+Do not repeat the complete temporal convergence investigation.
+Do not reopen accepted material morphology, physical spectra, stellar populations, cinematic grading or observer geometry.
+Do not implement the complete I10 stellar or photon-ring spatial integration redesign.
+3. Freeze TEMPORAL-01/02
+Preserve:
+
+* Frozen I6-REF.
+* TEMPORAL-01/01 references.
+* Independent localized boundary references.
+* 32-, 64- and 256-sample boundary experiments.
+* Native full-sphere comparisons.
+* Exact-field and R3 controls.
+* Geometric and hybrid flag diagnostics.
+* First-frame texture-binding failure reproduction.
+* Encoder source-master hashes.
+* Production recovery tests.
+* Context and resource diagnostics.
+* Every preserved failing case.
+
+Record complete configuration and environment information.
+Distinguish frozen controls from provisional new defaults.
+4. Priority investigation — native OpenGL access violation
+The current full suite reproducibly crashes in:
+tests/test_sky01.py::CatalogueSkyGL::test_catalogue_stars_conserve_flux_and_render_finite
+The stack reaches vao.render in tools/sky01_gpu.py.
+Evidence:
+
+* Current full collection repeatedly crashes.
+* SKY-01 passes in isolation.
+* Collection of test_temporal02 can influence the crash even when its tests are deselected.
+* The previous baseline passes the complete suite with cold and warm caches.
+* The remaining reduced collection passes.
+* Frozen rendering output remains exact.
+
+Do not describe the root cause as established.
+The hypothesis of latent native-memory corruption or invalid resource lifetime is plausible but unproven.
+Investigate:
+
+* Context creation and destruction.
+* Context-current state.
+* Standalone versus windowed contexts.
+* Shared object namespaces.
+* VAO, buffer, framebuffer and program lifetime.
+* Resource deletion ordering.
+* Buffer bounds and attribute layouts.
+* Cross-context object usage.
+* Stale GL state.
+* Texture-unit bindings.
+* Python garbage-collection timing.
+* Native library interactions.
+
+Inspect the actual diagnostic and production source.
+Attempt to construct the smallest reliable reproducer.
+Use collection-only and import-only bisection where appropriate.
+Distinguish an import-set dependency from a demonstrated root cause.
+5. Native diagnostics and authorization
+Investigate application-local debug contexts, available GL diagnostics and KHR_debug where supported.
+Record actual error messages, context identifiers and relevant object state.
+Prefer targeted instrumentation over broad unrelated changes.
+Do not enable system-wide Windows Page Heap, replace GPU drivers, modify system settings or install intrusive system diagnostics without explicit owner approval.
+If such an experiment is necessary, report exactly what it requires and why.
+Do not perform unauthorized system changes.
+6. Regression isolation
+Implement or evaluate a sequential process-isolated GL test runner.
+Each test file or justified context group should run in a fresh process.
+Record every exit status and test result.
+Do not omit the failing test.
+Isolation is a useful production and diagnostic safeguard, but is not evidence that the underlying native defect has been corrected.
+Aim for a clean conventional full-suite run after the root-cause correction.
+If the conventional suite still fails, document:
+
+* Reproducibility.
+* What has been ruled out.
+* Whether production rendering exercises the failing resource interaction.
+* Process-isolated suite results.
+* Residual production risk.
+* Recommended next action.
+
+Do not silently waive the failure.
+Reconcile the report's 239-pass reduced collection with the two deselected tests recorded in the raw log.
+7. OpenGL context contract
+Retain the accepted shadow-window VRAM correction.
+The current context accepts legacy GL calls, but its reported profile mask is zero despite no GL error.
+Document the observed behaviour without overstating the exact profile classification.
+Investigate whether context creation follows the requested attributes.
+Preserve frozen output and the repeated-create/destroy memory test.
+Do not undertake an unrelated pyglet migration.
+8. Boundary-band refinement
+Retain the current geometric refinement architecture.
+Compare boundary widths:
+
+* k = 2.
+* k = 4.
+* k = 8, where justified.
+
+Use the difficult photon-sphere, horizon and 14 r_g states.
+Evaluate the residual pixels immediately outside the current band.
+Measure:
+
+* Boundary-specific P99, P99.9 and maximum error.
+* Pixels above one and four ten-bit codes.
+* Angular extent of errors.
+* Residuals outside the band.
+* Native ring appearance.
+* GPU cost and VRAM.
+
+The current refinement is dominated by draw overhead rather than flagged-pixel count.
+Test whether a modestly wider band provides meaningful improvement without significant extra cost.
+Do not widen the band merely to capture unrelated bright stars elsewhere in the panorama.
+9. Boundary sample count
+Use 32 boundary samples as the preferred development candidate.
+Retain 64 as the quality alternative and 256 as a diagnostic reference.
+The measured boundary P99 and maximum errors are approximately halved by increasing 32 to 64 samples, but the estimated film cost increases from 87 to 104 hours.
+Do not permanently settle this choice before I10 resolves spatial convergence of narrow higher-order images.
+Perform only targeted additional comparisons where necessary.
+For selected difficult cases, verify that the 256-instant reference's estimated uncertainty is consistent with independent denser or differently positioned samples.
+The composite display-domain ring reference is an approximation because glare and tone mapping operate on the complete accumulated image. Document or bound this effect.
+Do not claim that the 256-point reference is exact.
+10. Material field evaluation
+Adopt exact material evaluation per base temporal sample.
+Preserve R3 as a control.
+Document the distinction between:
+
+* Exact field at every base sample.
+* Field reuse during masked refinement subsamples.
+* Exact field regeneration during every masked subsample.
+
+The previous comparison found negligible boundary differences from exact refinement-field evaluation.
+Verify this in the most demanding material-motion case if needed.
+Carry revalidation after the I8 physical material-clock changes.
+Do not introduce field interpolation merely to save a small amount of time.
+11. First-frame texture state and GPU safety
+Preserve the regression reproducing the first-frame display defect.
+The correction allocates refinement textures before frame bindings are established.
+Retain this approach.
+Document the texture-unit 31 collision and the remaining uncertainty about the precise affected consumer.
+Audit other mid-frame resource allocation and implicit binding paths where relevant to the GL crash.
+Preserve the banded rendering path that avoids Windows GPU watchdog resets.
+Do not increase watchdog timeouts to conceal overly expensive GPU submissions.
+12. Encoder memory investigation
+Native 8K tests show:
+
+* Standard x265, 24 frames: approximately 8.3 GiB committed.
+* Standard x265, 180 frames: approximately 14.2 GiB committed.
+* Lightweight x265, 180 frames: approximately 10.4 GiB committed.
+
+The production default of 600-frame delivery batches is unvalidated.
+Investigate the actual causes of the increasing encoder memory requirement.
+Compare selected changes to:
+
+* Worker-pool size.
+* Frame threads.
+* Lookahead.
+* Reference-frame count.
+* B-frame structure.
+* GOP length.
+* Batch size.
+
+Preserve standard CRF 12 as the quality control.
+Use existing source masters where practical.
+Do not repeat expensive physical rendering unnecessarily.
+Seek a configuration that retains most of the standard encoder's quality while providing sufficient memory headroom on this 16 GB system.
+13. Encoder resource safeguards
+Benchmark representative batch sizes progressively.
+Start with validated short batches.
+Attempt larger batches only when the measured resource envelope supports them.
+Do not launch a 600-frame native 8K encode merely to discover whether it exhausts the system.
+Measure:
+
+* Encoder committed memory.
+* Peak working set.
+* Machine-wide memory pressure.
+* Available system-drive space.
+* Page-file growth.
+* Throughput.
+* Temporary disk usage.
+
+Use explicit abort thresholds and existing free-space safeguards.
+Keep the lightweight encoder as a fallback.
+Select a conservative trial batch default based on evidence.
+Avoid simultaneous memory-intensive processes.
+14. Keyframe quality pulse
+Reproduce the closed-GOP and independent-batch results using the existing native 8K masters.
+The previous measurements found approximately:
+
+* 6.8–6.9× temporal residual increase at distant-scene keyframes.
+* 2.3× increase in the close-disk scene.
+
+Investigate a focused set of mitigations:
+A. Standard CRF 12 closed-GOP control.
+B. Adjusted ipratio and pbratio where appropriate.
+C. Lower CRF at matched GOP.
+D. Longer GOP interval.
+E. A higher-quality bitrate-controlled candidate.
+Test one variable at a time before combining successful settings.
+Do not intentionally worsen keyframe quality merely to reduce the pulse ratio.
+Measure absolute image fidelity and temporal residual together.
+The goal is improved consistency without sacrificing genuine fine detail.
+15. GOP and batch architecture
+Keep lossless rendering checkpoint length independent of delivery GOP and delivery-batch length.
+Compare continuous encoding and independently encoded batches with aligned closed GOPs.
+Use matching encoder settings and input frames.
+Validate:
+
+* Reconstruction quality around boundaries.
+* Residual into and out of keyframes.
+* Seeking behaviour.
+* Frame and timestamp continuity.
+* Compatible stream parameter sets.
+* Successful concatenation.
+* Spherical metadata restoration.
+
+The eventual complete film may use different batch sizes depending on available storage and memory.
+Do not permanently select the final GOP solely from three-second diagnostics.
+16. High-quality encoding references
+Retain:
+
+* Standard CRF 12.
+* Standard CRF 8 or 10 quality candidate.
+* Standard 240 Mbit/s candidate.
+* Lightweight CRF 12 fallback.
+
+The close-disk CRF 8 reference was not evaluated in iteration 02.
+Complete this comparison if it materially informs the selected production configuration.
+Measure small-star retention, disk detail, faint-sky structure, colour saturation, temporal consistency, bitrate and memory.
+The final delivery choice remains dependent on I11 playback and actual YouTube testing.
+Do not confuse a high-quality local master with the final transcoded YouTube stream.
+17. Native 8K production trial
+The previous recovery trials used I6-REF at 1024 × 512.
+The previous 180-frame encoder source masters also used the frozen I6-REF, not the new refined configuration.
+Conduct a targeted end-to-end production trial using I7-DEV at native 7680 × 3840.
+Include:
+
+* At least one distant or intermediate passage.
+* One strong-field passage containing the narrow ring and bright lensed structures.
+* Multiple lossless checkpoints.
+* At least one delivery-batch boundary.
+* Actual refinement and exact-field evaluation.
+* Final assembly and metadata restoration.
+
+Choose manageable passage lengths based on measured render cost.
+Do not render the complete five-minute film.
+Reuse the resulting masters for all subsequent delivery comparisons.
+18. Recovery and integrity
+Extend the accepted recovery tests to the new configuration and native production workflow.
+Where practical, verify:
+
+* Interrupted master writing.
+* Interrupted delivery encoding.
+* Corrupt or missing manifests.
+* Configuration mismatch.
+* Restart without redundant rendering.
+* Hash verification.
+* Frame-count and timestamp integrity.
+* Correct recovery of bounded-retention runs.
+
+Inspect whether delivery verification includes persistent content-integrity information.
+Frame count and decodability alone are not comprehensive evidence of correct content.
+Ensure a corrupt delivery cannot be mistaken for a valid completed batch.
+19. Retention policy correction
+The default keep policy is accepted.
+Bounded retention deliberately discards lossless intermediates after delivery verification.
+Correct the statement that this retains the only recoverable source.
+After deletion:
+
+* The verified lossy delivery remains.
+* Deterministic physical rerendering remains possible under the necessary environment.
+* The original lossless intermediate is no longer directly recoverable.
+
+Document this consequence explicitly.
+Preserve the code version, assets, configuration, shader hashes and environment needed for reproduction.
+Do not promise cross-driver or cross-machine bitwise determinism without evidence.
+Retain lossless masters by default.
+Never perform destructive cleanup without the configured policy.
+20. Verification cost
+Deep verification currently costs approximately 2.3 seconds per native 8K frame, or 11.5 hours for the planned film.
+Investigate efficient verification without weakening recovery integrity.
+Possible approaches include streaming hashes, verified manifest reuse and avoiding redundant decoding of unchanged files.
+Distinguish initial integrity validation from subsequent checks.
+Do not replace complete verification with sparse sampling immediately before deleting the only lossless intermediate.
+Measure the actual benefit.
+21. Performance and storage
+Update the estimated film cost after selecting the final I7 development configuration.
+Separate:
+
+* Rendering.
+* Field updates.
+* Boundary refinement.
+* Readback.
+* Lossless writing.
+* Integrity verification.
+* Delivery encoding.
+* Assembly.
+
+Record actual disk-space requirements and memory pressure.
+Preserve configurable output location and retention.
+The current estimated complete FFV1 master is 522 GB.
+External storage may eventually be useful, but do not require an owner hardware purchase during this iteration.
+Final production estimates remain provisional until I8 and I10.
+22. Metric consistency
+Continue using matched numerical domains, regions and statistics.
+The previous 50× or greater comparison concerns delivery residual versus temporal rendering residual on selected matched frames.
+It does not establish that compression dominates every physical or spatial rendering error.
+Some diagnostic scenes were temporally unrelated.
+Distinguish those intra-like stress cases from continuous-motion results.
+Do not use general-region P99 to conceal narrow physical structures.
+Do not claim headset invisibility without actual headset validation.
+23. Physical-time documentation correction
+The current trajectory begins at 60 r_g.
+The report's 77.2 M proper-time interval corresponds to 30 → 0.75 r_g, not the complete film.
+For radial free fall from rest at infinity, the full interval is approximately:
+(2 / (3 sqrt(2))) × (60^(3/2) − 0.75^(3/2)) = 218.8 M.
+For scenario B this corresponds to approximately 12.5 physical days.
+With the existing material-clock division by four, the complete material advance is approximately 54.7 M.
+Verify these values against the actual trajectory and correct the documentation.
+Distinguish:
+
+* Geometric time.
+* Physical observer proper time.
+* Material time.
+* Film playback time.
+
+Do not change the trajectory in I7.
+Carry definitive physical clock and source-time work into I8 and I9.
+24. Preserve mandatory I10 spatial requirements
+Rename the scope of I10 to Rendering convergence and performance.
+Preserve the stellar image requirements:
+
+* Sample-count-independent physical and reconstruction footprint.
+* Strong-field individual-star convergence.
+* Explicit-source capacity limitations.
+* Preserved 30-degree-star failure.
+* Robust image-branch enumeration and integration.
+
+Add narrow higher-order disk spatial convergence as a mandatory I10 requirement.
+The 2 × 2 versus 4 × 4 comparison changes boundary values by up to 430% at the distant viewpoint.
+These are estimator differences, not absolute error against a converged physical reference.
+I10 must establish an independently converged spatial target for these narrow images.
+Preserve the crossing-5+ numerical excess.
+Do not attempt to solve these problems using artificial blur, enlarged stars, brighter glare or temporal oversampling alone.
+25. I8 handover
+Prepare an explicit list of I7 assumptions that must be revalidated when the journey changes:
+
+* Base temporal sampling schedule.
+* Boundary angular movement.
+* Boundary width.
+* Boundary sample count.
+* Material field reuse within refinement.
+* Shutter interval.
+* Material temporal frequency.
+* Observer velocity and acceleration.
+* Strong-field exposure.
+* Full-sphere temporal continuity.
+
+I8 remains responsible for:
+
+* Mandatory outer-disk extension.
+* Cooler outer material and emission.
+* Updated reach and occultation.
+* Physical observer and material clocks.
+* Cinematic time compression.
+* Final journey composition.
+* Exposure and white-balance reassessment.
+
+Do not permanently optimize the temporal system exclusively for the current compact disk and 300-second trajectory.
+26. Final regression
+Run the complete CPU suite.
+Run the complete GL suite without concurrent memory-intensive workloads.
+Prefer a clean conventional full-suite execution.
+Also run the complete process-isolated suite if introduced.
+Verify:
+
+* All frozen I6 and earlier configurations.
+* TEMPORAL-01/01 and TEMPORAL-01/02 controls.
+* Geometric refinement.
+* Exact fields.
+* Texture allocation order.
+* Resource lifetime.
+* Resume and integrity.
+* Corrected chroma siting.
+* Spherical assembly.
+* Preserved stellar and higher-order failing cases.
+
+Clearly distinguish a clean full-suite pass, isolated passes and unresolved native crashes.
+27. Deliverables
+Create docs/TEMPORAL-01-03.md and a compact independent-review ZIP containing:
+
+1. Native GL crash investigation and reproducer.
+2. Resource and context findings.
+3. Actual regression logs.
+4. Boundary-width comparison.
+5. Selected boundary configuration.
+6. Encoder memory investigation.
+7. Keyframe-pulse mitigation experiments.
+8. Native 8K production-trial results.
+9. Matched rendering and encoded comparisons.
+10. Recovery and integrity results.
+11. Retention and storage safeguards.
+12. Updated performance estimates.
+13. Preferred I7 development preset and digest.
+14. Explicit unresolved production risks.
+15. I8 handover and mandatory I10 convergence requirements.
+
+Include selected native crop motion comparisons around keyframes where practical.
+Update PROJECT_CONTEXT.md, CURRENT_STATE.md, DECISION_LOG.md, PHYSICS.md, BENCHMARKS.md and relevant repository records.
+28. Acceptance philosophy
+Quality takes precedence over iteration count.
+However, do not repeat experiments whose conclusions are already established.
+Do not seek final temporal convergence for a trajectory known to change during I8.
+Do not overlook native resource-safety defects merely because individual tests pass.
+Do not sacrifice image quality to suppress a numerical flicker metric.
+Do not confuse lossy delivery retention with lossless recovery.
+I7 can close when the temporal architecture, production workflow and resource requirements are sufficiently validated, with later-phase responsibilities explicitly preserved.
+If a significant native crash or production defect remains, keep it open and recommend targeted work.
+Stop for independent review before closing I7 or proceeding to I8.
 ```

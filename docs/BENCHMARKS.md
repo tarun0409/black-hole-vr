@@ -1,5 +1,28 @@
 # Benchmarks
 
+## TEMPORAL-01 iteration 03 (2026-12-14, RTX 3050, GL_RENDERER checked)
+
+Details: [TEMPORAL-01-03.md](TEMPORAL-01-03.md) sections 3–9. Wall-clock per frame unless stated; GPU time is not separated from CPU work here.
+
+| Measurement | Value | Includes |
+| --- | --- | --- |
+| I7-DEV 8K render, distant (4 + 32 boundary samples) | 7.23–7.34 s | fields 0.61, scene 4.17, refinement fields 1.52, composite 0.35, readback 0.57 (display inside) |
+| I7-DEV 8K render, photon sphere (16 + 32) | 37.3–37.8 s | fields 2.4, scene 26.2–26.7, refinement fields 7.6, composite 0.39, readback 0.6 |
+| Boundary width at 32 samples, 14 r_g / photon sphere / horizon | k2 8.9/37.8/39.9; k4 9.7/39.6/42.1; k8 10.5/42.5/45.7 s | full frame; k4-64: 12.7/47.0/50.6 s |
+| Ring references in the k = 8 band | 256 instants 36/115/131 s; 512 instants 65/198/228 s | full frame |
+| Packing + hashing / FFV1 writing | 0.47–0.54 / 0.13–0.17 s | per 8K frame |
+| Master full verification (decode + hash) | 2.11–2.19 s | FFV1 decode ≈ 1.65 s + pipe |
+| Master later check (file SHA-256) | 0.022 s | |
+| Delivery content check (master + 2 delivery decodes) | 4.4–4.75 s | pipe; a socket was 8x faster for one stream but failed under memory pressure |
+| x265 CRF 12, frame threads 1 + pools 8 | 0.70 s (91 Mbit/s distant), 0.90 s (245 Mbit/s strong) | 12.06–12.22 GiB committed |
+| x265 memory, distant 8K, CRF 12 | defaults 14.1–14.3 GiB; ft1 12.8; ft2 13.3; ft3 13.8; pools8 13.1; ft1+pools8 12.2; la10 12.5; ref2 14.2; bf2 13.6; light 10.4 | peak committed; defaults at 60 frames = 180 frames |
+| Machine baseline commit (limit 27.9 GiB) | 15.4 GiB with the owner's applications, 11.0 GiB with Chrome closed | before any encoder |
+| Renderer / FFV1 writer / FFV1 decoder memory | 5.15 / 2.58 / 5.2 GiB committed | |
+| Re-render of 120 bounded-retention frames | 1,906 s | render + write + verify, bit-identical |
+| Full GL suite (255 tests) | 354 s | after the window-lifetime correction |
+
+Film estimate (not measured end to end): rendering 78–89 h, packing/writing 3.1 h, initial validation 10.5–11 h, encoding 3.5–4.5 h, content check 22–24 h; total ≈ 118–132 h. Masters ≈ 525 GB.
+
 ## TEMPORAL-01 iteration 02 (2026-12-13, RTX 3050, GL_RENDERER checked)
 
 Full 8K panoramas through the I6-REF display (wall-clock per frame through readback; one renderer per process; `renders/refinements/TEMPORAL-01/02/fullsphere/*-timing.json`):

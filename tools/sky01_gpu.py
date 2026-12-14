@@ -56,8 +56,9 @@ class CatalogueSky:
         src = "#version 330 core\n#define SKY_CATALOGUE\n" + defines + (sh / "sky_catalogue.glsl").read_text() + (sh / "universe.glsl").read_text() + MAIN
         self.prog = self.ctx.program(vertex_shader="#version 330\nin vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }",
                                      fragment_shader=src)
-        vbo = self.ctx.buffer(np.array([-1, -1, 3, -1, -1, 3], "f4").tobytes())
-        self.vao = self.ctx.simple_vertex_array(self.prog, vbo, "p")
+        self.vbo = self.ctx.buffer(np.array([-1, -1, 3, -1, -1, 3], "f4").tobytes())
+        self.vao = self.ctx.simple_vertex_array(self.prog, self.vbo, "p")
+        self.tex = self.fbo = None
         began = time.perf_counter()
         assets.upload(self.ctx)
         self.ctx.finish()
@@ -68,6 +69,9 @@ class CatalogueSky:
 
     def resize(self, size, equirect=True, fov_deg=40.0):
         self.size = size
+        if self.fbo is not None:              # release the previous target (it was leaked before TEMPORAL-01/03)
+            self.fbo.release()
+            self.tex.release()
         self.tex = self.ctx.texture(size, 4, dtype="f4")
         self.fbo = self.ctx.framebuffer([self.tex])
         for k, v in dict(resolution=size, equirectangular=equirect, tan_half_fov=float(np.tan(np.radians(fov_deg / 2))),
@@ -95,6 +99,9 @@ class CatalogueSky:
         return data[::-1, :, :3].copy(), gpu_s
 
     def close(self):
+        for obj in (self.fbo, self.tex, self.vao, self.vbo, self.prog):
+            if obj is not None:
+                obj.release()
         self.assets.release()
         self.ctx.release()
 

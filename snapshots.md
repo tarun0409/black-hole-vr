@@ -4,7 +4,15 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · TEMPORAL-01/02 delivered (2026-12-13/14), awaiting independent review. I7 open.**
+**Current status · TEMPORAL-01/03 delivered (2026-12-14), awaiting independent review. I7 open.**
+- **Branch:** `temporal-01-iteration-03` from `90954ad`. [Report](docs/TEMPORAL-01-03.md); bundle `renders/refinements/TEMPORAL-01/03/independent-review.zip`.
+- **Preset:** `I7-DEV` = the accepted TEMPORAL-01/02 configuration (`b07f80e5d2531d55`; `9b36b2ea94a628da` as I6-REF). `I6-REF` and the interactive default unchanged.
+- **Resolved:** the GL full-suite crash (leaked pyglet windows; pyglet deleted GL names in another context). Conventional full GL 255 passed.
+- **Open for review:** CRF 10 as delivery candidate; keyframe pulse (characterised, not removed; headset visibility I11); content-check cost (22–24 h for the film); storage for 525 GB of masters; ring line 32 vs 64 after I10.
+- **Next action:** independent review. Stop before closing I7 or starting I8. Push only on request.
+- **Resources:** C: about 134 GB free. 8K x265 needs 12.2 GiB committed with `frame-threads=1:pools=8` (14.2 with defaults): close Chrome and other memory-heavy applications before encoding (baseline 15.4 GiB with them, 11.0 without). Never run 8K decodes, encodes, analyses or GL suites beside each other. Standby deletion list `renders/cleanup-plan.json` (~41 GiB of old intermediates), used only if free space falls below 40 GiB.
+
+**Earlier status · TEMPORAL-01/02 delivered (2026-12-13/14), since accepted (2026-12-14). I7 open.**
 - **Branch:** `temporal-01-iteration-02` from `1d6b626`. [Report](docs/TEMPORAL-01-02.md); bundle `renders/refinements/TEMPORAL-01/02/independent-review.zip`.
 - **Preferred configuration (opt-in, not a preset):** `I6-REF` + `field_reuse=exact boundary_total=32` (digest `9b36b2ea94a628da`); quality option `boundary_total=64`. `I6-REF` (`f1c79254b16d4052`) and the interactive default unchanged; all freezes exact.
 - **Open:** GL full-suite crash in `test_sky01` (layout-sensitive, diagnosed not resolved); keyframe pulse; 600-frame encode memory; ring-line 32 vs 64; band width near the hole; spatial resolution of the boundary far out.
@@ -1749,3 +1757,27 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Open.** GL crash; keyframe pulse; 600-frame batch memory; ring line 32 vs 64; band width near the hole; spatial resolution far out; nothing viewed in a headset or uploaded.
 
 **Next authorized action.** Independent review. Stop before closing I7 or TEMPORAL-01/03.
+
+### TEMPORAL-01 / 02 accepted; TEMPORAL-01 / 03 delivered · 2026-12-14
+
+**Review outcome.** TEMPORAL-01/02 accepted (boundary methodology and refinement, exact field, 4/8/16 schedule, 32 boundary samples with 64 as quality alternative, first-frame correction, chroma siting, FFV1 architecture, recovery, retention, spherical restoration). I7 open. Preferred configuration to become the preset `I7-DEV`.
+
+**Objective.** Consolidation: diagnose the native GL crash; settle the boundary configuration; establish 8K encoder memory; investigate the keyframe pulse; validate I7-DEV through the complete recoverable workflow at native 8K; prepare I7 closure and I8 handover. Brief logged verbatim in requirements.md.
+
+**Work and results.**
+- `I7-DEV` preset; TEMPORAL-01/02 frozen (2,475 artifacts hashed, I7-DEV reproduces 02's 8K frame bit for bit).
+- GL crash: instrumented runs, currency probes, mechanism reproducers and controlled-GC suites led to the cause: moderngl_window 3.1.1's `destroy()` is a no-op, four tests leaked pyglet windows, and pyglet's finalisers (run by cyclic GC) deleted GL names in the sky diagnostic's standalone context (its VBO). Reproducer 3 of 3. Tests now close windows; clean conventional full runs.
+- Context contract: pyglet's legacy creation path (shadow window off) ignores the requested 3.3 core attributes; output identical.
+- Boundary width k = 2/4/8 at 32 samples and k = 4 at 64 on three 8K states against a 256-instant k = 8 reference (checked by a disjoint 512-instant set): keep k = 2, 32 samples.
+- Encoder: standard x265 at 8K needs 14.1–14.3 GiB (fixed); `frame-threads=1:pools=8` identical pictures at 12.2 GiB; the owner closed Chrome for the runs. Keyframe pulse reproduced (6.8×/2.3×): error accumulation reset at key frames; ipratio/pbratio/GOP do not remove it; CRF 10 recommended; VBV-capped rate rejected.
+- Production: content-checked deliveries with decoded-frame hashes, file-hash re-verification, provenance, commit-charge stop, memory-safe defaults (60/180/60). Native 8K trial of I7-DEV (distant 360–600, photon sphere 13622–13742): all recovery tests passed; bounded-retention re-render bit-identical.
+- Corrections: film proper time 218.8 M (12.5 days), material 54.7 M; bounded retention deletes the lossless source; the 239-pass run deselected two tests (errata in TEMPORAL-01-02.md).
+- I10 renamed "Rendering convergence and performance" with narrow higher-order disk spatial convergence mandatory; I8 revalidation list in the report.
+
+**Owner interactions.** Chrome closed during the 8K encoder work. Asked for a cleanup of old render intermediates; agreed policy: delete nothing now, keep a prioritised standby list (`renders/cleanup-plan.json`, ~41 GiB) and delete from it only if free space falls below 40 GiB.
+
+**Mistakes recorded.** A decode check run beside two encodes invalidated them (rerun alone); physical-memory floors stopped encodes that commit could hold (now commit-only); a socket reader failed in production checks under memory pressure (production keeps the pipe); orphaned encoders after stopping a queue (stopped by command line).
+
+**Verification.** CPU 193 passed; conventional full GL 255 passed; process-isolated 255 passed; all freezes exact. RTX 3050 verified by GL_RENDERER.
+
+**Next authorized action.** Independent review. Stop before closing I7 or starting I8. Push only on request.

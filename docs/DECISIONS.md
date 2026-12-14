@@ -575,6 +575,30 @@ Reference: `docs/CINEMA-01-01.md`, branch `cinema-01-iteration-01`.
 
 Reference: `docs/CINEMA-01-02.md`, branch `cinema-01-iteration-02`.
 
+## 2026-12-14 · TEMPORAL-01/02 accepted; TEMPORAL-01/03 consolidation (I7, awaiting review)
+
+**Review.** TEMPORAL-01/02 accepted; I7 open. Preferred configuration established as the preset `I7-DEV` (digest `b07f80e5d2531d55`; `9b36b2ea94a628da` under the name `I6-REF`, the digest reported in 02). Every earlier preset and the interactive default unchanged.
+
+**Findings and changes:**
+- **Native GL crash resolved.** moderngl_window 3.1.1's `destroy()` is a no-op; four tests leaked pyglet windows; pyglet still treated a leaked window's context as current, and its finalisers (run by Python's cyclic GC during `test_sky01`) deleted GL names in the catalogue sky's standalone context, its VBO among them. Minimal reproducer 3 of 3. Tests now close windows; two clean conventional full runs (255 passed).
+- **Context contract:** pyglet creates the renderer's context through its legacy path when no pyglet context exists (shadow window off), ignoring the requested 3.3 core attributes; output identical either way; recorded.
+- **Boundary width:** the band's error depends only on the sample count; k = 4/8 only touch already small residuals just outside it (+5–18% time). Keep k = 2, 32 samples (64 the quality alternative). The 256-instant reference agrees with an independent 512-instant set to 0.25–0.48 codes p99, max 2.5.
+- **Encoder memory:** standard x265 needs 14.1–14.3 GiB committed at 8K, a fixed pipeline cost (equal at 60 and 180 frames); `frame-threads=1:pools=8` gives identical pictures at 12.2 GiB. Encoding needs memory-heavy applications closed.
+- **Keyframe pulse:** reproduced (6.8× distant, 2.3× close-disk); it is error accumulation within a GOP reset at each key frame, not a bad key frame; ipratio, pbratio and GOP length do not change it; lower CRF reduces its absolute size; VBV-capped rate starves key frames.
+- **Production:** content-checked deliveries with decoded-frame hashes, file-hash re-verification (0.022 against 2.1 s per frame), provenance, commit-charge stop, memory-safe x265 defaults. Native 8K I7-DEV trial: every recovery test passed; bounded-retention re-rendering bit-identical on this machine.
+- **Corrections:** the film's proper time is 218.8 M (12.5 days), not 77.2 M; bounded retention deletes the lossless source (lossy delivery and deterministic re-rendering remain); the 239-pass run deselected two tests.
+
+**Decisions (recommended):**
+1. Adopt `I7-DEV` as the I7 development configuration; revalidate after I8 and I10 (handover list in the report).
+2. Production defaults: x265 `frame-threads=1:pools=8`, 60-frame checkpoints, 180-frame batches, closed GOP 60, CRF 12 control; trial delivery candidate CRF 10; reject VBV-capped rates.
+3. Keep `keep` retention by default; bounded retention only after the content check.
+4. Close windows explicitly; never keep a pyglet window beside standalone moderngl contexts.
+5. I10 renamed "Rendering convergence and performance", with narrow higher-order disk spatial convergence mandatory.
+
+**Rejected:** widening the band (no benefit where it matters); ipratio/pbratio or GOP changes to suppress the pulse metric; a VBV-capped 300 Mbit/s delivery; the socket reader in production integrity checks; changing the trajectory in I7.
+
+Reference: `docs/TEMPORAL-01-03.md`, branch `temporal-01-iteration-03`.
+
 ## 2026-12-13 · TEMPORAL-01/01 accepted; TEMPORAL-01/02 (I7, awaiting review)
 
 **Review.** TEMPORAL-01/01 accepted; I7 open; the production schedule frozen as a control.

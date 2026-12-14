@@ -1,4 +1,4 @@
-"""TEMPORAL-01/02: storage-aware, recoverable production (docs/TEMPORAL-01-02.md sections 16-22).
+"""TEMPORAL-01/02 and 01/03: storage-aware, recoverable production (docs/TEMPORAL-01-02.md sections 16-22, TEMPORAL-01-03.md).
 
 Four stages, each verifiable and each resumable without repeating the stage before it:
 
@@ -7,13 +7,27 @@ Four stages, each verifiable and each resumable without repeating the stage befo
    log. A segment is complete only when its manifest exists, parses, matches the configuration digest and frame range, and
    the master decodes to exactly the logged frames (count and hashes). A missing or corrupted manifest is rebuilt from the
    frame log and the master when they agree (no re-rendering); otherwise the segment is rendered again.
+   Initial validation decodes the whole master once and records the SHA-256 of the file's bytes in the manifest.
+   Later checks (resume, status, before encoding) compare the file's bytes with that record, which is equivalent
+   evidence for an unchanged file at a fraction of the cost; a mismatch falls back to a full decode. A full decode is
+   always repeated before bounded retention deletes a master (`verify --deep`, or the delivery content check below).
 2. Encode: delivery batches of `batch_segments` verified segments, joined losslessly and encoded once (x265 10-bit, closed
-   GOPs of `gop_frames`, no scene cuts, BT.709 limited range, chroma location left signalled), verified by frame count
-   and decodability. A killed encode leaves only a partial file; the batch is encoded again from its masters.
+   GOPs of `gop_frames`, no scene cuts, BT.709 limited range, chroma location left signalled), verified by frame count,
+   continuous timestamps and a content check: every delivered frame is decoded and compared with its master (luma RMS
+   and 99.9th percentile in 10-bit codes against `delivery_rms_max` / `delivery_p999_max`), and the decoded frames'
+   SHA-256 are recorded with the file's SHA-256, so a later corruption or substitution is detectable without the
+   masters. Only then is the batch record written: a killed, truncated or failing encode leaves only a partial file and
+   the batch is encoded again from its masters. The encoder is stopped if machine-wide commit charge or available
+   memory crosses its limit.
 3. Assemble: batches joined without re-encoding, spherical metadata restored, the result verified (codec, size, frame
    rate, frame count, continuous timestamps, colour tags, spherical boxes).
 4. Retention: `keep` (default) never deletes a master. `bounded` deletes a batch's masters only after that batch's delivery
-   is verified, and never the masters of a batch whose delivery is missing or unverified.
+   has passed the content check against those masters, and never the masters of a batch whose delivery is missing or
+   unverified. Consequence: after deletion the verified lossy delivery remains, and the frames can be re-rendered
+   deterministically from the recorded provenance (code commit, configuration digest, shader and asset hashes, renderer
+   and driver) on an equivalent environment, but the original lossless masters are no longer directly recoverable; a
+   corrupted delivery of such a batch must be re-rendered. Bit-identical re-rendering has been observed only on this
+   machine and driver; it is not promised across drivers or machines.
 
 Safeguards: before every segment and batch the free space on the output drive must cover the estimated output plus the
 configured reserve plus a page-file allowance while an encoder runs; free space is checked again during rendering and
@@ -52,17 +66,24 @@ class Plan:
     stop: int
     out: str
     overrides: tuple = ()
-    segment_frames: int = 120            # recovery checkpoint (2 s at 60 FPS)
-    batch_segments: int = 5              # delivery batch (10 s): independently encoded, joined without re-encoding
-    gop_frames: int = 120                # closed GOP length inside a batch
+    segment_frames: int = 60             # recovery checkpoint (1 s at 60 FPS)
+    batch_segments: int = 3              # delivery batch (180 frames, 3 s; the longest measured in TEMPORAL-01/03, whose x265
+                                         # memory did not grow from 60 to 180 frames); independently encoded, joined without re-encoding
+    gop_frames: int = 60                 # closed GOP length inside a batch (aligned with the checkpoints)
     crf: float = 12.0
-    x265_params: str = ""                # extra x265 parameters (standard settings otherwise)
+    x265_params: str = "frame-threads=1:pools=8"   # TEMPORAL-01/03: pictures identical to x265's defaults, 12.2 instead of
+                                                   # 14.2 GiB committed at 8K (the defaults exceed this machine's commit envelope)
     retention: str = "keep"              # keep | bounded
     reserve_gib: float = 20.0            # never let free space fall below this
     pagefile_gib: float = 12.0           # allowance for page-file growth while an encoder runs
     master_mb_per_frame: float = 30.0    # estimate for 7680 x 3840 (measured 29 MB); scaled by pixel count
     delivery_mbps: float = 250.0         # estimate for the space check
-    verify_hashes: bool = True           # decode every master and compare frame hashes when verifying
+    verify_hashes: bool = True           # check masters against their records (file hash after the initial decode)
+    delivery_check: bool = True          # decode each delivery and compare it with its masters before accepting it
+    delivery_rms_max: float = 8.0        # per-frame luma RMS bound, 10-bit codes (CRF 12 measures about 1.5-3)
+    delivery_p999_max: float = 64.0      # per-frame 99.9th-percentile bound, 10-bit codes
+    commit_fraction_max: float = 0.90    # stop the encoder above this fraction of the machine's commit limit
+    available_gib_min: float = 0.0       # optional floor on available physical memory (0: off; commit is the limit)
     spherical: bool = True
     extra: dict = field(default_factory=dict)
 
@@ -122,6 +143,62 @@ def process_memory(handle) -> dict:
         return {}
 
 
+def machine_memory() -> dict:
+    """Machine-wide commit charge, commit limit and available physical memory (GiB; Windows)."""
+    import ctypes
+
+    class PerfInfo(ctypes.Structure):
+        _fields_ = [("cb", ctypes.c_ulong)] + [(n, ctypes.c_size_t) for n in ("CommitTotal", "CommitLimit", "CommitPeak", "PhysicalTotal",
+                                                                             "PhysicalAvailable", "SystemCache", "KernelTotal", "KernelPaged",
+                                                                             "KernelNonpaged", "PageSize")] + [(n, ctypes.c_ulong) for n in ("h", "p", "t")]
+    try:
+        p = PerfInfo()
+        p.cb = ctypes.sizeof(p)
+        ctypes.windll.psapi.GetPerformanceInfo(ctypes.byref(p), p.cb)
+        g = p.PageSize / GIB
+        return {"commit_gib": p.CommitTotal * g, "commit_limit_gib": p.CommitLimit * g, "available_gib": p.PhysicalAvailable * g}
+    except (AttributeError, OSError):
+        return {}
+
+
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 24), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def provenance(plan: "Plan", renderer=None) -> dict:
+    """What deterministic re-rendering needs: code version, configuration, shader and source hashes, environment."""
+    import platform
+    import sys
+    root = Path(__file__).resolve().parent
+    rec = {"preset": plan.preset, "overrides": list(plan.overrides), "digest": plan.config().digest(), "config": asdict(plan.config()),
+           "python": platform.python_version(), "numpy": np.__version__,
+           "shaders": {p.name: file_sha256(p) for p in sorted((root / "shaders").glob("*")) if p.is_file()},
+           "sources": {p.name: file_sha256(p) for p in sorted(root.glob("*.py"))}}
+    for mod in ("moderngl", "moderngl_window", "pyglet", "glcontext"):
+        try:
+            rec[mod] = getattr(__import__(mod), "__version__", "unknown")
+        except ImportError:
+            pass
+    try:
+        rec["git_commit"] = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=root).stdout.strip()
+        rec["git_dirty"] = bool(subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True,
+                                               cwd=root).stdout.strip())
+    except OSError:
+        pass
+    try:
+        rec["ffmpeg"] = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True).stdout.splitlines()[0]
+    except (OSError, IndexError):
+        pass
+    if renderer is not None:
+        rec["gl"] = {k: renderer.ctx.info.get(k) for k in ("GL_VENDOR", "GL_RENDERER", "GL_VERSION")}
+    rec["platform"] = sys.platform
+    return rec
+
+
 def write_json_atomic(path: Path, data) -> None:
     partial = path.with_name(path.name + ".partial")
     partial.write_text(json.dumps(data, indent=1), encoding="utf-8")
@@ -142,20 +219,36 @@ def planes(rgb16: np.ndarray) -> np.ndarray:
     return np.ascontiguousarray(np.stack([code[..., 1], code[..., 2], code[..., 0]]))
 
 
-def decoded_frames(master: Path, width: int, height: int):
-    """Yield the raw bytes of each decoded frame of a master; stops early on a decoding error (truncation)."""
-    size = width * height * 6
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(master), "-f", "rawvideo", "-pix_fmt", "gbrp10le", "-"],
-                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=size)
+def ffmpeg_frames(args: list, size: int):
+    """Raw frames of `size` bytes from ffmpeg (`args`: inputs and filters, without output), through a pipe. Stops early when
+    ffmpeg stops (a decoding error or truncation shows as fewer frames). TEMPORAL-01/03 tried a localhost socket (about
+    8x the pipe's 70 MB/s for one stream), but with an FFV1 decoder and two delivery decoders open under memory pressure its
+    receives failed intermittently with WSAENOBUFS; an integrity check must not depend on that, so production keeps the pipe
+    (FFV1 decoding itself costs about 1.65 s per 8K frame, the pipe about 0.6 s more)."""
+    p = subprocess.Popen(["ffmpeg", "-v", "error", *args, "-f", "rawvideo", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                         bufsize=0)
     try:
         while True:
-            buf = p.stdout.read(size)
-            if len(buf) < size:
+            buf = bytearray(size)
+            mv, got = memoryview(buf), 0
+            while got < size:
+                k = p.stdout.readinto(mv[got:])
+                if not k:
+                    break
+                got += k
+            if got < size:
                 break
-            yield buf
+            yield bytes(buf) if size < (1 << 20) else buf
     finally:
         p.stdout.close()
+        if p.poll() is None:
+            p.kill()
         p.wait()
+
+
+def decoded_frames(master: Path, width: int, height: int):
+    """Yield the raw bytes (gbrp10le) of each decoded frame of a master; stops early on a decoding error (truncation)."""
+    yield from ffmpeg_frames(["-i", str(master), "-pix_fmt", "gbrp10le"], width * height * 6)
 
 
 def frame_log(plan: Plan, seg) -> list[dict]:
@@ -171,8 +264,11 @@ def frame_log(plan: Plan, seg) -> list[dict]:
 
 
 def verify_segment(plan: Plan, seg, deep: bool | None = None) -> tuple[bool, str]:
-    """(complete, reason). Rebuilds a missing or corrupted manifest from the frame log when the master agrees with it."""
+    """(complete, reason). Rebuilds a missing or corrupted manifest from the frame log when the master agrees with it.
+    deep=True decodes the master and compares every frame hash; None (default, with verify_hashes) compares the file's
+    bytes with the SHA-256 recorded at its last full decode, decoding again only when there is none or it differs."""
     cfg = plan.config()
+    explicit = deep is True
     deep = plan.verify_hashes if deep is None else deep
     master, manifest = plan.seg_path(seg, "mkv"), plan.seg_path(seg, "json")
     if not master.exists():
@@ -190,6 +286,9 @@ def verify_segment(plan: Plan, seg, deep: bool | None = None) -> tuple[bool, str
         return False, f"configuration digest {man.get('digest')} differs from {cfg.digest()}"
     if man.get("frames") != list(seg) or len(man.get("hashes", [])) != seg[1] - seg[0]:
         return False, "frame range or count differs"
+    if deep and not explicit and not rebuilt and man.get("file_sha256") and man.get("file_bytes") == master.stat().st_size:
+        if file_sha256(master) == man["file_sha256"]:
+            return True, "file unchanged since its full verification"
     if deep:
         n = 0
         for k, buf in enumerate(decoded_frames(master, cfg.width, cfg.height)):
@@ -198,6 +297,11 @@ def verify_segment(plan: Plan, seg, deep: bool | None = None) -> tuple[bool, str
             n += 1
         if n != seg[1] - seg[0]:
             return False, f"master decodes to {n} frames, expected {seg[1] - seg[0]}"
+        digest, size = file_sha256(master), master.stat().st_size
+        if man.get("file_sha256") != digest or man.get("file_bytes") != size:
+            man["file_sha256"], man["file_bytes"] = digest, size
+            if not rebuilt:
+                write_json_atomic(manifest, man)
     if rebuilt:
         write_json_atomic(manifest, man)
         return True, "manifest rebuilt from the frame log and verified"
@@ -228,14 +332,20 @@ def render_segment(plan: Plan, seg, renderer=None, log=print) -> dict:
             for index in range(*seg):
                 if free_gib(plan.root()) < plan.reserve_gib:
                     raise StorageError(f"free space fell below the reserve during segment {seg}; partial master kept")
+                t0 = clock.perf_counter()
                 rgb, meta = renderer.render(index / cfg.fps, film)
+                t1 = clock.perf_counter()
                 if rgb.dtype != np.uint16:
                     raise ValueError("production masters need 10-bit output (output_bits = 10)")
                 p = planes(rgb)
-                ff.stdin.write(memoryview(p).cast("B"))
                 h = hashlib.sha256(p.tobytes(order="C")).hexdigest()     # identical bytes to decoded gbrp10le
-                fl.write(json.dumps({"index": index, "t": meta["film_seconds"], "sha256": h,
-                                     "samples": meta["temporal_samples"]}) + "\n")
+                t2 = clock.perf_counter()
+                ff.stdin.write(memoryview(p).cast("B"))
+                t3 = clock.perf_counter()
+                timing = {k: round(v, 4) for k, v in meta.get("timing", {}).items() if isinstance(v, (int, float))}
+                fl.write(json.dumps({"index": index, "t": meta["film_seconds"], "sha256": h, "samples": meta["temporal_samples"],
+                                     "render_s": round(t1 - t0, 4), "pack_hash_s": round(t2 - t1, 4), "write_s": round(t3 - t2, 4),
+                                     "timing": timing}) + "\n")
                 fl.flush()
                 hashes.append(h)
                 times.append(meta["film_seconds"])
@@ -254,9 +364,13 @@ def render_segment(plan: Plan, seg, renderer=None, log=print) -> dict:
     man = {"digest": cfg.digest(), "frames": list(seg), "hashes": hashes, "times": times, "render_s": clock.perf_counter() - began,
            "writer_memory": process_memory(ff._handle), "master_bytes": master.stat().st_size}
     write_json_atomic(manifest, man)
+    t0 = clock.perf_counter()
     ok, why = verify_segment(plan, seg, deep=True)
     if not ok:
         raise IntegrityError(f"segment {seg} failed verification after rendering: {why}")
+    man = read_json(manifest)
+    man["verify_s"] = clock.perf_counter() - t0
+    write_json_atomic(manifest, man)
     log(f"segment {seg}: {n} frames, {man['master_bytes'] / 1e9:.2f} GB, {man['render_s']:.0f} s")
     return man
 
@@ -295,26 +409,42 @@ def encode_batch(plan: Plan, batch, log=print) -> dict:
     began = clock.perf_counter()
     p = subprocess.Popen(cmd)
     low = free_gib(plan.root())
+    worst = {"commit_gib": 0.0, "available_gib": float("inf")}
     while p.poll() is None:
         low = min(low, free_gib(plan.root()))
-        if low < plan.reserve_gib:
+        m = machine_memory()
+        if m:
+            worst["commit_gib"] = max(worst["commit_gib"], m["commit_gib"])
+            worst["available_gib"] = min(worst["available_gib"], m["available_gib"])
+        reason = (f"free space fell below the reserve" if low < plan.reserve_gib else
+                  "machine commit charge exceeded its limit" if m and m["commit_gib"] > plan.commit_fraction_max * m["commit_limit_gib"] else
+                  "available memory fell below its limit" if m and m["available_gib"] < plan.available_gib_min else None)
+        if reason:
             p.kill()
             p.wait()
-            raise StorageError(f"free space fell below the reserve while encoding batch {batch[0][0]}; partial output kept")
+            err = StorageError if "space" in reason else MemoryError
+            raise err(f"{reason} while encoding batch {batch[0][0]}; encoder stopped, partial output kept")
         clock.sleep(0.5)
     if p.returncode != 0:
         raise IntegrityError(f"encoder failed ({p.returncode}) for batch {batch[0][0]}")
+    encode_s, memory = clock.perf_counter() - began, process_memory(p._handle)
     frames = count_frames(partial)
     if frames != n:
         raise IntegrityError(f"batch {batch[0][0]} encoded {frames} frames, expected {n}")
+    content = check_delivery(plan, batch, partial) if plan.delivery_check else {"checked": False}
+    if content.get("problems"):
+        raise IntegrityError(f"batch {batch[0][0]} failed its content check: {content['problems'][:3]}")
     partial.replace(out)
     lst.unlink(missing_ok=True)
     rec = {"segments": [list(s) for s in batch], "frames": n, "digest": cfg.digest(), "crf": plan.crf, "gop": plan.gop_frames,
-           "command": cmd, "encode_s": clock.perf_counter() - began, "encoder_memory": process_memory(p._handle),
-           "bytes": out.stat().st_size, "sha256": hashlib.sha256(out.read_bytes()).hexdigest(), "free_gib_min": low}
+           "command": cmd, "encode_s": encode_s, "encoder_memory": memory, "machine_worst": worst, "content": content,
+           "check_s": clock.perf_counter() - began - encode_s, "bytes": out.stat().st_size, "sha256": file_sha256(out), "free_gib_min": low}
     write_json_atomic(record, rec)
     log(f"batch {batch[0][0]}-{batch[-1][1]}: {n} frames, {rec['bytes'] / 1e6:.0f} MB, {rec['encode_s']:.0f} s")
     if plan.retention == "bounded":
+        if not content.get("checked") or not verify_batch(plan, batch)[0]:
+            log(f"batch {batch[0][0]}: masters kept (bounded retention needs a content-checked, verified delivery)")
+            return rec
         for seg in batch:
             for kind in ("mkv",):
                 plan.seg_path(seg, kind).unlink(missing_ok=True)
@@ -322,6 +452,42 @@ def encode_batch(plan: Plan, batch, log=print) -> dict:
             m["master_deleted_after_batch"] = out.name
             write_json_atomic(plan.seg_path(seg, "json"), m)
     return rec
+
+
+def check_delivery(plan: Plan, batch, path: Path) -> dict:
+    """Decode the delivery and its masters in step: per-frame luma error (10-bit codes, every second pixel and row) and
+    the SHA-256 of every decoded delivery frame (native 4:2:0 10-bit), recorded for later content checks."""
+    cfg = plan.config()
+    w, h = cfg.width, cfg.height
+    lum = np.array([0.2126, 0.7152, 0.0722], np.float32)
+    rgb = ffmpeg_frames(["-i", str(path), "-vf", "scale=in_color_matrix=bt709:in_range=tv:in_chroma_loc=left", "-pix_fmt", "gbrp10le"], w * h * 6)
+    yuv = ffmpeg_frames(["-i", str(path), "-pix_fmt", "yuv420p10le"], w * h * 3)
+    rms, p999, hashes, problems = [], [], [], []
+    masters = (buf for seg in batch for buf in decoded_frames(plan.seg_path(seg, "mkv"), w, h))
+    try:
+        for k, ref in enumerate(masters):
+            got, raw = next(rgb, None), next(yuv, None)
+            if got is None or raw is None:
+                problems.append(f"delivery ends at frame {k}")
+                break
+            hashes.append(hashlib.sha256(raw).hexdigest())
+            a = np.frombuffer(ref, np.uint16).reshape(3, h, w)[:, ::2, ::2].astype(np.float32)   # G, B, R planes
+            b = np.frombuffer(got, np.uint16).reshape(3, h, w)[:, ::2, ::2].astype(np.float32)
+            e = np.abs(lum[1] * (b[0] - a[0]) + lum[2] * (b[1] - a[1]) + lum[0] * (b[2] - a[2]))
+            rms.append(float(np.sqrt((e ** 2).mean())))
+            p999.append(float(np.percentile(e, 99.9)))
+            if rms[-1] > plan.delivery_rms_max or p999[-1] > plan.delivery_p999_max:
+                problems.append(f"frame {batch[0][0] + k}: rms {rms[-1]:.2f}, p99.9 {p999[-1]:.1f} codes")
+        if not problems and (next(rgb, None) is not None or next(yuv, None) is not None):
+            problems.append("delivery has more frames than its masters")
+    finally:
+        rgb.close()
+        yuv.close()
+    n = batch[-1][1] - batch[0][0]
+    if len(rms) != n and not problems:
+        problems.append(f"compared {len(rms)} frames, expected {n}")
+    return {"checked": True, "frames": len(rms), "luma_rms": rms, "luma_p999": p999, "rms_max": max(rms, default=None),
+            "decoded_sha256": hashes, "problems": problems}
 
 
 def count_frames(path: Path) -> int:
@@ -333,14 +499,33 @@ def count_frames(path: Path) -> int:
         return -1
 
 
-def verify_batch(plan: Plan, batch) -> tuple[bool, str]:
+def verify_batch(plan: Plan, batch, deep: bool = False) -> tuple[bool, str]:
+    """The delivery file against its record (SHA-256 of the bytes); deep=True also decodes it and compares every frame's
+    SHA-256 with the content check's record (independent of the masters, which bounded retention may have deleted)."""
     out, rec = plan.batch_path(batch, "mp4"), read_json(plan.batch_path(batch, "json"))
     if not out.exists() or rec is None:
         return False, "missing"
     if rec.get("digest") != plan.config().digest() or rec.get("segments") != [list(s) for s in batch]:
         return False, "record differs from the plan"
-    if hashlib.sha256(out.read_bytes()).hexdigest() != rec.get("sha256"):
+    if plan.delivery_check and not (rec.get("content") or {}).get("checked"):
+        return False, "delivery was never content-checked"
+    if file_sha256(out) != rec.get("sha256"):
         return False, "file differs from its record"
+    if deep and (rec.get("content") or {}).get("decoded_sha256"):
+        cfg = plan.config()
+        size = cfg.width * cfg.height * 3
+        k = 0
+        frames = ffmpeg_frames(["-i", str(out), "-pix_fmt", "yuv420p10le"], size)
+        try:
+            for buf in frames:
+                if k >= len(rec["content"]["decoded_sha256"]) or hashlib.sha256(buf).hexdigest() != rec["content"]["decoded_sha256"][k]:
+                    return False, f"decoded frame {k} differs from its record"
+                k += 1
+        finally:
+            frames.close()
+        if k != rec["frames"]:
+            return False, f"decodes to {k} frames, expected {rec['frames']}"
+        return True, "verified (decoded)"
     return True, "verified"
 
 
@@ -352,6 +537,7 @@ def assemble(plan: Plan, audio: str | None = None, log=print) -> dict:
         ok, why = verify_batch(plan, b)
         if not ok:
             raise IntegrityError(f"batch {b[0][0]}: {why}")
+    began = clock.perf_counter()
     final = plan.root() / "film.mp4"
     joined = plan.root() / "film.joined.partial.mp4"
     lst = plan.root() / "film.concat.txt"
@@ -373,6 +559,7 @@ def assemble(plan: Plan, audio: str | None = None, log=print) -> dict:
     tagged.replace(final)
     lst.unlink(missing_ok=True)
     report["file"] = final.name
+    report["assemble_s"] = clock.perf_counter() - began
     write_json_atomic(plan.root() / "film.json", report)
     log(f"film: {report['frames']} frames, {final.stat().st_size / 1e6:.0f} MB")
     return report
@@ -410,8 +597,9 @@ def check_film(path: Path, frames: int, cfg) -> dict:
 
 # ---------------------------------------------------------------------------------------------- driver
 def status(plan: Plan, deep: bool = False) -> dict:
+    """deep=False: manifests only (no decoding, no file hashing); deep=True: every master and delivery decoded and compared."""
     segs = {f"{a}-{b}": verify_segment(plan, (a, b), deep=deep) for a, b in plan.segments()}
-    batches = {f"{b[0][0]}-{b[-1][1]}": verify_batch(plan, b) for b in plan.batches()}
+    batches = {f"{b[0][0]}-{b[-1][1]}": verify_batch(plan, b, deep=deep) for b in plan.batches()}
     partials = [p.name for p in plan.root().rglob("*.partial*")] if plan.root().exists() else []
     return {"segments": segs, "batches": batches, "partials": partials, "free_gib": free_gib(plan.root())}
 
@@ -420,6 +608,8 @@ def run(plan: Plan, log=print, keep_renderer: bool = True, stop_after: str | Non
     """Render what is missing, encode what is missing, assemble. Each stage resumes from verified outputs only."""
     plan.root().mkdir(parents=True, exist_ok=True)
     write_json_atomic(plan.root() / "plan.json", asdict(plan))
+    prov_path = plan.root() / "provenance.json"
+    write_json_atomic(prov_path, provenance(plan))
     renderer, made = None, {"rendered": [], "encoded": []}
     try:
         for batch in plan.batches():
@@ -434,6 +624,7 @@ def run(plan: Plan, log=print, keep_renderer: bool = True, stop_after: str | Non
                 if renderer is None and keep_renderer:
                     from .offline import OfflineRenderer
                     renderer = OfflineRenderer(plan.config(), require_renderer="RTX 3050")
+                    write_json_atomic(prov_path, provenance(plan, renderer))
                 render_segment(plan, seg, renderer=renderer, log=log)
                 made["rendered"].append(list(seg))
             if stop_after == "render":

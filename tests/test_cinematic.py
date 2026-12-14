@@ -66,4 +66,4 @@ class CinematicDisplayTests(unittest.TestCase):
                     self.assertGreater(glowing[offset], 0)
                     frame.release()
         finally:
-            window.destroy()
+            window.close()

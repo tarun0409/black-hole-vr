@@ -99,7 +99,7 @@ class InfallShaderTests(unittest.TestCase):
                     self.assertGreater(inside[0], 0.01)
                     self.assertEqual(outside[:3], (0.0, 0.0, 0.0))
         finally:
-            window.destroy()
+            window.close()
 
     def test_exterior_sky_remains_visible_through_horizon(self):
         import moderngl_window
@@ -131,4 +131,4 @@ class InfallShaderTests(unittest.TestCase):
             preview.on_key_event(keys.SPACE, keys.ACTION_PRESS, None)
             self.assertEqual(interior, capture(crossing + 5.0))
         finally:
-            preview.wnd.destroy()
+            preview.wnd.close()

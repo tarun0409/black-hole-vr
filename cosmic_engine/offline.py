@@ -277,6 +277,9 @@ PRESETS["I6-DEV"] = replace(PRESETS["I5-B"], name="I6-DEV", display="cinema", ci
 PRESETS["I6-R1"] = replace(PRESETS["I6-DEV"], name="I6-R1", cinema_look="R1")
 # CINEMA-01/03: the I6 development reference: R1 with invalid light removed, a 10-bit master and an explicit, separately chosen delivery.
 PRESETS["I6-REF"] = replace(PRESETS["I6-R1"], name="I6-REF", cinema_look="I6", output_bits=10, delivery="srgb-bt709")
+# TEMPORAL-01/03: the I7 development configuration accepted from TEMPORAL-01/02 (docs/TEMPORAL-01-02.md): I6-REF with an exact disk
+# field at every base sample and 32 geometric boundary samples per frame (m = 32 // n). Provisional until I8 and I10 revalidate it.
+PRESETS["I7-DEV"] = replace(PRESETS["I6-REF"], name="I7-DEV", field_reuse="exact", boundary_total=32, boundary_flag="geometric", boundary_k=2.0)
 FIELD_REUSE = ("exact", "adaptive", "midpoint", "endpoints")
 LENS_BANDS = 16   # scene-pass bands for the experimental lens-footprint modes
 FLAG_UNIT = 15    # texture unit of the LENS-01/03 two-pass flags

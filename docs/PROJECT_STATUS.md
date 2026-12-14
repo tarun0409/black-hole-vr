@@ -1,6 +1,18 @@
 # Project status
 
-## TEMPORAL-01 / 02 · 2026-12-13 (delivered; awaiting independent review)
+## TEMPORAL-01 / 03 · 2026-12-14 (delivered; awaiting independent review)
+
+I7 open. Branch `temporal-01-iteration-03` from `90954ad`. [Report](TEMPORAL-01-03.md); bundle `renders/refinements/TEMPORAL-01/03/independent-review.zip`.
+- **`I7-DEV` preset:** the accepted TEMPORAL-01/02 configuration (digest `b07f80e5d2531d55`; `9b36b2ea94a628da` under the name I6-REF). Earlier presets and the interactive default unchanged.
+- **GL crash resolved:** leaked pyglet windows (moderngl_window's `destroy()` is a no-op); pyglet's finalisers deleted GL names in the sky diagnostic's standalone context. Tests close windows; conventional full GL suite 255 passed (three clean runs).
+- **Boundary:** keep k = 2 and 32 samples; wider bands only touch small residuals just outside the band.
+- **Encoder:** standard x265 needs 14.1–14.3 GiB at 8K (fixed cost); `frame-threads=1:pools=8` gives identical pictures at 12.2 GiB (production default). Keyframe pulse is error accumulation reset at key frames; not removed by ipratio, pbratio or GOP length; CRF 10 recommended for trials.
+- **Production trial:** native 8K I7-DEV passages through the whole workflow; every recovery test passed, bounded-retention re-render bit-identical. Content checks and decoded-frame hashes for deliveries; file-hash re-verification.
+- **Corrections:** film proper time 218.8 M (12.5 days); bounded retention deletes the lossless source.
+- **Regression:** CPU 193 passed; GL 255 passed (conventional and isolated); all freezes exact.
+- **Next:** independent review. Stop before closing I7 or starting I8.
+
+## TEMPORAL-01 / 02 · 2026-12-13 (accepted 2026-12-14; I7 open)
 
 I7 open. Branch `temporal-01-iteration-02` from `1d6b626`. [Report](TEMPORAL-01-02.md); bundle `renders/refinements/TEMPORAL-01/02/independent-review.zip`.
 - **Shadow boundary:** the error is narrow higher-order disk images moving across pixels within the exposure (83–93% of it at 8–60 r_g), not coverage or classification; visibility events are rare. Localized reference (1,025 + 997 instants) uncertain to 0.06–0.30%.
