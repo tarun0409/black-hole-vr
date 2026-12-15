@@ -218,6 +218,70 @@ vec4 disk_dom_response(vec4 inner, vec2 point, float radius, float footprint_rg)
 #endif
     return response;
 }
+#ifdef DISK_DOMAIN_COOL
+// JOURNEY-01/02: each outer domain has its own response nodes, so every domain is reconstructed to radiance before blending
+// (a second reconstruction only inside the overlaps). The colour slope continues to 450 K (the accepted table ends at 1,200 K).
+uniform vec4 disk_dom_nodes0;
+uniform vec4 disk_dom_nodes1;
+uniform vec4 disk_dom_nodes2;
+uniform float disk_dom_tscale0;
+uniform float disk_dom_tscale1;
+uniform float disk_dom_tscale2;
+uniform vec2 disk_dom_join0;           // transition D1 -> D2 and D2 -> D3 (r_g)
+uniform vec2 disk_dom_join1;
+uniform float disk_ext_slope[128];     // d ln Y / d ln T, uniform in 1/T over 0 .. disk_ext_axes.x
+uniform float disk_ext_inverse[128];   // 1/T, uniform in the slope over disk_ext_axes.yz
+uniform vec3 disk_ext_axes;
+
+vec3 disk_cool_radiance(vec4 f, float t, vec4 n, float scale) {
+    // disk_radiance (version 2) with the domain's nodes and the extended slope tables.
+    const vec3 luma = vec3(0.2126, 0.7152, 0.0722);
+    if (t < 600.0) return vec3(0.0);       // below 1e-15 of a 5,000 K surface
+    float s = 1.0 / (1.0 + t / scale);
+    vec4 d = vec4(s) - n;
+    vec4 k = 1.0 / vec4((n.x - n.y) * (n.x - n.z) * (n.x - n.w), (n.y - n.x) * (n.y - n.z) * (n.y - n.w),
+                        (n.z - n.x) * (n.z - n.y) * (n.z - n.w), (n.w - n.x) * (n.w - n.y) * (n.w - n.z));
+    vec4 w = k * vec4(d.y * d.z * d.w, d.x * d.z * d.w, d.x * d.y * d.w, d.x * d.y * d.z);
+    vec4 dw = k * vec4(d.y * d.z + d.y * d.w + d.z * d.w, d.x * d.z + d.x * d.w + d.z * d.w,
+                       d.x * d.y + d.x * d.w + d.y * d.w, d.x * d.y + d.x * d.z + d.y * d.z);
+    vec4 lf = log(max(f, vec4(6.0e-8)));
+    float y = exp(dot(w, lf)) * dot(spec_blackbody(t), luma);
+    float u = clamp(1.0 / (t * disk_ext_axes.x), 0.0, 1.0) * 127.0;
+    int i = int(min(floor(u), 126.0));
+    float slope = mix(disk_ext_slope[i], disk_ext_slope[i + 1], u - float(i)) - s * (1.0 - s) * dot(dw, lf);
+    u = clamp((slope - disk_ext_axes.y) / (disk_ext_axes.z - disk_ext_axes.y), 0.0, 1.0) * 127.0;
+    i = int(min(floor(u), 126.0));
+    vec3 colour = spec_blackbody(1.0 / max(mix(disk_ext_inverse[i], disk_ext_inverse[i + 1], u - float(i)), 1.0e-8));
+    return colour * (y / max(dot(colour, luma), 1e-30));
+}
+
+vec3 disk_dom_radiance(vec4 inner, vec2 point, float radius, float footprint_rg, float t) {
+    float lr = log(radius);
+    float w1 = smoothstep(log(disk_dom_radii0.x), log(18.0), lr);
+    float w2 = 0.0;
+#if DISK_DOMAIN_COUNT >= 2
+    w2 = smoothstep(log(disk_dom_join0.x), log(disk_dom_join0.y), lr);
+#endif
+    float w3 = 0.0;
+#if DISK_DOMAIN_COUNT >= 3
+    w3 = smoothstep(log(disk_dom_join1.x), log(disk_dom_join1.y), lr);
+#endif
+    float d1 = w1 * (1.0 - w2);
+    float d2 = w2 * (1.0 - w3);
+    vec3 sum = w1 < 1.0 ? (1.0 - w1) * disk_radiance(inner, t) : vec3(0.0);
+    if (d1 > 0.0) sum += d1 * disk_cool_radiance(disk_dom_fetch(disk_dom_map0, point, disk_dom_extent0, disk_dom_texel0, footprint_rg),
+                                                 t, disk_dom_nodes0, disk_dom_tscale0);
+#if DISK_DOMAIN_COUNT >= 2
+    if (d2 > 0.0) sum += d2 * disk_cool_radiance(disk_dom_fetch(disk_dom_map1, point, disk_dom_extent1, disk_dom_texel1, footprint_rg),
+                                                 t, disk_dom_nodes1, disk_dom_tscale1);
+#endif
+#if DISK_DOMAIN_COUNT >= 3
+    if (w3 > 0.0) sum += w3 * disk_cool_radiance(disk_dom_fetch(disk_dom_map2, point, disk_dom_extent2, disk_dom_texel2, footprint_rg),
+                                                 t, disk_dom_nodes2, disk_dom_tscale2);
+#endif
+    return sum;
+}
+#endif
 #define DISK_PROFILE disk_ext_profile
 #else
 #define DISK_PROFILE disk_spec_profile
@@ -346,7 +410,12 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
 #else
         vec4 response = textureLod(disk_radiance_map, uv, lod);
 #endif
-#ifdef DISK_DOMAINS
+#ifdef DISK_DOMAIN_COOL
+        if (radius > disk_dom_radii0.x) {
+            emission = (disk_luminosity * disk_spec_scale * emissivity)
+                     * disk_dom_radiance(response, point, radius, footprint_rg, spec_g(spec_disk_g) * disk_spec_t_peak * DISK_PROFILE(radius));
+        } else
+#elif defined(DISK_DOMAINS)
         if (radius > disk_dom_radii0.x) {
             response = disk_dom_response(radius > 18.0 ? vec4(0.0) : response, point, radius, footprint_rg);
         }

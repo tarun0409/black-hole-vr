@@ -1,5 +1,23 @@
 # Benchmarks
 
+## JOURNEY-01 iteration 02 (2026-12-15, RTX 3050, GL_RENDERER checked)
+
+Details: [JOURNEY-01-02.md](JOURNEY-01-02.md) section 17. Native 8K, I7-DEV integration, one frame per state, offline wall-clock (display and readback included). C200 = 200 r_g disk, D1 at 4096², prefilter, cool basis, hybrid scale.
+
+| Observer (r_g) | Compact control | C200 | A400 |
+| --- | --- | --- | --- |
+| 60 | 7.9 s | 9.1 s | 8.5 s |
+| 30 | 7.6 | 8.9 | 8.3 |
+| 14 | 8.2 | 9.9 | 9.3 |
+| 5.5 | 11.9 | 14.0 | 13.6 |
+| 3 | 37.7 | 46.0 | 44.4 |
+| 2 | 39.9 | 48.2 | 46.8 |
+| 1 | 43.7 | 51.8 | 50.3 |
+| Peak VRAM (of 4,096 MiB) | 3,167 MiB | 3,763 MiB | 3,652 MiB |
+| Peak process commit | 5.15 GiB | 5.97 GiB | – |
+
+The extra time is field and refinement-field generation; the scene pass is unchanged at 3 r_g.
+
 ## JOURNEY-01 iteration 01 (2026-12-15, RTX 3050, GL_RENDERER checked)
 
 Details: [JOURNEY-01-01.md](JOURNEY-01-01.md) section 17. Offline wall-clock per frame (display and readback included); GPU time is not separated.

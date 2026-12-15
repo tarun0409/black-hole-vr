@@ -30,6 +30,39 @@ DOMAINS = ((16.0, 54.0), (48.0, 162.0), (144.0, 486.0))
 UNITS = (13, 14, 15)    # free in the line-emission disk modes (13-14 serve only xgt orbit tables, 15 two-pass flags)
 INNER = (6.0, 18.0)
 TABLE = 128
+# JOURNEY-01/02 "cool" basis (tools/journey02_nodes.py): per-domain response nodes (K) and the constant of s = 1 / (1 + T / T_s).
+# D1 never falls below the accepted nodes' range; D2 and D3 trade the accepted 16,000 K coverage for observed T to 1,500 K.
+HOT = 1.0e8
+COOL_BASIS = (((3500.0, 6000.0, 16000.0, HOT), 3000.0), ((2200.0, 3500.0, 14000.0, HOT), 2000.0), ((1500.0, 2500.0, 6000.0, HOT), 1500.0))
+COOL_T_MIN = 450.0                # end of the extended slope tables (the accepted table ends at 1,200 K)
+COOL_SLOPE = (1.0, 60.0)
+
+
+def cool_slope_tables():
+    """(slope over a uniform axis in 1/T to 1/450 K, 1/T over a uniform axis in the slope 1 to 60), TABLE samples each. In the
+    Wien limit the slope is linear in 1/T, so 128 linear segments suffice (tests/test_journey02.py)."""
+    from .disk_material import slope
+    fine = np.linspace(0, 1 / 400.0, 8192)
+    b = np.maximum.accumulate(np.maximum(slope(1 / np.maximum(fine, 1e-9)), 1.0))
+    return (np.interp(np.linspace(0, 1 / COOL_T_MIN, TABLE), fine, b).astype(np.float32),
+            np.interp(np.linspace(*COOL_SLOPE, TABLE), b, fine).astype(np.float32))
+
+
+def values(text, cast=float):
+    return [cast(v) for v in str(text or "").split(",") if v.strip()]
+
+
+def scaled_morphology(settings, factor):
+    """Overrides that multiply every filament length of the r/10 law by `factor` (row height, cell size, width, half-length and the
+    population domains), leaving angles, lifetimes, populations and filling factor unchanged."""
+    p = settings.filaments
+    out = []
+    for level in (0, 1):
+        out += [("rows", level, 0, p["rows"][level][0] * factor), ("rows", level, 1, float(round(p["rows"][level][1] / factor))),
+                ("shape", level, 0, p["shape"][level][0] * factor), ("shape", level, 1, p["shape"][level][1] * factor)]
+    if "domain" in p:
+        out.append(("domain", 0, p["domain"][0] * factor))
+    return tuple(settings.morph) + tuple(out)
 
 
 def domains_for(extent: float):
@@ -51,13 +84,23 @@ def outer_profile(extent: float):
     return (np.maximum(page_thorne_flux(r), 0) ** 0.25 / t_max).astype(np.float32), r
 
 
+def joins(radii, fraction=1.0):
+    """(start, end) radii of the transitions between consecutive outer domains: the overlap, narrowed about its centre in ln r."""
+    out = []
+    for (_, b), (a, _) in zip(radii, radii[1:]):
+        centre, half = 0.5 * math.log(a * b), 0.5 * fraction * math.log(b / a)
+        out.append((math.exp(centre - half), math.exp(centre + half)) if fraction != 1.0 else (a, b))
+    return out
+
+
 def scene_defines(argv) -> str:
     """Defines and uniforms prepended to the scene shader (before lens_disk.glsl uses them)."""
     n = len(domains_for(argv.disk_extent))
     ramp = "disk_ext_ramp"
     return ("#define DISK_DOMAINS\n" f"#define DISK_DOMAIN_COUNT {n}\n"
             "uniform float disk_ext_outer;\nuniform float disk_ext_ramp;\n"
-            f"#define DISK_OUTER_RAMP {ramp}\n#define DISK_COVER_OUTER disk_ext_outer\n")
+            f"#define DISK_OUTER_RAMP {ramp}\n#define DISK_COVER_OUTER disk_ext_outer\n"
+            + ("#define DISK_DOMAIN_COOL\n" if getattr(argv, "disk_domain_basis", "accepted") == "cool" else ""))
 
 
 class DiskDomains:
@@ -67,19 +110,28 @@ class DiskDomains:
         self.extent = float(argv.disk_extent)
         self.edge = argv.disk_outer_edge
         self.fields, self.materials = [], []
-        sizes = [int(v) for v in str(getattr(argv, "disk_domain_sizes", "") or "").split(",") if v.strip()]
+        sizes = values(getattr(argv, "disk_domain_sizes", ""), int)
+        scales, limits = values(getattr(argv, "disk_domain_scales", "")), values(getattr(argv, "disk_domain_limits", ""))
+        self.blend = float(getattr(argv, "disk_domain_blend", 1.0))
+        if not 0 < self.blend <= 1:
+            raise ValueError("disk_domain_blend is a fraction of the overlap, 0 < f <= 1")
+        self.cool = getattr(argv, "disk_domain_basis", "accepted") == "cool"
         prefilter = float(getattr(argv, "disk_domain_prefilter", 0.0) or 0.0)
         for k, (a, b) in enumerate(domains_for(self.extent)):
             size = sizes[k] if k < len(sizes) else int(argv.disk_domain_size)
             settings = replace(inner_flow.settings, size=size, seed=inner_flow.settings.seed + 1009 * (k + 1))
+            if k < len(scales) and scales[k] != 1.0:
+                settings = replace(settings, morph=scaled_morphology(settings, scales[k]))
             field = FlowField(context, vertex_shader, settings, a, b, omega_reference=6.0, prefilter=prefilter or None)
             field.texture.anisotropy = inner_flow.texture.anisotropy
             material = DiskMaterial(context, vertex_shader, field, argv.disk_spectral, argv.disk_t_peak, argv.disk_flux_power,
-                                    argv.disk_flux_limit, argv.disk_fcol)
+                                    limits[k] if k < len(limits) else argv.disk_flux_limit, argv.disk_fcol,
+                                    **({"nodes": COOL_BASIS[k][0]} if self.cool else {}))
             material.map.anisotropy = inner_flow.texture.anisotropy
             self.fields.append(field)
             self.materials.append(material)
         self.profile, self.profile_r = outer_profile(self.extent)
+        self.slopes = cool_slope_tables() if self.cool else None
         self.time = None
         self.checked = False
 
@@ -92,13 +144,23 @@ class DiskDomains:
         self.time = time
 
     def bind(self, program) -> None:
-        values = {"disk_ext_outer": self.extent, "disk_ext_ramp": 1.8 if self.edge == "taper" else 1e-3,
+        settings = {"disk_ext_outer": self.extent, "disk_ext_ramp": 1.8 if self.edge == "taper" else 1e-3,
                   "disk_ext_lnr": (math.log(INNER[1]), math.log(self.extent)), "disk_ext_tprof": [float(v) for v in self.profile]}
         for k, (field, material) in enumerate(zip(self.fields, self.materials)):
             material.map.use(location=UNITS[k])
-            values.update({f"disk_dom_map{k}": UNITS[k], f"disk_dom_extent{k}": field.extent, f"disk_dom_texel{k}": field.texel,
+            settings.update({f"disk_dom_map{k}": UNITS[k], f"disk_dom_extent{k}": field.extent, f"disk_dom_texel{k}": field.texel,
                            f"disk_dom_radii{k}": tuple(map(float, field.radii))})
-        for name, value in values.items():
+            if self.cool:
+                nodes, scale = COOL_BASIS[k]
+                settings.update({f"disk_dom_nodes{k}": tuple(1 / (1 + t / scale) for t in nodes), f"disk_dom_tscale{k}": scale})
+        if self.blend != 1.0 and not self.cool:
+            raise ValueError("disk_domain_blend needs disk_domain_basis=cool")
+        if self.cool:
+            for k, join in enumerate(joins([f.radii for f in self.fields], self.blend)):
+                settings[f"disk_dom_join{k}"] = tuple(map(float, join))
+            settings.update(disk_ext_slope=[float(v) for v in self.slopes[0]], disk_ext_inverse=[float(v) for v in self.slopes[1]],
+                            disk_ext_axes=(1 / COOL_T_MIN, *COOL_SLOPE))
+        for name, value in settings.items():
             if name in program:
                 program[name].value = value
         if not self.checked:

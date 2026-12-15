@@ -88,7 +88,10 @@ def profile_centre(radii):
 def radial_profile(flow, power, limit):
     """Cubic coefficients (in s = (r - c) / h over the field's radii; (12, 6) for 6-18 r_g) of <q>(r), and the ring means they
     fit; cached by the field's settings."""
-    key = hashlib.sha256(repr((flow.settings, flow.radii, flow.split_norm, power, limit, TIMES, RINGS, "v1")).encode()).hexdigest()[:16]
+    parts = (flow.settings, flow.radii, flow.split_norm, power, limit, TIMES, RINGS, "v1")
+    if getattr(flow, "prefilter", 0.0):              # JOURNEY-01/02: a prefiltered field has its own ring means
+        parts += (("prefilter", flow.prefilter),)
+    key = hashlib.sha256(repr(parts).encode()).hexdigest()[:16]
     path = CACHE / f"disk-profile-{key}.json"
     if path.exists():
         d = json.loads(path.read_text())
@@ -121,7 +124,7 @@ def radial_profile(flow, power, limit):
 class DiskMaterial:
     """The four filtered response maps (RGBA16F, mip-mapped, the field's size) and the slope table."""
 
-    def __init__(self, context, vertex_shader, flow, model, t_peak, power, limit, fcol):
+    def __init__(self, context, vertex_shader, flow, model, t_peak, power, limit, fcol, nodes=NODES):
         import moderngl
         from .spectral_gpu import temperature_profile
         if not flow.split or flow.blackbody is not None:
@@ -129,7 +132,7 @@ class DiskMaterial:
         self.context, self.time = context, None
         self.norm, self.statistics = radial_profile(flow, power, limit)
         q = np.exp(np.linspace(*np.log(Q_RANGE), Q_SAMPLES))
-        f = np.stack([luminance(t * q ** 0.25) / luminance(np.array([t])) for t in NODES], -1)
+        f = np.stack([luminance(t * q ** 0.25) / luminance(np.array([t])) for t in nodes], -1)
         self.lut = context.texture((Q_SAMPLES, 1), 4, np.ascontiguousarray(np.log(np.maximum(f, 1e-37)), np.float32).tobytes(), dtype="f4")
         self.inverse = context.texture((SLOPE_SAMPLES, 1), 2, np.ascontiguousarray(slope_table(), np.float32).tobytes(), dtype="f4")
         for t in (self.lut, self.inverse):

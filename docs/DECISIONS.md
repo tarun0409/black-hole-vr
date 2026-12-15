@@ -681,6 +681,22 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
+## 2026-12-15 · JOURNEY-01/01 accepted; JOURNEY-01/02 material, spectra and journey composition (I8, awaiting review)
+
+**Review.** JOURNEY-01/01 accepted; I8 open; 200 r_g the working extended candidate (the JOURNEY-01/02 brief).
+
+**Found:** the beading is point sampling of sub-texel filaments when the outer textures are generated, not record spacing or blending; the 01 photometry's visible band was zero through a unit error; proper time along the film's observer is Painlevé–Gullstrand time, so a Keplerian clock per proper time is an exact global slice; the sky, not the disk, supplies three quarters of the light at the horizon at the accepted gain.
+
+**Implemented (opt-in, default-neutral; no preset changed):** `disk_domain_prefilter`, `disk_domain_sizes`, `disk_domain_basis=cool`, `disk_domain_scales`, `disk_domain_limits`, `disk_domain_blend`; `cosmic_engine/journey.py` (paced playback, authored exposure); `cosmic_engine/source_snapshot.py` (a verified source snapshot for every production run).
+
+**Working development candidate (not selected, not a preset):** C200 = 200 r_g, D1 at 4096² with prefilter 0.7, cool basis, hybrid feature scale, transitions a quarter of the overlap wide, X = 10; sky gain × 0.25 with authored exposure; Keplerian clock; 300 r_g, 7.5 minutes.
+
+**Rejected or not adopted:** prefiltering at 2048² (trades beads for blur); every domain at 4096² (no visible gain at the join, 226 MiB more); feature scale following H (under-resolved at this memory, streak artefact); larger flux bounds outward (spottier without a physical reason); one spectral set for all temperatures (8–10% error); boosting contrast in the transitions; 400 r_g as the working extent (7% more visible light, a mostly dark ring, a start at 600–1,000 r_g), with the sky that a larger real disk would hide stated as its cost; lower white balance or highlight desaturation (no useful gain); the legacy clock for a long journey (2.6 times the irregular frame-to-frame change); artistic acceleration.
+
+**Deferred:** retarded emission time (I9; significant for the inner disk); the dark ending and rear hemisphere; D2 and D3 softness.
+
+Reference: `docs/JOURNEY-01-02.md`, branch `journey-01-iteration-02`.
+
 ## 2026-12-15 · TEMPORAL-01/03 accepted (I7 complete); JOURNEY-01/01 extended disk and journey foundations (I8, awaiting review)
 
 **Review.** TEMPORAL-01/03 accepted; I7 complete; I8 open (the JOURNEY-01/01 brief, section 1).

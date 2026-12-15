@@ -1,6 +1,20 @@
 # Project status
 
-## JOURNEY-01 / 01 · 2026-12-15 (delivered; awaiting independent review)
+## JOURNEY-01 / 02 · 2026-12-15 (delivered; awaiting independent review)
+
+I8 open. Branch `journey-01-iteration-02` from `381c03d`. [Report](JOURNEY-01-02.md); bundle `renders/refinements/JOURNEY-01/02/independent-review.zip`.
+- **Beading removed:** cause found (sub-texel filaments point-sampled at generation); analytic prefilter with D1 at 4096².
+- **Spectra to about 1,500 K** through per-domain nodes, no extra memory; visible-band photometry corrected (92.5% inside 200 r_g).
+- **Working candidate C200** (not selected, not a preset): 200 r_g, hybrid feature scale, X = 10, sky × 0.25 with authored exposure, Keplerian clock, 300 r_g start, 7.5 minutes.
+- **Retarded time:** significant for the inner disk, minor beyond 60 r_g; float64 reference exists; nothing implemented (I9).
+- **Temporal:** the accepted samples suffice for the disk (RMS at most 0.04 codes against 32/64 samples); no pulses; near-hole flicker of the ring and stars is the same with the compact disk.
+- **Performance:** 8K 9.1–51.8 s per frame against 7.9–43.7 s for the compact control; peak VRAM 3,763 of 4,096 MiB.
+- **Source snapshots** now written for every production run.
+- **Open:** dark rear hemisphere; the last 24 s entirely dark in a 100° forward view; D2/D3 softness; contrast dip at 150 r_g.
+- **Regression:** CPU 209 passed; conventional GL 274 passed; isolated GL 274 passed (36 files, no crashes); all five freezes exact.
+- **Next:** independent review. Stop before finalizing the extended disk or starting JOURNEY-01/03.
+
+## JOURNEY-01 / 01 · 2026-12-15 (accepted 2026-12-15; I8 open)
 
 I8 open (I7 complete). Branch `journey-01-iteration-01` from `114118c`. [Report](JOURNEY-01-01.md); bundle `renders/refinements/JOURNEY-01/01/independent-review.zip`.
 - **I7 frozen:** presets, trajectory, schedule and 12 matched renders; verifies exact after every change.

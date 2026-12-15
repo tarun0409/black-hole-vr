@@ -609,7 +609,13 @@ def run(plan: Plan, log=print, keep_renderer: bool = True, stop_after: str | Non
     plan.root().mkdir(parents=True, exist_ok=True)
     write_json_atomic(plan.root() / "plan.json", asdict(plan))
     prov_path = plan.root() / "provenance.json"
-    write_json_atomic(prov_path, provenance(plan))
+    # JOURNEY-01/02: hashes alone cannot bring a modified source back, so every run keeps a complete, verified source snapshot;
+    # a run resumed with other sources adds its own and the earlier ones stay listed.
+    from . import source_snapshot
+    earlier = (read_json(prov_path) or {}).get("source_snapshots", [])
+    snapshot = source_snapshot.write(plan.root(), asdict(plan.config()))
+    snapshots = [x for x in earlier if x["tree_sha256"] != snapshot["tree_sha256"]] + [snapshot]
+    write_json_atomic(prov_path, dict(provenance(plan), source_snapshots=snapshots))
     renderer, made = None, {"rendered": [], "encoded": []}
     try:
         for batch in plan.batches():
@@ -624,7 +630,7 @@ def run(plan: Plan, log=print, keep_renderer: bool = True, stop_after: str | Non
                 if renderer is None and keep_renderer:
                     from .offline import OfflineRenderer
                     renderer = OfflineRenderer(plan.config(), require_renderer="RTX 3050")
-                    write_json_atomic(prov_path, provenance(plan, renderer))
+                    write_json_atomic(prov_path, dict(provenance(plan, renderer), source_snapshots=snapshots))
                 render_segment(plan, seg, renderer=renderer, log=log)
                 made["rendered"].append(list(seg))
             if stop_after == "render":

@@ -51,6 +51,18 @@ Phase 0 waves are a procedural graphics demonstration. Their center, radius and 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.
 
 
+## JOURNEY-01 / 02 spectra, clocks and emission time (opt-in; presets unchanged)
+
+Details: [JOURNEY-01-02.md](JOURNEY-01-02.md).
+- **Photometry corrected:** visible-band (380–780 nm) power inside 18 / 200 / 400 r_g is 11.3 / 92.5 / 99.2%; the 01 tool's band was zero through a unit error. Photopic shares are unchanged.
+- **Cool spectral basis (`disk_domain_basis=cool`):** per-domain nodes D1 3,500 / 6,000 / 16,000 K, D2 2,200 / 3,500 / 14,000, D3 1,500 / 2,500 / 6,000 plus the hot limit; slope table to 450 K. It supersedes the 3,000 K limit stated below for the outer domains only.
+- **Prefilter:** a filament's Gaussian cross-section of width w becomes √(w² + s²) with amplitude w/√(w² + s²): its integrated brightness is conserved. A sampling correction, not a physical model.
+- **Feature scale and flux bound:** the hybrid between r/10 and H and X = 10 are phenomenological choices. Nothing asserts that real structure follows H.
+- **Global time:** along the film's observer (E = 1) proper time is Painlevé–Gullstrand time T, and a circular orbit has dφ/dT = r^(−3/2). A Keplerian clock per observer proper time shows the disk on the T slice through the observer, inside the horizon too. Emission delays are not included.
+- **Emission delay reference:** dT/dλ = −(E² + v²L²/r²)/(E + v dr/dλ), v = √(2/r), regular at the horizon. Phase errors of the global slice are 0.2–0.8 rad for 6–18 r_g and 0.05–0.08 rad for 60–200 r_g (95%). Not implemented in the renderer.
+- **Sky gain and exposure** are presentation. Physically the sky is some 10¹³–10¹⁴ times fainter than the disk.
+- **The edge at 200 r_g** is the computational end of an opaque disk, not a physical truncation; a disk to the self-gravity radius would hide more sky.
+
 ## JOURNEY-01 / 01 extended disk (experimental `disk_extent`; the compact disk and every preset unchanged)
 
 Details: [JOURNEY-01-01.md](JOURNEY-01-01.md).

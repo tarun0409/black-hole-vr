@@ -4,7 +4,15 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · JOURNEY-01/01 delivered (2026-12-15), awaiting independent review. I8 open (I7 complete).**
+**Current status · JOURNEY-01/02 delivered (2026-12-15), awaiting independent review. I8 open; JOURNEY-01/01 accepted.**
+- **Branch:** `journey-01-iteration-02` from `381c03d`. [Report](docs/JOURNEY-01-02.md); bundle `renders/refinements/JOURNEY-01/02/independent-review.zip`.
+- **Controls:** presets and digests unchanged; `tools/journey02_freeze.py verify` exact (I7-DEV, I6-REF, and the 18 / 200 / 400 r_g JOURNEY-01/01 controls).
+- **Working candidate, not selected:** C200 (`tools/journey02_layers.py` CANDIDATES), sky × 0.25 with `journey.authored_exposure`, Keplerian clock, 300 r_g, 7.5 minutes.
+- **Open for review:** that candidate; 200 against 400 r_g; the dark rear hemisphere and ending (last 24 s dark in a 100° forward view); retarded time (I9); D2/D3 softness.
+- **Next action:** independent review. Stop before finalizing the extended disk or starting JOURNEY-01/03. Push only on request.
+- **Resources:** C: about 117 GB free. C200 at 8K peaks at 3,763 of 4,096 MiB VRAM. Scene-linear layers take 4.9 GB in `renders/refinements/JOURNEY-01/02/layers/`.
+
+**Earlier status · JOURNEY-01/01 delivered (2026-12-15), since accepted. I8 open (I7 complete).**
 - **Branch:** `journey-01-iteration-01` from `114118c`. [Report](docs/JOURNEY-01-01.md); bundle `renders/refinements/JOURNEY-01/01/independent-review.zip`.
 - **Controls:** `I7-DEV` (`b07f80e5d2531d55`), `I6-REF`, the compact 6–18 r_g disk, trajectory and schedule frozen (`tools/journey01_freeze.py verify`: exact).
 - **Candidate (opt-in):** `disk_extent` (nested outer material domains), `disk_outer_edge`, `disk_domain_size`, `material_clock_scale`; defaults leave every digest unchanged.
@@ -1826,3 +1834,27 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Running at interruption.** 8K crop queue (`renders/refinements/JOURNEY-01/02/crops-queue.log`): base, M1 (2048 + prefilter 1.0), M2 (D1 4096 + 0.7), M3 (all 4096 + 0.5), with VRAM.
 
 **Next.** Inspect M1-M3 crops and VRAM; choose the material candidate; per-domain cooler spectral nodes; feature-scale and X(r) experiments; join statistics; optics; sky gain; exposure; clocks; retarded-time reference; distance and pacing; source retention; regression; report and bundle.
+
+### JOURNEY-01 / 02 delivered · 2026-12-15
+
+**Objective.** Beading, outer detail and feature scale, cooler spectra, 200 against a larger disk, sky gain, distance, duration and clocks, and whether retarded time matters. Continues the interrupted entry above.
+
+**Work and results.**
+- Crops: 2048² with the prefilter trades beads for blur; D1 at 4096² with prefilter 0.7 chosen (3,652 MiB); all domains at 4096² no better at the join.
+- Feature scale: hybrid C chosen over r/10 (A) and the H law (B: under-resolved, streaks). X = 10 kept. Transitions narrowed to a quarter of the overlap.
+- Cool basis per domain, no extra memory; worst luminance error 0.8% (D2, 2,500–20,000 K), 2.3% (D3, 1,500–9,000 K).
+- 200 r_g kept as the working extent; 400 adds 7% of visible light, mostly as a dark ring; cost stated (the sky a real disk would hide).
+- Optics: no missed crossings; worst first crossing 4e-4, worst second 1e-2 (at 1 r_g).
+- Sky × 0.25 with authored exposure; white balance and desaturation kept.
+- Proper time = Painlevé–Gullstrand time; Keplerian clock adopted for the candidate, no artistic acceleration.
+- Retarded time: horizon-regular float64 reference; significant at 6–18 r_g, minor beyond 60.
+- Journey: 300 r_g, 7.5 minutes provisional; storyboard and nine motion clips.
+- Temporal: the accepted samples suffice for the disk (RMS at most 0.04 codes against 32/64 samples); no pulses; near-hole flicker of the ring and stars is the same with the compact disk.
+- 8K timing for C200: 9.1–51.8 s; peak VRAM 3,763 MiB.
+- Source snapshots for production runs, rebuilt and checked both ways.
+
+**Mistakes recorded.** The ring-flux profile cache was not keyed on the new prefilter (fixed; the early M1–M3 crops predate the fix). The first sampling comparison changed spatial and temporal samples together, so it could not judge temporal sampling (repeated without the sky and with spatial samples fixed). The JOURNEY-01/01 statement that the I6 look hides the temperature gradient was wrong (about 80% is displayed). The dark ending was first written as 45 s; it is 24 s. The first retarded tracer was too slow and included interior rays with E ≤ 0.
+
+**Verification.** CPU 209 passed; conventional GL 274 passed; isolated GL 274 passed (36 files, no crashes); all five freezes exact. RTX 3050 verified by GL_RENDERER. No headset check, no full film, nothing uploaded.
+
+**Next authorized action.** Independent review. Stop before finalizing the extended disk or starting JOURNEY-01/03. Push only on request.

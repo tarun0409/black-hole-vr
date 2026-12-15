@@ -154,6 +154,12 @@ class RenderConfig:
                                       # empty: disk_domain_size for every domain
     disk_domain_prefilter: float = 0.0  # JOURNEY-01/02 (experimental): analytic texel prefilter of the outer domains' filaments,
                                       # sigma as a fraction of the domain texel; 0 = point-sampled (the JOURNEY-01/01 candidate)
+    disk_domain_basis: str = "accepted"  # JOURNEY-01/02 (experimental): outer domains' response nodes: "accepted" or "cool"
+                                      # (per-domain nodes and an extended colour slope, observed T to about 1,500 K)
+    disk_domain_scales: str = ""      # JOURNEY-01/02 (experimental): per-domain filament scale factors on the r/10 law
+    disk_domain_blend: float = 1.0    # JOURNEY-01/02 (experimental, cool basis): width of the D1/D2 and D2/D3 transitions as a fraction
+                                      # of the overlap in ln r (1: the whole overlap); blending independent fields lowers contrast
+    disk_domain_limits: str = ""      # JOURNEY-01/02 (experimental): per-domain flux bounds X (empty: disk_flux_limit)
     material_clock_scale: float = 1.0 # JOURNEY-01/01 (experimental): multiplies the material clock (disk_time = proper time / 4);
                                       # 1 / 5.14 turns the pattern at the Keplerian rate per M of observer proper time
     disk_outer_edge: str = "taper"    # extended disk's outer edge: "taper" (the accepted 1.8 r_g artistic ramp) or "sharp"
@@ -213,6 +219,14 @@ class RenderConfig:
                 args += ["--disk-domain-sizes", self.disk_domain_sizes]
             if self.disk_domain_prefilter > 0:
                 args += ["--disk-domain-prefilter", str(self.disk_domain_prefilter)]
+            if self.disk_domain_basis != "accepted":
+                args += ["--disk-domain-basis", self.disk_domain_basis]
+            if self.disk_domain_scales:
+                args += ["--disk-domain-scales", self.disk_domain_scales]
+            if self.disk_domain_blend != 1.0:
+                args += ["--disk-domain-blend", str(self.disk_domain_blend)]
+            if self.disk_domain_limits:
+                args += ["--disk-domain-limits", self.disk_domain_limits]
         if self.disk_flow != "off":
             args += ["--disk-flow", self.disk_flow, "--disk-flow-size", str(self.field_size),
                      "--disk-flow-seed", str(self.flow_seed), "--disk-flow-mapping", self.mapping]
@@ -269,7 +283,8 @@ LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, dis
                       disk_edge_exact=False, display="legacy", cinema_look="C1", cinema_glare="", cinema_tone="", cinema_exposure=0.0, output_bits=8, delivery="",
                       boundary_refine=0, boundary_tau=0.1, boundary_flag="geometric", boundary_k=2.0, boundary_bright=10.0, boundary_field="stratum", boundary_total=0,
                       disk_extent=0.0, disk_domain_size=2048, disk_outer_edge="taper", material_clock_scale=1.0,
-                      disk_domain_sizes="", disk_domain_prefilter=0.0)
+                      disk_domain_sizes="", disk_domain_prefilter=0.0, disk_domain_basis="accepted", disk_domain_scales="",
+                      disk_domain_limits="", disk_domain_blend=1.0)
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,

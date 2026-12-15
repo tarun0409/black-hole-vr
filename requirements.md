@@ -10049,7 +10049,7 @@ Stop for independent review before selecting the definitive extended disk, begin
 ## 2026-12-15 · JOURNEY-01 / 02 — Extended material refinement, spectral completeness and journey composition
 
 - **Received:** 2026-12-15, pasted into the Claude Code session; work on branch `journey-01-iteration-02` from `381c03d`.
-- **Status:** in progress. JOURNEY-01/01 accepted; I8 open.
+- **Status:** delivered on 2026-12-15; awaiting independent review. JOURNEY-01/01 accepted; I8 open. See [JOURNEY-01-02.md](docs/JOURNEY-01-02.md).
 
 ```text
 JOURNEY-01 / Iteration 02 — Extended material refinement, spectral completeness and journey composition
