@@ -76,6 +76,8 @@ def add_scene_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--disk-extent", type=float, default=0.0, help=argparse.SUPPRESS)          # JOURNEY-01/01
     parser.add_argument("--disk-domain-size", type=int, default=2048, help=argparse.SUPPRESS)
     parser.add_argument("--disk-outer-edge", choices=("taper", "sharp"), default="taper", help=argparse.SUPPRESS)
+    parser.add_argument("--disk-domain-sizes", default="", help=argparse.SUPPRESS)                  # JOURNEY-01/02
+    parser.add_argument("--disk-domain-prefilter", type=float, default=0.0, help=argparse.SUPPRESS)
     parser.add_argument("--display", choices=("legacy", "cinema"), default="legacy", help=argparse.SUPPRESS)
     parser.add_argument("--cinema-look", default="C1", help=argparse.SUPPRESS)
     parser.add_argument("--cinema-glare", default="", help=argparse.SUPPRESS)

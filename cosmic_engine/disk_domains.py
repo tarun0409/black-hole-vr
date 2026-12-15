@@ -67,9 +67,12 @@ class DiskDomains:
         self.extent = float(argv.disk_extent)
         self.edge = argv.disk_outer_edge
         self.fields, self.materials = [], []
+        sizes = [int(v) for v in str(getattr(argv, "disk_domain_sizes", "") or "").split(",") if v.strip()]
+        prefilter = float(getattr(argv, "disk_domain_prefilter", 0.0) or 0.0)
         for k, (a, b) in enumerate(domains_for(self.extent)):
-            settings = replace(inner_flow.settings, size=int(argv.disk_domain_size), seed=inner_flow.settings.seed + 1009 * (k + 1))
-            field = FlowField(context, vertex_shader, settings, a, b, omega_reference=6.0)
+            size = sizes[k] if k < len(sizes) else int(argv.disk_domain_size)
+            settings = replace(inner_flow.settings, size=size, seed=inner_flow.settings.seed + 1009 * (k + 1))
+            field = FlowField(context, vertex_shader, settings, a, b, omega_reference=6.0, prefilter=prefilter or None)
             field.texture.anisotropy = inner_flow.texture.anisotropy
             material = DiskMaterial(context, vertex_shader, field, argv.disk_spectral, argv.disk_t_peak, argv.disk_flux_power,
                                     argv.disk_flux_limit, argv.disk_fcol)

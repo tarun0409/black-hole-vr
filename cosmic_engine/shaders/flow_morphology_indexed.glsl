@@ -193,11 +193,17 @@ float morph_layer(vec2 p, int level) {
                 float taper = 1.0 - pow(abs(sa), 2.0 * detail.x);
                 taper *= taper * taper;
                 taper *= 1.0 + detail.z * sin(m_pi * detail.w * sa + 1.7 * along_phase);
+#ifdef MORPH_PREFILTER
+                float prefilter_gain = width / sqrt(width * width + morph_prefilter * morph_prefilter);
+                width /= prefilter_gain;
+#else
+                const float prefilter_gain = 1.0;
+#endif
                 float q = across / width;
                 float profile = exp(-0.5 * q * q);
                 float envelope = sin(m_pi * a);
                 envelope *= envelope;
-                total += rd.x * envelope * taper * profile;
+                total += rd.x * envelope * taper * profile * prefilter_gain;
             }
         }
     }

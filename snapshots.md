@@ -1811,3 +1811,18 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Verification.** CPU 199 passed; conventional full GL 255 passed; process-isolated 262 passed (35 files, no crashes); JOURNEY-01, TEMPORAL-01/03, /02, /01 freezes exact. RTX 3050 verified by GL_RENDERER.
 
 **Next authorized action.** Independent review. Stop before selecting the definitive disk, starting JOURNEY-01/02 or closing I8. Push only on request.
+
+### JOURNEY-01 / 01 accepted; JOURNEY-01 / 02 in progress (interrupted) · 2026-12-15
+
+**Review outcome.** JOURNEY-01/01 accepted; I8 open; 200 r_g is the working extended candidate (not selected). Brief logged verbatim in requirements.md. Branch `journey-01-iteration-02` from `381c03d`.
+
+**Done so far.**
+- JOURNEY-01/01 frozen (`tools/journey02_freeze.py`, `tools/data/journey02_freeze/journey01.json`: presets, candidates, 69 source hashes, 431 artifact hashes, r18/r200/r400 controls with inner and domain material hashes); verify exact.
+- Photometry corrected (`tools/journey02_photometry.py`): the 01 tool's band limits were in metres against a nanometre grid (visible_380_780_W = 0). Visible-band power inside 200 r_g 92.5%, 400 r_g 99.2%; photopic 92.1% / 99.4%; fractions identical against 4,000 and 10^5 r_g cutoffs; taper loss on untapered integrals 7.4% of L_inf for 18 r_g, 0.05% for 200 r_g.
+- Observed temperatures (`tools/journey02_tobs.py`, float64, shader g formula): 200 r_g disk has 0% below 3,500 K from 60 r_g and farther, 0.8-1% of disk solid angle (≤0.0003% of photopic light) near the hole (g 0.41-5.8); 400/563 r_g disks from 300-1,000 r_g: 27-68% of disk area and 1-3.8% of light below 3,500 K. Cooler basis needed for larger disks; plan: per-domain node sets (no extra VRAM; inner basis untouched) and an extended slope table for domains.
+- Beading root cause: sub-texel filaments point-sampled at texel centres when the outer domain textures are generated (visible in the D1 material map itself; continuous at 4096, isolated dots at 1024; synthetic bead contrast 297% at 0.15 texel, 49% at 0.5, 12.5% at 1.0). Not record spacing, indexing or blending.
+- Fix implemented, opt-in and default-neutral: `disk_domain_prefilter` (analytic Gaussian prefilter conserving each filament's integral, enabled after calibration; MORPH_PREFILTER define in flow_morphology*.glsl and the record support) and `disk_domain_sizes` (per-domain sides). Digests unchanged (I7-DEV b07f80e5d2531d55).
+
+**Running at interruption.** 8K crop queue (`renders/refinements/JOURNEY-01/02/crops-queue.log`): base, M1 (2048 + prefilter 1.0), M2 (D1 4096 + 0.7), M3 (all 4096 + 0.5), with VRAM.
+
+**Next.** Inspect M1-M3 crops and VRAM; choose the material candidate; per-domain cooler spectral nodes; feature-scale and X(r) experiments; join statistics; optics; sky gain; exposure; clocks; retarded-time reference; distance and pacing; source retention; regression; report and bundle.

@@ -273,7 +273,8 @@ def flow_sources(settings: FlowSettings, main: str | None = None) -> tuple[str, 
 
 class FlowField:
     def __init__(self, context: moderngl.Context, vertex_shader: str, settings: FlowSettings,
-                 inner_radius: float, outer_radius: float, omega_reference: float | None = None):
+                 inner_radius: float, outer_radius: float, omega_reference: float | None = None,
+                 prefilter: float | None = None):
         if settings.field not in FLOW_FIELDS or settings.mapping not in FLOW_MAPPINGS:
             raise ValueError("Unknown flow field or mapping")
         if not 256 <= settings.size <= 8192 or settings.size & (settings.size - 1):
@@ -288,6 +289,8 @@ class FlowField:
             defines = "".join(f"#define {name}\n" for name in names if name not in skip)
             if omega_reference is not None:      # JOURNEY-01/01: outer domains keep the inner pattern speed
                 defines += f"#define FLOW_OMEGA_REF {float(omega_reference):.6f}\n"
+            if prefilter:                        # JOURNEY-01/02: analytic texel prefilter (outer domains only)
+                defines += "#define MORPH_PREFILTER\n"
             return "#version 330 core\n" + defines + "\n".join(
                 shaders.joinpath(name).read_text(encoding="utf-8") for name in flow_sources(settings, main))
         source = build("flow_generate_split.frag" if self.split else "flow_generate.frag")
@@ -348,6 +351,11 @@ class FlowField:
                 self.gain = TRACER_SD / self.annulus_sd()
                 self.program["flow_f2_gain"].value = self.gain
         self.normalization = self.calibrate()
+        # JOURNEY-01/02: the prefilter (sigma = prefilter x texel, r_g) is enabled only after calibration, so the gain and
+        # normalization are those of the unfiltered generator (the prefilter conserves each filament's integral).
+        self.prefilter = float(prefilter or 0.0) * self.texel
+        if prefilter:
+            self._set("morph_prefilter", self.prefilter)
         self.blackbody = None
         if settings.palette == "blackbody":
             temperatures = np.logspace(*BLACKBODY_LOG10_RANGE, BLACKBODY_SAMPLES)

@@ -9485,7 +9485,7 @@ Stop for independent review before closing I7 or proceeding to I8.
 ## 2026-12-15 · JOURNEY-01 / 01 — Extended physical accretion disk, astronomical scale and journey foundations
 
 - **Received:** 2026-12-15, pasted into the Claude Code session; work on branch `journey-01-iteration-01` from `114118c`.
-- **Status:** delivered on 2026-12-15 for independent review (see [JOURNEY-01-01.md](docs/JOURNEY-01-01.md)). TEMPORAL-01/03 accepted; I7 complete; I8 open.
+- **Status:** delivered on 2026-12-15; accepted by the independent review on 2026-12-15 (recorded in the JOURNEY-01 / 02 brief below, section 1). See [JOURNEY-01-01.md](docs/JOURNEY-01-01.md).
 
 ```text
 JOURNEY-01 / Iteration 01 — Extended physical accretion disk, astronomical scale and journey foundations
@@ -10044,4 +10044,589 @@ Do not use artistic colour as a substitute for physical spectra.
 Do not allow a cinematic decision to silently change the underlying physical interpretation.
 Explore alternatives, measure their consequences and preserve reproducible controls.
 Stop for independent review before selecting the definitive extended disk, beginning JOURNEY-01/02 or closing I8.
+```
+
+## 2026-12-15 · JOURNEY-01 / 02 — Extended material refinement, spectral completeness and journey composition
+
+- **Received:** 2026-12-15, pasted into the Claude Code session; work on branch `journey-01-iteration-02` from `381c03d`.
+- **Status:** in progress. JOURNEY-01/01 accepted; I8 open.
+
+```text
+JOURNEY-01 / Iteration 02 — Extended material refinement, spectral completeness and journey composition
+1. Independent review decision
+JOURNEY-01/01 is accepted. I8 remains open.
+The independent reviewer accessed the 322-entry archive, verified ZIP integrity and byte-identical correspondence with the separately uploaded report, inspected the actual panorama and perspective montages, inclination comparisons, native material crops, radial photometry, spectral diagnostics, inner-material hashes, reach records and regression logs.
+All four supplied 90-frame side-by-side motion comparisons decoded successfully.
+Accepted:
+
+* Scenario B physical framework.
+* Extended Page–Thorne radial flux.
+* Preservation of the existing physical luminosity normalization.
+* Nested radial material architecture.
+* Byte-identical inner material preservation.
+* Direct-image preservation at 6–15 r_g.
+* Extended geodesic reach within tested limits.
+* Opaque disk occultation within tested geometry.
+* Existing exact-edge treatment.
+* Corrected marginally bound observer terminology.
+* Physical scale and clock audit.
+* All frozen I7 and earlier references.
+
+No final extended disk or journey has been selected.
+Retain I7-DEV, digest b07f80e5d2531d55, as the accepted compact-disk development reference.
+Use the 200 r_g disk as the working extended candidate, not the final physical selection.
+2. Primary objectives
+A. Diagnose and eliminate the first outer domain's beaded filament artifact.
+B. Improve outer material detail and physically motivated feature scales.
+C. Extend the thermal spectral basis for cooler observed emission.
+D. Compare 200 r_g against a spectrally valid larger disk.
+E. Resolve the conflict between artistic sky gain and extended disk emission.
+F. Explore initial observer distance, journey duration and physical clocks.
+G. Establish the significance and feasibility of retarded-time material evaluation.
+Do not repeat the complete JOURNEY-01/01 investigation.
+Do not reopen accepted inner-disk morphology without evidence of a specific defect.
+3. Freeze JOURNEY-01/01
+Preserve:
+
+* Every historical preset.
+* I7-DEV and its compact disk.
+* Twelve matched I7 freeze renders.
+* Original 18 r_g material.
+* Extended 60, 200 and 400 r_g candidates.
+* Current nested domain implementation.
+* Native join and beading crops.
+* Current spectral basis.
+* Current radial photometry.
+* Current and Keplerian-clock motion comparisons.
+* Reach and occultation diagnostics.
+* Existing sky gain and I6 presentation.
+
+Record complete parameter sets, source hashes, material times and configuration digests.
+Keep the interactive default unchanged.
+4. Physical disk extent
+The 200 r_g candidate contains approximately:
+
+* 89.2% of the idealized full-disk luminosity at infinity.
+* 92.1% of the locally emitted photopic luminous flux of the adopted reference disk.
+
+The 400 r_g candidate contains approximately:
+
+* 94.3% of luminosity at infinity.
+* 99.4% of the locally emitted photopic luminous flux.
+
+The one-zone model estimates Q = 1 at approximately 563 r_g.
+Treat this self-gravity radius as model-dependent, not an exact physical truncation.
+Do not allow limitations of the current spectral basis or texture layout to determine the physical disk extent prematurely.
+Investigate:
+
+* 200 r_g working candidate.
+* Spectrally corrected 400 r_g candidate.
+* A physically motivated outer transition approaching the estimated self-gravity region, if justified.
+
+Distinguish physical truncation, computational emissivity cutoff and opaque disk coverage.
+A region that contributes little visible light may still occult the background. Do not automatically remove physical opacity merely because local emission is faint.
+If the larger candidates offer negligible experiential or scientific improvement, a smaller computationally adequate model may be selected with explicit justification.
+Do not implement an unnecessarily large full-resolution fourth domain merely to reach a numerical radius.
+5. Photometry correction
+The supplied disk/disk.json records visible_380_780_W = 0 for every radial candidate.
+Investigate and correct this diagnostic.
+Report separately:
+
+* Bolometric emitted power.
+* Conserved luminosity at infinity.
+* Local visible-band radiant power, 380–780 nm.
+* CIE photopic luminous flux in lumens.
+* Observer-dependent received radiance.
+
+Do not describe photopic luminous flux as visible-band radiant power.
+Retain the established radial normalization and comoving-area conventions.
+Verify whether the reported fractions depend materially on the 4,000 r_g reference cutoff.
+Check the finite 1.8 r_g taper's luminosity effect independently of the untapered physical disk integral.
+6. Cooler spectral basis — mandatory
+The current filtered mixture reconstruction has reported luminance errors of:
+
+* ≤0.44% above 3,500 K.
+* Approximately 3.8% at 2,500–3,500 K.
+* Approximately 51% at 1,200–2,500 K.
+* Approximately 99% below 1,200 K.
+
+Even a 200 r_g disk can generate observed temperatures below its nominal 4,900 K edge temperature because of redshift and local material variation.
+Audit actual observed temperature distributions for the candidate disks.
+Include:
+
+* Direct disk images.
+* Higher-order images.
+* Approaching and receding material.
+* Distant observer.
+* 60, 30 and 14 r_g.
+* Photon sphere.
+* Horizon.
+* Interior.
+
+Measure the fraction of pixels and integrated radiance outside the current spectral domain.
+Investigate cooler response nodes and an extended colour-slope table.
+Use a suitable independent Planck-spectrum reference.
+Do not silently clamp temperatures into the old domain.
+Validate:
+
+* Single-temperature samples.
+* Thermal mixtures.
+* Filtered material.
+* Large frequency shifts.
+* Luminance.
+* Chromaticity.
+* Gamut treatment.
+* Near-black numerical behaviour.
+
+Where visible emission becomes negligible, establish a justified absolute-radiance error bound rather than allowing near-zero relative errors to dominate.
+Preserve historical spectral configurations.
+7. Diagnose the beading artifact
+The actual native crop views/crops/zoom-join.png contains regularly spaced bright beads along outer-domain filaments.
+The original inner material does not exhibit the same defect.
+Investigate the material through the complete pipeline:
+
+1. Filament geometry and records.
+2. Record spacing and interpolation.
+3. Spatial indexing.
+4. Procedural amplitude.
+5. Rasterization to material texture.
+6. Thermal response.
+7. Texture filtering.
+8. Domain blending.
+9. Observed ray footprint.
+10. Final presentation.
+
+Use controlled isolated filaments and actual generated fields.
+Compare the same world-space region with:
+
+* Existing record spacing.
+* Denser records.
+* Alternative interpolation if justified.
+* Different texture resolutions.
+* Different reconstruction filters.
+* Domain blending disabled and enabled.
+
+Identify the cause rather than attempting to hide the defect through blur, bloom or exposure.
+Preserve the diagnostic before and after correction.
+8. Material resolution and join quality
+The approximate world-space texel sizes are:
+
+* Inner field: 0.009 r_g.
+* D1: 0.055 r_g.
+* D2: 0.16 r_g.
+* D3: 0.49 r_g.
+
+D1 is about six times coarser than the inner field in absolute world-space resolution.
+Determine whether the existing outer fields adequately resolve their intended feature widths.
+Use identical physical patches at different texture resolutions.
+Compare:
+
+* Native detail.
+* Spatial spectra.
+* Filament transverse profiles.
+* Longitudinal brightness continuity.
+* Reconstruction error.
+* Texture aliasing.
+* Radiance filtering.
+* Join statistics.
+
+Do not automatically require identical absolute texel spacing across the entire disk.
+The relevant requirement is adequate sampling of the intended physical structures and continuous perceived detail through joins.
+Investigate selective higher-resolution material near the inner/outer transition, revised domain spacing, compact representations or other justified architectures.
+Preserve the accepted inner field.
+9. Outer material feature scale
+Compare three controlled candidates:
+A. Existing self-similar r/10 scale.
+B. Scale proportional to the estimated physical disk thickness H.
+C. A gradual hybrid between these laws.
+Calibrate them to the accepted inner material at the transition.
+The current r/10 scale grows from about 10 H in the inner disk to 33–43 H at 200–400 r_g.
+An H-based hypothesis may produce outer material 2–4 times finer than the current continuation.
+However, do not assert that all accretion-disk structures must scale with H.
+Large-scale coherent structures may coexist with smaller turbulent features.
+Investigate:
+
+* Filament width.
+* Coherent structure length.
+* Characteristic radial and azimuthal scales.
+* Native detail.
+* Edge-on foreground appearance.
+* Spatial spectra.
+* Temporal evolution.
+* Filtering requirements.
+* GPU memory.
+
+Preserve the accepted phenomenological nature of the model.
+Do not present procedural morphology as a GRMHD simulation.
+10. Radial material flux bound
+The current D5 bound X = 10 was motivated by the inner disk.
+The one-zone thickness calculation allows larger flux multiples at greater radii.
+Investigate whether a radius-dependent X(r) provides physically and visually meaningful improvement.
+Compare it independently of the feature-scale experiment.
+Include:
+
+* Mean annular emitted flux.
+* Local thermal contrast.
+* Flux distribution.
+* Effective temperature distribution.
+* Bright-feature prevalence.
+* Thermal reconstruction error.
+* Temporal coherence.
+
+A larger allowed flux contrast is not automatically a better material model.
+Do not adopt the largest value permitted by a thickness argument.
+Preserve the physical ring-mean normalization.
+11. Domain transition validation
+The current domains blend independently generated radiance across overlapping radial intervals.
+Validate that the blend preserves:
+
+* Mean emitted flux.
+* Thermal chromaticity.
+* Appropriate local contrast.
+* Spatial frequency distribution.
+* Temporal continuity.
+
+Blending statistically independent fields can reduce local variance even if the mean remains correct.
+Investigate whether this produces an observable low-contrast annular transition.
+Do not artificially increase overlap contrast without measuring the underlying statistics.
+Retain bit-identical inner-material preservation and direct-image preservation where applicable.
+12. Extended optical validation
+Retain the accepted ray integration.
+The previous GPU comparison used a 96 × 32 directional grid and the broader CPU survey used 240 × 96.
+Distinguish P99 crossing-radius errors from worst-case bounds.
+Validate selected difficult extended-disk cases:
+
+* Near-grazing ray.
+* Observer near the outer radius.
+* Higher-order outer-disk image.
+* Strong redshift.
+* Inner and outer occultation.
+* Outer-edge footprint.
+
+Clarify whether the reported sky coverage and whole-sphere luminance measurements are weighted by actual solid angle or are uniform equirectangular pixel averages.
+Report both where useful.
+Do not describe a panorama's unweighted pixel fraction as a fraction of celestial solid angle.
+Do not generalize absence of inner-image occultation beyond the tested thin-disk geometry and observer path.
+Preserve crossing-5+ and narrow-image convergence as I10 requirements.
+13. Presentation conflict — sky gain
+The existing artistic sky gain causes cooler outer material to appear darker than the background it occults.
+Near the hole, the extended disk reduces mean scene luminance by approximately 5–13% relative to the compact control.
+From 300 r_g the existing 400 r_g candidate can appear as a dark ellipse against the artificially amplified Milky Way.
+Investigate meaningful fixed sky-gain candidates.
+Include:
+
+* Existing artistic gain.
+* Reduced gain.
+* A substantially more physically ordered disk-to-sky presentation.
+* Physical radiance reference where useful.
+
+Separate physical radiance from presentation gain.
+Apply source gains consistently across direct and higher-order images and occultation.
+Do not vary intrinsic sky brightness arbitrarily with observer radius or disk extent.
+Do not add artificial haze or stars to concealed regions.
+Measure:
+
+* Disk-to-sky luminance hierarchy.
+* Occluded-background comparisons.
+* Faint-star visibility.
+* Rear-hemisphere appearance.
+* Whole-sphere visual balance.
+
+Actual headset visibility remains I11.
+14. Exposure, white balance and colour
+Retain the I6 R1 tone architecture.
+The extended disk is approximately five times brighter on average near the previous starting distance.
+Evaluate targeted alternatives:
+
+* Fixed I6 exposure.
+* A revised fixed exposure.
+* Smooth act-dependent global exposure.
+* Existing 40% partial Bradford adaptation.
+* Reduced white-balance strength.
+* Reduced highlight desaturation.
+
+Change one parameter family at a time before combining successful choices.
+Do not reopen the complete I6 tone-mapping search.
+Do not artificially warm the outer disk.
+Reveal the physically present thermal variation through a defensible display transformation.
+If using an exposure transition, validate its continuity and absence of objectionable brightness pumping.
+Distinguish automatic exposure, authored cinematic exposure and physical scene evolution.
+15. Physical material clock
+The existing generator's radial pattern law is Keplerian, but its normalization under the current observer-time mapping is 5.14 times the Keplerian coordinate-time rate.
+Retain the legacy clock as a frozen artistic control.
+Establish a physically normalized material reference.
+Compare:
+
+* Legacy clock.
+* Keplerian coordinate-time normalization with a documented global-time approximation.
+* A justified artistic acceleration, if required for perceptibility.
+
+Do not confuse local gas proper time, Schwarzschild coordinate time, Painlevé–Gullstrand time, observer proper time and film time.
+The previous comparison uses Keplerian evolution per observer proper time as a provisional approximation. Do not label it fully retarded physical evolution.
+Reassess material feature lifetime as well as angular velocity.
+16. Retarded emission-time feasibility
+The existing compact-disk emission-time spread reaches approximately 32–36 M, around 35% of an orbit at 6 r_g.
+This is potentially significant.
+Investigate a horizon-regular source-time definition compatible with the existing Schwarzschild ray references and raindrop observer.
+Consider Painlevé–Gullstrand time or another justified regular coordinate.
+Construct a small independent reference for:
+
+* Direct-image emission time.
+* First higher-order emission time.
+* Multiple images of a common source.
+* Observer near the horizon.
+* Observer inside the horizon.
+
+Verify signs, path ordering and time-coordinate transformations.
+Avoid using divergent Schwarzschild coordinate-time differences directly through horizon crossing.
+Evaluate a controlled rotating material feature with global-time versus retarded-time appearance.
+Determine whether the phase displacement is visually and scientifically significant.
+Investigate practical implementation requirements:
+
+* Ray delay calculation.
+* Material history.
+* Analytic procedural evaluation.
+* Multiple emission times per image footprint.
+* GPU memory.
+* Temporal integration.
+
+Do not implement a complete production retarded-time renderer in this iteration unless a small, demonstrably correct solution emerges.
+I9 remains responsible for the scientific decision and necessary production corrections.
+17. Initial observer distance
+Compare initial distances such as:
+
+* 60 r_g — frozen control.
+* 200 r_g.
+* 300 r_g.
+* 400 r_g.
+* 600 r_g.
+* 1,000 r_g where useful.
+
+Use the selected extended disk candidates.
+Evaluate:
+
+* Apparent disk size.
+* Apparent shadow size.
+* Full-system readability.
+* Surrounding universe.
+* Forward and rear views.
+* Headset-like field of view.
+* Initial sense of scale.
+
+For the 200 r_g candidate, 300–400 r_g is the reviewer's preliminary preference.
+For larger disks, reconsider the appropriate establishing distance.
+Do not permanently select a starting distance solely from a flat-space angular-size approximation.
+18. Longer physical journey and cinematic pacing
+For the marginally bound radial geodesic ending at 0.75 r_g:
+
+* Start at 60 r_g: approximately 12.47 physical days.
+* Start at 300 r_g: approximately 139.6 days.
+* Start at 600 r_g: approximately 394.9 days.
+
+The outer material cannot be assumed effectively stationary solely from the previous twelve-day journey.
+Recompute material evolution for each relevant candidate.
+Explore a preliminary smooth cinematic mapping between physical observer time and playback time.
+Investigate:
+
+* Initial establishing interval.
+* Distant approach.
+* Emergence of the extended disk as a landscape.
+* Close material.
+* Strong-field optical phenomena.
+* Horizon crossing.
+* Interior.
+
+The proposed four-act structure remains provisional.
+Avoid abrupt clock-rate changes and horizon-specific artificial flashes.
+Preserve the correct local observer tetrad and relativistic transport even when the cinematic clock is accelerated.
+19. Film duration
+Five minutes is not immutable.
+Compare preliminary pacing frameworks for approximately:
+
+* Five minutes.
+* Seven to eight minutes.
+* Ten minutes, if justified.
+
+These are planning candidates, not production render requests.
+Investigate how much viewing time is available for important astronomical effects.
+Do not render multiple complete films.
+Generate inexpensive storyboards, sparse chronological previews and selected continuous passages.
+Use the actual engine geometry rather than unrelated concept art.
+Do not select duration solely to minimize rendering time.
+20. Visual deliverables
+Produce matched comparisons including:
+
+* Existing compact disk.
+* JOURNEY-01/01 extended control.
+* Corrected beading candidate.
+* Outer feature-scale candidates.
+* Corrected spectral candidates.
+* 200 versus larger disk.
+* Sky-gain comparisons.
+* Exposure and colour comparisons.
+* Preliminary establishing views.
+* Representative journey sequence.
+
+Include:
+
+* Full equirectangular panoramas.
+* 100-degree perspective views.
+* Rear and peripheral views.
+* Native 8K material crops.
+* Join close-ups.
+* Isolated material diagnostics.
+* Short continuous-motion clips.
+
+Label all comparisons with actual configurations, timestamps, resolutions and display transforms.
+Do not use independently normalized images to conceal physical brightness differences.
+21. Performance and resource safety
+The existing extended candidate uses approximately 3,460 MiB dedicated VRAM at native 8K.
+Nominal remaining capacity is approximately 636 MiB.
+Evaluate the additional cost of:
+
+* Cooler spectral responses.
+* Higher material resolution.
+* Additional domains.
+* H-scaled morphology.
+* Material updates.
+* Refined time evaluation.
+
+Investigate native 8K strong-field states.
+The previous near-zero frame-time increase is demonstrated at 30 and 14 r_g, not across the entire journey.
+Preserve explicit GL resource lifetime, texture-unit ownership and banded GPU scheduling.
+Avoid unnecessary simultaneous allocations.
+Do not modify Windows watchdog or system settings.
+Do not reject a promising architecture solely because its first implementation exceeds memory; investigate economical alternatives.
+22. Temporal revalidation
+Perform targeted checks for the selected material and journey candidates.
+Include:
+
+* Beading motion.
+* Texture filtering and aliasing.
+* Domain transition continuity.
+* Material-clock changes.
+* Observer angular displacement.
+* Boundary refinement.
+* Strong-field ring integration.
+* Exposure continuity.
+
+Do not assume the 4/8/16 base schedule and 32-sample boundary refinement remain sufficient for a substantially accelerated journey.
+Do not repeat the complete I7 suite until the main physical and cinematic choices are sufficiently mature.
+Preserve full temporal revalidation as an I8/I10 requirement.
+23. Production source retention
+Implement or retain a clearly specified production provenance solution.
+Hashes of modified source files do not preserve those files.
+A final production run should require either:
+
+* A recoverable committed source revision.
+* An explicit complete source snapshot.
+
+If implementing the proposed snapshot option, include:
+
+* Binary Git diff.
+* Required untracked source.
+* Required configuration and asset content or recoverable asset references.
+* Dependency versions.
+* Reproducible source verification.
+
+Verify that a recorded snapshot can actually rebuild the relevant source tree.
+Do not claim recoverability merely because a manifest contains hashes.
+Do not perform unrelated destructive repository cleanup.
+24. Preserve later-phase responsibilities
+I9:
+
+* Full scientific accuracy audit.
+* Thin-disk physical assumptions.
+* Outer-disk uncertainty.
+* Material physics and thermal assumptions.
+* Absolute photometry.
+* Retarded emission-time significance and necessary corrections.
+
+I10:
+
+* Stellar spatial and temporal convergence.
+* Sample-count-independent stellar footprint.
+* Explicit-source capacity.
+* Robust image-branch integration.
+* Preserved 30-degree-star failure.
+* Narrow higher-order disk convergence.
+* Crossing-5+ correction.
+* GPU architecture and scheduling.
+* Final temporal revalidation.
+* Production verification optimization.
+
+I11:
+
+* Actual Quest playback.
+* Delivery transfer function.
+* Near-black visibility.
+* Video compression.
+* Keyframe-pulse visibility.
+* YouTube transcoding.
+* Viewer comfort and final angular resolution.
+
+Do not conceal known rendering defects through presentation changes.
+25. Regression
+The current report records:
+
+* CPU: 199 passed.
+* Conventional GL: 255 passed before the new JOURNEY tests.
+* Process-isolated GL: 262 passed.
+* Frozen references: exact.
+
+Run the complete CPU and conventional GL suites on the final current test collection.
+Also retain the process-isolated runner.
+Verify:
+
+* Earlier preset digests.
+* I7-DEV output.
+* JOURNEY-01/01 controls.
+* Inner-material hashes.
+* Geodesic reach.
+* Spectral reference.
+* Outer-material continuity.
+* Explicit texture-unit ownership.
+* GL resource lifetime.
+* Production recovery.
+* Preserved failing cases.
+
+Do not describe the previous 255-test conventional run as a full run of the newer 262-test collection.
+26. Deliverables
+Create docs/JOURNEY-01-02.md and a compact independent-review ZIP containing:
+
+1. Beading root-cause investigation.
+2. Corrected material candidate.
+3. Native material resolution comparisons.
+4. Outer feature-scale experiments.
+5. Radial flux-bound experiments.
+6. Domain transition validation.
+7. Cooler spectral basis validation.
+8. Actual observed-temperature distributions.
+9. Corrected visible-band photometry.
+10. Extended physical disk comparisons.
+11. Optical and occultation checks.
+12. Sky-gain investigation.
+13. Exposure and colour comparisons.
+14. Physical-clock findings.
+15. Retarded-time feasibility diagnostics.
+16. Establishing-distance comparisons.
+17. Preliminary journey and pacing alternatives.
+18. Native 8K performance and memory.
+19. Selected motion comparisons.
+20. Regression logs.
+21. Preferred extended development configuration or justified next experiments.
+22. Explicit unresolved limitations.
+
+Update PROJECT_CONTEXT.md, CURRENT_STATE.md, DECISION_LOG.md, PHYSICS.md, BENCHMARKS.md and relevant repository records.
+27. Acceptance philosophy
+Quality takes precedence over iteration count.
+Do not settle on a physically truncated disk merely to avoid correcting the spectral model.
+Do not increase geometric extent without considering opacity, material resolution and observational consequences.
+Do not sacrifice the accepted inner material.
+Do not confuse artistic sky gain with physical radiance.
+Do not manufacture thermal colours that the physical model does not produce.
+Do not confuse orbital normalization with a complete emission-time model.
+Do not choose journey pacing independently of the material clock.
+Every experiment should produce meaningful scientific, visual, numerical or architectural progress.
+Stop for independent review before finalizing the extended disk or proceeding to JOURNEY-01/03.
 ```

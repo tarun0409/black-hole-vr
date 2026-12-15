@@ -63,6 +63,13 @@ uniform vec4 morph_nest;       // child concentration in level 0 (0..1), level 0
 uniform float morph_offset;    // calibrated mean of the raw total
 uniform int morph_raw;         // calibration only: 1 raw total, 2 raw level 0, 3 raw nested level 1
 uniform ivec2 morph_search[2]; // rows and cells searched each side, per level (0 = compile-time defaults)
+#ifdef MORPH_PREFILTER
+// JOURNEY-01/02: analytic texel prefilter (outer domains only). A filament's Gaussian cross-section (sigma = width) is
+// convolved with a Gaussian of sigma morph_prefilter (r_g, a fraction of the texel): width -> sqrt(w^2 + s^2), amplitude
+// x w / sqrt(w^2 + s^2), so the integrated brightness across the filament is unchanged and nothing narrower than the
+// grid can represent is point-sampled (the beading of JOURNEY-01/01).
+uniform float morph_prefilter;
+#endif
 #ifdef MORPH_DISPLACEMENT_LOOP
 uniform int morph_loop_count;  // 4; a uniform so the displacement loop is not unrolled
 #endif
@@ -163,13 +170,19 @@ float morph_layer(vec2 p, int level) {
                 float envelope = sin(m_pi * a);
                 envelope *= envelope;                    // fades in and out, C1 at birth and death
                 float amplitude = exp(deform.z * m_gauss(hg, 12u) - 0.5 * deform.z * deform.z);
+#ifdef MORPH_PREFILTER
+                float prefilter_gain = width / sqrt(width * width + morph_prefilter * morph_prefilter);
+                width /= prefilter_gain;
+#else
+                const float prefilter_gain = 1.0;
+#endif
                 float q = across / width;
 #ifdef MORPH_GABOR
                 float profile = exp(-0.5 * q * q) * cos(2.4 * q + flow_tau * m_rand(hg, 13u));
 #else
                 float profile = exp(-0.5 * q * q);
 #endif
-                total += amplitude * envelope * taper * profile;
+                total += amplitude * envelope * taper * profile * prefilter_gain;
             }
         }
     }

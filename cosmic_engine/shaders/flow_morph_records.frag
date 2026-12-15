@@ -76,7 +76,14 @@ void main() {
     // Half-width across the filament outside which the reference contribution is
     // exactly zero: the Gaussian profile underflows (exp(-0.5 q^2) = 0 for q > 13.2
     // in float32) beyond 14 widths, plus the largest bend and S-bend offsets.
+#ifdef MORPH_PREFILTER
+    // JOURNEY-01/02: the evaluators widen the profile (sqrt(w^2 + s^2)); the support follows it.
+    float support = morph_support_widths * sqrt(width * width * (1.0 + abs(detail.y)) * (1.0 + abs(detail.y))
+                                                + morph_prefilter * morph_prefilter)
+                  + (abs(bend) + abs(deform.y)) * half_length;
+#else
     float support = morph_support_widths * width * (1.0 + abs(detail.y)) + (abs(bend) + abs(deform.y)) * half_length;
+#endif
     // Lifetime, generation phase, age, shear and envelope are formed per texel from the
     // stored random draws, with the reference expressions: in the reference they are
     // fused into neighbouring operations (single rounding), so values computed here
