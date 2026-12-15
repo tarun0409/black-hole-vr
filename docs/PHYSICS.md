@@ -50,6 +50,18 @@ Phase 0 waves are a procedural graphics demonstration. Their center, radius and 
 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.
 
+
+## JOURNEY-01 / 01 extended disk (experimental `disk_extent`; the compact disk and every preset unchanged)
+
+Details: [JOURNEY-01-01.md](JOURNEY-01-01.md).
+- **Scenario B (M = 10⁹ M☉, 0.03 L_Edd, Page–Thorne, zero torque at 6 r_g):** luminosity at infinity inside R: 28.5% (18 r_g), 48.5% (30), 69.6% (60), 80.1% (100), 89.2% (200), 94.3% (400). Visible (CIE Y, locally emitted) share: 10.1%, 22.1%, 47.3%, 69.3%, 92.1%, 99.4%. Edge temperatures 23,700 / 17,700 / 11,400 / 8,000 / 4,900 / 3,000 K. Self-gravity (Toomre Q = 1, one-zone α = 0.1 disk) at 563 r_g; P_rad = P_gas at 521 r_g. Conventions: L∞ = ∫ 4π r F E dr; local luminosity over the comoving proper area.
+- **Trajectory:** dr/dτ = −√(2/r): the marginally bound radial geodesic (E = 1, free fall from rest at infinity), shown from 60 r_g where the observer already moves inward at 0.183 c relative to a static observer. Not "from rest at 60 r_g".
+- **Pattern speed:** the procedural field turns at 1.4 (6/r)^{3/2} per unit of material time (τ/4): Keplerian in its radial law, 5.14× faster in rate (artistic).
+- **Outer material:** the accepted generator is self-similar in radius (feature scale r/10, log-radial bands, lifetimes in local periods); the extended disk continues it in nested domains, each normalised to the Page–Thorne ring flux. Phenomenological: the feature scale is 10 H inside 30 r_g but 20–40 H at 100–400 r_g; the flux bound X = 10 is tighter than the thickness argument allows outside 30 r_g.
+- **Spectral domain:** the filtered basis holds to about 3,000 K observed (≤ 0.44% luminance error above 3,500 K, 3.8% at 2,500–3,500 K, 51% below 2,500 K). Disks beyond about 300 r_g need cooler nodes.
+- **Retarded time:** emission-time spreads for direct images, 32–36 M at 6–18 r_g (35% of an orbit at 6 r_g) and 135–273 M at 60–400 r_g (1–8% of a local orbit); not implemented.
+- **Outer edge:** no physical truncation is modelled; the 1.8 r_g coverage ramp is artistic (7.5% of the compact disk's luminosity, 0.05% of a 200 r_g disk's).
+
 ## Phase 2 black hole preview
 
 Local distances use gravitational radii, r_g = GM/c². The preview represents the far-field Schwarzschild shadow as a Euclidean occluder with radius 3√3 r_g, the critical photon impact parameter. The radius of the event horizon is 2 r_g. A foreground disk surface can cover part of the silhouette. The proxy darkens every ray from camera positions inside it, so close approaches and interior views are outside the model's useful range. [Perlick and Tsupko, black hole shadow review](https://arxiv.org/abs/2105.07101)

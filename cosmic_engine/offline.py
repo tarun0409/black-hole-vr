@@ -150,6 +150,8 @@ class RenderConfig:
     disk_extent: float = 0.0          # JOURNEY-01/01 (experimental): outer radius of an extended disk (r_g); 0 keeps the 6-18 r_g disk.
                                       # The inner 6-18 r_g material is the frozen field; outer material comes from nested domains
     disk_domain_size: int = 2048      # texture side of each outer material domain
+    material_clock_scale: float = 1.0 # JOURNEY-01/01 (experimental): multiplies the material clock (disk_time = proper time / 4);
+                                      # 1 / 5.14 turns the pattern at the Keplerian rate per M of observer proper time
     disk_outer_edge: str = "taper"    # extended disk's outer edge: "taper" (the accepted 1.8 r_g artistic ramp) or "sharp"
                                       # (a truncation antialiased over the pixel footprint only)
     boundary_field: str = "stratum"   # refinement sub-samples: "stratum" reuses the base stratum's disk field; "exact" computes each
@@ -258,7 +260,7 @@ LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, dis
                       disk_radiance_filter=False, disk_radiance_version=1, disk_flux_limit=0.0,
                       disk_edge_exact=False, display="legacy", cinema_look="C1", cinema_glare="", cinema_tone="", cinema_exposure=0.0, output_bits=8, delivery="",
                       boundary_refine=0, boundary_tau=0.1, boundary_flag="geometric", boundary_k=2.0, boundary_bright=10.0, boundary_field="stratum", boundary_total=0,
-                      disk_extent=0.0, disk_domain_size=2048, disk_outer_edge="taper")
+                      disk_extent=0.0, disk_domain_size=2048, disk_outer_edge="taper", material_clock_scale=1.0)
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -446,8 +448,11 @@ void main() { color = weight * texelFetch(source, ivec2(gl_FragCoord.xy), 0); }
             return {"film_seconds": t, "proper_time": tau, "observer_radius": self.fall.radius_at_time(tau),
                     "disk_time": t}
         tau = self.timeline.proper_time_at(t, self.fall)
+        disk_time = tau / 4.0
+        if self.config.material_clock_scale != 1.0:     # JOURNEY-01/01 (experimental): material clock comparisons
+            disk_time *= self.config.material_clock_scale
         return {"film_seconds": t, "proper_time": tau, "observer_radius": self.fall.radius_at_time(tau),
-                "disk_time": tau / 4.0}
+                "disk_time": disk_time}
 
     # ------------------------------------------------------------------ field
     def _setup_endpoints(self):

@@ -1,5 +1,20 @@
 # Benchmarks
 
+## JOURNEY-01 iteration 01 (2026-12-15, RTX 3050, GL_RENDERER checked)
+
+Details: [JOURNEY-01-01.md](JOURNEY-01-01.md) section 17. Offline wall-clock per frame (display and readback included); GPU time is not separated.
+
+| Measurement | Value | Includes |
+| --- | --- | --- |
+| I7-DEV 8K, 30 / 14 r_g, compact disk (control) | 8.2 / 8.3 s | fields 1.05/0.56, scene 4.25/4.46, refinement fields 1.73/2.07, composite 0.42/0.54, readback 0.59 |
+| I7-DEV 8K, 30 / 14 r_g, disk_extent 200 | 8.0 / 8.6 s | fields 1.42/1.06, scene 3.19/3.76, refinement fields 2.21/2.56, composite 0.43/0.54, readback 0.59–0.61 |
+| Peak VRAM at 8K, control / extent 200 | 3,129 / 3,460 MiB | of 4,096 MiB |
+| Peak process commit at 8K, control / extent 200 | 5.15 / 5.57 GiB | |
+| I7-DEV 4096 × 2048, 1,000–14 r_g: control / 60 / 200 / 400 | 4.2–4.9 / 4.4–5.3 / 4.7–5.5 / 4.6–5.5 s | |
+| I7-DEV 4096 × 2048, photon sphere: control / 60 / 200 / 400 | 21.5 / 23.7 / 25.1 / 25.1 s | |
+| Peak VRAM at 4096 × 2048: control / 60 / 200 / 400 | 1,595 / 1,815 / 1,926 / 1,926 MiB | |
+| Outer-domain initialisation (three domains) | about 30 s per process | morphology calibration and material maps |
+
 ## TEMPORAL-01 iteration 03 (2026-12-14, RTX 3050, GL_RENDERER checked)
 
 Details: [TEMPORAL-01-03.md](TEMPORAL-01-03.md) sections 3–9. Wall-clock per frame unless stated; GPU time is not separated from CPU work here.

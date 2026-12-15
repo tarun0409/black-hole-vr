@@ -4,7 +4,15 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · TEMPORAL-01/03 delivered (2026-12-14), awaiting independent review. I7 open.**
+**Current status · JOURNEY-01/01 delivered (2026-12-15), awaiting independent review. I8 open (I7 complete).**
+- **Branch:** `journey-01-iteration-01` from `114118c`. [Report](docs/JOURNEY-01-01.md); bundle `renders/refinements/JOURNEY-01/01/independent-review.zip`.
+- **Controls:** `I7-DEV` (`b07f80e5d2531d55`), `I6-REF`, the compact 6–18 r_g disk, trajectory and schedule frozen (`tools/journey01_freeze.py verify`: exact).
+- **Candidate (opt-in):** `disk_extent` (nested outer material domains), `disk_outer_edge`, `disk_domain_size`, `material_clock_scale`; defaults leave every digest unchanged.
+- **Open for review:** the disk extent (200 r_g proposed); the beaded join defect; sky gain and exposure for an extended disk; journey start (300–600 r_g proposed); material clock (5.14× Keplerian); cooler spectral nodes if 400 r_g; source retention for dirty-tree production.
+- **Next action:** independent review. Stop before selecting the definitive disk, starting JOURNEY-01/02 or closing I8. Push only on request.
+- **Resources:** C: about 124 GB free (cleanup standby list unused: delete only below 40 GiB). 8K I7-DEV with the extended disk peaks at 3,460 of 4,096 MiB VRAM.
+
+**Earlier status · TEMPORAL-01/03 delivered (2026-12-14), since accepted (2026-12-15). I7 complete.**
 - **Branch:** `temporal-01-iteration-03` from `90954ad`. [Report](docs/TEMPORAL-01-03.md); bundle `renders/refinements/TEMPORAL-01/03/independent-review.zip`.
 - **Preset:** `I7-DEV` = the accepted TEMPORAL-01/02 configuration (`b07f80e5d2531d55`; `9b36b2ea94a628da` as I6-REF). `I6-REF` and the interactive default unchanged.
 - **Resolved:** the GL full-suite crash (leaked pyglet windows; pyglet deleted GL names in another context). Conventional full GL 255 passed.
@@ -1781,3 +1789,25 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Verification.** CPU 193 passed; conventional full GL 255 passed; process-isolated 255 passed; all freezes exact. RTX 3050 verified by GL_RENDERER.
 
 **Next authorized action.** Independent review. Stop before closing I7 or starting I8. Push only on request.
+
+### TEMPORAL-01 / 03 accepted, I7 complete; JOURNEY-01 / 01 delivered · 2026-12-15
+
+**Review outcome.** TEMPORAL-01/03 accepted; I7 complete; I8 opened with the JOURNEY-01/01 brief (logged verbatim in requirements.md).
+
+**Objective.** Extended physical accretion disk, astronomical scale and journey foundations: freeze I7; audit scenario B and the outer radius; validate the spectral domain, geodesic reach and occultation; build an outer-material architecture that preserves the inner material; correct trajectory terminology; scale, clocks, pattern speed and retarded time; matched visuals, presentation, initial distance, motion, temporal checks, performance and regression.
+
+**Work and results.**
+- I7 freeze (`tools/journey01_freeze.py`): presets, trajectory, schedule and 12 matched renders; exact after every change.
+- Scenario B: 28.5% of L∞ inside 18 r_g (verified), about 10% of the visible light; self-gravity at 563 r_g; edge temperatures and structure by radius (`disk/disk.json`); literature (Shakura–Sunyaev, Page–Thorne, Goodman 2003, Sirko & Goodman 2003, Koratkar & Blaes 1999, Morgan et al. 2010, Jiang, Davis & Stone 2016).
+- Spectral basis valid to about 3,000 K observed; fails below 2,500 K.
+- Reach: no 18 r_g dependence in the integration; float64 coverage tables; production crossings ≤ 4e-4 relative to 600 r_g; no inner-disk occultation from the film's path.
+- Extended disk: nested domains D1–D3 with the accepted generator (pattern reference 6 r_g, scaled records, domain-centred profile), outer ln r temperature table, coverage and ramp macros, units 13–15 with a conflict check. Inner material byte-identical; inner-disk pixels bit-identical.
+- Visuals for five candidates and ten states (panoramas, extracted perspective views, image orders, face-on/edge-on, native 8K crops). The disk becomes a landscape; near the hole the outer disk occults the artistic sky (5–12% darker); colour physical; edge choice minor for a large disk; beaded filaments in D1 near the join at 8K.
+- Clocks: marginally bound trajectory (E = 1) shown from 60 r_g; pattern 5.14× Keplerian; Keplerian clock cuts apparent motion only 1.6–2.8×; retarded-time spreads 35% of an orbit at 6 r_g.
+- Performance: 8K frame time unchanged; +330 MiB VRAM.
+
+**Mistakes recorded.** Domain samplers first shared units with the sky's cube maps (every draw failed; moved to 13–15 with a check). Macro defaults placed inside a flow-disk-only block broke legacy builds (moved). `sed -i` stripped CRLF from two files (restored from bytes). The perspective views first used a projection the cinema display refuses (now extracted from panoramas). Some report figures were first written from estimates and then corrected from the data (luminance ratios, approach time). The isolated runner was given `-q` twice, which hid its summary lines (totals counted from progress lines).
+
+**Verification.** CPU 199 passed; conventional full GL 255 passed; process-isolated 262 passed (35 files, no crashes); JOURNEY-01, TEMPORAL-01/03, /02, /01 freezes exact. RTX 3050 verified by GL_RENDERER.
+
+**Next authorized action.** Independent review. Stop before selecting the definitive disk, starting JOURNEY-01/02 or closing I8. Push only on request.

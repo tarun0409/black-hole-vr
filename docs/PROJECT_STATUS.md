@@ -1,6 +1,19 @@
 # Project status
 
-## TEMPORAL-01 / 03 · 2026-12-14 (delivered; awaiting independent review)
+## JOURNEY-01 / 01 · 2026-12-15 (delivered; awaiting independent review)
+
+I8 open (I7 complete). Branch `journey-01-iteration-01` from `114118c`. [Report](JOURNEY-01-01.md); bundle `renders/refinements/JOURNEY-01/01/independent-review.zip`.
+- **I7 frozen:** presets, trajectory, schedule and 12 matched renders; verifies exact after every change.
+- **Scenario B audit:** 28.5% of the luminosity at infinity inside 18 r_g, but about 10% of the visible light; self-gravity radius 563 r_g; spectral basis valid to about 3,000 K.
+- **Geometry:** no 18 r_g dependence in the ray integration; production crossings match float64 to ≤ 4e-4 to 600 r_g; no occultation of inner-disk images from the film's path.
+- **Extended-disk candidate (opt-in `disk_extent`):** three nested outer material domains continuing the accepted generator; inner material byte-identical, inner-disk pixels bit-identical, digests unchanged.
+- **Findings:** the disk becomes a landscape; near the hole the outer disk occults the artistic sky (5–12% darker: a presentation conflict); beaded filaments in the first outer domain at native 8K; the material pattern is 5.14× Keplerian; trajectory terminology corrected (marginally bound, from rest at infinity, shown from 60 r_g).
+- **Performance:** 8K frame time unchanged; +330 MiB VRAM (3,460 of 4,096 MiB).
+- **Regression:** CPU 199 passed; isolated GL 262 passed; conventional GL 255 passed; all freezes exact.
+- **Proposed, not selected:** a 200 r_g disk; a start near 300–600 r_g; JOURNEY-01/02 on the join defect, outer feature scale, presentation and material clock.
+- **Next:** independent review. Stop before selecting the definitive disk, starting JOURNEY-01/02 or closing I8.
+
+## TEMPORAL-01 / 03 · 2026-12-14 (accepted 2026-12-15; I7 complete)
 
 I7 open. Branch `temporal-01-iteration-03` from `90954ad`. [Report](TEMPORAL-01-03.md); bundle `renders/refinements/TEMPORAL-01/03/independent-review.zip`.
 - **`I7-DEV` preset:** the accepted TEMPORAL-01/02 configuration (digest `b07f80e5d2531d55`; `9b36b2ea94a628da` under the name I6-REF). Earlier presets and the interactive default unchanged.

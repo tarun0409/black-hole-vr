@@ -575,7 +575,7 @@ Reference: `docs/CINEMA-01-01.md`, branch `cinema-01-iteration-01`.
 
 Reference: `docs/CINEMA-01-02.md`, branch `cinema-01-iteration-02`.
 
-## 2026-12-14 · TEMPORAL-01/02 accepted; TEMPORAL-01/03 consolidation (I7, awaiting review)
+## 2026-12-14 · TEMPORAL-01/02 accepted; TEMPORAL-01/03 consolidation (I7; accepted 2026-12-15)
 
 **Review.** TEMPORAL-01/02 accepted; I7 open. Preferred configuration established as the preset `I7-DEV` (digest `b07f80e5d2531d55`; `9b36b2ea94a628da` under the name `I6-REF`, the digest reported in 02). Every earlier preset and the interactive default unchanged.
 
@@ -680,3 +680,17 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 **Needs the owner:** the headset test in `docs/PLAYBACK-TEST.md`; later an unlisted YouTube upload.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
+
+## 2026-12-15 · TEMPORAL-01/03 accepted (I7 complete); JOURNEY-01/01 extended disk and journey foundations (I8, awaiting review)
+
+**Review.** TEMPORAL-01/03 accepted; I7 complete; I8 open (the JOURNEY-01/01 brief, section 1).
+
+**Findings:** scenario B verified (28.5% of the luminosity at infinity inside 18 r_g, about 10% of the visible light; T_max 29,225 K at 9.55 r_g); a thin disk becomes self-gravitating at about 563 r_g; the spectral basis is valid to about 3,000 K observed; nothing in the ray integration depends on the outer radius (production crossings match float64 to ≤ 4e-4 to 600 r_g); from the film's path the outer disk never occults inner-disk images. The trajectory is the marginally bound radial geodesic (E = 1, from rest at infinity) shown from 60 r_g, not "from rest at 60 r_g". The material pattern turns 5.14× faster than Keplerian. Retarded-time spreads reach 35% of an orbit at 6 r_g (existing I9 issue).
+
+**Implemented (opt-in, default-neutral):** `disk_extent`, `disk_domain_size`, `disk_outer_edge`: nested outer material domains (16–54, 48–162, 144–486 r_g) continuing the accepted generator self-similarly, an outer ln r temperature table, coverage-radius and ramp macros; `material_clock_scale` for clock comparisons. Inner material byte-identical; every digest and freeze exact.
+
+**Proposed (not decided):** a 200 r_g disk as the preferred physical candidate; a journey start near 300–600 r_g; JOURNEY-01/02 on the beaded join, H-scaled outer features and X(r), presentation (sky gain tied to disk light, exposure per state, saturation), the material clock, and cooler spectral nodes if 400 r_g is wanted; source retention by snapshot for dirty-tree production runs.
+
+**Rejected:** stretching the accepted field over a larger disk (coarsens the inner texel 11×); a log-polar rewrite; independently generated outer material with a different law.
+
+Reference: `docs/JOURNEY-01-01.md`, branch `journey-01-iteration-01`.

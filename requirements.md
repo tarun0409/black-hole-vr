@@ -9485,7 +9485,7 @@ Stop for independent review before closing I7 or proceeding to I8.
 ## 2026-12-15 · JOURNEY-01 / 01 — Extended physical accretion disk, astronomical scale and journey foundations
 
 - **Received:** 2026-12-15, pasted into the Claude Code session; work on branch `journey-01-iteration-01` from `114118c`.
-- **Status:** in progress. TEMPORAL-01/03 accepted; I7 complete; I8 open.
+- **Status:** delivered on 2026-12-15 for independent review (see [JOURNEY-01-01.md](docs/JOURNEY-01-01.md)). TEMPORAL-01/03 accepted; I7 complete; I8 open.
 
 ```text
 JOURNEY-01 / Iteration 01 — Extended physical accretion disk, astronomical scale and journey foundations

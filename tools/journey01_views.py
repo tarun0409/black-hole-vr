@@ -10,7 +10,9 @@ not a change of the accepted trajectory. Orientation: the film's (yaw 0, pitch 0
 Presentation is fixed and identical for every candidate: the I6 display (look I6, fixed exposure, compact glare), 10-bit.
 Commands:
   pano NAME       equirectangular 4096 x 2048 at every state: PNG (8-bit view of the 10-bit output) and scene-linear .npy
-  persp NAME      perspective 1920 x 1080: 65 deg (conventional) and 100 deg (headset-like) toward the hole, 100 deg rear
+  persp NAME      perspective 1920 x 1080 extracted from the pano output (the cinema display works on the whole sphere):
+                  65 deg (conventional) and 100 deg (headset-like) toward the hole, 100 deg rear; about 11.4 px/deg source,
+                  so the 100 deg views are near native and the 65 deg views upsampled 1.7x (CPU only)
   orders NAME     equirectangular 2048 x 1024 image-order views (ring_view: disk light of crossing 1, crossing 2, and the
                   order map) at 30, 14 r_g and the photon sphere
   incl NAME       30 r_g with the disk plane tilted for a near face-on (inclination 15: observer 75 deg above the plane) and a
@@ -106,11 +108,7 @@ def main(cmd, name):
     if cmd == "pano":
         run_states(name, "pano", (4096, 2048), STATES, save_linear=True)
     elif cmd == "persp":
-        views = {"fwd65": (65.0, 0.0), "fwd100": (100.0, 0.0), "rear100": (100.0, 180.0)}
-        sel = {k: STATES[k] for k in ("1000rg", "300rg", "60rg-start", "30rg", "14rg", "photon-sphere", "interior-1rg")}
-        for v, (fov, yaw) in views.items():
-            run_states(name, "persp", (1920, 1080), sel, extra=dict(projection="perspective", fov=fov, boundary_total=0),
-                       shot=O.Shot("film", 0.0, O.FILM_SECONDS, yaw, 0.0), suffix="-" + v)
+        persp(name)
     elif cmd == "orders":
         sel = {k: STATES[k] for k in ("30rg", "14rg", "photon-sphere")}
         for view in ("order-1", "order-2", "order-map"):
@@ -121,6 +119,42 @@ def main(cmd, name):
             run_states(name, "incl", (4096, 2048), sel, extra=dict(disk_inclination=inc), suffix="-" + tag)
     elif cmd == "crops":
         crops(name)
+
+
+def gnomonic(pano, width, height, fov, yaw, pitch=0.0):
+    """Perspective view of a top-down equirectangular image (lon 0 at the centre looking down -z, +y up), bilinear."""
+    H, W = pano.shape[:2]
+    f = 0.5 * width / math.tan(math.radians(fov) / 2)
+    x, y = np.meshgrid(np.arange(width) + 0.5 - width / 2, height / 2 - (np.arange(height) + 0.5))
+    d = np.stack([x, y, -np.full_like(x, f)], -1)
+    d /= np.linalg.norm(d, axis=-1, keepdims=True)
+    cp, sp = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
+    d = np.stack([d[..., 0], cp * d[..., 1] + sp * d[..., 2], -sp * d[..., 1] + cp * d[..., 2]], -1)
+    cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    d = np.stack([cy * d[..., 0] - sy * d[..., 2], d[..., 1], sy * d[..., 0] + cy * d[..., 2]], -1)
+    lon = np.arctan2(d[..., 0], -d[..., 2])
+    lat = np.arcsin(np.clip(d[..., 1], -1, 1))
+    u = (lon / (2 * math.pi) + 0.5) * W - 0.5
+    v = (0.5 - lat / math.pi) * H - 0.5
+    u0, v0 = np.floor(u).astype(int), np.floor(v).astype(int)
+    fu, fv = (u - u0)[..., None], (v - v0)[..., None]
+    img = pano.astype(np.float32)
+    g = lambda vv, uu: img[np.clip(vv, 0, H - 1), uu % W]
+    out = (g(v0, u0) * (1 - fu) * (1 - fv) + g(v0, u0 + 1) * fu * (1 - fv) + g(v0 + 1, u0) * (1 - fu) * fv
+           + g(v0 + 1, u0 + 1) * fu * fv)
+    return out
+
+
+def persp(name):
+    out = OUT / "persp"
+    out.mkdir(parents=True, exist_ok=True)
+    views = {"fwd65": (65.0, 0.0), "fwd100": (100.0, 0.0), "rear100": (100.0, 180.0)}
+    for s in ("1000rg", "300rg", "60rg-start", "30rg", "14rg", "photon-sphere", "interior-1rg"):
+        pano = np.asarray(Image.open(OUT / "pano" / f"{name}-{s}.png").convert("RGB"))
+        for v, (fov, yaw) in views.items():
+            img = gnomonic(pano, 1920, 1080, fov, yaw)
+            Image.fromarray(np.clip(np.round(img), 0, 255).astype(np.uint8)).save(out / f"{name}-{s}-{v}.png")
+    print(name, "persp done", flush=True)
 
 
 def crops(name):
