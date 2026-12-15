@@ -129,6 +129,11 @@ class ShaderPreview(moderngl_window.WindowConfig):
                 defines += "#define SCENE_F32\n"
             if getattr(self.argv, "disk_edge_exact", False):
                 defines += "#define DISK_EDGE_EXACT\n"         # CINEMA-01/01
+            if getattr(self.argv, "disk_extent", 0.0) > 0:
+                if getattr(self.argv, "disk_radiance_version", 1) != 2 or not getattr(self.argv, "disk_radiance_filter", False):
+                    raise ValueError("--disk-extent needs the filtered thermal material (--disk-radiance-filter, version 2)")
+                from .disk_domains import scene_defines
+                defines += scene_defines(self.argv)           # JOURNEY-01/01: extended disk, outer material domains
             if "SKY_SPECTRAL" in defines or "SPECTRAL_DISK" in defines:
                 sources.insert(0, "light_spectral.glsl")
             fragment_shader = "#version 330 core\n" + defines + "\n".join(
@@ -167,6 +172,9 @@ class ShaderPreview(moderngl_window.WindowConfig):
                 else:
                     from .disk_radiance import DiskRadiance
                     self.flow.radiance = DiskRadiance(self.ctx, vertex_shader, self.flow, self.argv.disk_flux_power)
+            if getattr(self.argv, "disk_extent", 0.0) > 0:
+                from .disk_domains import DiskDomains
+                self.flow.extra = DiskDomains(self.ctx, vertex_shader, self.flow, self.argv)
             print(f"Experimental disk field {self.flow_settings.field}, mapping {self.flow_settings.mapping}, "
                   f"{self.flow_settings.size}² texture", flush=True)
         self.display = None

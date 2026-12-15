@@ -239,6 +239,9 @@ float lens_disk_ramp_integral(float x) {
     return c * c * c - 0.5 * c * c * c * c + max(x - 1.0, 0.0);
 }
 
+#ifndef DISK_OUTER_RAMP
+#define DISK_OUTER_RAMP 1.8     // JOURNEY-01/01: the extended disk may set its own outer ramp
+#endif
 float lens_disk_coverage(float radius, float inner, float outer, float extent) {
     // LENS_DISK_EDGE 1: the annulus coverage averaged over radius +- E/2. LENS_DISK_EDGE 2 (RING-01/01):
     // the sharp inner edge covered exactly for a straight edge across the linear footprint (a trapezoid).
@@ -247,8 +250,8 @@ float lens_disk_coverage(float radius, float inner, float outer, float extent) {
 #else
     float inner_part = clamp((radius - inner) / extent + 0.5, 0.0, 1.0);
 #endif
-    float x = (radius - (outer - 1.8)) / 1.8;
-    float h = 0.5 * extent / 1.8;
+    float x = (radius - (outer - DISK_OUTER_RAMP)) / DISK_OUTER_RAMP;
+    float h = 0.5 * extent / DISK_OUTER_RAMP;
 #ifdef DISK_EDGE_EXACT
     // CINEMA-01/01 (opt-in): beyond the ramp the coverage is exactly zero. The quotient below is 1 there only up to
     // rounding, which leaves a faint trace of the disk outside its edge.

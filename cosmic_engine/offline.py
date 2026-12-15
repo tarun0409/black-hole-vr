@@ -147,6 +147,11 @@ class RenderConfig:
     boundary_k: float = 2.0           # half-width of the geometric band, in panorama pixels
     boundary_bright: float = 10.0     # hybrid: scene luminance of the bright sources refined by the range test
     boundary_total: int = 0           # > 0: m = max(1, boundary_total // n) per frame (the same boundary sample count whatever n), overriding boundary_refine
+    disk_extent: float = 0.0          # JOURNEY-01/01 (experimental): outer radius of an extended disk (r_g); 0 keeps the 6-18 r_g disk.
+                                      # The inner 6-18 r_g material is the frozen field; outer material comes from nested domains
+    disk_domain_size: int = 2048      # texture side of each outer material domain
+    disk_outer_edge: str = "taper"    # extended disk's outer edge: "taper" (the accepted 1.8 r_g artistic ramp) or "sharp"
+                                      # (a truncation antialiased over the pixel footprint only)
     boundary_field: str = "stratum"   # refinement sub-samples: "stratum" reuses the base stratum's disk field; "exact" computes each
                                       # sub-sample's own (R3 inside the refinement otherwise biases moving material)
 
@@ -195,6 +200,9 @@ class RenderConfig:
             args += ["--delivery", self.delivery] if self.delivery else []
         if self.disk_flux_limit > 0:
             args += ["--disk-flux-limit", str(self.disk_flux_limit)]
+        if self.disk_extent > 0:
+            args += ["--disk-extent", str(self.disk_extent), "--disk-domain-size", str(self.disk_domain_size),
+                     "--disk-outer-edge", self.disk_outer_edge]
         if self.disk_flow != "off":
             args += ["--disk-flow", self.disk_flow, "--disk-flow-size", str(self.field_size),
                      "--disk-flow-seed", str(self.flow_seed), "--disk-flow-mapping", self.mapping]
@@ -249,7 +257,8 @@ LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, dis
                       legacy_g_cap=4.0, scene_f32=False, scene_scale=1.0, disk_g_mode=0, disk_flux_power=1.0, disk_limb=False, disk_part_g=False,
                       disk_radiance_filter=False, disk_radiance_version=1, disk_flux_limit=0.0,
                       disk_edge_exact=False, display="legacy", cinema_look="C1", cinema_glare="", cinema_tone="", cinema_exposure=0.0, output_bits=8, delivery="",
-                      boundary_refine=0, boundary_tau=0.1, boundary_flag="geometric", boundary_k=2.0, boundary_bright=10.0, boundary_field="stratum", boundary_total=0)
+                      boundary_refine=0, boundary_tau=0.1, boundary_flag="geometric", boundary_k=2.0, boundary_bright=10.0, boundary_field="stratum", boundary_total=0,
+                      disk_extent=0.0, disk_domain_size=2048, disk_outer_edge="taper")
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,

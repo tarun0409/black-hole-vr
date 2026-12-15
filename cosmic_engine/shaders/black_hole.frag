@@ -2,6 +2,13 @@ uniform float elapsed_time;
 uniform float exposure;
 uniform float disk_luminosity;
 uniform float disk_outer_radius;
+// JOURNEY-01/01: the disk's coverage radius and outer ramp (the extended disk redefines both; see disk_domains.py)
+#ifndef DISK_COVER_OUTER
+#define DISK_COVER_OUTER disk_outer_radius
+#endif
+#ifndef DISK_OUTER_RAMP
+#define DISK_OUTER_RAMP 1.8
+#endif
 uniform vec3 disk_normal;
 uniform int lensing_mode;
 uniform bool infalling;
@@ -151,6 +158,71 @@ vec4 flow_fetch(vec2 uv, float lod) {
 #endif
 }
 
+#ifdef DISK_DOMAINS
+// JOURNEY-01/01 (experimental): outer material domains of the extended disk (cosmic_engine/disk_domains.py).
+uniform sampler2D disk_dom_map0;
+uniform sampler2D disk_dom_map1;
+uniform sampler2D disk_dom_map2;
+uniform float disk_dom_extent0;
+uniform float disk_dom_extent1;
+uniform float disk_dom_extent2;
+uniform float disk_dom_texel0;
+uniform float disk_dom_texel1;
+uniform float disk_dom_texel2;
+uniform vec2 disk_dom_radii0;
+uniform vec2 disk_dom_radii1;
+uniform vec2 disk_dom_radii2;
+uniform float disk_ext_tprof[128];  // T / T_max uniform in ln r over disk_ext_lnr (the 6-19 r_g table clamps beyond 19)
+uniform vec2 disk_ext_lnr;
+
+float disk_ext_profile(float radius) {
+    if (radius <= 18.0) {
+        return disk_spec_profile(radius);
+    }
+    float u = clamp((log(radius) - disk_ext_lnr.x) / (disk_ext_lnr.y - disk_ext_lnr.x), 0.0, 1.0) * 127.0;
+    int i = int(min(floor(u), 126.0));
+    return mix(disk_ext_tprof[i], disk_ext_tprof[i + 1], u - float(i));
+}
+
+vec4 disk_dom_fetch(sampler2D map, vec2 point, float extent, float texel, float footprint_rg) {
+    vec2 uv = point / extent + 0.5;
+#ifdef LENS_DISK
+    return lens_disk_fetch(map, uv, lens_disk_x / extent, lens_disk_y / extent);
+#else
+    return textureLod(map, uv, log2(max(footprint_rg, texel) / texel) + flow_lod_bias);
+#endif
+}
+
+// Partition of unity in ln r: the inner domain ends at 18 r_g, each outer domain starts at its own inner radius; neighbours
+// overlap from the later one's inner radius to the earlier one's outer radius.
+vec4 disk_dom_response(vec4 inner, vec2 point, float radius, float footprint_rg) {
+    float lr = log(radius);
+    float w1 = smoothstep(log(disk_dom_radii0.x), log(18.0), lr);
+    vec4 response = inner * (1.0 - w1);
+    float w2 = 0.0;
+#if DISK_DOMAIN_COUNT >= 2
+    w2 = smoothstep(log(disk_dom_radii1.x), log(disk_dom_radii0.y), lr);
+#endif
+    float w3 = 0.0;
+#if DISK_DOMAIN_COUNT >= 3
+    w3 = smoothstep(log(disk_dom_radii2.x), log(disk_dom_radii1.y), lr);
+#endif
+    float d1 = w1 * (1.0 - w2);
+    float d2 = w2 * (1.0 - w3);
+    if (d1 > 0.0) response += d1 * disk_dom_fetch(disk_dom_map0, point, disk_dom_extent0, disk_dom_texel0, footprint_rg);
+#if DISK_DOMAIN_COUNT >= 2
+    if (d2 > 0.0) response += d2 * disk_dom_fetch(disk_dom_map1, point, disk_dom_extent1, disk_dom_texel1, footprint_rg);
+#endif
+#if DISK_DOMAIN_COUNT >= 3
+    if (w3 > 0.0) response += w3 * disk_dom_fetch(disk_dom_map2, point, disk_dom_extent2, disk_dom_texel2, footprint_rg);
+#endif
+    return response;
+}
+#define DISK_PROFILE disk_ext_profile
+#else
+#define DISK_PROFILE disk_spec_profile
+#endif
+
 vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
     vec2 uv = point / flow_extent + 0.5;
     float lod = log2(max(footprint_rg, flow_texel) / flow_texel) + flow_lod_bias;
@@ -274,8 +346,13 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
 #else
         vec4 response = textureLod(disk_radiance_map, uv, lod);
 #endif
+#ifdef DISK_DOMAINS
+        if (radius > disk_dom_radii0.x) {
+            response = disk_dom_response(radius > 18.0 ? vec4(0.0) : response, point, radius, footprint_rg);
+        }
+#endif
         emission = (disk_luminosity * disk_spec_scale * emissivity)
-                 * disk_radiance(response, spec_g(spec_disk_g) * disk_spec_t_peak * disk_spec_profile(radius));
+                 * disk_radiance(response, spec_g(spec_disk_g) * disk_spec_t_peak * DISK_PROFILE(radius));
 #else
         emission = (disk_luminosity * disk_spec_scale * emissivity / (f * f * f * f)) * spec_blackbody(spec_g(spec_disk_g) * f * t_local);
 #endif
@@ -786,14 +863,14 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                                                   u, disk_x, disk_y), 0.001, LENS_DISK_WIDTH_MAX);
 #endif
 #if defined(LENS_DISK) && LENS_DISK_EDGE >= 1
-                float coverage = lens_disk_coverage(disk_radius, inner_radius, disk_outer_radius, width);
+                float coverage = lens_disk_coverage(disk_radius, inner_radius, DISK_COVER_OUTER, width);
 #else
                 float coverage = smoothstep(inner_radius - width, inner_radius + width, disk_radius);
 #if DISK_EXPERIMENT == 3
                 coverage *= surface_edge(disk_radius, width);
 #else
-                coverage *= 1.0 - smoothstep(disk_outer_radius - 1.8 - width,
-                                             disk_outer_radius + width, disk_radius);
+                coverage *= 1.0 - smoothstep(DISK_COVER_OUTER - DISK_OUTER_RAMP - width,
+                                             DISK_COVER_OUTER + width, disk_radius);
 #endif
 #endif
                 if (coverage > 0.0) {
@@ -860,7 +937,7 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
                         for (int part = 0; part < parts; ++part) {
                             vec2 at = centre + (float(part) + 0.5 - 0.5 * float(parts)) * step_rg;
                             float at_radius = length(at);
-                            float inside = step(inner_radius, at_radius) * step(at_radius, disk_outer_radius);
+                            float inside = step(inner_radius, at_radius) * step(at_radius, DISK_COVER_OUTER);
 #ifdef SPECTRAL_DISK
                             if (part_g && inside > 0.0) {
                                 spec_disk_g = sqrt(1.0 - 3.0 / at_radius) / max(energy - part_lz * pow(at_radius, -1.5), 1e-6);

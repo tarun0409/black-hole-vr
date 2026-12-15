@@ -80,8 +80,14 @@ def reconstruct(f, t):
     return np.exp(lf @ w(s)), 1 / np.maximum(inv, 1e-8)
 
 
+def profile_centre(radii):
+    """(centre, half width) of the cubic's variable s = (r - centre) / half: (12, 6) for the accepted 6-18 r_g field."""
+    return 0.5 * (radii[0] + radii[1]), 0.5 * (radii[1] - radii[0])
+
+
 def radial_profile(flow, power, limit):
-    """Cubic coefficients (in s = (r - 12) / 6) of <q>(r), and the ring means they fit; cached by the field's settings."""
+    """Cubic coefficients (in s = (r - c) / h over the field's radii; (12, 6) for 6-18 r_g) of <q>(r), and the ring means they
+    fit; cached by the field's settings."""
     key = hashlib.sha256(repr((flow.settings, flow.radii, flow.split_norm, power, limit, TIMES, RINGS, "v1")).encode()).hexdigest()[:16]
     path = CACHE / f"disk-profile-{key}.json"
     if path.exists():
@@ -103,7 +109,8 @@ def radial_profile(flow, power, limit):
     if keep is not None:
         flow.update(keep, force=True)
     means = np.array(means)
-    s = (0.5 * (edges[1:] + edges[:-1]) - 12) / 6
+    c, h = profile_centre(flow.radii)
+    s = (0.5 * (edges[1:] + edges[:-1]) - c) / h
     coeff = [float(v) for v in np.polynomial.polynomial.polyfit(s, means.mean(0), 3, w=np.sqrt(count))]
     d = dict(coefficients=coeff, ring_mean=means.mean(0).tolist(), ring_sd=means.std(0).tolist(), global_by_time=(means @ count / count.sum()).tolist(), times=list(TIMES))
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -134,6 +141,9 @@ class DiskMaterial:
         self.map.repeat_x = self.map.repeat_y = False
         self.framebuffer = context.framebuffer(color_attachments=[self.map])
         source = files("cosmic_engine").joinpath("shaders/disk_material.frag").read_text(encoding="utf-8")
+        if tuple(map(float, flow.radii)) != (6.0, 18.0):       # JOURNEY-01/01 outer domain: centre the radial profile on its radii
+            c, h = profile_centre(flow.radii)
+            source = source.replace("#version 330 core\n", f"#version 330 core\n#define DOMAIN_PROFILE vec2({c:.6f}, {h:.6f})\n", 1)
         self.program = context.program(vertex_shader=vertex_shader, fragment_shader=source)
         self.quad = context.vertex_array(self.program, [])
         prof, r = temperature_profile()

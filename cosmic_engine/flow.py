@@ -273,7 +273,7 @@ def flow_sources(settings: FlowSettings, main: str | None = None) -> tuple[str, 
 
 class FlowField:
     def __init__(self, context: moderngl.Context, vertex_shader: str, settings: FlowSettings,
-                 inner_radius: float, outer_radius: float):
+                 inner_radius: float, outer_radius: float, omega_reference: float | None = None):
         if settings.field not in FLOW_FIELDS or settings.mapping not in FLOW_MAPPINGS:
             raise ValueError("Unknown flow field or mapping")
         if not 256 <= settings.size <= 8192 or settings.size & (settings.size - 1):
@@ -286,6 +286,8 @@ class FlowField:
 
         def build(main, skip=()):
             defines = "".join(f"#define {name}\n" for name in names if name not in skip)
+            if omega_reference is not None:      # JOURNEY-01/01: outer domains keep the inner pattern speed
+                defines += f"#define FLOW_OMEGA_REF {float(omega_reference):.6f}\n"
             return "#version 330 core\n" + defines + "\n".join(
                 shaders.joinpath(name).read_text(encoding="utf-8") for name in flow_sources(settings, main))
         source = build("flow_generate_split.frag" if self.split else "flow_generate.frag")
@@ -294,6 +296,11 @@ class FlowField:
         self.texel = self.extent / settings.size
         self.key = flow_key(settings.seed)
         self.radii = (inner_radius, outer_radius)
+        # JOURNEY-01/01: an outer domain records and indexes filaments over the same span relative to its inner radius as the
+        # accepted field does relative to 6 r_g; the accepted field keeps the module constants exactly.
+        scale = 1.0 if omega_reference is None else inner_radius / 6.0
+        self.index_radii = tuple(v * scale for v in INDEX_RADII)
+        self.record_radii = tuple(v * scale for v in RECORD_RADII)
         self.program = context.program(vertex_shader=vertex_shader, fragment_shader=source)
         self.quad = context.vertex_array(self.program, [])
         # DISK-01/08: the calibration-only raw path lives in its own program for indexed fields.
@@ -320,6 +327,7 @@ class FlowField:
             self._set(name, value)  # F2 compiles out F's lifetime uniform
         self.time = None
         self.radiance = None
+        self.extra = None          # JOURNEY-01/01: outer material domains (disk_domains.DiskDomains), updated and bound with this field
         self.prepared = None
         self.gain = 1.0
         self.morph = {}
@@ -376,10 +384,10 @@ class FlowField:
                 slot_count += int(params["pop"][level][3])
             row_search = int(search[level][0]) or defaults["MORPH_ROW_SEARCH"]
             cell_search = int(search[level][1]) or defaults["MORPH_CELL_SEARCH"]
-            first = int(np.floor(np.log(INDEX_RADII[0] / inner) / dl))
-            count = int(np.floor(np.log(INDEX_RADII[1] / inner) / dl)) - first + 1
-            record_first = int(np.floor(np.log(RECORD_RADII[0] / inner) / dl)) - row_search
-            record_count = int(np.floor(np.log(RECORD_RADII[1] / inner) / dl)) + row_search - record_first + 1
+            first = int(np.floor(np.log(self.index_radii[0] / inner) / dl))
+            count = int(np.floor(np.log(self.index_radii[1] / inner) / dl)) - first + 1
+            record_first = int(np.floor(np.log(self.record_radii[0] / inner) / dl)) - row_search
+            record_count = int(np.floor(np.log(self.record_radii[1] / inner) / dl)) + row_search - record_first + 1
             if (2 * cell_search + 1) * slot_count > 128:
                 raise ValueError("Indexed search window exceeds 128 candidates per row")
             geometry.append({"cells": cells, "slots": slot_count, "rows": (first, count),
@@ -652,9 +660,13 @@ class FlowField:
 
     def bind(self, program: moderngl.Program, unit: int = 2) -> None:
         """Set the sampling uniforms on the scene program and bind the texture."""
+        if self.extra is not None:             # JOURNEY-01/01: outer domains follow the inner field's time. Updated first: their
+            self.extra.update(self.time if self.time is not None else 0.0)   # passes use units 2-12, which this field binds below
         if self.radiance is not None:          # LIGHT-01/02: the thermal material's filtered maps follow the field
             self.radiance.update(self)
             self.radiance.bind(program)
+        if self.extra is not None:
+            self.extra.bind(program)           # units 13-15 only
         self.texture.use(location=unit)
         uniforms = {
             "flow_field": unit, "flow_extent": self.extent, "flow_texel": self.texel,
@@ -691,6 +703,9 @@ class FlowField:
     def release(self) -> None:
         if self.radiance is not None:
             self.radiance.release()
+        if self.extra is not None:
+            self.extra.release()
+            self.extra = None
         resources = [self.framebuffer, self.texture, self.quad, self.program, self.blackbody, self.calibration]
         if self.calibration is not None:
             resources.append(self.calibration_quad)

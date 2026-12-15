@@ -15,7 +15,13 @@ vec2 flow_turn(vec2 p, float a) {
 }
 
 // Same radial law and normalization as the legacy disk texture.
+#ifdef FLOW_OMEGA_REF
+// JOURNEY-01/01: an outer material domain keeps the inner disk's pattern speed (reference radius 6 r_g), whatever its own
+// inner radius; the inner field compiles the original line below.
+float flow_omega(float r) { return 1.4 * pow(FLOW_OMEGA_REF / max(r, FLOW_OMEGA_REF), 1.5); }
+#else
 float flow_omega(float r) { return 1.4 * pow(flow_radii.x / max(r, flow_radii.x), 1.5); }
+#endif
 
 float flow_tracer(vec2 p) {
     vec3 q = vec3(p / flow_radii.x, 0) + flow_key;

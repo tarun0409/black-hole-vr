@@ -32,7 +32,11 @@ void main() {
     float r = clamp(length((gl_FragCoord.xy / side - 0.5) * extent), radii.x, radii.y);
     float q = pow(m, power);
     if (limit > 0.0) q /= 1.0 + q / limit;
+#ifdef DOMAIN_PROFILE
+    float a = (r - DOMAIN_PROFILE.x) / DOMAIN_PROFILE.y;   // JOURNEY-01/01 outer domain
+#else
     float a = (r - 12.0) / 6.0;
+#endif
     float x = q / (mean_flux.x + a * (mean_flux.y + a * (mean_flux.z + a * mean_flux.w)));
     if (model == 1) {
         response = vec4(min(x, 6.0e4));

@@ -9027,7 +9027,7 @@ Stop for independent review before closing I7 or proceeding to TEMPORAL-01/03.
 ## 2026-12-14 · TEMPORAL-01 / 03 — Temporal consolidation, production validation and native resource safety
 
 - **Received:** 2026-12-14, pasted into the Claude Code session; work on branch `temporal-01-iteration-03` from `90954ad`.
-- **Status:** delivered on 2026-12-14; awaiting independent review. TEMPORAL-01/02 accepted; I7 open. See [TEMPORAL-01-03.md](docs/TEMPORAL-01-03.md).
+- **Status:** delivered on 2026-12-14; accepted by independent review on 2026-12-15 (see JOURNEY-01 / 01). I7 complete within its current engineering scope. See [TEMPORAL-01-03.md](docs/TEMPORAL-01-03.md).
 
 ```text
 TEMPORAL-01 / Iteration 03 — Temporal consolidation, production validation and native resource safety
@@ -9480,4 +9480,568 @@ Do not confuse lossy delivery retention with lossless recovery.
 I7 can close when the temporal architecture, production workflow and resource requirements are sufficiently validated, with later-phase responsibilities explicitly preserved.
 If a significant native crash or production defect remains, keep it open and recommend targeted work.
 Stop for independent review before closing I7 or proceeding to I8.
+```
+
+## 2026-12-15 · JOURNEY-01 / 01 — Extended physical accretion disk, astronomical scale and journey foundations
+
+- **Received:** 2026-12-15, pasted into the Claude Code session; work on branch `journey-01-iteration-01` from `114118c`.
+- **Status:** in progress. TEMPORAL-01/03 accepted; I7 complete; I8 open.
+
+```text
+JOURNEY-01 / Iteration 01 — Extended physical accretion disk, astronomical scale and journey foundations
+1. Independent review decision
+TEMPORAL-01/03 is accepted.
+I7 — Temporal consistency — is complete within its current engineering scope.
+The independent reviewer accessed the 151-entry review archive, verified ZIP integrity and byte-identical correspondence between the bundled and separately uploaded report, inspected actual ring and encoder comparison images, examined crash diagnostics, regression logs, production manifests and numerical measurements.
+The original and regenerated frame logs for both rerendered 60-frame segments were independently compared: all 120 recorded SHA-256 frame hashes match.
+Accepted:
+
+* Demonstrated native GL crash mechanism and explicit window-lifetime correction.
+* Three clean conventional full GL runs, each 255 passed.
+* Process-isolated regression safeguard.
+* Existing geometric refinement architecture.
+* Boundary width k = 2.
+* 32 boundary samples for development.
+* 64 boundary samples as a quality alternative.
+* Exact material evaluation per base sample.
+* Native 8K production architecture.
+* Recoverable FFV1 intermediate workflow.
+* Delivery integrity and retention safeguards.
+* Encoder memory configuration frame-threads=1:pools=8.
+* CRF 10 as the preferred subsequent delivery candidate.
+* I7-DEV as the current development reference.
+
+I7-DEV full-size digest: b07f80e5d2531d55.
+Preserve every earlier configuration and the interactive default.
+Actual headset playback, keyframe-pulse visibility and YouTube delivery remain I11 requirements.
+2. Begin I8 — Cosmic scale and observer journey
+The project has so far developed and refined a comparatively compact inner accretion disk.
+We must now reconsider the actual astronomical environment and the experience of travelling through it.
+I8 responsibilities:
+
+* Physically motivated outer-disk extension.
+* Cooler outer material and emission.
+* Radial luminosity normalization.
+* Updated geodesic reach and occultation.
+* Material structure over substantially larger spatial scales.
+* Physical observer and material clocks.
+* Cinematic time compression.
+* Journey composition.
+* Initial observer distance and orientation.
+* Exposure and white-balance reassessment.
+* Temporal revalidation after changes.
+
+The first iteration should primarily establish the extended physical disk and its optical implications.
+Do not finalize the cinematic journey before investigating the environment.
+3. Project philosophy
+Quality takes precedence over iteration count.
+Every iteration must produce meaningful physical, numerical, architectural, visual or diagnostic progress.
+Do not choose a smaller disk merely because it is easier to render.
+Equally, do not choose an enormous disk merely because it creates a more spectacular image.
+The physical scenario and the intended immersive experience must justify the selected configuration.
+Preserve the ability to distinguish scientific modelling from artistic presentation.
+4. Freeze the I7 reference
+Freeze:
+
+* I7-DEV and its full configuration.
+* I6-REF.
+* Earlier physical and cinematic presets.
+* Current 6–18 r_g disk.
+* Current 300-second trajectory.
+* Current physical and cinematic clocks.
+* Current exact-field temporal integration.
+* Current boundary refinement.
+* Current radiance and delivery transforms.
+* Current production workflow.
+* Every preserved stellar and higher-order image failing case.
+
+Record matched scene-linear, display-linear and final visual controls.
+Do not change historical preset digests.
+Keep the interactive default unchanged.
+5. Audit the existing physical scenario
+Inspect actual source code and the accepted I5 physical-model documentation.
+Establish the complete current scenario B:
+
+* Black hole mass.
+* Schwarzschild spacetime.
+* Accretion rate or Eddington ratio.
+* Radiative efficiency.
+* Inner boundary.
+* Outer boundary.
+* Page–Thorne radial flux profile.
+* Effective temperature.
+* Colour correction.
+* Limb behaviour.
+* Optical-depth and opacity assumptions.
+* Material flux bounds.
+* Stellar environment.
+* Physical versus presentation luminosity scales.
+
+The current report describes a 10^9 solar-mass black hole at approximately 3% Eddington, with a disk extending from 6 to 18 r_g and maximum effective temperature near 29,225 K.
+Verify these parameters and their exact implementation.
+Distinguish physical assumptions from inherited legacy parameters that may no longer affect the selected rendering path.
+Do not assume every field in RenderConfig remains active.
+6. Physical outer-disk investigation
+The current 6–18 r_g annulus is estimated in the accepted physics documentation to contain approximately 28.5% of the full idealized thin disk's luminosity.
+Verify this result independently against the implemented relativistic radial flux law.
+Investigate plausible outer radii.
+Illustrative diagnostic values:
+
+* 18 r_g — frozen control.
+* 30 r_g.
+* 60 r_g.
+* 100 r_g.
+* 200 r_g.
+* Larger radii if physically motivated.
+
+These are experimental checkpoints, not predetermined production candidates.
+Research appropriate primary or authoritative references for thin accretion disks around supermassive black holes.
+Consider:
+
+* Thin-disk validity.
+* Optical thickness.
+* Radial temperature distribution.
+* Gas versus radiation pressure.
+* Vertical structure.
+* Thermal timescales.
+* Self-gravity at sufficiently large radii.
+* Physical outer truncation.
+* Relevant uncertainties.
+
+Do not assume that the Page–Thorne model remains physically applicable to arbitrarily large radii without qualification.
+Distinguish the physically plausible disk extent from the extent that contributes materially to visible-light images.
+7. Radial flux and luminosity normalization
+Extend the physical radial flux calculation without renormalizing the accepted inner disk merely to preserve its previous total integrated brightness.
+For each candidate radius, measure:
+
+* Bolometric luminosity.
+* Luminosity in the rendered spectral range.
+* Fraction of the idealized full-disk luminosity.
+* Emission-weighted radius.
+* Annular contribution to the observed image.
+* Effective temperature profile.
+* Relative contributions from inner and outer material.
+
+Distinguish local emitted flux, emitted luminosity and observer-dependent received radiance.
+Account for the appropriate radial integration convention.
+Document whether quantities refer to one disk face or both.
+Do not confuse coordinate annular area with relativistic proper area.
+Preserve the physical scenario B normalization.
+Treat exposure and artistic disk-to-sky presentation gains as separate later decisions.
+8. Outer-disk thermal emission
+Use the accepted spectral rendering architecture.
+Investigate how the outer temperature profile changes the emitted spectrum.
+Ensure the spectral basis remains valid for cooler material.
+Measure:
+
+* Temperature range.
+* Thermal chromaticity.
+* Spectral approximation error.
+* Visible-band intensity.
+* Observed frequency shifts.
+* Gamut behaviour.
+* Interaction with existing colour correction.
+
+If the extended disk reaches temperatures outside the validated spectral-basis domain, explicitly extend or redesign that domain.
+Do not silently clamp cooler temperatures into the old inner-disk range.
+Do not assign artificial orange or red colours according to radius.
+The observed colour gradient should originate in the physical thermal model and relativistic transport.
+9. Geodesic reach and crossing audit
+The existing exact disk integration and higher-order image architecture were developed for the 6–18 r_g annulus.
+Audit every assumption tied to the current outer radius.
+Inspect:
+
+* Ray reach.
+* Captured-versus-escaping classification.
+* Disk-plane crossing enumeration.
+* Intersection intervals.
+* Geometric breakpoints.
+* Strong-deflection coordinates.
+* Orbit tables and lookup ranges.
+* Earlier-crossing occultation.
+* Direct versus higher-order image classification.
+* Near-critical ray treatment.
+* Interior observer rays.
+* Partial footprint integration.
+
+The current documentation describes certain higher-order images and captured-ray crossings as consequences of the compact annulus.
+Those conclusions must be re-derived for the extended disk.
+Do not assume they remain valid when the outer boundary changes.
+10. Independent optical references
+Extend the accepted float64 Schwarzschild orbit references to the candidate radii.
+Construct controlled cases where the existing compact-disk assumptions may fail.
+Include:
+
+* Observer outside the disk's outer radius.
+* Observer at a comparable radius to the disk's outer edge.
+* Observer radially inside the disk extent.
+* Nearly edge-on views.
+* Face-on views.
+* Strong-field views.
+* Photon sphere.
+* Horizon.
+* Interior observer.
+
+Distinguish the observer's radial position from whether the observer actually intersects the physical disk plane.
+Validate crossing order and opaque occultation against independent ray references.
+Do not treat physically obscured higher-order images as a rendering defect.
+Conversely, do not remove visible images to simplify the implementation.
+Preserve the existing crossing-5+ failing case for I10.
+If the extended disk reveals additional defects, record them explicitly.
+11. Outer material architecture
+The accepted bounded D5 material was developed over a compact radial domain.
+Simply stretching its texture across a larger disk could destroy the inner structure that we spent ten iterations refining.
+Investigate:
+
+* Existing material coordinates.
+* World-space feature sizes.
+* Radial texture resolution.
+* Local turbulence scale assumptions.
+* Differential rotation.
+* Outer material continuity.
+* Inner and outer thermal response.
+* Radial boundary transitions.
+* Multiscale filtering.
+* Procedural field generation cost.
+
+Retain the accepted inner material as a frozen control.
+Consider candidate architectures such as:
+
+* Multiple radial material domains.
+* Logarithmic radial coordinates.
+* Multiresolution procedural fields.
+* Independently generated outer material with continuous overlap.
+* Other justified world-space approaches.
+
+Do not select an architecture solely because it resembles one large existing texture.
+Avoid visible seams, repeated texture patterns and abrupt changes in filament scale.
+12. Preserve the accepted inner material
+The inner disk must not become less accurate or lose its established visual structure merely because the outer disk is larger.
+Compare the 6–18 r_g portion of every candidate with the frozen reference.
+Measure:
+
+* Local feature scales.
+* Flux normalization.
+* Material statistics.
+* Spectral response.
+* Angular and radial coherence.
+* Native crop detail.
+* Temporal motion.
+* Sampling and filtering behaviour.
+
+Where the inner physical material is unchanged, its emitted radiance should remain unchanged.
+Observed images may legitimately change because new outer material alters occultation or introduces additional radiative contributions.
+Distinguish these effects.
+13. Material physics over the extended radius
+Review the assumptions used by bounded D5.
+The existing local flux limit was motivated by a particular range of disk radii and physical thickness estimates.
+Re-evaluate that justification for cooler outer material.
+Investigate:
+
+* Radial disk thickness.
+* Characteristic turbulence scale.
+* Thermal response.
+* Flux contrast.
+* Relevant dynamical times.
+* Material feature lifetime.
+* Dependence on local orbital frequency.
+
+Do not automatically extrapolate the inner disk's flux bounds or material lifetime to every outer radius.
+The procedural material remains phenomenological; do not present it as a GRMHD simulation.
+At this stage, prioritize a defensible architecture and significant physical differences over unnecessary material-model complexity.
+14. Outer-edge treatment
+Retain disk_edge_exact.
+Investigate the physical and numerical treatment of the selected outer boundary.
+Distinguish:
+
+* A physical disk truncation.
+* A smooth change in emissivity.
+* A computational rendering cutoff.
+* An artistic taper.
+
+Do not apply an arbitrary sharp edge if it produces a visibly implausible termination.
+Do not introduce a broad fade that silently removes substantial physical luminosity.
+Revalidate:
+
+* Floating-point leakage.
+* Footprint integration.
+* Outer-edge occultation.
+* Absolute photometric diagnostics.
+* Higher-order images of the outer edge.
+
+Document remaining approximation errors.
+15. Observer trajectory terminology
+Correct the inconsistency between:
+
+* Radial free fall from rest at infinity.
+* Radial free fall from rest at 60 r_g.
+
+The current equation dr/dτ = −sqrt(2/r) corresponds to the marginally bound radial Schwarzschild trajectory.
+The visualization begins at 60 r_g, but the observer already has inward velocity under this model.
+Verify the actual implementation, initial four-velocity, conserved energy and local tetrad.
+Use physically precise terminology.
+If considering alternative trajectories, distinguish them explicitly from the existing control.
+Do not silently alter the accepted observer geodesic.
+16. Physical scales and clocks
+For scenario B, establish a definitive physical scale table:
+
+* Gravitational radius in kilometres and astronomical units.
+* Event horizon radius and diameter.
+* ISCO radius.
+* Candidate outer disk radii.
+* Gravitational time unit.
+* Observer proper time.
+* Orbital periods at representative disk radii.
+* Current material-clock advance.
+* Film playback time.
+
+Distinguish:
+A. Coordinate time used to describe orbital material.
+B. Observer proper time.
+C. Local material proper time where relevant.
+D. Procedural material simulation time.
+E. Cinematic playback time.
+The current film spans approximately 218.78 M of observer proper time, or 12.47 physical days, from 60 to 0.75 r_g.
+Its existing material clock advances approximately 54.70 M.
+Verify these values against the actual trajectory.
+17. Material pattern speed audit
+Inspect the legacy normalization of the procedural material's differential rotation.
+Distinguish its radial dependence from its absolute physical angular speed.
+Compare the implemented pattern speed with the appropriate Schwarzschild circular-orbit frequency.
+Identify the relationship between:
+
+* Physical angular velocity.
+* Coordinate time.
+* Observer proper time.
+* Material simulation time.
+* Cinematic time compression.
+
+Do not assign material evolution directly to observer proper time without documenting the physical approximation.
+Investigate whether the current material clock substantially underestimates or overestimates physical orbital evolution.
+Provide illustrative motion comparisons using physically motivated candidate clocks.
+Do not permanently select the new material clock in this iteration unless its justification is clear.
+18. Retarded emission-time implications
+The current renderer evaluates the entire disk at one global material time.
+Extending the disk increases the potential difference between the emission times of photons arriving at the same observer event.
+Investigate the scale of the resulting approximation.
+Estimate relevant light-travel and strong-field delays for representative direct and higher-order paths.
+Compare them with:
+
+* Orbital timescales.
+* Material feature lifetime.
+* Thermal evolution timescales.
+
+Use a consistent spacetime time coordinate.
+Do not infer physical source-time relationships simply by subtracting arbitrary observer proper times.
+The existing I9 requirement remains: determine whether retarded emission-time modelling is necessary for the final scientific interpretation.
+If the extended disk makes this architectural issue substantially more important, identify the consequences early.
+Do not implement a complete retarded-time renderer without independent review.
+19. Native visual exploration
+Generate meaningful matched comparisons of the compact and extended disk candidates.
+Include:
+
+* Distant approach.
+* Current initial radius.
+* Intermediate approach.
+* 30 r_g.
+* 14 r_g.
+* Close material.
+* Face-on.
+* Nearly edge-on.
+* Photon sphere.
+* Horizon.
+* Interior.
+* Rear-facing universe.
+
+Provide:
+
+* Full equirectangular panoramas.
+* Conventional perspective views.
+* Headset-like 95–110 degree perspective views.
+* Native material crops.
+* Direct and higher-order image isolation.
+* Thermal colour and luminosity comparisons.
+* Occultation diagnostic views.
+
+Use fixed presentation controls initially.
+Do not independently normalize every radius candidate in a way that hides real brightness differences.
+20. Presentation reassessment
+After establishing the extended physical radiance, evaluate the accepted R1 cinematic presentation.
+Investigate whether cooler outer material naturally improves:
+
+* Warm-to-cool colour separation.
+* Perceived scale.
+* Plasma luminosity.
+* Foreground-to-background hierarchy.
+* Shadow readability.
+* Overall immersion.
+
+Retain the existing 40% partial Bradford adaptation, R1 curve, compact glare and fixed exposure as the initial control.
+Only perform a targeted exposure and white-balance comparison after the physical candidates are understood.
+Do not reopen the complete I6 tone-mapping architecture.
+Do not use artificial warm grading to compensate for an incorrectly implemented outer temperature profile.
+21. Initial journey exploration
+The existing five-minute journey begins at 60 r_g.
+An extended disk may significantly change the context of this starting position.
+Investigate candidate initial distances relative to the physical disk extent.
+Consider:
+
+* Beginning outside the visible disk.
+* Beginning at a distance that establishes the full astronomical object.
+* The apparent angular size of the black hole.
+* The apparent angular size of the disk.
+* The amount of visible surrounding universe.
+* The viewer's ability to understand the object before approaching it.
+
+Do not assume that the final initial distance must be 60 r_g.
+Do not permanently change the physical trajectory yet.
+Produce matched establishing views and a preliminary recommendation.
+22. Preliminary cinematic structure
+The reviewer proposes four broad acts:
+
+1. Encounter and scale establishment.
+2. Approach and extended-disk immersion.
+3. Strong-field optical experience.
+4. Horizon crossing and interior.
+
+Treat this as a preliminary composition framework, not an approved storyboard.
+The physical journey need not allocate equal time to each act.
+Identify which astronomical effects deserve sustained viewing time.
+Do not impose rapid camera rotations or artificial flashes for dramatic effect.
+Preserve the distinction between an observer moving through spacetime and a viewer freely rotating their head inside the 360-degree video.
+Detailed pacing and trajectory selection belong to a subsequent I8 iteration.
+23. Temporal revalidation requirements
+I7-DEV was validated for the compact disk and existing trajectory.
+Do not assume the same integration parameters remain adequate after major changes.
+Preserve and later revalidate:
+
+* 4/8/16 base temporal samples.
+* Geometric boundary sweep.
+* Boundary width k = 2.
+* 32/64 boundary samples.
+* Refinement-stratum material reuse.
+* 180-degree shutter.
+* Material temporal frequency.
+* Observer velocity and acceleration.
+* Strong-field sampling.
+* Full-sphere temporal continuity.
+
+For this iteration, perform sufficient targeted tests to detect significant new problems.
+Do not repeat the complete I7 investigation before selecting the extended physical scene.
+24. Rendering performance and memory
+The owner's development hardware remains:
+
+* RTX 3050 Laptop GPU, 4 GB VRAM.
+* Intel Core i5-13500H.
+* 16 GB system RAM.
+* Windows 11.
+
+Measure the additional cost introduced by each extended-disk architecture.
+Include:
+
+* Field generation.
+* Texture memory.
+* Geodesic and crossing evaluation.
+* Direct and higher-order integration.
+* Peak VRAM.
+* Native 8K frame time.
+* Temporal field updates.
+* Refinement costs.
+
+Use banded rendering where required to avoid GPU watchdog resets.
+Do not alter Windows watchdog settings.
+Avoid requiring more hardware before identifying architectural alternatives.
+Performance is important, but do not reject a physically and visually superior candidate prematurely.
+I10 remains the full rendering convergence and performance phase.
+25. Preserve I10 convergence requirements
+The following remain mandatory:
+
+* Sample-count-independent stellar image definition.
+* Strong-field stellar spatial and temporal convergence.
+* Explicit-source capacity limitations.
+* Robust stellar image-branch enumeration.
+* Preserved 30-degree-star failing case.
+* Narrow higher-order disk spatial convergence.
+* Crossing-5+ numerical correction.
+* Efficient localized integration.
+* GPU scheduling.
+* Final temporal revalidation.
+
+The previous 2 × 2 versus 4 × 4 spatial comparison changes narrow boundary values by up to 430%.
+Do not interpret temporal convergence against the current spatial estimator as full physical convergence.
+The extended disk must not conceal these defects.
+26. Production integrity follow-ups
+Preserve the accepted production architecture.
+The native trial provenance records indicate a dirty Git working tree.
+Before final production, establish reproducible source retention, not merely source hashes.
+Record or preserve:
+
+* Committed source revision or complete source snapshot.
+* Required shaders.
+* Required assets.
+* Configuration.
+* Dependency versions.
+* Relevant environment details.
+
+Do not promise cross-machine or cross-driver bitwise determinism.
+Delivery content-check optimization remains an I10 follow-up.
+Any future render-time reference statistics must retain sufficient spatial and temporal sensitivity; simple aggregate statistics are not a substitute for meaningful content verification.
+Do not undertake the complete production optimization during I8.
+27. Regression
+Run complete CPU and conventional GL suites.
+Preserve the process-isolated GL runner.
+Verify:
+
+* All frozen presets.
+* I7-DEV output.
+* Existing temporal references.
+* Explicit window closure.
+* Resource-lifetime discipline.
+* No mixed live pyglet and standalone contexts.
+* Geodesic references.
+* Current compact disk.
+* Spectral references.
+* Spherical consistency.
+* Existing production recovery.
+* Preserved stellar and higher-order failing cases.
+
+Add appropriate new tests for extended disk reach, occultation, radial flux and material coordinates.
+Do not modify earlier frozen configurations to make the new experiments pass.
+28. Deliverables
+Create docs/JOURNEY-01-01.md and a compact independent-review ZIP containing:
+
+1. Existing physical scenario audit.
+2. Literature and physical-model references.
+3. Outer-disk radius investigation.
+4. Radial luminosity and temperature profiles.
+5. Spectral-domain validation.
+6. Re-derived geodesic reach and occultation.
+7. Independent optical comparisons.
+8. Outer material architecture experiments.
+9. Inner-material preservation tests.
+10. Outer-edge diagnostics.
+11. Physical scale table.
+12. Observer trajectory and clock audit.
+13. Material pattern-speed findings.
+14. Retarded emission-time significance assessment.
+15. Matched native visual comparisons.
+16. Selected motion comparisons.
+17. Preliminary presentation findings.
+18. Initial-distance and composition exploration.
+19. Native RTX 3050 performance and memory.
+20. Raw regression logs.
+21. Preferred physical disk candidate or justified next experiments.
+22. Remaining limitations and recommended next iteration.
+
+Update PROJECT_CONTEXT.md, CURRENT_STATE.md, DECISION_LOG.md, PHYSICS.md, BENCHMARKS.md and applicable repository records.
+Preserve the distinction between accepted decisions and proposed candidates.
+29. Acceptance philosophy
+I8 is an opportunity to substantially improve the astronomical environment and the immersive experience.
+Do not treat the current compact disk, five-minute duration or initial observer distance as immutable.
+Do not confuse increased geometric size with scientific accuracy.
+Do not compromise the established inner material to extend the outer disk.
+Do not use artistic colour as a substitute for physical spectra.
+Do not allow a cinematic decision to silently change the underlying physical interpretation.
+Explore alternatives, measure their consequences and preserve reproducible controls.
+Stop for independent review before selecting the definitive extended disk, beginning JOURNEY-01/02 or closing I8.
 ```
