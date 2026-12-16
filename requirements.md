@@ -10049,7 +10049,7 @@ Stop for independent review before selecting the definitive extended disk, begin
 ## 2026-12-15 · JOURNEY-01 / 02 — Extended material refinement, spectral completeness and journey composition
 
 - **Received:** 2026-12-15, pasted into the Claude Code session; work on branch `journey-01-iteration-02` from `381c03d`.
-- **Status:** delivered on 2026-12-15; awaiting independent review. JOURNEY-01/01 accepted; I8 open. See [JOURNEY-01-02.md](docs/JOURNEY-01-02.md).
+- **Status:** delivered on 2026-12-15; accepted by the independent review on 2026-12-15 (recorded in the JOURNEY-01 / 03 brief below, section 1). See [JOURNEY-01-02.md](docs/JOURNEY-01-02.md).
 
 ```text
 JOURNEY-01 / Iteration 02 — Extended material refinement, spectral completeness and journey composition
@@ -10629,4 +10629,604 @@ Do not confuse orbital normalization with a complete emission-time model.
 Do not choose journey pacing independently of the material clock.
 Every experiment should produce meaningful scientific, visual, numerical or architectural progress.
 Stop for independent review before finalizing the extended disk or proceeding to JOURNEY-01/03.
+```
+
+## 2026-12-15 · JOURNEY-01 / 03 — Immersive journey composition, full-sphere presentation and interior experience
+
+- **Received:** 2026-12-15, pasted into the Claude Code session; work on branch `journey-01-iteration-03` from `e6878fd`.
+- **Status:** delivered on 2026-12-16; awaiting independent review. See [JOURNEY-01-03.md](docs/JOURNEY-01-03.md). JOURNEY-01/02 accepted; I8 open.
+
+```text
+JOURNEY-01 / Iteration 03 — Immersive journey composition, full-sphere presentation and interior experience
+1. Independent review decision
+JOURNEY-01/02 is accepted. I8 remains open.
+The independent reviewer accessed the 260-entry archive, verified ZIP integrity and byte-identical correspondence with the separately uploaded report, inspected actual material-resolution comparisons, native join crops, sky-gain comparisons, extended-disk presentation montages, the journey storyboard, retarded-time pattern comparisons, selected numerical JSON and regression logs.
+Accepted:
+
+* Beading root cause: subtexel filament point sampling.
+* Analytic brightness-preserving filament prefilter.
+* D1 resolution of 4096².
+* M2 material configuration.
+* Hybrid C feature-scale law as the working choice.
+* Constant flux bound X = 10.
+* Narrower domain transitions provisionally.
+* Domain-specific cooler thermal response nodes.
+* Corrected visible-band photometry.
+* Solid-angle-weighted optical and luminance diagnostics.
+* Keplerian global-time material clock.
+* Horizon-regular retarded-time reference.
+* Source-snapshot architecture.
+* Clean conventional and process-isolated GL regression.
+* Preservation of earlier frozen references.
+
+The definitive disk extent, presentation, journey duration, pacing and interior composition remain unselected.
+2. Working configuration
+Use the existing C200 candidate as the primary extended control:
+I7-DEV +
+disk_extent=200
+disk_domain_sizes=4096,2048,2048
+disk_domain_prefilter=0.7
+disk_domain_basis=cool
+disk_domain_blend=0.25
+disk_domain_scales=0.94,0.69,0.57
+Reported performance configuration digest: 3e3893c4d8301993.
+Use the physically normalized Keplerian global-time clock for journey experiments.
+Retain the legacy clock as an artistic historical control.
+Use 300 r_g and 450 seconds as the provisional trajectory and duration.
+Do not treat sky gain × 0.25 or the current authored exposure as selected final settings.
+3. Primary objectives
+A. Resolve the full-sphere presentation conflict between disk visibility and surrounding universe visibility.
+B. Improve the cinematic pacing and composition of the observer journey.
+C. Design a scientifically defensible and immersive event-horizon crossing and interior ending.
+D. Perform a final targeted investigation of extended physical opacity.
+E. Validate the selected journey and presentation through actual continuous motion.
+F. Consolidate outstanding I8 material and optical issues.
+G. Prepare for I8 closure and the I9 scientific audit.
+Do not repeat the complete JOURNEY-01/01 or JOURNEY-01/02 investigations.
+Do not reopen the complete I6 tone-mapping architecture.
+Do not implement the complete I9 retarded-time renderer or I10 convergence redesign during this iteration.
+4. Freeze JOURNEY-01/02
+Preserve:
+
+* Every historical preset.
+* I7-DEV.
+* JOURNEY-01/01 candidates.
+* C200.
+* M1, M2 and M3 resolution comparisons.
+* Analytic prefilter diagnostics.
+* Feature-scale candidates A, B and C.
+* Radial flux-bound comparisons.
+* Cooler thermal reconstruction references.
+* Corrected photometry.
+* Extended optical references.
+* Existing sky-gain comparisons.
+* Authored exposure candidate.
+* Legacy and Keplerian clock comparisons.
+* Retarded-time reference.
+* Current 450-second journey.
+* Current storyboard.
+* Native performance measurements.
+* Source-snapshot tests.
+
+Record actual configuration digests and source hashes.
+Keep the interactive default unchanged.
+5. Final targeted disk-extent investigation
+The 200 r_g disk remains the preferred detailed-material candidate.
+It contains approximately:
+
+* 89.2% of the idealized luminosity at infinity.
+* 92.5% of local 380–780 nm radiant power.
+* 92.1% of photopic luminous flux.
+
+The 400 r_g disk contains approximately 99% of the corresponding visible quantities.
+The main remaining difference is opacity, not emitted visible light.
+At 300 r_g the 200 r_g disk covers approximately 5.4% of the celestial sphere, while the 400 r_g disk covers approximately 28.3%.
+Investigate a limited additional candidate separating:
+
+* High-detail thermal material extent.
+* Economical outer thermal emission.
+* Physical opaque coverage.
+* Physical or modelled outer truncation.
+
+For example, preserve detailed material to 200 r_g and continue lower-cost emission and opaque coverage toward 400–563 r_g.
+Do not assume this architecture is preferable before evaluating its visual and physical consequences.
+Avoid allocating another full-resolution material domain unnecessarily.
+Use a physically motivated taper or explicitly stated truncation assumption.
+Compare the resulting appearance at 600, 400, 300, 150, 60 and 14 r_g.
+Include complete panoramas, not only forward views.
+If the 200 r_g truncation remains preferable, document the associated missing occultation as a deliberate physical-model assumption.
+Do not claim that a 200 r_g truncation represents the entire physically expected thin disk.
+6. Outer material consolidation
+Accept the M2 prefilter correction.
+The beading artifact is resolved in the tested D1 views.
+Preserve the distinction between conservation of integrated filament amplitude before thermal conversion and the final normalized thermal radiance.
+The remaining material concerns are:
+
+* D2 and D3 softness at their inner ends.
+* Residual variance dip near the D2/D3 overlap.
+* Unexplained kinked streaks in fully H-scaled candidate B.
+* Absolute displacement-field scale assumptions.
+
+Use targeted experiments to determine whether any of these defects are significantly visible during the actual selected journey.
+Inspect the D2/D3 transition during continuous motion.
+Measure spatial structure and contrast across the join.
+Do not artificially amplify contrast merely to remove the measured variance dip.
+Do not reopen the accepted inner morphology.
+Preserve B's failing case if the kinked-streak cause is not investigated further.
+7. Thermal reconstruction follow-up
+The cooler basis is accepted within its tested domain.
+Retain domain-specific response nodes and reconstruct each domain to radiance before blending.
+Preserve the independent Planck-spectrum reference.
+A per-pixel exact-spectrum comparison of representative extended images remains desirable during I9.
+For I8, verify that the selected material and extent do not create a materially significant new population of out-of-domain samples.
+Distinguish:
+
+* Relative spectral error.
+* Absolute radiance error.
+* Display-domain significance.
+* Actual headset visibility.
+
+Do not claim that small absolute errors are necessarily invisible under every possible exposure.
+8. Presentation objective — the entire celestial sphere matters
+The existing proposal of sky gain × 0.25 with authored exposure improves the distant disk.
+However, the supplied storyboard shows an extremely dark rear hemisphere through much of the journey.
+The detected rear stellar maxima at 14 r_g decrease from approximately 20,700 to 8,700.
+This count is a numerical diagnostic, not a direct measure of headset-visible stars.
+The project is a 360-degree experience, not a conventional forward-facing film.
+The viewer may look toward:
+
+* The black hole.
+* The disk landscape.
+* The upper sky.
+* The rear universe.
+* Peripheral lensed images.
+* The remaining luminous directions inside the horizon.
+
+Do not optimize the forward viewport while neglecting the rest of the celestial sphere.
+9. Sky-gain and exposure alternatives
+Compare a focused set of presentation candidates:
+A. Existing accepted sky gain × 1.0 and original exposure.
+B. Sky gain × 0.5 with revised authored global exposure.
+C. Sky gain × 0.25 with the current authored exposure.
+D. Sky gain × 0.5 with revised exposure and restrained near-black presentation treatment, if justified.
+E. Physical relative-radiance control.
+The physical disk-to-sky radiance hierarchy differs dramatically from the cinematic representation.
+Preserve this distinction in configuration and documentation.
+Use fixed intrinsic sky gain within each candidate.
+Do not dynamically change astronomical sky brightness according to disk extent or observer position merely to conceal occultation effects.
+Global authored exposure may vary smoothly along the journey.
+Do not use separate arbitrary exposures for the front and rear hemispheres.
+10. Near-black presentation
+If investigating a restrained shadow treatment, preserve:
+
+* Exact black in genuinely light-free directions.
+* Physical occultation.
+* The black-hole shadow.
+* Relative colour information where practical.
+* Spatial consistency.
+* Temporal continuity.
+
+Do not introduce a universal positive black offset.
+Do not add artificial stars, illumination or haze to captured-ray regions.
+Do not create an emissive artificial interior.
+Any nonphysical shadow treatment must remain an explicitly labelled presentation choice.
+Retain the accepted R1 architecture, 40% Bradford adaptation, highlight desaturation and compact spherical glare unless a specific significant defect is demonstrated.
+11. Full-sphere presentation metrics
+Evaluate each presentation candidate using:
+
+* Solid-angle-weighted disk radiance.
+* Solid-angle-weighted sky radiance.
+* Forward, rear, lateral, zenith and nadir views.
+* Near-black display-code distribution.
+* Faint stellar visibility diagnostics.
+* Stellar local contrast.
+* Diffuse sky structure.
+* Disk brightness hierarchy.
+* Occulted-background comparison.
+* Shadow preservation.
+* Highlight detail.
+* Exposure continuity.
+
+Use the existing provisional LCD threshold only as one diagnostic.
+Include threshold sensitivity.
+Do not equate a display-code threshold with measured Quest 3 visibility.
+Actual headset evaluation remains I11.
+12. Authored exposure
+The existing candidate increases distant exposure by two stops relative to the previous presentation while reducing sky gain.
+Investigate an exposure path appropriate to each sky-gain alternative.
+Use a smooth deterministic function of observer state or playback time.
+Validate:
+
+* Exposure value.
+* First derivative.
+* Second derivative where relevant.
+* Maximum rate of change.
+* Brightness continuity.
+* Absence of visible pumping.
+* Near-horizon behaviour.
+* Full-sphere consistency.
+
+Do not introduce an artificial exposure event at the horizon.
+Avoid dynamic exposure that depends unpredictably on the distribution of rendered pixels.
+Retain the physical scene-linear radiance independently.
+13. Physical material clock
+Adopt the Keplerian global-time material reference.
+For the marginally bound observer, elapsed proper time equals elapsed PG time.
+For circular material at fixed radius:
+dφ/dT = r^(-3/2).
+This gives the correct circular-orbit normalization on a global PG time slice.
+It is not a retarded emission-time renderer.
+The proposed journey from 300 r_g to 0.75 r_g spans approximately 139.6 physical days.
+The inner disk completes approximately 26.5 rotations at 6 r_g.
+There is already visible material evolution during the distant approach.
+Do not introduce artistic acceleration without a specific demonstrated need.
+Retain physical feature lifetimes in local orbital-period units.
+Preserve the legacy 5.14× clock as a historical control.
+14. Retarded emission time handover
+The new horizon-regular reference is accepted within its demonstrated scope.
+The measured inner-disk phase differences and rotating-pattern comparisons establish significant consequences of ignoring emission delay.
+I9 must investigate a practical production correction, rather than merely restating the limitation.
+Preserve:
+
+* Independent PG delay reference.
+* Schwarzschild exterior comparison.
+* Step-halving convergence.
+* Direct and second-image delay distributions.
+* Same-source multiple-image cases.
+* Horizon and interior cases.
+* Rotating-pattern comparisons.
+
+Document the distinction between:
+A. Global PG slice.
+B. Retarded angular lookup.
+C. Retarded material evaluation including feature creation and decay.
+D. Cached material history.
+Angular lookup alone does not reproduce material births, deaths and nonlinear filtering.
+Do not present it as exact retarded material evolution.
+Consider compact procedural evaluation and history representations during I9.
+Do not implement the complete retarded-time renderer during this I8 iteration.
+15. Starting distance
+Retain 300 r_g as the preferred initial distance for C200.
+The float64 optical calculations give approximately:
+
+* Disk angular width: 74 degrees.
+* Disk angular height: 41 degrees.
+* Shadow diameter: 1.8 degrees.
+* Solid-angle coverage: 5.4%.
+
+Compare 300 and 400 r_g establishing views under the improved presentation.
+Include larger starting radii only where a larger opaque disk candidate justifies them.
+Consider:
+
+* Full-system readability.
+* Initial shadow visibility.
+* Space surrounding the object.
+* Material evolution.
+* Viewer orientation.
+* Initial opportunity to explore the full sphere.
+
+Do not permanently select the starting distance solely from the angular-width statistic.
+16. Journey pacing
+The existing 450-second timeline allocates approximately:
+
+* 81 s outside 200 r_g.
+* 111 s from 200 to 60 r_g.
+* 93 s from 60 to 18 r_g.
+* 62 s from 18 to 6 r_g.
+* 57 s from 6 to 2 r_g.
+* 47 s inside the horizon.
+
+The reviewer considers the current initial and intermediate passages potentially too compositionally similar.
+Investigate reallocating some playback time toward the most interesting optical phenomena.
+Do not equate cinematic time with uniform physical proper time.
+Preserve the marginally bound physical trajectory and local observer tetrad.
+Only the mapping between physical observer time and playback time should change unless an alternative trajectory is explicitly investigated and labelled.
+Use a smooth monotonic mapping.
+Avoid abrupt changes in cinematic clock rate.
+Do not introduce a discontinuity at the event horizon.
+17. Alternative pacing frameworks
+Compare a small number of justified schedules:
+A. Existing 7.5-minute schedule.
+B. A revised 7.5-minute schedule giving greater emphasis to the strong-field regime.
+C. A more compact approximately 6-minute experience.
+D. A longer schedule only if additional viewing time materially improves the experience.
+Use inexpensive chronological previews and selected continuous-motion windows.
+Do not render multiple complete native 8K films.
+Evaluate the extent to which each stage reveals a new astronomical phenomenon rather than simply increasing apparent size.
+The current 7.5-minute duration remains provisional.
+18. Strong-field optical experience
+Identify specific observer intervals showing distinctive optical effects.
+Include:
+
+* Increasing gravitational lensing.
+* Changes in direct and higher-order disk images.
+* Aberration of the surrounding universe.
+* Frequency shifts.
+* Apparent shadow expansion.
+* Photon-sphere passage.
+* Event-horizon crossing.
+* Interior optical geometry.
+
+Use actual ray-traced output.
+Do not introduce fictitious optical effects to improve dramatic pacing.
+Where scientifically appropriate, identify visual phenomena that could later be explained through optional narration.
+Do not describe every narrow luminous curve as the photon sphere.
+Distinguish the geometric photon sphere, critical curve, shadow and higher-order luminous images.
+19. Ending investigation — mandatory
+The existing storyboard becomes completely dark in a 100-degree forward view from approximately 426 seconds to the endpoint.
+The narrower 88-degree view loses the luminous region earlier.
+This does not imply that the entire celestial sphere is dark.
+The light moves outside the centred forward viewport.
+Construct a full-sphere interior survey.
+Include:
+
+* Immediately before crossing.
+* Horizon.
+* Several interior observer radii.
+* Existing endpoint at 0.75 r_g.
+
+Measure:
+
+* Solid angle containing escaping-source light.
+* Luminous angular regions relative to the infall direction.
+* Direct and higher-order disk contributions.
+* Visible sky contributions.
+* Distribution of display luminance.
+* Changes in the most informative viewing directions.
+
+Use actual 360-degree panoramas and matched perspective extractions.
+Do not infer the full-sphere appearance from the forward crop alone.
+20. Interior viewing composition
+Compare three approaches:
+A. Preserve a stable forward orientation and allow the viewer to explore freely.
+B. Slowly redirect the nominal panorama orientation toward informative lateral optical structures.
+C. Shorten the interior interval and redistribute the available viewing time.
+The reviewer's preliminary preference is a combination of A and C.
+A panorama orientation change is not a physical change to the infall trajectory.
+Any authored rotation of the sphere can induce unwanted perceived motion in VR.
+Measure its angular velocity and acceleration.
+Do not force a rapid camera turn.
+Do not assume that a chosen default viewing direction prevents the user from looking elsewhere.
+Preserve the freedom to explore the complete sphere.
+21. Attention guidance
+Consider whether sparse narration or spatial audio could encourage the viewer to explore the relevant directions.
+Illustrative concepts:
+
+* Draw attention to the lensed disk beside the viewer.
+* Encourage looking back toward the changing visible universe.
+* Explain that crossing the horizon does not create a visible physical surface.
+* Allow periods without narration for observation.
+
+Do not permanently add narration, visual arrows, subtitles or other presentation elements without independent review.
+Prepare optional attention-guidance timing as part of the storyboard.
+Do not add sound as though it physically propagates through empty space.
+Any soundtrack or spatial cue is a cinematic element.
+22. Scientific endpoint
+Retain 0.75 r_g as the current endpoint unless a different endpoint is justified.
+The simulation does not reach the classical singularity.
+Do not depict a fabricated singularity surface, luminous tunnel or quantum-gravity effect.
+Distinguish:
+
+* Event-horizon crossing.
+* Interior evolution.
+* The classical singularity.
+* Limits of the adopted physical model.
+* Physical survival of an observer.
+
+The experience represents an idealized observer and modeled optical environment.
+It must not claim to depict a real surviving human journey.
+23. Selected continuous-motion passages
+Render representative passages of sufficient duration to assess the revised composition.
+Include:
+
+* Initial establishing interval.
+* Distant approach.
+* Disk landscape.
+* One outer-domain transition.
+* Close disk.
+* Photon-sphere approach.
+* Horizon crossing.
+* Interior ending.
+
+Prefer economical full-sphere rendering with appropriate perspective extractions.
+Use selected native 8K crops or short native passages where resolution matters.
+Do not rely exclusively on isolated stills.
+Retain exact timestamps and physical observer states.
+Where alternative view orientations are compared, use the same underlying panoramas when possible.
+24. Temporal validation
+Use I7-DEV integration as the starting point.
+The revised journey changes:
+
+* Cinematic clock rate.
+* Apparent angular displacement.
+* Material evolution.
+* Exposure schedule.
+* Potential panorama orientation.
+
+Revalidate representative challenging windows.
+Compare against denser temporal references while keeping the exposure interval and spatial estimator fixed.
+Measure:
+
+* Display-domain temporal integration residual.
+* First and second differences of reference residual.
+* Material motion.
+* Stellar motion.
+* Narrow-image motion.
+* Boundary sweep.
+* Exposure continuity.
+* Domain transition stability.
+* Spherical seam and pole behaviour.
+
+Do not interpret raw second differences of rendered frames as pure numerical instability.
+Genuine physical variation contributes to that statistic.
+Preserve the known unresolved strong-field stellar and ring spatial defects for I10.
+25. Shutter and sampling
+Retain the 180-degree shutter provisionally.
+The previous reduced-resolution sky-free material tests show adequate base temporal integration in the tested windows.
+They do not establish complete native 8K temporal convergence of the revised full sphere.
+Investigate whether the new trajectory introduces any specific inadequacy in:
+
+* 4/8/16 base sampling.
+* Geometric boundary refinement.
+* Boundary width k = 2.
+* 32/64 boundary samples.
+* Refinement material-time reuse.
+
+Do not repeat the complete I7 architecture investigation.
+Final joint spatial-temporal convergence remains dependent on I10.
+26. Native resource measurements
+The C200 candidate reaches approximately 3,763 MiB dedicated VRAM on the 4 GB RTX 3050.
+Nominal remaining capacity is approximately 333 MiB.
+Native frame times range from approximately 9 seconds in exterior states to 52 seconds in the tested deep-interior state.
+Investigate the resource implications of selected new presentation and opacity candidates.
+Measure representative initial-distance states, which were not included in the previous native benchmark.
+Preserve banded rendering, explicit resource lifetime and texture-unit ownership.
+Do not increase Windows watchdog timeouts.
+Avoid unnecessary concurrent high-memory applications.
+Do not add large new texture allocations without establishing their necessity.
+The complete GPU architecture optimization remains I10.
+27. Updated production-cost estimate
+The previous five-minute compact-disk estimates no longer represent the proposed journey.
+For each shortlisted pacing framework, estimate production cost using measured frame times across the actual timeline.
+Do not extrapolate the most expensive interior frame to the entire film.
+Separate:
+
+* Scene rendering.
+* Material evaluation.
+* Boundary refinement.
+* Display processing.
+* Readback.
+* Lossless intermediate writing.
+* Initial integrity verification.
+* Delivery encoding.
+* Delivery content verification.
+* Final assembly.
+
+Report estimated storage for full-master retention and bounded-retention modes.
+Use measured or explicitly labelled assumed intermediate compression rates.
+Final production estimates remain provisional until I9, I10 and I11.
+Do not reduce duration or scientific quality solely to improve the current cost estimate.
+28. Production source snapshot
+Accept the new source-snapshot architecture in principle.
+The previous tests reconstruct the source tree and reproduce the configuration digest.
+Complete one targeted validation:
+
+* Rebuild the relevant tree from the preserved snapshot.
+* Recreate the required environment and caches.
+* Render a recorded reference frame.
+* Compare the resulting scene-linear and final output hashes.
+
+Document any environment-dependent differences.
+Dependency version records are not equivalent to preserving dependency binaries.
+Do not promise cross-machine or cross-driver bitwise reproducibility.
+Preserve all existing interruption and recovery safeguards.
+29. Preserve I9 requirements
+The scientific audit must address:
+
+* Thin-disk assumptions.
+* Outer physical truncation.
+* Missing occultation where applicable.
+* Thermal and spectral uncertainty.
+* Phenomenological material morphology.
+* Temperature-floor sensitivity.
+* Absolute photometry.
+* Artistic sky gain.
+* Global-time approximation.
+* Practical retarded emission-time correction.
+* Observer interpretation and interior limitations.
+
+Preserve the independent retarded-time reference and rotating-pattern cases.
+Do not silently defer a known significant source-time error beyond the scientific audit.
+30. Preserve I10 requirements
+Mandatory rendering convergence and performance work:
+
+* Sample-count-independent stellar image definition.
+* Robust stellar image-branch enumeration.
+* Strong-field stellar spatial and temporal convergence.
+* Explicit-source capacity limitations.
+* Preserved 30-degree-star failing case.
+* Narrow higher-order disk spatial convergence.
+* Crossing-5+ correction.
+* Remaining interior crossing discrepancies.
+* Efficient localized integration.
+* Material-domain update scheduling.
+* Memory-efficient retarded-time support where required.
+* GPU architecture.
+* Production verification optimization.
+* Final temporal revalidation.
+
+The previous measured stellar and narrow-ring spatial defects remain unresolved.
+Do not conceal them through blur, glare, stronger tone mapping or excessive temporal smoothing.
+31. Preserve I11 requirements
+Actual device validation remains mandatory:
+
+* Quest 3 playback.
+* Effective delivery transfer function.
+* Near-black visibility.
+* Rear and lateral sky visibility.
+* Colour reproduction.
+* Angular resolution.
+* Material detail after video compression.
+* Keyframe quality pulsing.
+* YouTube transcoding.
+* Viewer comfort.
+* Default orientation.
+* Final delivery parameters.
+
+Do not permanently settle headset-specific artistic decisions using desktop screenshots alone.
+32. Regression
+Run the complete CPU, conventional GL and process-isolated GL suites.
+Preserve:
+
+* Earlier preset digests.
+* I7-DEV.
+* JOURNEY-01/01 and JOURNEY-01/02 references.
+* Accepted inner material.
+* Beading correction.
+* Cooler thermal basis.
+* Radial photometry.
+* Extended optical references.
+* Explicit context and resource lifetime.
+* Production recovery.
+* Source-snapshot integrity.
+* Preserved stellar and higher-order failing cases.
+
+The previous final suites record 209 CPU passes and 274 conventional and isolated GL passes.
+Verify the final current test collection, not only the previous count.
+33. Deliverables
+Create docs/JOURNEY-01-03.md and a compact independent-review ZIP containing:
+
+1. Final targeted extended-opacity comparison.
+2. Selected material consolidation results.
+3. Full-sphere sky-gain and exposure comparisons.
+4. Rear and peripheral visibility diagnostics.
+5. Updated presentation candidates.
+6. Establishing-distance comparisons.
+7. Alternative cinematic pacing frameworks.
+8. Actual chronological storyboards.
+9. Strong-field optical feature survey.
+10. Full-sphere interior survey.
+11. Alternative ending compositions.
+12. Continuous-motion previews.
+13. Selected native-resolution diagnostics.
+14. Temporal revalidation.
+15. Updated production-cost estimates.
+16. Resource measurements.
+17. Source-snapshot rerender verification.
+18. Raw regression logs.
+19. Preferred combined I8 development configuration.
+20. Explicit outstanding scientific and rendering limitations.
+21. Recommended I8 closure or justified remaining experiments.
+
+Update PROJECT_CONTEXT.md, CURRENT_STATE.md, DECISION_LOG.md, PHYSICS.md, BENCHMARKS.md and applicable repository records.
+34. Acceptance philosophy
+Quality takes precedence over iteration count.
+The experience must work as a complete celestial sphere, not merely as a forward-facing screenshot.
+Do not sacrifice the surrounding universe solely to improve the disk's appearance.
+Do not fabricate optical phenomena to improve the ending.
+Do not force unnecessary camera rotation.
+Do not confuse global-time orbital correctness with retarded emission-time correctness.
+Do not reopen already accepted architectures without evidence of significant benefit.
+Every experiment must deliver meaningful scientific, visual, numerical, cinematic or architectural progress.
+Stop for independent review before selecting the definitive I8 configuration, closing I8 or proceeding to I9.
 ```

@@ -681,6 +681,22 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
+## 2026-12-16 · JOURNEY-01/02 accepted; JOURNEY-01/03 whole-sphere presentation, pacing and ending (I8, awaiting review)
+
+**Review.** JOURNEY-01/02 accepted; 200 r_g, the Keplerian clock and 300 r_g preferred; sky × 0.25 judged too dark for the rest of the sphere; a stable orientation with a shorter interior preferred (the JOURNEY-01/03 brief).
+
+**Found:** the ending is dark only straight ahead (73% of the sphere is open sky at 0.75 r_g); near the end 80% of the disk's light is observed above 60,000 K, where the accepted bases are still within 1.4%; D2 and D3 still show rows of dots at 8K, from magnified 2048² textures, not from sub-texel filaments.
+
+**Implemented (opt-in, default-neutral; no preset changed):** `journey` schedules, `sky_gain_scale`, `exposure_curve`, `disk_outer_smooth`, `disk_outer_ramp`.
+
+**Working development candidate (not selected, not a preset):** C200 as before; sky × 0.5 with `exposure_path`; schedule B-7.5min; 300 r_g; stable orientation to 0.75 r_g.
+
+**Rejected or not adopted:** opaque cover to 400–563 r_g (costs nothing, but a black surface around the viewer; its absence is a stated truncation); sky × 0.25 (up to three quarters of the rear stars lost between 60 and 14 r_g); a wider prefilter against the dots (no effect); turning the panorama toward the light (an unrequested world rotation, unnecessary at a 45° glance); 400 r_g as the start; a 9-minute film; boosting contrast in the transitions.
+
+**For the review to decide:** D3 at 4096² (+38 MiB, +7% per frame near the hole; recommended); the shadow curve D waits for I11. **Deferred to I9:** retarded emission time.
+
+Reference: `docs/JOURNEY-01-03.md`, branch `journey-01-iteration-03`.
+
 ## 2026-12-15 · JOURNEY-01/01 accepted; JOURNEY-01/02 material, spectra and journey composition (I8, awaiting review)
 
 **Review.** JOURNEY-01/01 accepted; I8 open; 200 r_g the working extended candidate (the JOURNEY-01/02 brief).

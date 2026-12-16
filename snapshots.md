@@ -4,7 +4,15 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · JOURNEY-01/02 delivered (2026-12-15), awaiting independent review. I8 open; JOURNEY-01/01 accepted.**
+**Current status · JOURNEY-01/03 delivered (2026-12-16), awaiting independent review. I8 open; JOURNEY-01/02 accepted.**
+- **Branch:** `journey-01-iteration-03` from `e6878fd`. [Report](docs/JOURNEY-01-03.md); bundle `renders/refinements/JOURNEY-01/03/independent-review.zip`.
+- **Controls:** presets and digests unchanged; `tools/journey03_freeze.py verify` exact.
+- **Working configuration, not selected:** `WORKING` in `tools/journey03_layers.py` (C200, sky × 0.5 with `exposure_path`, schedule B-7.5min, 300 r_g, stable orientation, end at 0.75 r_g).
+- **Open for review:** D3 at 4096² against the rows of dots (recommended); that configuration; closing I8 after it.
+- **Next action:** independent review. Stop before selecting the I8 configuration, closing I8 or starting I9. Push only on request.
+- **Resources:** C: about 109 GB free. C200 at 8K peaks at 3,738 of 4,096 MiB VRAM. Scene-linear layers take about 3.4 GB in `renders/refinements/JOURNEY-01/03/layers/`.
+
+**Earlier status · JOURNEY-01/02 delivered (2026-12-15), since accepted. I8 open.**
 - **Branch:** `journey-01-iteration-02` from `381c03d`. [Report](docs/JOURNEY-01-02.md); bundle `renders/refinements/JOURNEY-01/02/independent-review.zip`.
 - **Controls:** presets and digests unchanged; `tools/journey02_freeze.py verify` exact (I7-DEV, I6-REF, and the 18 / 200 / 400 r_g JOURNEY-01/01 controls).
 - **Working candidate, not selected:** C200 (`tools/journey02_layers.py` CANDIDATES), sky × 0.25 with `journey.authored_exposure`, Keplerian clock, 300 r_g, 7.5 minutes.
@@ -1858,3 +1866,23 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Verification.** CPU 209 passed; conventional GL 274 passed; isolated GL 274 passed (36 files, no crashes); all five freezes exact. RTX 3050 verified by GL_RENDERER. No headset check, no full film, nothing uploaded.
 
 **Next authorized action.** Independent review. Stop before finalizing the extended disk or starting JOURNEY-01/03. Push only on request.
+
+### JOURNEY-01 / 03 delivered · 2026-12-16
+
+**Objective.** Make the journey work as a whole sphere: sky against disk, pacing, a defensible crossing and ending, a last test of the disk's extent, and validation in motion. JOURNEY-01/02 accepted.
+
+**Work and results.**
+- Presentation B: sky × 0.5, exposure +0.1 → −0.4 → −0.9 EV by radius. Rear stars at 14 r_g: 6,700 (A 9,200; C 2,300).
+- Interior survey: at 0.75 r_g 23% dark, 4% disk, 73% sky; the light starts 57.5° from straight ahead. Stable orientation and a shorter interior recommended; turning measured (7°/s for 75° in 20 s) and not recommended.
+- Schedules A to D over one shared radius grid; B chosen provisionally (103 s between 6 and 2 r_g; 16 s dark forward).
+- Opaque cover to 563 r_g built without an extra domain and not adopted; 200 r_g is a stated truncation.
+- Rows of dots found in D2/D3; a wider prefilter has no effect; D3 at 4096² halves them (+38 MiB, +7% near the hole). Left to the review.
+- Observed temperatures up to 180,000 K and more near the end; bases checked to 400,000 K.
+- Temporal residual at most 0.032 codes RMS; boundary 32 samples sufficient; eight motion passages without a jump or seam.
+- Snapshot rerender bit-identical in a rebuilt tree and environment. Cost of schedule B: 210 h.
+
+**Mistakes recorded.** The outer fade first used the texture average (25% too dark). Exposure B first stopped at −0.4 EV and clipped 15% of the disk at the end. Two new tests were wrong, not the renderer. JOURNEY-01/02 checked the bead fix in D1 only. The laptop slept for over 13 hours during one clip.
+
+**Verification.** CPU 214 passed; conventional GL 282 passed; isolated GL 282 passed (37 files, no crashes); all six freezes exact. RTX 3050 verified by GL_RENDERER. No headset check, no full film, nothing uploaded.
+
+**Next authorized action.** Independent review. Stop before selecting the definitive I8 configuration, closing I8 or proceeding to I9. Push only on request.

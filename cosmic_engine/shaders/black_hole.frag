@@ -232,6 +232,10 @@ uniform vec2 disk_dom_join1;
 uniform float disk_ext_slope[128];     // d ln Y / d ln T, uniform in 1/T over 0 .. disk_ext_axes.x
 uniform float disk_ext_inverse[128];   // 1/T, uniform in the slope over disk_ext_axes.yz
 uniform vec3 disk_ext_axes;
+#ifdef DISK_OUTER_SMOOTH
+uniform vec2 disk_outer_smooth;        // ln r_g: start and end of the fade to the mean response
+uniform vec4 disk_outer_mean;          // the last domain's response averaged over its annulus
+#endif
 
 vec3 disk_cool_radiance(vec4 f, float t, vec4 n, float scale) {
     // disk_radiance (version 2) with the domain's nodes and the extended slope tables.
@@ -276,8 +280,14 @@ vec3 disk_dom_radiance(vec4 inner, vec2 point, float radius, float footprint_rg,
                                                  t, disk_dom_nodes1, disk_dom_tscale1);
 #endif
 #if DISK_DOMAIN_COUNT >= 3
-    if (w3 > 0.0) sum += w3 * disk_cool_radiance(disk_dom_fetch(disk_dom_map2, point, disk_dom_extent2, disk_dom_texel2, footprint_rg),
-                                                 t, disk_dom_nodes2, disk_dom_tscale2);
+    if (w3 > 0.0) {
+        vec4 f3 = disk_dom_fetch(disk_dom_map2, point, disk_dom_extent2, disk_dom_texel2, footprint_rg);
+#ifdef DISK_OUTER_SMOOTH
+        // JOURNEY-01/03: fade to the material's own ring-mean response (disk_domains.py): the same mean radiance without structure.
+        f3 = mix(f3, disk_outer_mean, smoothstep(disk_outer_smooth.x, disk_outer_smooth.y, lr));
+#endif
+        sum += w3 * disk_cool_radiance(f3, t, disk_dom_nodes2, disk_dom_tscale2);
+    }
 #endif
     return sum;
 }

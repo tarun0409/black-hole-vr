@@ -51,6 +51,16 @@ Phase 0 waves are a procedural graphics demonstration. Their center, radius and 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.
 
 
+## JOURNEY-01 / 03 truncation, hot light and the interior view (opt-in; presets unchanged)
+
+Details: [JOURNEY-01-03.md](JOURNEY-01-03.md).
+- **Truncation at 200 r_g is deliberate.** It leaves visible some 23–31% of the sphere that a disk to 400–563 r_g would hide from 300 r_g (13–15% from 150, 1% from 14). The optional outer cover to 563 r_g (`disk_outer_smooth`, `disk_outer_ramp`) fades the material to each ring's mean emission; its 100 r_g taper is an assumption.
+- **Hot light:** with a 0.15 dex scatter, 48% of the disk's light at the horizon and 80% at 0.75 r_g is observed above 60,000 K. The response nodes stay within 1.4% in luminance and Δu′v′ 0.0002 up to 400,000 K.
+- **Inside the horizon** the dark cone's half-angle is 42.1° at 2 r_g, 53.3° at 1 and 57.5° at 0.75. Disk and sky fill every other direction.
+- **Sky gain, exposure path and the optional shadow curve** are presentation choices. The exposure depends on the observer's radius only.
+- **Time:** still the global Painlevé–Gullstrand slice; emission delay is I9.
+- **No singularity** is reached or shown, and the observer is an idealised point.
+
 ## JOURNEY-01 / 02 spectra, clocks and emission time (opt-in; presets unchanged)
 
 Details: [JOURNEY-01-02.md](JOURNEY-01-02.md).

@@ -21,6 +21,15 @@ BEATS = {
     600.0: ((0.0, 600.0), (0.10, 520.0), (0.33, 160.0), (0.51, 50.0), (0.66, 17.0), (0.77, 6.5), (0.84, 3.2), (0.89, 2.1), (1.0, 0.75)),
 }
 
+# JOURNEY-01/03 schedules from 300 r_g (fractions of the film): less time on the approach, more between 18 and 2 r_g, where the disk
+# turns from the ground below into an arch around the observer, and a shorter interior. Provisional, not selected.
+SCHEDULES = {
+    "A-7.5min": (450.0, BEATS[300.0]),
+    "B-7.5min": (450.0, ((0.0, 300.0), (0.08, 245.0), (0.22, 105.0), (0.36, 43.0), (0.49, 18.0), (0.60, 10.0), (0.69, 6.2), (0.79, 4.0), (0.87, 2.75), (0.925, 2.0), (1.0, 0.75))),
+    "C-6min": (360.0, ((0.0, 300.0), (0.08, 240.0), (0.21, 100.0), (0.34, 42.0), (0.46, 18.0), (0.57, 10.0), (0.66, 6.2), (0.77, 4.0), (0.855, 2.75), (0.91, 2.0), (1.0, 0.75))),
+    "D-9min": (540.0, ((0.0, 300.0), (0.08, 248.0), (0.23, 107.0), (0.37, 44.0), (0.50, 18.0), (0.61, 10.0), (0.70, 6.2), (0.80, 4.0), (0.88, 2.75), (0.935, 2.0), (1.0, 0.75))),
+}
+
 
 def _slopes(x, y):
     h, d = np.diff(x), np.diff(y) / np.diff(x)
@@ -58,3 +67,26 @@ def authored_exposure(radius: float, far_ev: float = 1.1, near_ev: float = -0.9,
     `near` and constant outside. It depends on the observer's radius only, never on the image, so it cannot react to content."""
     t = min(max(math.log(far / radius) / math.log(far / near), 0.0), 1.0)
     return far_ev + (near_ev - far_ev) * t * t * (3 - 2 * t)
+
+
+# JOURNEY-01/03 presentation candidate B (sky gain x 0.5): (radius, EV). The last leg spans 6 to 1 r_g, so crossing the
+# horizon is no event. Held at -0.4 EV the blueshifted ring would clip 9% of the disk's visible area at 1 r_g and 15% at the end;
+# with the last leg it is 3% and 7%.
+EXPOSURE_B = ((300.0, 0.1), (30.0, -0.4), (6.0, -0.4), (1.0, -0.9))
+
+
+def exposure_curve(name: str):
+    """The exposure function of RenderConfig.exposure_curve: "B" (JOURNEY-01/03) or "C" (JOURNEY-01/02)."""
+    return {"B": exposure_path, "C": authored_exposure}[name]
+
+
+def exposure_path(radius: float, nodes=EXPOSURE_B) -> float:
+    """A global exposure (EV) as a function of the observer's radius only: smoothsteps in ln r between the nodes (continuous with a
+    continuous first derivative, zero at every node), constant outside them."""
+    if radius >= nodes[0][0]:
+        return nodes[0][1]
+    for (r0, e0), (r1, e1) in zip(nodes, nodes[1:]):
+        if radius >= r1:
+            t = math.log(r0 / radius) / math.log(r0 / r1)
+            return e0 + (e1 - e0) * t * t * (3 - 2 * t)
+    return nodes[-1][1]

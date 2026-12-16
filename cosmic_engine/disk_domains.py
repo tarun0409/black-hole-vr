@@ -65,11 +65,12 @@ def scaled_morphology(settings, factor):
     return tuple(settings.morph) + tuple(out)
 
 
-def domains_for(extent: float):
-    """The domains needed for an extended disk (each clipped to the extent)."""
+def domains_for(extent: float, smooth=()):
+    """The domains needed for an extended disk (each clipped to the extent). smooth: the fade to the mean response; an extent past
+    the last domain is allowed once the material has faded inside it."""
     if extent <= INNER[1]:
         raise ValueError("disk_extent must exceed the inner disk's 18 r_g")
-    if extent > DOMAINS[-1][1]:
+    if extent > DOMAINS[-1][1] and not (smooth and smooth[1] <= DOMAINS[-1][1]):
         raise ValueError(f"disk_extent beyond {DOMAINS[-1][1]} r_g needs another domain")
     return [(a, b) for a, b in DOMAINS if a < extent]     # never clipped: every candidate radius sees the same outer material
 
@@ -93,14 +94,24 @@ def joins(radii, fraction=1.0):
     return out
 
 
+def outer_smooth(argv):
+    """(start, end) radii of the fade to the mean response (JOURNEY-01/03), or () when off."""
+    v = values(getattr(argv, "disk_outer_smooth", ""))
+    if v and (len(v) != 2 or not DOMAINS[-1][0] <= v[0] < v[1] or getattr(argv, "disk_domain_basis", "accepted") != "cool" or argv.disk_extent <= DOMAINS[-1][0]):
+        raise ValueError("disk_outer_smooth is 'start,end' inside the last domain, with disk_domain_basis=cool")
+    return tuple(v)
+
+
 def scene_defines(argv) -> str:
     """Defines and uniforms prepended to the scene shader (before lens_disk.glsl uses them)."""
-    n = len(domains_for(argv.disk_extent))
+    smooth = outer_smooth(argv)
+    n = len(domains_for(argv.disk_extent, smooth))
     ramp = "disk_ext_ramp"
     return ("#define DISK_DOMAINS\n" f"#define DISK_DOMAIN_COUNT {n}\n"
             "uniform float disk_ext_outer;\nuniform float disk_ext_ramp;\n"
             f"#define DISK_OUTER_RAMP {ramp}\n#define DISK_COVER_OUTER disk_ext_outer\n"
-            + ("#define DISK_DOMAIN_COOL\n" if getattr(argv, "disk_domain_basis", "accepted") == "cool" else ""))
+            + ("#define DISK_DOMAIN_COOL\n" if getattr(argv, "disk_domain_basis", "accepted") == "cool" else "")
+            + ("#define DISK_OUTER_SMOOTH\n" if smooth else ""))
 
 
 class DiskDomains:
@@ -109,6 +120,8 @@ class DiskDomains:
         from .flow import FlowField
         self.extent = float(argv.disk_extent)
         self.edge = argv.disk_outer_edge
+        self.smooth = outer_smooth(argv)
+        self.ramp = float(getattr(argv, "disk_outer_ramp", 0.0)) or (1.8 if self.edge == "taper" else 1e-3)
         self.fields, self.materials = [], []
         sizes = values(getattr(argv, "disk_domain_sizes", ""), int)
         scales, limits = values(getattr(argv, "disk_domain_scales", "")), values(getattr(argv, "disk_domain_limits", ""))
@@ -117,7 +130,7 @@ class DiskDomains:
             raise ValueError("disk_domain_blend is a fraction of the overlap, 0 < f <= 1")
         self.cool = getattr(argv, "disk_domain_basis", "accepted") == "cool"
         prefilter = float(getattr(argv, "disk_domain_prefilter", 0.0) or 0.0)
-        for k, (a, b) in enumerate(domains_for(self.extent)):
+        for k, (a, b) in enumerate(domains_for(self.extent, self.smooth)):
             size = sizes[k] if k < len(sizes) else int(argv.disk_domain_size)
             settings = replace(inner_flow.settings, size=size, seed=inner_flow.settings.seed + 1009 * (k + 1))
             if k < len(scales) and scales[k] != 1.0:
@@ -134,6 +147,20 @@ class DiskDomains:
         self.slopes = cool_slope_tables() if self.cool else None
         self.time = None
         self.checked = False
+        self.outer_mean = self._ring_mean() if self.smooth else None
+
+    def _ring_mean(self):
+        """The last domain's response averaged over 200-486 r_g at material time 0 (a fixed time, so that every process and segment uses
+        the same numbers). The map's corners lie outside the annulus: its smallest mip level is not this mean."""
+        self.update(0.0)
+        field, texture = self.fields[-1], self.materials[-1].map
+        n = texture.size[0]
+        data = np.frombuffer(texture.read(alignment=1), np.float16).reshape(n, n, 4).astype(np.float64)
+        x = ((np.arange(n) + 0.5) / n - 0.5) * field.extent
+        r = np.hypot(x[None], x[:, None])
+        on = (r > 200.0) & (r < field.radii[1])
+        weight = 1.0 / r[on] ** 2                          # equal weight per ln r: each ring counts alike
+        return tuple(float(v) for v in (data[on] * weight[:, None]).sum(0) / weight.sum())
 
     def update(self, time: float) -> None:
         if self.time == time:
@@ -144,7 +171,7 @@ class DiskDomains:
         self.time = time
 
     def bind(self, program) -> None:
-        settings = {"disk_ext_outer": self.extent, "disk_ext_ramp": 1.8 if self.edge == "taper" else 1e-3,
+        settings = {"disk_ext_outer": self.extent, "disk_ext_ramp": self.ramp,
                   "disk_ext_lnr": (math.log(INNER[1]), math.log(self.extent)), "disk_ext_tprof": [float(v) for v in self.profile]}
         for k, (field, material) in enumerate(zip(self.fields, self.materials)):
             material.map.use(location=UNITS[k])
@@ -153,6 +180,9 @@ class DiskDomains:
             if self.cool:
                 nodes, scale = COOL_BASIS[k]
                 settings.update({f"disk_dom_nodes{k}": tuple(1 / (1 + t / scale) for t in nodes), f"disk_dom_tscale{k}": scale})
+        if self.smooth:
+            settings["disk_outer_smooth"] = tuple(math.log(v) for v in self.smooth)
+            settings["disk_outer_mean"] = self.outer_mean
         if self.blend != 1.0 and not self.cool:
             raise ValueError("disk_domain_blend needs disk_domain_basis=cool")
         if self.cool:

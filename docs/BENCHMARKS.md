@@ -1,5 +1,20 @@
 # Benchmarks
 
+## JOURNEY-01 iteration 03 (2026-12-16, RTX 3050, GL_RENDERER checked)
+
+Details: [JOURNEY-01-03.md](JOURNEY-01-03.md) sections 14 and 15. Native 8K, I7-DEV integration, schedule B, one frame per state, offline wall-clock (display and readback included). C200 = working 200 r_g disk; O563 = opaque to 563 r_g; D3 / D2+D3 = those domains at 4096².
+
+| Observer (r_g) | C200 | O563 | C200, D3 at 4096² | C200, D2 and D3 at 4096² |
+| --- | --- | --- | --- | --- |
+| 300 (first frame) | 10.0 s | 9.1 s | 12.0 s | 12.1 s |
+| 60 | 8.8 | 8.9 | 10.0 | 10.7 |
+| 14 | 9.9 | 10.3 | 11.0 | 11.9 |
+| 3 | 46.4 | 46.5 | 50.0 | 54.3 |
+| 0.76 | 53.9 | 54.5 | 57.1 | 60.6 |
+| Peak VRAM (of 4,096 MiB) | 3,738 MiB | 3,731 | 3,768 | 3,831 |
+
+Estimated production of the 7.5-minute schedule B: 148 h of rendering, 210 h in all; masters 767 GB in full or 5.3 GB per batch with bounded retention. Provisional until I9–I11.
+
 ## JOURNEY-01 iteration 02 (2026-12-15, RTX 3050, GL_RENDERER checked)
 
 Details: [JOURNEY-01-02.md](JOURNEY-01-02.md) section 17. Native 8K, I7-DEV integration, one frame per state, offline wall-clock (display and readback included). C200 = 200 r_g disk, D1 at 4096², prefilter, cool basis, hybrid scale.

@@ -325,7 +325,7 @@ def render_segment(plan: Plan, seg, renderer=None, log=print) -> dict:
            "-s", f"{cfg.width}x{cfg.height}", "-framerate", str(cfg.fps), "-i", "-", "-c:v", "ffv1", "-level", "3",
            "-slices", "24", "-slicecrc", "1", "-g", "1", "-f", "matroska", str(partial)]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    film = Shot("film", 0.0, FILM_SECONDS)
+    film = Shot("film", 0.0, cfg.video_minutes * 60.0 if cfg.journey else FILM_SECONDS)
     hashes, times, began = [], [], clock.perf_counter()
     try:
         with open(flog, "a", encoding="utf-8") as fl:

@@ -160,6 +160,14 @@ class RenderConfig:
     disk_domain_blend: float = 1.0    # JOURNEY-01/02 (experimental, cool basis): width of the D1/D2 and D2/D3 transitions as a fraction
                                       # of the overlap in ln r (1: the whole overlap); blending independent fields lowers contrast
     disk_domain_limits: str = ""      # JOURNEY-01/02 (experimental): per-domain flux bounds X (empty: disk_flux_limit)
+    disk_outer_smooth: str = ""       # JOURNEY-01/03 (experimental, cool basis): "a,b": from a to b r_g the last domain's material fades to
+                                      # its own mean response (no texture beyond b, so the disk may extend past the last domain)
+    disk_outer_ramp: float = 0.0      # JOURNEY-01/03 (experimental): width (r_g) of the outer coverage ramp; 0: as disk_outer_edge
+    journey: str = ""                 # JOURNEY-01/03 (experimental): a name in journey.SCHEDULES (its duration and start radius must match
+                                      # video_minutes and fall_start); "": the accepted InfallTimeline
+    sky_gain_scale: float = 1.0       # JOURNEY-01/03 (experimental, presentation): multiplies the sky's presentation gain
+    exposure_curve: str = ""          # JOURNEY-01/03 (experimental, presentation): journey.exposure_curve name, the look's exposure as a
+                                      # function of the observer's radius; "": the look's constant exposure
     material_clock_scale: float = 1.0 # JOURNEY-01/01 (experimental): multiplies the material clock (disk_time = proper time / 4);
                                       # 1 / 5.14 turns the pattern at the Keplerian rate per M of observer proper time
     disk_outer_edge: str = "taper"    # extended disk's outer edge: "taper" (the accepted 1.8 r_g artistic ramp) or "sharp"
@@ -227,6 +235,10 @@ class RenderConfig:
                 args += ["--disk-domain-blend", str(self.disk_domain_blend)]
             if self.disk_domain_limits:
                 args += ["--disk-domain-limits", self.disk_domain_limits]
+            if self.disk_outer_smooth:
+                args += ["--disk-outer-smooth", self.disk_outer_smooth]
+            if self.disk_outer_ramp > 0:
+                args += ["--disk-outer-ramp", str(self.disk_outer_ramp)]
         if self.disk_flow != "off":
             args += ["--disk-flow", self.disk_flow, "--disk-flow-size", str(self.field_size),
                      "--disk-flow-seed", str(self.flow_seed), "--disk-flow-mapping", self.mapping]
@@ -284,7 +296,8 @@ LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, dis
                       boundary_refine=0, boundary_tau=0.1, boundary_flag="geometric", boundary_k=2.0, boundary_bright=10.0, boundary_field="stratum", boundary_total=0,
                       disk_extent=0.0, disk_domain_size=2048, disk_outer_edge="taper", material_clock_scale=1.0,
                       disk_domain_sizes="", disk_domain_prefilter=0.0, disk_domain_basis="accepted", disk_domain_scales="",
-                      disk_domain_limits="", disk_domain_blend=1.0)
+                      disk_domain_limits="", disk_domain_blend=1.0, disk_outer_smooth="", disk_outer_ramp=0.0,
+                      journey="", sky_gain_scale=1.0, exposure_curve="")
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -385,6 +398,22 @@ class OfflineRenderer:
             raise RuntimeError(f"Active renderer is {self.renderer}; {require_renderer} is required")
         self.fall = RadialInfall(config.fall_start)
         self.timeline = InfallTimeline(config.video_minutes * 60.0)
+        if config.journey:
+            from .journey import SCHEDULES, PacedTimeline
+            duration, beats = SCHEDULES[config.journey]
+            if duration != config.video_minutes * 60.0 or beats[0][1] != config.fall_start:
+                raise ValueError(f"journey {config.journey} needs video_minutes={duration / 60:g} and fall_start={beats[0][1]:g}")
+            self.timeline = PacedTimeline(duration, beats)
+        if config.sky_gain_scale != 1.0:
+            if getattr(self.view, "sky", None) is None or not hasattr(self.view.sky, "gain"):
+                raise ValueError("sky_gain_scale needs the spectral sky")
+            self.view.sky.gain *= config.sky_gain_scale
+        self.exposure_at = None
+        if config.exposure_curve:
+            if config.display != "cinema":
+                raise ValueError("exposure_curve needs display = cinema")
+            from .journey import exposure_curve
+            self.exposure_at = exposure_curve(config.exposure_curve)
         self.strong_time = film_time_at_radius(config.strong_radius, self.fall, self.timeline)
         self.size = (config.width, config.height)
         program = self.view.program
@@ -718,6 +747,9 @@ void main() {
         self.accum.use(location=0)
         self.copy["weight"].value = 1.0
         self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+        if self.exposure_at is not None:       # one exposure for the whole sphere, from the observer's radius at the frame's time
+            radius = self.fall.radius_at_time(self.timeline.proper_time_at(t, self.fall))
+            self.view.display.look = replace(self.view.display.look, exposure_ev=self.exposure_at(radius) + self.config.cinema_exposure)
         self.view.display.present_scene(self.frame)
         sync()
         timing["display_s"] = clock.perf_counter() - began

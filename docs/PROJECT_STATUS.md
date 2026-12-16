@@ -1,6 +1,19 @@
 # Project status
 
-## JOURNEY-01 / 02 · 2026-12-15 (delivered; awaiting independent review)
+## JOURNEY-01 / 03 · 2026-12-16 (delivered; awaiting independent review)
+
+I8 open. Branch `journey-01-iteration-03` from `e6878fd`. [Report](JOURNEY-01-03.md); bundle `renders/refinements/JOURNEY-01/03/independent-review.zip`.
+- **Working configuration** (`WORKING` in `tools/journey03_layers.py`; not selected, not a preset): C200, sky × 0.5 with an exposure path, schedule B (7.5 minutes), 300 r_g start, stable orientation, end at 0.75 r_g.
+- **Ending:** dark only straight ahead; a 45° glance finds light over about 40% of the view. No camera turn.
+- **Disk extent:** 200 r_g kept as a stated truncation; opaque cover to 563 r_g exists as an option at no cost.
+- **Thermal bases** checked to 400,000 K (1.4% worst).
+- **Temporal:** at most 0.032 codes RMS against dense references at eight radii; boundary 32 samples sufficient.
+- **Source snapshot:** re-rendered frames bit-identical on this machine.
+- **Open:** rows of dots in D2/D3 (D3 at 4096² recommended); retarded time (I9); strong-field stars and rings (I10); headset (I11).
+- **Regression:** CPU 214 passed; conventional GL 282 passed; isolated GL 282 passed (37 files, no crashes); all six freezes exact.
+- **Next:** independent review. Stop before selecting the I8 configuration, closing I8 or starting I9.
+
+## JOURNEY-01 / 02 · 2026-12-15 (accepted 2026-12-15; I8 open)
 
 I8 open. Branch `journey-01-iteration-02` from `381c03d`. [Report](JOURNEY-01-02.md); bundle `renders/refinements/JOURNEY-01/02/independent-review.zip`.
 - **Beading removed:** cause found (sub-texel filaments point-sampled at generation); analytic prefilter with D1 at 4096².
