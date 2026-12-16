@@ -1,5 +1,21 @@
 # Benchmarks
 
+## JOURNEY-01 iteration 04 (2026-12-16, RTX 3050, GL_RENDERER checked)
+
+Details: [JOURNEY-01-04.md](JOURNEY-01-04.md) section 7. Native 7680 × 3840, schedule B, wall time per frame with display and readback; the second warm repeat after one cold frame. Control = D3 at 2048²; crop = the part of a 4096² D3 that the 200 r_g disk uses (`I8-DEV`); full = whole 4096² D3.
+
+| Observer (r_g) | Control | Crop | Full 4096² |
+| --- | --- | --- | --- |
+| 190 | 8.72 s | 8.73 | 9.96 |
+| 60 | 8.49 | 8.41 | 9.51 |
+| 5.2 | 13.97 | 14.05 | 14.86 |
+| 4.5 | 42.0 | 42.1 | 45.7 |
+| 2 | 47.8 | 47.8 | 51.3 |
+| 0.76 | 52.4 | 52.4 | 55.9 |
+| Peak device memory, whole machine (of 4,096 MiB) | 3,730 MiB | 3,762 | 3,734 |
+
+Film estimate for `I8-DEV`: 145 h of rendering, 207 h in all, 774 GB of full masters or 5.3 GB per batch with bounded retention. Post-render rates come from TEMPORAL-01/03. Provisional until I9–I11.
+
 ## JOURNEY-01 iteration 03 (2026-12-16, RTX 3050, GL_RENDERER checked)
 
 Details: [JOURNEY-01-03.md](JOURNEY-01-03.md) sections 14 and 15. Native 8K, I7-DEV integration, schedule B, one frame per state, offline wall-clock (display and readback included). C200 = working 200 r_g disk; O563 = opaque to 563 r_g; D3 / D2+D3 = those domains at 4096².

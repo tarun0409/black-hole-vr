@@ -168,6 +168,8 @@ class RenderConfig:
     sky_gain_scale: float = 1.0       # JOURNEY-01/03 (experimental, presentation): multiplies the sky's presentation gain
     exposure_curve: str = ""          # JOURNEY-01/03 (experimental, presentation): journey.exposure_curve name, the look's exposure as a
                                       # function of the observer's radius; "": the look's constant exposure
+    disk_domain_crop: str = ""        # JOURNEY-01/04 (experimental): per-domain side in texels of the central part kept after calibration (0: all);
+                                      # the texel, world coordinates, records and normalisation stay those of disk_domain_sizes
     material_clock_scale: float = 1.0 # JOURNEY-01/01 (experimental): multiplies the material clock (disk_time = proper time / 4);
                                       # 1 / 5.14 turns the pattern at the Keplerian rate per M of observer proper time
     disk_outer_edge: str = "taper"    # extended disk's outer edge: "taper" (the accepted 1.8 r_g artistic ramp) or "sharp"
@@ -235,6 +237,8 @@ class RenderConfig:
                 args += ["--disk-domain-blend", str(self.disk_domain_blend)]
             if self.disk_domain_limits:
                 args += ["--disk-domain-limits", self.disk_domain_limits]
+            if self.disk_domain_crop:
+                args += ["--disk-domain-crop", self.disk_domain_crop]
             if self.disk_outer_smooth:
                 args += ["--disk-outer-smooth", self.disk_outer_smooth]
             if self.disk_outer_ramp > 0:
@@ -297,7 +301,7 @@ LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, dis
                       disk_extent=0.0, disk_domain_size=2048, disk_outer_edge="taper", material_clock_scale=1.0,
                       disk_domain_sizes="", disk_domain_prefilter=0.0, disk_domain_basis="accepted", disk_domain_scales="",
                       disk_domain_limits="", disk_domain_blend=1.0, disk_outer_smooth="", disk_outer_ramp=0.0,
-                      journey="", sky_gain_scale=1.0, exposure_curve="")
+                      journey="", sky_gain_scale=1.0, exposure_curve="", disk_domain_crop="")
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -328,6 +332,12 @@ PRESETS["I6-REF"] = replace(PRESETS["I6-R1"], name="I6-REF", cinema_look="I6", o
 # TEMPORAL-01/03: the I7 development configuration accepted from TEMPORAL-01/02 (docs/TEMPORAL-01-02.md): I6-REF with an exact disk
 # field at every base sample and 32 geometric boundary samples per frame (m = 32 // n). Provisional until I8 and I10 revalidate it.
 PRESETS["I7-DEV"] = replace(PRESETS["I6-REF"], name="I7-DEV", field_reuse="exact", boundary_total=32, boundary_flag="geometric", boundary_k=2.0)
+# JOURNEY-01/04: the I8 development candidate (docs/JOURNEY-01-04.md): I7-DEV with the 200 r_g disk, D3's 4,096-cell texture (its
+# central 2,048 cells, all that a 200 r_g disk reads), the Keplerian clock, schedule B and presentation B. Provisional: I9 to I11 revalidate it.
+PRESETS["I8-DEV"] = replace(PRESETS["I7-DEV"], name="I8-DEV", disk_extent=200.0, disk_domain_sizes="4096,2048,4096", disk_domain_crop="0,0,2048",
+                            disk_domain_prefilter=0.7, disk_domain_basis="cool", disk_domain_blend=0.25, disk_domain_scales="0.94,0.69,0.57",
+                            material_clock_scale=1 / (1.4 * 6 ** 1.5 / 4), journey="B-7.5min", video_minutes=7.5, fall_start=300.0,
+                            sky_gain_scale=0.5, exposure_curve="B")
 FIELD_REUSE = ("exact", "adaptive", "midpoint", "endpoints")
 LENS_BANDS = 16   # scene-pass bands for the experimental lens-footprint modes
 FLAG_UNIT = 15    # texture unit of the LENS-01/03 two-pass flags

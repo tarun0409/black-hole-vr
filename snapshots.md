@@ -4,7 +4,14 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · JOURNEY-01/03 delivered (2026-12-16), awaiting independent review. I8 open; JOURNEY-01/02 accepted.**
+**Current status · JOURNEY-01/04 delivered (2026-12-16), awaiting independent review. I8 open, recommended to close; JOURNEY-01/03 accepted for development findings.**
+- **Branch:** `journey-01-iteration-04` from `0b2c368`. [Report](docs/JOURNEY-01-04.md); bundle `renders/refinements/JOURNEY-01/04/independent-review.zip`.
+- **Configuration:** opt-in preset `I8-DEV`. Older presets and digests unchanged; `tools/journey04_freeze.py verify` exact.
+- **Study rule:** obtain every film frame through `tools/journey04_state.py`, never from a separate fall.
+- **Next action:** independent review. Stop before closing I8 or starting I9. Push only on request.
+- **Resources:** full GPU suite needs commit headroom: the encoder guard stops at 90% of the limit (close Chrome first).
+
+**Earlier status · JOURNEY-01/03 delivered (2026-12-16), since accepted for development findings. I8 open.**
 - **Branch:** `journey-01-iteration-03` from `e6878fd`. [Report](docs/JOURNEY-01-03.md); bundle `renders/refinements/JOURNEY-01/03/independent-review.zip`.
 - **Controls:** presets and digests unchanged; `tools/journey03_freeze.py verify` exact.
 - **Working configuration, not selected:** `WORKING` in `tools/journey03_layers.py` (C200, sky × 0.5 with `exposure_path`, schedule B-7.5min, 300 r_g, stable orientation, end at 0.75 r_g).
@@ -1886,3 +1893,21 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Verification.** CPU 214 passed; conventional GL 282 passed; isolated GL 282 passed (37 files, no crashes); all six freezes exact. RTX 3050 verified by GL_RENDERER. No headset check, no full film, nothing uploaded.
 
 **Next authorized action.** Independent review. Stop before selecting the definitive I8 configuration, closing I8 or proceeding to I9. Push only on request.
+
+### JOURNEY-01 / 04 delivered · 2026-12-16
+
+**Objective.** Confirm the I8 journey on the production path: the film's clock, the outer texture at native 8K, presentation and join on schedule B, the ending by view shape, temporal sampling near 5 r_g, cost. JOURNEY-01/03 accepted for development findings.
+
+**Work and results.**
+- The reviewer's clock concern was right: four /03 studies used an isolated fall with the fast material clock. Presentation and join repeated; B stands.
+- Rows of dots follow the texture grid and stay fixed while filaments pass through. D3 at 4096² cuts the moving grid measure from 0.67 to 0.27; cropped, it costs nothing. D2 stays at 2048².
+- 90° × 90° forward view dark for the last 6.1 s; 100° × 100° never. Under 1% lit for about 9 s.
+- No visible step at the 4 → 8 → 16 sample changes; one narrow-ring pixel off by 15 codes (I10).
+- 207 h and 774 GB of full masters, as before. Snapshot rerender bit-identical.
+- `I8-DEV` preset added, opt-in. **Recommended: I8 can close.**
+
+**Mistakes recorded.** First overlap crop held almost no D3. The parity check overflowed half floats. The grid-motion check first used a gap too short to see motion. The first full GL run had two encoder tests stopped by the memory guard; rerun in full, both logs kept.
+
+**Verification.** CPU 219 passed; conventional GL 290 passed on a full repeat (first run 288, two encoder tests stopped by the memory guard); isolated GL 290 passed; all seven freezes exact. RTX 3050 verified by GL_RENDERER. No headset check, no full film, nothing uploaded.
+
+**Next authorized action.** Independent review. Stop before closing I8 or starting I9. Push only on request.

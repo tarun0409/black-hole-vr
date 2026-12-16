@@ -51,6 +51,14 @@ Phase 0 waves are a procedural graphics demonstration. Their center, radius and 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.
 
 
+## JOURNEY-01 / 04 clocks and the shape of the dark view (opt-in; presets unchanged)
+
+Details: [JOURNEY-01-04.md](JOURNEY-01-04.md).
+- **The film's proper time** matches ⅔ (300^1.5 − r^1.5)/√2 to 9 × 10⁻¹³ M on all 27,000 frames (2,449 M, 139.6 days). The generated disk pattern turns at r^(−3/2) to within 0.4%.
+- **Study correction:** the JOURNEY-01/03 presentation, join, outer-disk and starting-distance images show an isolated observer with material turning 5.14 times too fast, not schedule B.
+- **Captured cone and rectangular views:** a view H × V lies wholly inside the cone only when its corner, atan √(tan²(H/2) + tan²(V/2)), does. At the last frame the cone's half-angle is 57.46°.
+- **Cropped outer texture** is a storage optimisation: same texture data, no change of the model.
+
 ## JOURNEY-01 / 03 truncation, hot light and the interior view (opt-in; presets unchanged)
 
 Details: [JOURNEY-01-03.md](JOURNEY-01-03.md).

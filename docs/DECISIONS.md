@@ -681,6 +681,20 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
+## 2026-12-16 · JOURNEY-01/03 accepted for development findings; JOURNEY-01/04 confirms the I8 journey (awaiting review)
+
+**Review.** JOURNEY-01/03 accepted for its development findings; I8 open because some studies did not use the film's clock (the JOURNEY-01/04 brief).
+
+**Found:** the /03 presentation, join, outer-disk and starting-distance studies used an isolated fall with the fast material clock. An error in a study tool, not the renderer. Presentation and join repeated on schedule B; the conclusions hold.
+
+**Adopted for the I8 configuration (opt-in preset `I8-DEV`):** D3 at 4096², cropped to the part the 200 r_g disk uses (`disk_domain_crop`), at no cost in time or texture size; D2 unchanged at 2048²; presentation B; schedule B from 300 r_g; stable orientation; end at 0.75 r_g.
+
+**Rejected or not adopted:** the full 4096² D3 (about 6–16% slower in warm repeats, same picture within one code; kept as reference); D2 at 4096² (real memory cost, cannot be cropped; I10 option); ending at 1.25 r_g (a 90° view is still 7% lit; editorial fallback for the headset check); a viewing invitation in the film (marked on a review sheet only).
+
+**Wording corrected:** dark-view times must name the view's shape. A 90° × 90° view is dark for the last 6.1 s; 100° × 100° never is; /03's 16 s and 28 s were circular cones.
+
+Reference: `docs/JOURNEY-01-04.md`, branch `journey-01-iteration-04`.
+
 ## 2026-12-16 · JOURNEY-01/02 accepted; JOURNEY-01/03 whole-sphere presentation, pacing and ending (I8, awaiting review)
 
 **Review.** JOURNEY-01/02 accepted; 200 r_g, the Keplerian clock and 300 r_g preferred; sky × 0.25 judged too dark for the rest of the sphere; a stable orientation with a shorter interior preferred (the JOURNEY-01/03 brief).

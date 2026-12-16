@@ -114,6 +114,35 @@ def scene_defines(argv) -> str:
             + ("#define DISK_OUTER_SMOOTH\n" if smooth else ""))
 
 
+def crop_domain(field, material, side: int, support: float) -> None:
+    """JOURNEY-01/04: keep only the central side x side texels of a calibrated domain. The generator's coordinate of texel centre
+    (i + 1/2) / n - 1/2 times the extent is unchanged bit for bit when n and the extent shrink by the same power of two, so the
+    field, its records, calibration, normalisation and texel stay those of the full texture; a mip cell of the crop is a mip cell
+    of the full texture while the cells divide the margin. Only filtering that reaches past the crop's edge differs (the crop
+    clamps there, the full texture has more material)."""
+    n = field.settings.size
+    if side >= n or side & (side - 1) or side < 256:
+        raise ValueError(f"disk_domain_crop needs a power of two from 256 to below the domain's size {n}")
+    extent = field.texel * side
+    if 0.5 * extent < 1.2 * support:
+        raise ValueError(f"disk_domain_crop: {side} texels reach {0.5 * extent:.0f} r_g; the disk needs {support:.0f} r_g and a filter margin")
+    context = field.context
+    for owner, name, components in ((field, "texture", field.components), (material, "map", 4)):
+        old = getattr(owner, name)
+        new = context.texture((side, side), components, dtype="f2")
+        new.repeat_x = new.repeat_y = False
+        new.filter, new.anisotropy = old.filter, old.anisotropy
+        owner.framebuffer.release()
+        old.release()
+        setattr(owner, name, new)
+        owner.framebuffer = context.framebuffer(color_attachments=[new])
+        owner.time = None
+    field.settings, field.extent = replace(field.settings, size=side), extent
+    field._set("flow_side", float(side))
+    field._set("flow_extent", extent)
+    material.uniforms.update(side=float(side), extent=extent)
+
+
 class DiskDomains:
     def __init__(self, context, vertex_shader, inner_flow, argv):
         from .disk_material import DiskMaterial
@@ -143,6 +172,11 @@ class DiskDomains:
             material.map.anisotropy = inner_flow.texture.anisotropy
             self.fields.append(field)
             self.materials.append(material)
+        for k, side in enumerate(values(getattr(argv, "disk_domain_crop", ""), int)):
+            if side:
+                if self.smooth or k >= len(self.fields):
+                    raise ValueError("disk_domain_crop: an unknown domain, or combined with disk_outer_smooth")
+                crop_domain(self.fields[k], self.materials[k], side, min(self.extent, self.fields[k].radii[1]))
         self.profile, self.profile_r = outer_profile(self.extent)
         self.slopes = cool_slope_tables() if self.cool else None
         self.time = None

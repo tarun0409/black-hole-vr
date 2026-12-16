@@ -1,6 +1,19 @@
 # Project status
 
-## JOURNEY-01 / 03 · 2026-12-16 (delivered; awaiting independent review)
+## JOURNEY-01 / 04 · 2026-12-16 (delivered; awaiting independent review)
+
+I8 open; recommended to close. Branch `journey-01-iteration-04` from `0b2c368`. [Report](JOURNEY-01-04.md); bundle `renders/refinements/JOURNEY-01/04/independent-review.zip`.
+- **Configuration:** opt-in preset `I8-DEV`: C200 with cropped 4096² D3, Keplerian clock, schedule B from 300 r_g in 7.5 minutes, sky × 0.5, exposure B, end at 0.75 r_g.
+- **Clock:** /03 studies on the wrong clock identified; presentation and join repeated and confirmed.
+- **Outer texture:** rows of dots follow the texture grid; 4096² weakens them clearly, at no cost when cropped.
+- **Ending:** restated by view shape; 90° × 90° dark for 6.1 s, 100° × 100° never.
+- **Temporal:** no step where the sample count changes near 5 r_g; one narrow-ring pixel off by 15 codes (I10).
+- **Cost:** about 207 h and 774 GB of full masters.
+- **Open:** weaker dots in D2/D3, dip near 52 r_g (I10); physics limits (I9); headset (I11).
+- **Regression:** CPU 219 passed; conventional GL 290 passed on a full repeat (first run 288, two encoder tests stopped by the memory guard); isolated GL 290 passed; all seven freezes exact.
+- **Next:** independent review. Stop before closing I8 or starting I9.
+
+## JOURNEY-01 / 03 · 2026-12-16 (accepted 2026-12-16 for development findings; I8 open)
 
 I8 open. Branch `journey-01-iteration-03` from `e6878fd`. [Report](JOURNEY-01-03.md); bundle `renders/refinements/JOURNEY-01/03/independent-review.zip`.
 - **Working configuration** (`WORKING` in `tools/journey03_layers.py`; not selected, not a preset): C200, sky × 0.5 with an exposure path, schedule B (7.5 minutes), 300 r_g start, stable orientation, end at 0.75 r_g.
