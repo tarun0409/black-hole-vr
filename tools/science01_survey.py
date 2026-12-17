@@ -5,7 +5,8 @@ survey  at 300, 190, 60, 30, 14, 5, 3, 2, 1.25, 0.75 r_g and the last stored fra
         mean; lookback D, residual d = D - pivot, unwrapped and wrapped Keplerian phase, d in feature lifetimes, strain of the mapped footprint
 images  the same disk point seen in several images at one arrival time: differential delays
 higher  solid angle of visible orders 2-4 from a grid graded towards the critical curve, and what the survey's and the film's pixels miss
-pivot   D_p(domain, r_obs): the reference lookback of each material domain along the fall, fitted smoothly in ln r
+pivot   the traced mean lookbacks of SCIENCE-01/01 and their smooth fit (a diagnostic; cosmic_engine/disk_delay.py holds the constants)
+SCIENCE-01/02: every reported residual uses the renderer's own pivot (rounded coefficients, held inside 5 r_g). SCIENCE-01/01 used the unheld fit.
 Run: python tools/science01_survey.py survey|images|higher|pivot (pivot first)"""
 import json
 import math
@@ -13,7 +14,7 @@ import sys
 
 import numpy as np
 
-from science01_delay import CLOCK, OUT, critical_angle, directions, generator_time, images, launch, omega, trace, visible
+from science01_delay import CLOCK, DELIVERED, OUT, critical_angle, directions, generator_time, images, launch, omega, trace, visible
 
 PATH = OUT / "delay"
 STATES = {"300rg": 300.0, "190rg": 190.0, "60rg": 60.0, "30rg": 30.0, "14rg": 14.0, "5rg": 5.0, "3rg": 3.0, "2rg": 2.0, "1.25rg": 1.25, "0.75rg": 0.75, "last-frame": None}
@@ -21,7 +22,7 @@ BANDS = ((6.0, 17.0), (17.0, 51.0), (51.0, 153.0), (153.0, 200.0))        # cent
 NAMES = ("D0 6-17", "D1 17-51", "D2 51-153", "D3 153-200")
 PERIOD = lambda r: 2 * math.pi * r ** 1.5
 LIFE = {"coarse": 1.0, "meso": 0.35, "fine": 0.30, "fine, short population": 0.105}      # local orbits (flow.py: O-BE)
-PIVOT = ("solid angle x omega over first-order visible crossings; Chebyshev fit in ln(r_obs + 2)")
+PIVOT = ("solid angle x omega over first-order visible crossings; Chebyshev fit in ln(r_obs + 2)",)
 
 
 def observer(name):
@@ -55,8 +56,14 @@ def wquant(x, w, q):
 
 
 def pivots():
-    d = json.loads((PATH / "pivot.json").read_text())
-    return d
+    """The fit's table (for diagnostics of the fit only)."""
+    return json.loads((DELIVERED / "delay/pivot.json").read_text())
+
+
+def renderer_pivot(k, r):
+    """The reference lookback the renderer uses: every reported production statistic."""
+    from cosmic_engine.disk_delay import pivot as held
+    return float(held(float(r))[k])
 
 
 def variable(r):
@@ -65,12 +72,14 @@ def variable(r):
     return (2 * np.log(np.asarray(r) + 2) - a - b) / (b - a)
 
 
-def pivot_at(table, k, r):
+def pivot_fit(table, k, r):
+    """The unheld fit, unrounded: fitting and diagnostics only."""
+    r = float(r)
     return float(np.polynomial.chebyshev.chebval(variable(r), table["coefficients"][k]))
 
 
 def pivot():
-    old = json.loads((PATH / "pivot.json").read_text()) if (PATH / "pivot.json").exists() else None
+    old = pivots() if (DELIVERED / "delay/pivot.json").exists() else None
     if old:                                                                # the traced values; only the fit changes
         return fit_pivot(np.array(old["nodes"]), np.array(old["values"]))
     d, w = directions(512, 256)
@@ -116,15 +125,15 @@ def fit_pivot(nodes, y):
     (PATH / "pivot.json").write_bytes(json.dumps(out, indent=1).encode())
     print("fit residual (M)", fit)
     for r0 in (300, 190, 60, 30, 14, 5, 2, 0.75):
-        p = [pivot_at(out, k, r0) for k in range(4)]
+        p = [pivot_fit(out, k, r0) for k in range(4)]
         # apparent speed of the material: dT_p / dT_obs along the fall, dr/dT = -V
         e = 1e-3 * r0
-        rate = [1 + math.sqrt(2 / r0) * (pivot_at(out, k, min(r0 + e, 300)) - pivot_at(out, k, max(r0 - e, 0.75))) / (min(r0 + e, 300) - max(r0 - e, 0.75)) for k in range(4)]
+        rate = [1 + math.sqrt(2 / r0) * (pivot_fit(out, k, min(r0 + e, 300)) - pivot_fit(out, k, max(r0 - e, 0.75))) / (min(r0 + e, 300) - max(r0 - e, 0.75)) for k in range(4)]
         print(r0, "pivot", np.round(p, 2), "dTp/dTobs", np.round(rate, 3))
 
 
 def survey():
-    table, out = pivots(), {"definition_of_pivot": PIVOT, "grid": "2048 x 1024 equirectangular", "lifetimes_in_local_orbits": LIFE, "states": {}}
+    out = {"definition_of_pivot": PIVOT + ("; as the renderer evaluates it: cosmic_engine.disk_delay.pivot, held inside 5 r_g",), "grid": "2048 x 1024 equirectangular", "lifetimes_in_local_orbits": LIFE, "states": {}}
     d, w = directions(2048, 1024)
     for name in STATES:
         r0 = observer(name)
@@ -135,7 +144,7 @@ def survey():
         lum[on] = luminance_of(v["rho"][on], v["g"][on]) * w[on]
         state = {"observer_radius": r0, "T_obs": tau, "disk_solid_angle_fraction": float(w[on].sum() / w.sum()), "rows": {}}
         for k, ((a, b), label) in enumerate(zip(BANDS, NAMES)):
-            p = pivot_at(table, k, r0)
+            p = renderer_pivot(k, r0)
             for o in range(3):
                 m = (order == o) & (v["rho"] >= a) & (v["rho"] < b)
                 if m.sum() < 30:
@@ -150,7 +159,8 @@ def survey():
                     "T_em_range": [float(tau - D.max()), float(tau - D.min())], "generator_time_range": [generator_time(tau - float(D.max())), generator_time(tau - float(D.min()))],
                     "D_p5_p50_p95_solid_angle": wquant(D, w[m], q), "D_p5_p50_p95_light": wquant(D, lum[m], q),
                     "phase_unwrapped_rad_p5_p50_p95": wquant(om * D, w[m], q), "residual_M_p5_p50_p95": wquant(res, w[m], q), "abs_residual_phase_rad_p50_p95": wquant(np.abs(om * res), w[m], (0.5, 0.95)),
-                    "abs_residual_phase_rad_p50_p95_light": wquant(np.abs(om * res), lum[m], (0.5, 0.95)), "abs_residual_phase_wrapped_rad_p50_p95": wquant(np.abs((om * res + math.pi) % (2 * math.pi) - math.pi), w[m], (0.5, 0.95)),
+                    "abs_residual_phase_rad_p50_p95_light": wquant(np.abs(om * res), lum[m], (0.5, 0.95)), "abs_residual_M_p50_p95_light": wquant(np.abs(res), lum[m], (0.5, 0.95)), "abs_residual_phase_wrapped_rad_p50_p95_light": wquant(np.abs((om * res + math.pi) % (2 * math.pi) - math.pi), lum[m], (0.5, 0.95)),
+                    "abs_residual_in_lifetimes_p50_p95_light": {n: wquant(np.abs(res) / (f * PERIOD(v["rho"][m])), lum[m], (0.5, 0.95)) for n, f in LIFE.items()}, "abs_residual_phase_wrapped_rad_p50_p95": wquant(np.abs((om * res + math.pi) % (2 * math.pi) - math.pi), w[m], (0.5, 0.95)),
                     "residual_beyond_own_ring_mean_M_p95": wquant(np.abs(ring), w[m], (0.95,))[0],
                     "abs_residual_in_lifetimes_p50_p95": {n: wquant(np.abs(res) / (f * PERIOD(v["rho"][m])), w[m], (0.5, 0.95)) for n, f in LIFE.items()},
                     "abs_lookback_in_lifetimes_p50": {n: wquant(D / (f * PERIOD(v["rho"][m])), w[m], (0.5,))[0] for n, f in LIFE.items()},
@@ -160,6 +170,7 @@ def survey():
         for n, r in state["rows"].items():
             print(f"  {n:22} {100 * r['share_of_disk_solid_angle']:5.1f}% sr {100 * r['share_of_disk_light']:5.1f}% light | D {r['D_p5_p50_p95_solid_angle'][0]:.1f} {r['D_p5_p50_p95_solid_angle'][1]:.1f} {r['D_p5_p50_p95_solid_angle'][2]:.1f} pivot {r['pivot_M']:.1f} | "
                   f"residual phase {r['abs_residual_phase_rad_p50_p95'][0]:.2f} {r['abs_residual_phase_rad_p50_p95'][1]:.2f} | lives fine {r['abs_residual_in_lifetimes_p50_p95']['fine'][0]:.2f} {r['abs_residual_in_lifetimes_p50_p95']['fine'][1]:.2f} short {r['abs_residual_in_lifetimes_p50_p95']['fine, short population'][1]:.2f} | strain {r['footprint_strain_p50_p95'][1]:.2f}", flush=True)
+    PATH.mkdir(parents=True, exist_ok=True)
     (PATH / "survey.json").write_bytes(json.dumps(out, indent=1).encode())
 
 

@@ -681,7 +681,21 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
-## 2026-12-17 · I8 closed; SCIENCE-01/01 emission times (I9, awaiting review)
+## 2026-12-17 · SCIENCE-01/01 accepted with corrections; SCIENCE-01/02 later images (I9, awaiting review)
+
+**Reviewer's decision.** I8 closed; `pivot` accepted as the opt-in working benchmark; I9 open, its preset deferred. Analysis corrections were requested.
+
+**Corrected.** One pivot definition (the renderer's), four-ray coverage, measured light shares, validated manifests. All reviewer figures reproduced. **Correction to SCIENCE-01/01:** second images hold 24.8% of the disk's light at the horizon and 39.0% at 0.75 r_g, not 22.3 and 35.7%.
+
+**Implemented, opt-in, in no preset:** `disk_delay = "later"`: later images of the inner domain read a map at their own continuous lookback. Second-image error at 8K 0.80 → 0.16 (5 r_g), 0.63 → 0.11 (horizon), 0.40 → 0.14 (last frame). First images identical. +12.8 h on a 211 h film; 43 MiB, no higher peak.
+
+**Rejected:** the full-size second map (171 MiB, no gain, most evictions); a curve fitted to the mean lookback (1 M too old near the end).
+
+**Recommended, for the review to decide:** `later` as the I9 working benchmark. The difference is visible in native crops, not in a whole view; keeping `pivot` is defensible on time.
+
+Reference: `docs/SCIENCE-01-02.md`, branch `science-01-iteration-02`.
+
+## 2026-12-17 · I8 closed; SCIENCE-01/01 emission times (I9, accepted with analysis corrections)
 
 **I8 closed.** JOURNEY-01/04's journey choices and `I8-DEV` were accepted for development, subject to verifying the study tools. The exported `grade()` was broken and stored layers were read without an identity check; both repaired, every old result reproduced exactly. **Correction to JOURNEY-01/04:** the contrast trough at 156 r_g is removed only as seen from 150 r_g; from 60 r_g it remains (0.821 against 0.820).
 

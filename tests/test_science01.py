@@ -147,6 +147,7 @@ class Renderer(unittest.TestCase):
                 lad.i = i
                 r.render(t, s.shot)
                 total = total + s.linear().astype(np.float64)
+            r.delay = base                                   # what the renderer made is what it releases
             on = one > 1e-6 * one.max()
             np.testing.assert_allclose((total @ L)[on] / one[on], 1.0, atol=1e-4)
 

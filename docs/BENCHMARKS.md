@@ -1,5 +1,23 @@
 # Benchmarks
 
+## SCIENCE-01 iteration 02 (2026-12-17, RTX 3050, GL_RENDERER checked)
+
+Details: [SCIENCE-01-02.md](SCIENCE-01-02.md) section 8. Native 7680 × 3840, full production sampling, complete elapsed time with readback, mean of two warm frames, one process per configuration. `later` = pivot plus a 43 MiB map for later images of the inner disk (opt-in); `later-full` keeps level 0 (171 MiB).
+
+| Observer (r_g) | I8-DEV | pivot | later | later-full |
+| --- | --- | --- | --- | --- |
+| 299 | 8.95 s | 9.13 | 9.15 | 9.21 |
+| 60.5 | 8.02 | 8.57 | 8.55 | 8.60 |
+| 45 | 8.20 | 8.78 | 9.92 | 10.08 |
+| 14 | 9.69 | 10.27 | 11.39 | 11.54 |
+| 5.2 | 14.07 | 14.67 | 15.81 | 15.94 |
+| 4.97 | 40.89 | 42.80 | 47.43 | 47.68 |
+| 2 | 47.83 | 49.39 | 53.90 | 53.99 |
+| 0.76 | 52.46 | 53.56 | 58.41 | 58.38 |
+| Peak device memory (of 4,096 MiB) | 3,893 MiB | 3,893 | 3,903 | 3,878 |
+
+Projected film: 205, 211, 224 and 225 h. Memory was sampled far more often than in iteration 01, hence the higher peaks; the driver fills and evicts even for I8.
+
 ## SCIENCE-01 iteration 01 (2026-12-17, RTX 3050, GL_RENDERER checked)
 
 Details: [SCIENCE-01-01.md](SCIENCE-01-01.md) section 9. Native 7680 × 3840, full production sampling, complete elapsed time with readback, mean of two warm frames. Pivot = `disk_delay = "pivot"` (emission times, opt-in).

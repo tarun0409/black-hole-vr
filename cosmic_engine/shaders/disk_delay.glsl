@@ -10,11 +10,19 @@
 // the Keplerian angle omega(r) (D - slice): exact for advection and shear, not for births, decay or the filaments' own shear spread.
 uniform vec4 disk_delay_slice;   // lookback of the field now held by the domains 6-18, 16-54, 48-162, 144-486 r_g
 uniform vec4 disk_delay_left;    // weight of the slice: falls linearly to 0 at this much less (left) or more (right) lookback than the slice's.
-uniform vec4 disk_delay_right;   // 0: no limit on that side. Tents over a ladder of slices add up to 1 (references; several slices per domain)
-uniform int disk_delay_image;    // 0: every image; 1: first crossings of the disk plane only; 2: later ones only (a slice of their own)
+uniform vec4 disk_delay_right;   // 0: no limit on that side. Tents over a ladder of slices add up to 1 (references; several slices per domain).
+                                 // left < 0: the domain is switched off (an exhausted ladder), whatever the offset
+uniform int disk_delay_image;    // studies: 0 every image; 1 first crossings of the disk plane only; 2 later ones only; 10 + k: the k-th only
+#ifdef DISK_DELAY_LATER
+// SCIENCE-01/02: later crossings read the inner 6-18 r_g domain from a map of their own, generated at their own lookback. The other domains,
+// and the first crossing, are as without it. disk_delay_later_on = 0 while the two lookbacks are equal: every crossing then reads the first map.
+uniform sampler2D disk_delay_later_map;
+uniform float disk_delay_later_slice;
+uniform int disk_delay_later_on;
+#endif
 uniform float disk_delay_rate;   // pattern speed times r^(3/2), rad per M (1: Keplerian)
 
-bool disk_delay_later = false;
+int disk_delay_order = 1;               // which crossing of the disk plane this is, misses included (a miss still takes time)
 float disk_delay_d = 0.0;               // the current crossing's centre: lookback, its gradient on the disk, the point
 vec2 disk_delay_grad = vec2(0.0);
 vec2 disk_delay_centre = vec2(0.0);
@@ -28,7 +36,7 @@ void disk_delay_set(float r0, float cosine, float sine, float energy, vec3 radia
                     vec3 disk_x, vec3 disk_y) {
     // The orbit again up to the crossing (production step size, landing on the crossing), so that a crossing taken from the orbit table has a
     // delay as well. Costs no sensitivity integration.
-    disk_delay_later = crossing > orbit_pi + 1e-5;
+    disk_delay_order = int(floor(crossing / orbit_pi + 1e-4)) + 1;     // as the orbit table counts: the first lies in (0, pi)
     float b = r0 * sine / energy;
     vec2 state = infall_initial_state(r0, cosine, sine);
     bool inward = state.y > 0.0;
@@ -85,9 +93,21 @@ void disk_delay_set(float r0, float cosine, float sine, float energy, vec3 radia
     disk_delay_centre = disk_radius * vec2(dot(e, disk_x), dot(e, disk_y));
 }
 
+bool disk_delay_uses_later(int k) {
+#ifdef DISK_DELAY_LATER
+    return k == 0 && disk_delay_order >= 2 && disk_delay_later_on != 0;
+#else
+    return false;
+#endif
+}
+
 float disk_delay_enter(int k, inout vec2 point) {
     // Maps a lookup point and the footprint vectors into domain k's slice; returns the slice's weight (1 with one slice per domain).
-    float offset = disk_delay_d + dot(disk_delay_grad, point - disk_delay_centre) - disk_delay_slice[k];
+    float slice = disk_delay_slice[k];
+#ifdef DISK_DELAY_LATER
+    if (disk_delay_uses_later(k)) slice = disk_delay_later_slice;
+#endif
+    float offset = disk_delay_d + dot(disk_delay_grad, point - disk_delay_centre) - slice;
     float r = length(point);
     float rate = disk_delay_rate * pow(r, -1.5);
     float phase = rate * offset;
@@ -99,7 +119,12 @@ float disk_delay_enter(int k, inout vec2 point) {
     lens_disk_x = turn * (lens_disk_x + across * dot(strain, lens_disk_x));
     lens_disk_y = turn * (lens_disk_y + across * dot(strain, lens_disk_y));
     point = turn * point;
-    if (disk_delay_image != 0 && disk_delay_later != (disk_delay_image == 2)) return 0.0;
+    if (disk_delay_image != 0) {
+        if (disk_delay_image == 1 && disk_delay_order > 1) return 0.0;
+        if (disk_delay_image == 2 && disk_delay_order < 2) return 0.0;
+        if (disk_delay_image > 10 && disk_delay_order != disk_delay_image - 10) return 0.0;
+    }
+    if (disk_delay_left[k] < 0.0) return 0.0;
     float limit = offset < 0.0 ? disk_delay_left[k] : disk_delay_right[k];
     return limit > 0.0 ? max(1.0 - abs(offset) / limit, 0.0) : 1.0;
 }
@@ -108,3 +133,19 @@ void disk_delay_leave() {
     lens_disk_x = disk_delay_keep_x;
     lens_disk_y = disk_delay_keep_y;
 }
+
+#ifdef DISK_DELAY_PROBE
+vec3 disk_delay_probe(float radius) {
+    float slice = disk_delay_slice[0];
+#ifdef DISK_DELAY_LATER
+    if (disk_delay_uses_later(0)) slice = disk_delay_later_slice;
+#endif
+#if DISK_DELAY_PROBE == 1
+    return vec3(radius, disk_delay_d, float(disk_delay_order));
+#elif DISK_DELAY_PROBE == 2
+    return vec3(disk_delay_centre, slice);
+#else
+    return vec3(disk_delay_grad, disk_delay_uses_later(0) ? 1.0 : 0.0);
+#endif
+}
+#endif

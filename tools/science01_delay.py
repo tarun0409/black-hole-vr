@@ -34,7 +34,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from journey01_reach import NORMAL  # noqa: E402
 
-OUT = ROOT / "renders/refinements/SCIENCE-01/01"
+DELIVERED = ROOT / "renders/refinements/SCIENCE-01/01"          # the evidence of SCIENCE-01/01 as delivered: read only
+OUT = ROOT / "renders/refinements/SCIENCE-01/02"
 AX = np.cross(NORMAL, [0.0, 1.0, 0.0]) / np.linalg.norm(np.cross(NORMAL, [0.0, 1.0, 0.0]))
 AY = np.cross(NORMAL, AX)
 CLOCK = 0.19440394783993475

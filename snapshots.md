@@ -4,7 +4,13 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/01 delivered (2026-12-17), awaiting independent review. I8 closed; I9 open.**
+**Current status · SCIENCE-01/02 delivered (2026-12-17), awaiting independent review. I9 open.**
+- **Branch:** `science-01-iteration-02` from `1912740`. [Report](docs/SCIENCE-01-02.md); bundle `renders/refinements/SCIENCE-01/02/independent-review.zip`.
+- **Controls:** `I8-DEV` `4a4cbab99b62a68f`; frozen `pivot` `c8be4a441dda27e5`; `tools/science01_freeze.py` and `tools/science02_freeze.py verify` exact.
+- **New, opt-in:** `disk_delay = "later"`, a separate emission time for the inner disk's later images. Recommended as the working benchmark; `pivot` is the fallback if 13 h of rendering matter more.
+- **Next action:** independent review. Stop before another I9 iteration, a new preset or production. Push only on request.
+
+**Earlier status · SCIENCE-01/01 delivered (2026-12-17), since accepted with analysis corrections.**
 - **Branch:** `science-01-iteration-01` from `5204ca7`. [Report](docs/SCIENCE-01-01.md); bundle `renders/refinements/SCIENCE-01/01/independent-review.zip`.
 - **Control:** `I8-DEV`, digest `4a4cbab99b62a68f`; `tools/science01_freeze.py verify` exact.
 - **New, opt-in:** `disk_delay = "pivot"` (emission times). Not in any preset.
@@ -1932,5 +1938,24 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Mistakes recorded.** Tent weights ignored by the outer domains (caught by a flat-material test, now in the suite). One-ray truth for averaged pixels. Pivot fit oscillating in the interior. Moving edges in the motion statistics. A slow clip path.
 
 **Verification.** CPU 239 passed; conventional GL 313 passed; isolated GL 313 passed (no crashes); all eight freezes exact. RTX 3050 verified by GL_RENDERER. No headset check, no production render, nothing uploaded.
+
+**Next authorized action.** Independent review. I9 stays open. Push only on request.
+
+### SCIENCE-01 / 02 delivered · 2026-12-17
+
+**Reviewer's decision on 01.** Accepted; I8 closed; `pivot` the opt-in working benchmark; analysis corrections required.
+
+**Objective.** Correct /01's analysis, then decide whether later images of the inner disk deserve their own emission time on the 4 GB laptop.
+
+**Work and results.**
+- All reviewer figures reproduced (16 phases, 139 of 6,450 and 164 of 3,746 pixels). Light shares now measured: 24.8% in second images at the horizon, 39.0% at the end.
+- `disk_delay = "later"`: continuous lookback, one 43 MiB map made in the generator's own scratch textures, chosen per crossing. Null, resume, access and end-to-end checks pass.
+- Second-image error at 8K 0.80 → 0.16, 0.63 → 0.11, 0.40 → 0.14 (5 r_g, horizon, last frame); whole disk −4, −17, −29%. It survives half spacing, production sampling and motion. First images identical.
+- Cost +12.8 h (+6%); memory peak within 11 MiB of I8's.
+- At normal brightness visible in native crops only, not in a whole view.
+
+**Mistakes recorded.** A first curve from the mean lookback, 1 M too old near the end; all studies repeated. A probe that compared nothing. A window metric dominated by a few dark edge pixels.
+
+**Verification.** CPU 254 passed, 76 skipped; conventional GL 330 passed; isolated GL 330 passed, no native crashes; all 9 freezes exact. RTX 3050 verified by GL_RENDERER. No headset check, no production render, nothing uploaded.
 
 **Next authorized action.** Independent review. I9 stays open. Push only on request.

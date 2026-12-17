@@ -51,6 +51,14 @@ Phase 0 waves are a procedural graphics demonstration. Their center, radius and 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.
 
 
+## SCIENCE-01 / 02 later images (opt-in `disk_delay = "later"`; presets unchanged)
+
+Details: [SCIENCE-01-02.md](SCIENCE-01-02.md).
+- **Later images are older:** the inner disk's second image left it 9 (at 0.75 r_g) to 30 M (at 14) before the first.
+- **Approximation:** every later image of 6–18 r_g uses one slice at D_l(r_obs), the solid-angle median lookback of the visible second image, plus the Keplerian rotation Ω(D − D_l). Third images share that slice and are older still.
+- **Order** counts crossings of the disk plane, including those that miss the disk: they take time too.
+- **Light in second images,** measured: 0.2% of the disk's at 14 r_g, 6.7% at 5, 24.8% at the horizon, 39.0% at 0.75 (ring-mean disk). These replace the estimates of SCIENCE-01/01.
+
 ## SCIENCE-01 / 01 emission times (opt-in `disk_delay`; presets unchanged)
 
 Details: [SCIENCE-01-01.md](SCIENCE-01-01.md).

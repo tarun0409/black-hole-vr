@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from journey04_state import LAYERS, OUT, expected_proper_time, sha  # noqa: E402
 
-PATH = ROOT / "renders/refinements/SCIENCE-01/01/i8"
+PATH = ROOT / "renders/refinements/SCIENCE-01/02/i8"
 
 
 def walk(a, b, at=""):

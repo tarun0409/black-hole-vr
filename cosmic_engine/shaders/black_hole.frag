@@ -443,7 +443,14 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
         }
 #ifdef DISK_RADIANCE_FILTER
 #ifdef LENS_DISK
+#ifdef DISK_DELAY_LATER
+        // Chosen per crossing before any filtering; both maps span the same extent, so uv and its derivatives serve either size.
+        vec4 response = disk_delay_uses_later(0)
+            ? lens_disk_fetch(disk_delay_later_map, uv, lens_disk_x / flow_extent, lens_disk_y / flow_extent)
+            : lens_disk_fetch(disk_radiance_map, uv, lens_disk_x / flow_extent, lens_disk_y / flow_extent);
+#else
         vec4 response = lens_disk_fetch(disk_radiance_map, uv, lens_disk_x / flow_extent, lens_disk_y / flow_extent);
+#endif
 #else
         vec4 response = textureLod(disk_radiance_map, uv, lod);
 #endif
@@ -1090,6 +1097,9 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
 #endif
 #ifdef RING_VIEW
                     ring_add(crossing, transmission * coverage * emitted);
+#endif
+#ifdef DISK_DELAY_PROBE
+                    emitted = disk_delay_probe(disk_radius);      // SCIENCE-01/02: end-to-end checks of the delay path (never compiled by a preset)
 #endif
                     light += transmission * coverage * emitted;
                     transmission *= 1.0 - coverage;

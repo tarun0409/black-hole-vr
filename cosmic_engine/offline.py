@@ -170,8 +170,8 @@ class RenderConfig:
                                       # function of the observer's radius; "": the look's constant exposure
     disk_domain_crop: str = ""        # JOURNEY-01/04 (experimental): per-domain side in texels of the central part kept after calibration (0: all);
                                       # the texel, world coordinates, records and normalisation stay those of disk_domain_sizes
-    disk_delay: str = ""              # SCIENCE-01/01 (experimental): "" shows the whole disk on the observer's time slice; "phase" and
-                                      # "pivot" (disk_delay.py) show each crossing at its emission time, to their approximations
+    disk_delay: str = ""              # SCIENCE-01/01 and 02 (experimental): "" shows the whole disk on the observer's time slice; "phase",
+                                      # "pivot", "later" and "later-full" (disk_delay.py) approximate each crossing's emission time
     material_clock_scale: float = 1.0 # JOURNEY-01/01 (experimental): multiplies the material clock (disk_time = proper time / 4);
                                       # 1 / 5.14 turns the pattern at the Keplerian rate per M of observer proper time
     disk_outer_edge: str = "taper"    # extended disk's outer edge: "taper" (the accepted 1.8 r_g artistic ramp) or "sharp"
@@ -476,7 +476,7 @@ void main() { color = weight * texelFetch(source, ivec2(gl_FragCoord.xy), 0); }
             if self.flow is None or self.flow.extra is None or config.field_reuse != "exact" or config.clock == "diagnostic":
                 raise ValueError("disk_delay needs the extended disk, field_reuse = exact and the film's clock")
             from .disk_delay import DiskDelay
-            self.delay = DiskDelay(config.disk_delay, config.material_clock_scale, self.fall)
+            self.delay = DiskDelay(config.disk_delay, config.material_clock_scale, self.fall, self.flow)
         self.ends = None
         self._shot_start = 0.0
         if self.flow is not None and config.field_reuse == "endpoints":
@@ -1083,6 +1083,8 @@ void main() {
     def close(self):
         for item in (self.frame, self.accum_fbo, self.accum, self.copy_quad, self.copy):
             item.release()
+        if self.delay is not None:
+            self.delay.release()
         if getattr(self, "_orbit_pool", None) is not None:
             self._orbit_pool.shutdown()
         if getattr(self.view, "sky", None) is not None:
