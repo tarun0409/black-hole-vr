@@ -681,7 +681,23 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
-## 2026-12-17 · SCIENCE-01/01 accepted with corrections; SCIENCE-01/02 later images (I9, awaiting review)
+## 2026-12-18 · `later` accepted as I9 benchmark; SCIENCE-01/03 each field made once (awaiting review)
+
+**Reviewer's decision.** The compact `disk_delay = "later"` is the opt-in I9 scientific benchmark and the preferred emission-time choice for a future I9 preset; `pivot` stays as the fallback. No new preset. The full-size second map is dropped.
+
+**Implemented, opt-in, in no preset:** `boundary_schedule = "fused"` draws each shutter time's boundary samples while its fields are still in place, instead of making all fields again afterwards. `boundary_buffers = "shared"` sends both kinds of sample into one accumulation through the depth mask.
+
+**Result.** Bit-identical to the original path in every comparison (2K and 8K; 4, 8 and 16 samples). Rendering 161.2 → 133.5 h, below `pivot` as it is (149.2 h); card peak 3,903 → 3,099 MiB.
+
+**Why both:** the schedule gives all the time, the buffer all the memory, and they do not interact.
+
+**Refused rather than generalised:** anything but the I8 journey with `later`. Extending it to `pivot` would need its own proof.
+
+**Recommended, for the review to decide:** `combined` for all `later` work.
+
+Reference: `docs/SCIENCE-01-03.md`, branch `science-01-iteration-03`.
+
+## 2026-12-17 · SCIENCE-01/01 accepted with corrections; SCIENCE-01/02 later images (I9, accepted)
 
 **Reviewer's decision.** I8 closed; `pivot` accepted as the opt-in working benchmark; I9 open, its preset deferred. Analysis corrections were requested.
 

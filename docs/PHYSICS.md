@@ -59,6 +59,11 @@ Details: [SCIENCE-01-02.md](SCIENCE-01-02.md).
 - **Order** counts crossings of the disk plane, including those that miss the disk: they take time too.
 - **Light in second images,** measured: 0.2% of the disk's at 14 r_g, 6.7% at 5, 24.8% at the horizon, 39.0% at 0.75 (ring-mean disk). These replace the estimates of SCIENCE-01/01.
 
+**Corrected by SCIENCE-01/03** (no change to the model):
+- **Applied clock:** between 60 and 30 r_g the lookback is a blend, 70.8 M at 45 r_g where the fit gives 89.0. The disk's time runs at 0.959 (at 40 r_g) to 6.46 times the observer's and never backwards; both joins are continuous in value and rate.
+- **First images** are the same as with `pivot` except where one pixel's footprint also holds second-image light: 4 to 25 pixels of a 2048 × 1024 view at 8–40 r_g.
+- **Light in second images with `later`'s own material:** 0.24% at 14 r_g, 7.8% at 5, 25.8% at the horizon, 39.6% at 0.75, of crossings 1 to 4.
+
 ## SCIENCE-01 / 01 emission times (opt-in `disk_delay`; presets unchanged)
 
 Details: [SCIENCE-01-01.md](SCIENCE-01-01.md).

@@ -1,6 +1,16 @@
 # Project status
 
-## SCIENCE-01 / 02 · 2026-12-17 (delivered; awaiting independent review)
+## SCIENCE-01 / 03 · 2026-12-18 (delivered; awaiting independent review)
+
+**I9 open.** Branch `science-01-iteration-03` from `d145a22`. [Report](SCIENCE-01-03.md); bundle `renders/refinements/SCIENCE-01/03/independent-review.zip`.
+- **Verified:** making each disk field once and using one accumulation buffer give `later`'s exact pixels; 133.5 h of rendering against 161.2, 3,099 MiB against 3,903.
+- **Provisional:** `boundary_schedule = "fused"` and `boundary_buffers = "shared"` (opt-in, no preset), recommended for `later` work.
+- **Benchmark:** `later`, digest `a9f550a50c76558c` (`tools/science03_freeze.py`). `pivot` and I8 unchanged.
+- **Open in I9:** thickness and occultation with the O563 comparison (next); the first image's age error; thermal and spectral assumptions; morphology; absolute brightness and sky gain; interior interpretation.
+- **Regression:** CPU 258 passed; process-isolated GL 340 passed, all exit 0; conventional one-process GL not run (commit headroom 13.4 GiB, it needs about 16.7); all 10 freezes exact; sources unchanged.
+- **Next:** independent review. Stop before another I9 iteration, a new preset or production.
+
+## SCIENCE-01 / 02 · 2026-12-17 (accepted; `later` is the I9 benchmark)
 
 **I9 open.** Branch `science-01-iteration-02` from `1912740`. [Report](SCIENCE-01-02.md); bundle `renders/refinements/SCIENCE-01/02/independent-review.zip`.
 - **Verified:** the corrected /01 analysis; the new shader path against float64 rays; the gain against a reference at half spacing, with production sampling and in motion.

@@ -1,5 +1,27 @@
 # Benchmarks
 
+## SCIENCE-01 iteration 03 (2026-12-18, RTX 3050, GL_RENDERER checked)
+
+Details: [SCIENCE-01-03.md](SCIENCE-01-03.md) sections 5 and 6. Native 7680 × 3840, full production sampling, complete elapsed time with readback, median of six warm frames from two separate processes. `combined` = `later` with `boundary_schedule = "fused"` and `boundary_buffers = "shared"`; its pixels equal `later`'s bit for bit.
+
+| Observer (r_g) | pivot | later, separate | later, combined |
+| --- | --- | --- | --- |
+| 299 | 9.08 s | 9.05 | 7.48 |
+| 60.5 | 8.51 | 8.49 | 6.87 |
+| 45 | 8.69 | 9.83 | 7.63 |
+| 14 | 10.23 | 11.30 | 9.16 |
+| 5.2 | 14.59 | 15.69 | 13.54 |
+| 5.07 (8 samples) | 23.80 | 25.94 | 21.65 |
+| 5.03 | 42.33 | 46.83 | 38.19 |
+| 4.97 | 42.82 | 47.28 | 38.62 |
+| 2 | 49.39 | 53.57 | 45.02 |
+| 0.76 | 53.63 | 57.91 | 49.36 |
+| Peak device memory (of 4,096 MiB) | 3,893 MiB | 3,903 | 3,099 |
+| Film, rendering (projected) | 149.2 h | 161.2 | 133.5 |
+| Film, all stages (projected) | 210.9 h | 222.9 | 195.3 |
+
+The saving comes from the schedule; the memory from the buffers. A `pivot` with the same schedule was not built; estimated at about 128 h of rendering.
+
 ## SCIENCE-01 iteration 02 (2026-12-17, RTX 3050, GL_RENDERER checked)
 
 Details: [SCIENCE-01-02.md](SCIENCE-01-02.md) section 8. Native 7680 × 3840, full production sampling, complete elapsed time with readback, mean of two warm frames, one process per configuration. `later` = pivot plus a 43 MiB map for later images of the inner disk (opt-in); `later-full` keeps level 0 (171 MiB).

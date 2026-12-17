@@ -4,7 +4,13 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/02 delivered (2026-12-17), awaiting independent review. I9 open.**
+**Current status · SCIENCE-01/03 delivered (2026-12-18), awaiting independent review. I9 open.**
+- **Branch:** `science-01-iteration-03` from `d145a22`. [Report](docs/SCIENCE-01-03.md); bundle `renders/refinements/SCIENCE-01/03/independent-review.zip`.
+- **Controls:** `I8-DEV` `4a4cbab99b62a68f`; `pivot` `c8be4a441dda27e5`; the I9 benchmark `later` `a9f550a50c76558c`; `tools/science01_freeze.py`, `science02_freeze.py` and `science03_freeze.py verify` exact.
+- **New, opt-in:** `boundary_schedule = "fused"` and `boundary_buffers = "shared"`: the same pixels as `later`, 27.7 h less rendering, 804 MiB less on the card.
+- **Next action:** independent review. Then, if authorised, thickness and occultation with a fair C200/O563 comparison. Stop before another I9 iteration, a new preset or production. Push only on request.
+
+**Earlier status · SCIENCE-01/02 delivered (2026-12-17), since accepted; `later` is the opt-in I9 benchmark.**
 - **Branch:** `science-01-iteration-02` from `1912740`. [Report](docs/SCIENCE-01-02.md); bundle `renders/refinements/SCIENCE-01/02/independent-review.zip`.
 - **Controls:** `I8-DEV` `4a4cbab99b62a68f`; frozen `pivot` `c8be4a441dda27e5`; `tools/science01_freeze.py` and `tools/science02_freeze.py verify` exact.
 - **New, opt-in:** `disk_delay = "later"`, a separate emission time for the inner disk's later images. Recommended as the working benchmark; `pivot` is the fallback if 13 h of rendering matter more.
@@ -1957,5 +1963,26 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Mistakes recorded.** A first curve from the mean lookback, 1 M too old near the end; all studies repeated. A probe that compared nothing. A window metric dominated by a few dark edge pixels.
 
 **Verification.** CPU 254 passed, 76 skipped; conventional GL 330 passed; isolated GL 330 passed, no native crashes; all 9 freezes exact. RTX 3050 verified by GL_RENDERER. No headset check, no production render, nothing uploaded.
+
+**Next authorized action.** Independent review. I9 stays open. Push only on request.
+
+### SCIENCE-01 / 03 delivered · 2026-12-18
+
+**Reviewer's decision on 02.** Accepted: compact `later` is the opt-in I9 benchmark, `pivot` the fallback; the full-size map is dropped; two statements to be corrected.
+
+**Objective.** Keep `later`'s exact pixels and recover its 12.8 h by not making each field twice.
+
+**Work and results.**
+- Froze `later` before touching the engine. Tracing the live path confirmed that the boundary pass remakes exactly the main pass's fields, in order.
+- Four modes: separate, schedule, buffer, combined. All bit-identical at 2K (16 frames, reverse order, six windows, resume) and 8K (4, 8, 16 samples).
+- Rendering 161.2 → 133.5 h; `pivot` as it is takes 149.2. A `pivot` with the same change would take about 128 h (estimate, not built).
+- Card peak 3,903 → 3,099 MiB, no evictions.
+- Corrections: first images differ in 4–25 rim pixels at 8–40 r_g (real second-image light in shared pixels); the applied clock's lowest rate is 0.959 at 40 r_g.
+
+**Alternatives left out.** One map per shutter (an approximation); extending the schedule to `pivot` and I8 (refused, unproven).
+
+**Mistakes recorded.** Tools only: a tracer that stopped on unset uniforms, GL tests too slow at first, one batch past its time limit.
+
+**Verification.** CPU 258 passed; process-isolated GL 340 passed, all exit 0; conventional one-process GL not run (commit headroom 13.4 GiB, it needs about 16.7); all 10 freezes exact; sources unchanged. RTX 3050 verified by GL_RENDERER. No headset check, no production render, nothing uploaded.
 
 **Next authorized action.** Independent review. I9 stays open. Push only on request.

@@ -178,6 +178,10 @@ class RenderConfig:
                                       # (a truncation antialiased over the pixel footprint only)
     boundary_field: str = "stratum"   # refinement sub-samples: "stratum" reuses the base stratum's disk field; "exact" computes each
                                       # sub-sample's own (R3 inside the refinement otherwise biases moving material)
+    boundary_schedule: str = "separate"  # SCIENCE-01/03 (experimental): "separate" draws the boundary samples after the base samples, making every
+                                      # field again; "fused" draws each base sample's boundary samples while its fields are still in place
+    boundary_buffers: str = "separate"   # SCIENCE-01/03 (experimental): "separate" accumulations and a composite, or one "shared" accumulation that
+                                      # the mask routes both kinds of sample into. Both options: the supported case only (boundary_reuse_problems)
 
     def scene_args(self) -> list[str]:
         args = ["--scene", "infall", "--look", self.look, "--lensing", self.lensing, "--seed", str(self.star_seed),
@@ -305,7 +309,8 @@ LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, dis
                       disk_extent=0.0, disk_domain_size=2048, disk_outer_edge="taper", material_clock_scale=1.0,
                       disk_domain_sizes="", disk_domain_prefilter=0.0, disk_domain_basis="accepted", disk_domain_scales="",
                       disk_domain_limits="", disk_domain_blend=1.0, disk_outer_smooth="", disk_outer_ramp=0.0,
-                      journey="", sky_gain_scale=1.0, exposure_curve="", disk_domain_crop="", disk_delay="")
+                      journey="", sky_gain_scale=1.0, exposure_curve="", disk_domain_crop="", disk_delay="",
+                      boundary_schedule="separate", boundary_buffers="separate")
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -391,6 +396,22 @@ def representative_shots(fall: RadialInfall, timeline: InfallTimeline, seconds: 
     return shots
 
 
+def boundary_reuse_problems(c: RenderConfig) -> list[str]:
+    """SCIENCE-01/03: why a configuration cannot use the fused schedule or the shared accumulation; empty when it can. Both are proven for the
+    I8 journey with the compact later map only, and anything else is refused, never rendered some other way under the same name."""
+    from .lens import disk_two_pass
+    total = c.boundary_total
+    wants = {"boundary_schedule must be separate or fused": c.boundary_schedule in ("separate", "fused"),
+             "boundary_buffers must be separate or shared": c.boundary_buffers in ("separate", "shared"),
+             "disk_delay = later": c.disk_delay == "later", "a journey and the film's clock": bool(c.journey) and c.clock == "film",
+             "field_reuse = exact": c.field_reuse == "exact", "boundary_field = stratum": c.boundary_field == "stratum",
+             "boundary_flag = geometric on the equirectangular sphere": c.boundary_flag == "geometric" and c.projection == "equirectangular",
+             "an open shutter": c.shutter_degrees > 0,
+             "boundary_total = 32 and base samples that divide it": total == 32 and all(n >= 1 and 32 % n == 0 for n in (c.temporal_samples, c.strong_samples)),
+             "a single-pass lens_disk mode": c.lens_disk != "off" and not disk_two_pass(c.lens_disk)}
+    return [k for k, ok in wants.items() if not ok]
+
+
 class OfflineRenderer:
     """Renders frames of a configuration through the production scene code."""
 
@@ -401,6 +422,9 @@ class OfflineRenderer:
             raise ValueError(f"field_reuse must be one of {FIELD_REUSE}")
         if config.spatial_samples < 1 or config.temporal_samples < 1 or config.strong_samples < 1:
             raise ValueError("Sample counts must be at least 1")
+        self.fused, self.shared = config.boundary_schedule != "separate", config.boundary_buffers != "separate"
+        if (self.fused or self.shared) and (problems := boundary_reuse_problems(config)):
+            raise ValueError("boundary_schedule / boundary_buffers need: " + "; ".join(problems))
         self.config = config
         self.profile = profile
         window = ["--window", "pyglet", "--size", "64x64", "--hidden", "true", "--vsync", "false"]
@@ -449,6 +473,7 @@ class OfflineRenderer:
             set_uniforms(program, float(config.fall_start), seed=config.star_seed)
         self.view.render_frame(self.size)       # allocates the display targets at this size
         self.scene, self.scene_texture = self.view.display.targets[0]
+        self.full_scene = self.scene
         self.accum = self.ctx.texture(self.size, 4, dtype="f4")
         self.accum_fbo = self.ctx.framebuffer(color_attachments=[self.accum])
         vertex = "#version 330\nvoid main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1); " \
@@ -690,6 +715,26 @@ void main() {
 
     def render(self, t: float, shot: Shot) -> tuple[np.ndarray, dict]:
         """Render the frame at film time t; returns top-down RGB8 and its metadata."""
+        try:
+            return self._render(t, shot)
+        except BaseException:
+            if self.fused or self.shared:
+                self._recover()
+            raise
+
+    def _recover(self):
+        """SCIENCE-01/03: after a frame that failed part-way: the unmasked scene, no depth test, no blending, and no field or map trusted."""
+        self.scene = self.full_scene
+        self.scene.scissor = None
+        self.ctx.disable(moderngl.DEPTH_TEST)
+        self.ctx.disable(moderngl.BLEND)
+        for field in (self.flow, *self.flow.extra.fields):
+            field.time = field.prepared = None
+            field.framebuffer.viewport = (0, 0, *field.framebuffer.size)
+        for item in (self.flow.radiance, self.flow.extra, *self.flow.extra.materials, self.delay.later_map):
+            item.time = None
+
+    def _render(self, t: float, shot: Shot) -> tuple[np.ndarray, dict]:
         self._shot_start = shot.start
         if self.refines:
             # Allocate the refinement targets before anything is bound for the frame: creating a texture binds it to the
@@ -711,6 +756,12 @@ void main() {
         self.accum_fbo.clear()
         sync()
         timing["field_s"] += clock.perf_counter() - began
+        if self.fused or self.shared:              # the mask depends on the shutter's ends and the camera only: it can come first
+            self._refine_flag(times, shot, timing, sync)
+        plan = self._refine_plan(times, offsets) if self.refines else None
+        if self.fused:
+            self._refine_begin()
+            timing.update(refine_s=0.0, refine_field_s=0.0)
         for k, sample_time in enumerate(times):
             state = self.state(sample_time)
             self._set_camera(shot, state)
@@ -751,21 +802,31 @@ void main() {
                 sync()
                 timing["scene_s"] += clock.perf_counter() - began
                 began = clock.perf_counter()
-                (self.sample_fbo if refining else self.accum_fbo).use()
+                (self.sample_fbo if refining else self.shared_fbo if self.shared else self.accum_fbo).use()
+                if self.shared:                    # unflagged pixels only: the copy triangle (depth 0.5) is in front of the mask's 0, behind its 1
+                    self.ctx.depth_func = ">"
+                    self.ctx.enable(moderngl.DEPTH_TEST)
                 self.scene_texture.use(location=0)
                 self.copy["weight"].value = weight * len(times) if refining else weight
                 self.ctx.enable(moderngl.BLEND)
                 self.ctx.blend_func = moderngl.ONE, moderngl.ONE
                 self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
                 self.ctx.disable(moderngl.BLEND)
+                if self.shared:
+                    self.ctx.disable(moderngl.DEPTH_TEST)
                 sync()
                 timing["accumulate_s"] += clock.perf_counter() - began
             if refining:
                 self._refine_add_sample(len(times), first=k == 0)
+            if self.fused:                         # this sample's fields are still in place: its boundary samples now, in the same order
+                for i in range(k * plan["m"], (k + 1) * plan["m"]):
+                    self._refine_sample(i, plan, times, shot, offsets, timing, sync)
         program["pixel_offset"].value = (0.0, 0.0)
         program["footprint_scale"].value = 1.0
         if self.refines:
-            self._refine(times, shot, offsets, timing, sync)
+            if not self.fused:
+                self._refine(times, shot, offsets, timing, sync, plan)
+            self._refine_finish(plan, timing)
         # Display once: the accumulated scene-linear radiance replaces the scene target.
         began = clock.perf_counter()
         self.scene.use()
@@ -792,6 +853,8 @@ void main() {
                 "spatial_offsets": offsets, "field_reuse": self.config.field_reuse,
                 "field_times": getattr(self, "adaptive_times", None) if self.config.field_reuse == "adaptive" else None,
                 "renderer": self.renderer, "timing": timing}
+        if self.fused or self.shared:
+            meta["boundary"] = {"schedule": self.config.boundary_schedule, "buffers": self.config.boundary_buffers, "accumulations": 1 if self.shared else 2}
         return rgb, meta
 
     # ------------------------------------------------------------------ TEMPORAL-01/02 boundary refinement
@@ -816,11 +879,15 @@ void main() {
         self.flag_tex = ctx.texture(size, 1, dtype="f1")
         self.mask_depth = ctx.depth_texture(size)
         self.flag_fbo = ctx.framebuffer(color_attachments=[self.flag_tex], depth_attachment=self.mask_depth)
-        self.refined = ctx.texture(size, 4, dtype="f4")
-        self.refined_fbo = ctx.framebuffer(color_attachments=[self.refined], depth_attachment=self.mask_depth)
+        if self.shared:                # SCIENCE-01/03: no refined accumulation and no composite (two RGBA32F textures, 900 MiB at 8K)
+            self.shared_fbo = ctx.framebuffer(color_attachments=[self.accum], depth_attachment=self.mask_depth)
+        else:
+            self.refined = ctx.texture(size, 4, dtype="f4")
+            self.refined_fbo = ctx.framebuffer(color_attachments=[self.refined], depth_attachment=self.mask_depth)
         self.scene_masked = ctx.framebuffer(color_attachments=[self.scene_texture], depth_attachment=self.mask_depth)
-        self.composite_tex = ctx.texture(size, 4, dtype="f4")
-        self.composite_fbo = ctx.framebuffer(color_attachments=[self.composite_tex])
+        if not self.shared:
+            self.composite_tex = ctx.texture(size, 4, dtype="f4")
+            self.composite_fbo = ctx.framebuffer(color_attachments=[self.composite_tex])
         vertex = "#version 330\nvoid main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1); gl_Position = vec4(4.0 * p - 1.0, 0.0, 1.0); }"
         head = "#version 330\nconst vec3 luma = vec3(0.2126, 0.7152, 0.0722);\n"
         self.lum_prog = ctx.program(vertex_shader=vertex, fragment_shader=head + """uniform sampler2D source;
@@ -922,14 +989,29 @@ void main() {
         ctx.blend_equation = moderngl.FUNC_ADD
         ctx.disable(moderngl.BLEND)
 
-    def _refine(self, times, shot, offsets, timing, sync):
+    def _refine(self, times, shot, offsets, timing, sync, plan):
         """Flag, then integrate the flagged pixels with n x m stratified samples, each using its base stratum's field."""
-        ctx, c, program = self.ctx, self.config, self.view.program
         if self.flags is not None:
             raise ValueError("boundary_refine does not support the two-pass lens disk modes")
-        began = clock.perf_counter()
-        n = len(times)
+        if not self.shared:
+            self._refine_flag(times, shot, timing, sync)
+        timing.update(refine_s=0.0, refine_field_s=0.0)
+        self._refine_begin()
+        for i in range(plan["n"] * plan["m"]):
+            self._refine_sample(i, plan, times, shot, offsets, timing, sync)
+
+    def _refine_plan(self, times, offsets) -> dict:
+        """The boundary samples' times, in order, and their weight: m per base sample."""
+        c, n = self.config, len(times)
         m = max(1, c.boundary_total // n) if c.boundary_total > 0 else c.boundary_refine
+        duration = c.shutter_degrees / 360.0 / c.fps
+        centre = 0.5 * (times[0] + times[-1])
+        return {"n": n, "m": m, "times": [centre + ((i + 0.5) / (n * m) - 0.5) * duration for i in range(n * m)], "weight": 1.0 / (n * m * len(offsets)) / c.scene_scale}
+
+    def _refine_flag(self, times, shot, timing, sync):
+        """Write the flag and the depth mask of this frame. Leaves the depth test off."""
+        ctx, c = self.ctx, self.config
+        began = clock.perf_counter()
         self._refine_setup()
         self.flag_fbo.use()
         ctx.enable(moderngl.DEPTH_TEST)
@@ -969,72 +1051,77 @@ void main() {
                 for name, value in geo_values.items():
                     self.flag_prog[name].value = value
             self.flag_quad.render(mode=moderngl.TRIANGLES, vertices=3)
-        ctx.depth_func = "<"                                    # the scene triangle (depth 0.5) passes where the mask is 1
         self.scene_masked.depth_mask = False                    # moderngl keeps the depth write mask per framebuffer
-        self.refined_fbo.depth_mask = False
+        (self.shared_fbo if self.shared else self.refined_fbo).depth_mask = False
+        ctx.disable(moderngl.DEPTH_TEST)
         sync()
         timing["refine_flag_s"] = clock.perf_counter() - began
-        duration = c.shutter_degrees / 360.0 / c.fps
-        centre = 0.5 * (times[0] + times[-1])
-        sub = [centre + ((i + 0.5) / (n * m) - 0.5) * duration for i in range(n * m)]
-        weight = 1.0 / (n * m * len(offsets)) / c.scene_scale
-        unmasked, self.scene = self.scene, self.scene_masked
-        # Clear the refined accumulation's colour only (a framebuffer clear would also erase the mask).
+
+    def _refine_begin(self):
+        """Clear the refined accumulation's colour only (a framebuffer clear would also erase the mask). The shared one was cleared with the frame."""
+        if self.shared:
+            return
         self.refined_fbo.use()
-        ctx.disable(moderngl.DEPTH_TEST)
         self.copy["weight"].value = 0.0
         self.accum.use(location=0)
         self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+
+    def _refine_sample(self, i, plan, times, shot, offsets, timing, sync):
+        """Boundary sample i of the frame: its own camera, observer and residual lookback, its base sample's fields, the flagged pixels only."""
+        ctx, c, program = self.ctx, self.config, self.view.program
+        stratum = min(plan["n"] - 1, int(i / plan["m"]))
+        unmasked, self.scene = self.scene, self.scene_masked
+        ctx.depth_func = "<"                                    # the scene triangle (depth 0.5) passes where the mask is 1
         ctx.enable(moderngl.DEPTH_TEST)
-        refine_s = field_s = 0.0
         try:
-            for i, t in enumerate(sub):
-                stratum = min(n - 1, int(i / m))
-                state = self.state(t)
-                self._set_camera(shot, state)
+            state = self.state(plan["times"][i])
+            self._set_camera(shot, state)
+            b0 = clock.perf_counter()
+            if self.flow is not None:
+                field_time = state if c.boundary_field == "exact" else self.state(times[stratum])
+                self._field(field_time["disk_time"])                   # "stratum": the base sample's field, no new field per sub-sample
+                self.flow.bind(program)
+                if self.delay is not None:
+                    self.delay.bind(program, self.flow, state["proper_time"])
+            timing["refine_field_s"] += clock.perf_counter() - b0
+            program["footprint_scale"].value = 1.0 / c.spatial_samples
+            for offset in offsets:
                 b0 = clock.perf_counter()
-                if self.flow is not None:
-                    field_time = state if c.boundary_field == "exact" else self.state(times[stratum])
-                    self._field(field_time["disk_time"])                   # "stratum": the base sample's field, no new field per sub-sample
-                    self.flow.bind(program)
-                    if self.delay is not None:
-                        self.delay.bind(program, self.flow, state["proper_time"])
-                field_s += clock.perf_counter() - b0
-                program["footprint_scale"].value = 1.0 / c.spatial_samples
-                for offset in offsets:
-                    b0 = clock.perf_counter()
-                    program["pixel_offset"].value = offset
-                    self.scene.use()
-                    if c.boundary_flag != "geometric":
-                        # The range flag can mark a fifth of an 8K frame (the hybrid a quarter, on a moving disk): one masked draw
-                        # then outlasted the GPU watchdog (nvlddmkm event 153). Banded and synchronised, as full passes are.
-                        self._scene_pass()
-                    else:
-                        # The geometric flag marks a thin band: one draw (the early depth test leaves only the flagged pixels;
-                        # two-pass lens modes are refused).
-                        self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
-                    self.refined_fbo.use()
-                    self.scene_texture.use(location=0)
-                    self.copy["weight"].value = weight
-                    ctx.enable(moderngl.BLEND)
-                    ctx.blend_func = moderngl.ONE, moderngl.ONE
-                    self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
-                    ctx.disable(moderngl.BLEND)
-                    sync()
-                    refine_s += clock.perf_counter() - b0
+                program["pixel_offset"].value = offset
+                self.scene.use()
+                if c.boundary_flag != "geometric":
+                    # The range flag can mark a fifth of an 8K frame (the hybrid a quarter, on a moving disk): one masked draw
+                    # then outlasted the GPU watchdog (nvlddmkm event 153). Banded and synchronised, as full passes are.
+                    self._scene_pass()
+                else:
+                    # The geometric flag marks a thin band: one draw (the early depth test leaves only the flagged pixels;
+                    # two-pass lens modes are refused).
+                    self.view.triangle.render(mode=moderngl.TRIANGLES, vertices=3)
+                (self.shared_fbo if self.shared else self.refined_fbo).use()
+                self.scene_texture.use(location=0)
+                self.copy["weight"].value = plan["weight"]
+                ctx.enable(moderngl.BLEND)
+                ctx.blend_func = moderngl.ONE, moderngl.ONE
+                self.copy_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+                ctx.disable(moderngl.BLEND)
+                sync()
+                timing["refine_s"] += clock.perf_counter() - b0
         finally:
             self.scene = unmasked
             ctx.disable(moderngl.DEPTH_TEST)
+
+    def _refine_finish(self, plan, timing):
+        """The refined pixels replace the base ones (the shared accumulation holds both already); the flagged share goes to the metadata."""
         b0 = clock.perf_counter()
-        self.composite_fbo.use()
-        for k, tex in enumerate((self.accum, self.refined, self.flag_tex)):
-            tex.use(location=k)
-        self.composite_prog["base"].value, self.composite_prog["refined"].value, self.composite_prog["flag"].value = 0, 1, 2
-        self.composite_quad.render(mode=moderngl.TRIANGLES, vertices=3)
-        self.ctx.copy_framebuffer(self.accum_fbo, self.composite_fbo)
+        if not self.shared:
+            self.composite_fbo.use()
+            for k, tex in enumerate((self.accum, self.refined, self.flag_tex)):
+                tex.use(location=k)
+            self.composite_prog["base"].value, self.composite_prog["refined"].value, self.composite_prog["flag"].value = 0, 1, 2
+            self.composite_quad.render(mode=moderngl.TRIANGLES, vertices=3)
+            self.ctx.copy_framebuffer(self.accum_fbo, self.composite_fbo)
         flags = np.frombuffer(self.flag_tex.read(), np.uint8)
-        timing.update(refine_s=refine_s, refine_field_s=field_s, refine_composite_s=clock.perf_counter() - b0,
-                      refine_samples=n * m, refine_flagged_fraction=float((flags > 127).mean()))
+        timing.update(refine_composite_s=clock.perf_counter() - b0, refine_samples=plan["n"] * plan["m"], refine_flagged_fraction=float((flags > 127).mean()))
 
     def _scene_pass(self):
         if self.config.lens_footprint == "off" and self.config.lens_disk == "off":
@@ -1081,6 +1168,9 @@ void main() {
         return np.frombuffer(data, np.float32).reshape(self.size[1], self.size[0], 4)[::-1, :, :3].copy()
 
     def close(self):
+        if self.shared and hasattr(self, "shared_fbo"):           # it shares the accumulation's texture: released before its owner
+            for item in (self.shared_fbo, self.scene_masked, self.flag_fbo, self.mask_depth, self.flag_tex):
+                item.release()
         for item in (self.frame, self.accum_fbo, self.accum, self.copy_quad, self.copy):
             item.release()
         if self.delay is not None:
