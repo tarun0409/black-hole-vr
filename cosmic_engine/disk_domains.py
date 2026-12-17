@@ -180,6 +180,7 @@ class DiskDomains:
         self.profile, self.profile_r = outer_profile(self.extent)
         self.slopes = cool_slope_tables() if self.cool else None
         self.time = None
+        self.times = None               # SCIENCE-01/01: per-domain slices (disk_delay.py); None: every domain at the inner field's time
         self.checked = False
         self.outer_mean = self._ring_mean() if self.smooth else None
 
@@ -197,12 +198,13 @@ class DiskDomains:
         return tuple(float(v) for v in (data[on] * weight[:, None]).sum(0) / weight.sum())
 
     def update(self, time: float) -> None:
-        if self.time == time:
+        times = self.times or (time,) * len(self.fields)
+        if self.time == (self.times or time):
             return
-        for field, material in zip(self.fields, self.materials):
-            field.update(time, tiles=4)
+        for field, material, t in zip(self.fields, self.materials, times):
+            field.update(t, tiles=4)
             material.update(field)
-        self.time = time
+        self.time = self.times or time
 
     def bind(self, program) -> None:
         settings = {"disk_ext_outer": self.extent, "disk_ext_ramp": self.ramp,

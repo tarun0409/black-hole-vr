@@ -4,7 +4,14 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · JOURNEY-01/04 delivered (2026-12-16), awaiting independent review. I8 open, recommended to close; JOURNEY-01/03 accepted for development findings.**
+**Current status · SCIENCE-01/01 delivered (2026-12-17), awaiting independent review. I8 closed; I9 open.**
+- **Branch:** `science-01-iteration-01` from `5204ca7`. [Report](docs/SCIENCE-01-01.md); bundle `renders/refinements/SCIENCE-01/01/independent-review.zip`.
+- **Control:** `I8-DEV`, digest `4a4cbab99b62a68f`; `tools/science01_freeze.py verify` exact.
+- **New, opt-in:** `disk_delay = "pivot"` (emission times). Not in any preset.
+- **Recommended next:** SCIENCE-01/02, a second inner slice for later images, within 366 MiB of spare video memory.
+- **Next action:** independent review. Stop before another I9 iteration, a new preset or production. Push only on request.
+
+**Earlier status · JOURNEY-01/04 delivered (2026-12-16), since accepted; I8 closed on 2026-12-17.**
 - **Branch:** `journey-01-iteration-04` from `0b2c368`. [Report](docs/JOURNEY-01-04.md); bundle `renders/refinements/JOURNEY-01/04/independent-review.zip`.
 - **Configuration:** opt-in preset `I8-DEV`. Older presets and digests unchanged; `tools/journey04_freeze.py verify` exact.
 - **Study rule:** obtain every film frame through `tools/journey04_state.py`, never from a separate fall.
@@ -1911,3 +1918,19 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Verification.** CPU 219 passed; conventional GL 290 passed on a full repeat (first run 288, two encoder tests stopped by the memory guard); isolated GL 290 passed; all seven freezes exact. RTX 3050 verified by GL_RENDERER. No headset check, no full film, nothing uploaded.
 
 **Next authorized action.** Independent review. Stop before closing I8 or starting I9. Push only on request.
+
+### SCIENCE-01 / 01 delivered · 2026-12-17
+
+**Objective.** Close I8's evidence gap, then measure when the disk emitted the light the film shows and whether a bounded correction fits the 4 GB laptop.
+
+**Work and results.**
+- I8: `grade()` and the layer identity repaired and tested; 12 states, 20 rows, 104 shutter samples and all hashes reproduced exactly. The 156 r_g trough remains as seen from 60 r_g. I8 closed and frozen.
+- Lookback in a form regular at the horizon; the reviewer's fixture to 4 × 10⁻¹¹ M; three paths agree with no branch mismatch.
+- The global slice's pattern is nearly unrelated to the delayed one (light-weighted error 1.2–1.4 of the spread). `pivot` 0.19–0.28, +2–6% time, no extra memory. Rotation alone fails from afar.
+- Second images hold 22% of the disk's light at the horizon, 36% at the end; a slice of their own cuts their error from 0.53 to 0.14 (emulated).
+
+**Mistakes recorded.** Tent weights ignored by the outer domains (caught by a flat-material test, now in the suite). One-ray truth for averaged pixels. Pivot fit oscillating in the interior. Moving edges in the motion statistics. A slow clip path.
+
+**Verification.** CPU 239 passed; conventional GL 313 passed; isolated GL 313 passed (no crashes); all eight freezes exact. RTX 3050 verified by GL_RENDERER. No headset check, no production render, nothing uploaded.
+
+**Next authorized action.** Independent review. I9 stays open. Push only on request.

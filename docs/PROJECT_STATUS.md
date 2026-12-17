@@ -1,8 +1,18 @@
 # Project status
 
-## JOURNEY-01 / 04 · 2026-12-16 (delivered; awaiting independent review)
+## SCIENCE-01 / 01 · 2026-12-17 (delivered; awaiting independent review)
 
-I8 open; recommended to close. Branch `journey-01-iteration-04` from `0b2c368`. [Report](JOURNEY-01-04.md); bundle `renders/refinements/JOURNEY-01/04/independent-review.zip`.
+**I8 closed; I9 open.** Branch `science-01-iteration-01` from `5204ca7`. [Report](SCIENCE-01-01.md); bundle `renders/refinements/SCIENCE-01/01/independent-review.zip`.
+- **Verified:** /04's evidence reproduced exactly with repaired tools; I8 frozen (`tools/science01_freeze.py`, production digest `4a4cbab99b62a68f`).
+- **Verified:** lookback by three independent paths and the reviewer's fixture; mapping with analytic material; reference by direct evaluation.
+- **Provisional:** `disk_delay = "pivot"` (opt-in, no preset); emulated second slice for later images.
+- **Open in I9:** second images; occultation and the O563 comparison; thickness; thermal and spectral assumptions; morphology; absolute brightness and sky gain; interior interpretation.
+- **Regression:** CPU 239 passed; conventional GL 313 passed; isolated GL 313 passed (no crashes); all eight freezes exact.
+- **Next:** independent review. Stop before another I9 iteration, a new preset or production.
+
+## JOURNEY-01 / 04 · 2026-12-16 (accepted; I8 closed 2026-12-17 after SCIENCE-01/01 section 1)
+
+Branch `journey-01-iteration-04` from `0b2c368`. [Report](JOURNEY-01-04.md); bundle `renders/refinements/JOURNEY-01/04/independent-review.zip`.
 - **Configuration:** opt-in preset `I8-DEV`: C200 with cropped 4096² D3, Keplerian clock, schedule B from 300 r_g in 7.5 minutes, sky × 0.5, exposure B, end at 0.75 r_g.
 - **Clock:** /03 studies on the wrong clock identified; presentation and join repeated and confirmed.
 - **Outer texture:** rows of dots follow the texture grid; 4096² weakens them clearly, at no cost when cropped.

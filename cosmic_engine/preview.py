@@ -134,6 +134,10 @@ class ShaderPreview(moderngl_window.WindowConfig):
                     raise ValueError("--disk-extent needs the filtered thermal material (--disk-radiance-filter, version 2)")
                 from .disk_domains import scene_defines
                 defines += scene_defines(self.argv)           # JOURNEY-01/01: extended disk, outer material domains
+                if getattr(self.argv, "disk_delay", ""):
+                    from .disk_delay import defines as delay_defines
+                    defines += delay_defines(self.argv)       # SCIENCE-01/01: emission times (after lens_disk.glsl, whose footprint it maps)
+                    sources.insert(len(sources) - 1, "disk_delay.glsl")
             if "SKY_SPECTRAL" in defines or "SPECTRAL_DISK" in defines:
                 sources.insert(0, "light_spectral.glsl")
             fragment_shader = "#version 330 core\n" + defines + "\n".join(

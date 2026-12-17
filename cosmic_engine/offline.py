@@ -170,6 +170,8 @@ class RenderConfig:
                                       # function of the observer's radius; "": the look's constant exposure
     disk_domain_crop: str = ""        # JOURNEY-01/04 (experimental): per-domain side in texels of the central part kept after calibration (0: all);
                                       # the texel, world coordinates, records and normalisation stay those of disk_domain_sizes
+    disk_delay: str = ""              # SCIENCE-01/01 (experimental): "" shows the whole disk on the observer's time slice; "phase" and
+                                      # "pivot" (disk_delay.py) show each crossing at its emission time, to their approximations
     material_clock_scale: float = 1.0 # JOURNEY-01/01 (experimental): multiplies the material clock (disk_time = proper time / 4);
                                       # 1 / 5.14 turns the pattern at the Keplerian rate per M of observer proper time
     disk_outer_edge: str = "taper"    # extended disk's outer edge: "taper" (the accepted 1.8 r_g artistic ramp) or "sharp"
@@ -243,6 +245,8 @@ class RenderConfig:
                 args += ["--disk-outer-smooth", self.disk_outer_smooth]
             if self.disk_outer_ramp > 0:
                 args += ["--disk-outer-ramp", str(self.disk_outer_ramp)]
+            if self.disk_delay:
+                args += ["--disk-delay", self.disk_delay]
         if self.disk_flow != "off":
             args += ["--disk-flow", self.disk_flow, "--disk-flow-size", str(self.field_size),
                      "--disk-flow-seed", str(self.flow_seed), "--disk-flow-mapping", self.mapping]
@@ -301,7 +305,7 @@ LIGHT_DEFAULTS = dict(disk_spectral="off", disk_t_peak=2.0e4, disk_fcol=1.0, dis
                       disk_extent=0.0, disk_domain_size=2048, disk_outer_edge="taper", material_clock_scale=1.0,
                       disk_domain_sizes="", disk_domain_prefilter=0.0, disk_domain_basis="accepted", disk_domain_scales="",
                       disk_domain_limits="", disk_domain_blend=1.0, disk_outer_smooth="", disk_outer_ramp=0.0,
-                      journey="", sky_gain_scale=1.0, exposure_curve="", disk_domain_crop="")
+                      journey="", sky_gain_scale=1.0, exposure_curve="", disk_domain_crop="", disk_delay="")
 
 D09 = RenderConfig(name="D09", disk_flow="O-BE-wide", field_size=4096, mapping="E", intermittent_share=0.30,
                    temperature_exponent=0.25, palette="amber35", tone_curve="wide-shoulder", exposure=-0.5,
@@ -467,6 +471,12 @@ void main() { color = weight * texelFetch(source, ivec2(gl_FragCoord.xy), 0); }
             # attached and bound for sampling at once.
             self.no_flags = self.ctx.texture((1, 1), 4, dtype="f2")
         self.flow = self.view.flow
+        self.delay = None
+        if config.disk_delay:
+            if self.flow is None or self.flow.extra is None or config.field_reuse != "exact" or config.clock == "diagnostic":
+                raise ValueError("disk_delay needs the extended disk, field_reuse = exact and the film's clock")
+            from .disk_delay import DiskDelay
+            self.delay = DiskDelay(config.disk_delay, config.material_clock_scale, self.fall)
         self.ends = None
         self._shot_start = 0.0
         if self.flow is not None and config.field_reuse == "endpoints":
@@ -540,6 +550,9 @@ void main() {
         self.blend_quad = self.ctx.vertex_array(self.blend, [])
 
     def _field(self, disk_time: float):
+        if self.delay is not None:
+            self.delay.update(self.flow, disk_time, tiles=4)
+            return
         self.flow.update(disk_time, tiles=4)
 
     def _field_interpolated(self, weight: float):
@@ -721,6 +734,8 @@ void main() {
                 if self.config.field_reuse in ("exact", "adaptive") and self.flow.time != before:
                     timing["field_updates"] += 1
                 self.flow.bind(program)
+                if self.delay is not None:
+                    self.delay.bind(program, self.flow, state["proper_time"])
             sync()
             timing["field_s"] += clock.perf_counter() - began
             program["footprint_scale"].value = 1.0 / self.config.spatial_samples
@@ -982,6 +997,8 @@ void main() {
                     field_time = state if c.boundary_field == "exact" else self.state(times[stratum])
                     self._field(field_time["disk_time"])                   # "stratum": the base sample's field, no new field per sub-sample
                     self.flow.bind(program)
+                    if self.delay is not None:
+                        self.delay.bind(program, self.flow, state["proper_time"])
                 field_s += clock.perf_counter() - b0
                 program["footprint_scale"].value = 1.0 / c.spatial_samples
                 for offset in offsets:

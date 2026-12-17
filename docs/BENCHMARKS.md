@@ -1,5 +1,23 @@
 # Benchmarks
 
+## SCIENCE-01 iteration 01 (2026-12-17, RTX 3050, GL_RENDERER checked)
+
+Details: [SCIENCE-01-01.md](SCIENCE-01-01.md) section 9. Native 7680 × 3840, full production sampling, complete elapsed time with readback, mean of two warm frames. Pivot = `disk_delay = "pivot"` (emission times, opt-in).
+
+| Observer (r_g) | I8-DEV | Pivot |
+| --- | --- | --- |
+| 299 | 9.10 s | 9.26 |
+| 190 | 8.82 | 9.12 |
+| 60 | 8.63 | 9.08 |
+| 14 | 9.82 | 10.43 |
+| 5.2 | 14.21 | 14.85 |
+| 4.5 | 42.27 | 44.21 |
+| 2 | 48.63 | 49.59 |
+| 0.76 | 52.91 | 54.12 |
+| Peak device memory (of 4,096 MiB) | 3,762 MiB | 3,730 |
+
+Projected film: 208 h with I8-DEV, 214 h with pivot (later stages at TEMPORAL-01/03's rates). Differences of 30 MiB are not significant.
+
 ## JOURNEY-01 iteration 04 (2026-12-16, RTX 3050, GL_RENDERER checked)
 
 Details: [JOURNEY-01-04.md](JOURNEY-01-04.md) section 7. Native 7680 × 3840, schedule B, wall time per frame with display and readback; the second warm repeat after one cold frame. Control = D3 at 2048²; crop = the part of a 4096² D3 that the 200 r_g disk uses (`I8-DEV`); full = whole 4096² D3.

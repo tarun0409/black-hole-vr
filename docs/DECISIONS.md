@@ -681,6 +681,20 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
+## 2026-12-17 · I8 closed; SCIENCE-01/01 emission times (I9, awaiting review)
+
+**I8 closed.** JOURNEY-01/04's journey choices and `I8-DEV` were accepted for development, subject to verifying the study tools. The exported `grade()` was broken and stored layers were read without an identity check; both repaired, every old result reproduced exactly. **Correction to JOURNEY-01/04:** the contrast trough at 156 r_g is removed only as seen from 150 r_g; from 60 r_g it remains (0.821 against 0.820).
+
+**Found (I9):** the single time slice shows a disk pattern nearly unrelated to the physically delayed one over most of the fall (lookback 340 M, 1.7 orbits at 10 r_g, at the opening).
+
+**Implemented, opt-in, not selected:** `disk_delay = "pivot"`: each of the four material domains holds its own emission-time slice, the rest is a per-ray Keplerian rotation with exact derivatives. Light-weighted error 0.19–0.28 of the pattern's spread (global 1.2–1.4) for 2–6% more time and no memory.
+
+**Rejected:** rotation alone (`phase`; false swirls from 30 r_g outward); two inner slices blended in lookback (worse inside 5 r_g).
+
+**Recommended next:** a second inner slice for later images only (22–36% of the disk's light from the horizon to the end), judged on memory, time and error. **For the review:** whether pivot enters an opt-in I9 preset.
+
+Reference: `docs/SCIENCE-01-01.md`, branch `science-01-iteration-01`.
+
 ## 2026-12-16 · JOURNEY-01/03 accepted for development findings; JOURNEY-01/04 confirms the I8 journey (awaiting review)
 
 **Review.** JOURNEY-01/03 accepted for its development findings; I8 open because some studies did not use the film's clock (the JOURNEY-01/04 brief).

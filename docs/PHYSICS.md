@@ -51,6 +51,16 @@ Phase 0 waves are a procedural graphics demonstration. Their center, radius and 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.
 
 
+## SCIENCE-01 / 01 emission times (opt-in `disk_delay`; presets unchanged)
+
+Details: [SCIENCE-01-01.md](SCIENCE-01-01.md).
+- **Lookback** D = T_obs − T_em > 0 in PG time. With E = 1, b = L/E, Q = b|du/dφ|: D = ∫ b/(1 + Q) dφ + F₋(r₀) − F₋(r₁) inward, or + F₊(r₁) − F₊(r₀) outward, F∓(r) = r ± 2√(2r) + 4 ln(√r ∓ √2). Regular at r = 2 for the rays that reach an interior observer.
+- **Gradient:** at a fixed observer event dD = p · dx, p the photon's covector with E = 1.
+- **Rate:** a source at rest in the coordinates is seen with dT_em/dT_obs = 1/E. The frequency ratio g already contains this; no further brightness factor belongs to a delayed evaluation.
+- **History before the opening:** lookbacks reach T ≈ −530 M. The generator continues there unchanged (births, Keplerian rotation, restart).
+- **Approximation (`pivot`):** one slice per material domain at a reference lookback; the rest is the Keplerian rotation Ω(D − D_p). It misses births, decay and the filaments' own shear over D − D_p.
+- **The default is still the single global slice,** whose pattern is nearly unrelated to the delayed one over most of the fall.
+
 ## JOURNEY-01 / 04 clocks and the shape of the dark view (opt-in; presets unchanged)
 
 Details: [JOURNEY-01-04.md](JOURNEY-01-04.md).

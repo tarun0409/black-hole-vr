@@ -259,6 +259,16 @@ vec3 disk_cool_radiance(vec4 f, float t, vec4 n, float scale) {
     return colour * (y / max(dot(colour, luma), 1e-30));
 }
 
+#ifdef DISK_DELAY
+float disk_delay_inner = 1.0;           // the inner field's window weight (disk_delay.glsl), set by flow_emission
+vec3 disk_delayed_radiance(int k, sampler2D map, vec2 point, float extent, float texel, float footprint_rg, float t, vec4 nodes, float scale) {
+    float weight = disk_delay_enter(k, point);
+    vec4 f = weight > 0.0 ? disk_dom_fetch(map, point, extent, texel, footprint_rg) : vec4(1.0);
+    disk_delay_leave();
+    return weight > 0.0 ? weight * disk_cool_radiance(f, t, nodes, scale) : vec3(0.0);
+}
+#endif
+
 vec3 disk_dom_radiance(vec4 inner, vec2 point, float radius, float footprint_rg, float t) {
     float lr = log(radius);
     float w1 = smoothstep(log(disk_dom_radii0.x), log(18.0), lr);
@@ -272,6 +282,17 @@ vec3 disk_dom_radiance(vec4 inner, vec2 point, float radius, float footprint_rg,
 #endif
     float d1 = w1 * (1.0 - w2);
     float d2 = w2 * (1.0 - w3);
+#ifdef DISK_DELAY
+    vec3 sum = w1 < 1.0 ? (1.0 - w1) * disk_delay_inner * disk_radiance(inner, t) : vec3(0.0);
+    if (d1 > 0.0) sum += d1 * disk_delayed_radiance(1, disk_dom_map0, point, disk_dom_extent0, disk_dom_texel0, footprint_rg, t, disk_dom_nodes0, disk_dom_tscale0);
+#if DISK_DOMAIN_COUNT >= 2
+    if (d2 > 0.0) sum += d2 * disk_delayed_radiance(2, disk_dom_map1, point, disk_dom_extent1, disk_dom_texel1, footprint_rg, t, disk_dom_nodes1, disk_dom_tscale1);
+#endif
+#if DISK_DOMAIN_COUNT >= 3
+    if (w3 > 0.0) sum += w3 * disk_delayed_radiance(3, disk_dom_map2, point, disk_dom_extent2, disk_dom_texel2, footprint_rg, t, disk_dom_nodes2, disk_dom_tscale2);
+#endif
+    return sum;
+#else
     vec3 sum = w1 < 1.0 ? (1.0 - w1) * disk_radiance(inner, t) : vec3(0.0);
     if (d1 > 0.0) sum += d1 * disk_cool_radiance(disk_dom_fetch(disk_dom_map0, point, disk_dom_extent0, disk_dom_texel0, footprint_rg),
                                                  t, disk_dom_nodes0, disk_dom_tscale0);
@@ -290,6 +311,7 @@ vec3 disk_dom_radiance(vec4 inner, vec2 point, float radius, float footprint_rg,
     }
 #endif
     return sum;
+#endif
 }
 #endif
 #define DISK_PROFILE disk_ext_profile
@@ -300,6 +322,11 @@ vec3 disk_dom_radiance(vec4 inner, vec2 point, float radius, float footprint_rg,
 vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
     vec2 uv = point / flow_extent + 0.5;
     float lod = log2(max(footprint_rg, flow_texel) / flow_texel) + flow_lod_bias;
+#ifdef DISK_DELAY
+    vec2 delayed_point = point;             // SCIENCE-01/01: the inner field's slice; the outer domains map the point themselves
+    disk_delay_inner = disk_delay_enter(0, delayed_point);
+    uv = delayed_point / flow_extent + 0.5;
+#endif
 #ifdef LENS_DISK
     // LENS-01/03 (P2): one footprint integration serves both channels (each costs up to
     // LENS_DISK_TAPS hardware-filtered taps here).
@@ -420,6 +447,9 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
 #else
         vec4 response = textureLod(disk_radiance_map, uv, lod);
 #endif
+#ifdef DISK_DELAY
+        disk_delay_leave();
+#endif
 #ifdef DISK_DOMAIN_COOL
         if (radius > disk_dom_radii0.x) {
             emission = (disk_luminosity * disk_spec_scale * emissivity)
@@ -432,6 +462,9 @@ vec3 flow_emission(vec2 point, float radius, float footprint_rg) {
 #endif
         emission = (disk_luminosity * disk_spec_scale * emissivity)
                  * disk_radiance(response, spec_g(spec_disk_g) * disk_spec_t_peak * DISK_PROFILE(radius));
+#ifdef DISK_DELAY
+        if (radius <= disk_dom_radii0.x) emission *= disk_delay_inner;
+#endif
 #else
         emission = (disk_luminosity * disk_spec_scale * emissivity / (f * f * f * f)) * spec_blackbody(spec_g(spec_disk_g) * f * t_local);
 #endif
@@ -996,6 +1029,9 @@ vec3 lensed_scene(vec3 origin, vec3 direction, float footprint) {
 #endif
 #ifdef LENS_DISK
                     lens_disk_accept(crossing, disk_radius, width, inner_radius);
+#endif
+#ifdef DISK_DELAY
+                    disk_delay_set(radius, cosine, sine, energy, radial, tangent, crossing, disk_radius, disk_x, disk_y);
 #endif
 #if defined(LENS_DISK) && LENS_DISK == 3
                     // LENS-01/03 mode 3: the emission evaluated at parts of the footprint along its major
