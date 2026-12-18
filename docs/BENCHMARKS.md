@@ -1,5 +1,12 @@
 # Benchmarks
 
+## SCIENCE-01 iteration 05 (2026-12-18, RTX 3050, GL_RENDERER checked)
+
+No benchmark this iteration.
+- **The steady control (I8-DEV with `disk_flux_power = 0`) at 2048 × 1024:** about 5–6 s per layer with 4 main times and 20–26 s with 16. These ran beside CPU surveys, so they are not timings.
+- **The float64 surface reference:** CPU only, 2–6 min per 2048 × 1024 state for four surfaces with four processes in parallel, and 1–6 min per radius of the 512 × 512 sphere survey with six. Also not benchmarks.
+- **Not done:** no native 8K renders.
+
 ## SCIENCE-01 iteration 04 (2026-12-18, RTX 3050, GL_RENDERER checked)
 
 Details: [SCIENCE-01-04.md](SCIENCE-01-04.md) section 5. Native 7680 × 3840, frames 0, 4,509 and 24,975, one process per control, NVML whole-card sampling, driver counters read before the context closed. A CPU-only survey ran at the same time, so frame times (8.4–53 s) are not benchmarks.

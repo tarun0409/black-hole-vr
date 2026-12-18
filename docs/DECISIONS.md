@@ -681,6 +681,32 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
+## 2026-12-18 · SCIENCE-01/05 raised emitting surface: the plane kept, disclosed; the surface height is the dominant uncertainty (awaiting review)
+
+**Question.** Does a raised emitting surface change the visible film enough to model?
+
+**Evidence** (float64 reference against the thin plane; steady GPU frames through the film's own display; C200):
+- **Size on screen.** A surface at 4H (this disk's own scattering photosphere, 3.5–4.1 H) changes 4.6% of the sphere by more than 10 codes over the film, against 2.0% for the whole outer disk. That reaches 11–12% at 8–14 r_g.
+- **Brightness.** It brightens the visible disk by +5.8% over the film and by +16.6% / +21.5% at the horizon and the last frame.
+- **Mostly geometry.** A uniform brightness scale explains 0.35% of the sphere over 10 codes; 3.8% is geometric (silhouette, displaced images).
+- **Scales with the height:** 0.4% / 4.6% / 8.2% for 1 / 4 / 7 H.
+
+**Decision (provisional, pending review).**
+- **Keep the plane, disclosed:** about −6% of the disk's visible light over the film and −15 to −18% from the horizon on for a 4H photosphere; the silhouette about 0.5° low near the hole.
+- **No production surface yet.** The thermalisation (1.6–3.0 H) and scattering (3.5–4.1 H) surfaces of the same model bracket a range whose image effect spans 0.4–4.6%. That uncertainty dominates every numerical error (≤ 0.4 points) and every other model choice (rotation < 0.03 points, annular flux 0.2 points).
+
+**Alternatives considered.**
+- **An opt-in slab in the shader now:** rejected until the surface height and emission law are known.
+- **Holding the plane without disclosure:** rejected, because the error is on screen.
+
+**Also in /05.**
+- **/04 corrections:** height cover without bisection; both film estimators; direct O563 → S563 0.18%; native statistics from 16 bits and the ×3.75 mapping; interior explanation (Killing energy).
+- **Resume checkpoint** `c7dea5d`: renderer validation on both paths, malformed records as misses, no empty outputs, exception-safe encoders.
+
+**Next:** model the emergent surface of a scattering-dominated atmosphere in the reference (apparent surface, angular law, colour correction), then decide on an opt-in production surface.
+
+Reference: `docs/SCIENCE-01-05.md`, branch `science-01-iteration-05`.
+
 ## 2026-12-18 · SCIENCE-01/04 review: C200 kept, surface open; SCIENCE-01/05 received
 
 **Reviewer's decision.** I8 closed, I9 open. Keep cropped C200 as the working composition and disclose the 200 r_g truncation and the extra sky at the opening. The extent comparison and the checkpoint 1 fixes are accepted in their tested scope. The emitting surface and the interior interpretation stay open. No preset, default or production change.

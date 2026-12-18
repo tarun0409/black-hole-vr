@@ -4,7 +4,14 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/04 reviewed (2026-12-18); SCIENCE-01/05 received, not started. I9 open.**
+**Current status · SCIENCE-01/05 delivered (2026-12-18), awaiting independent review. I9 open.**
+- **Branch:** `science-01-iteration-05` from `38810f1`; checkpoint `c7dea5d` (resume), tools `68cc29d`. [Report](docs/SCIENCE-01-05.md); bundle `renders/refinements/SCIENCE-01/05/independent-review.zip`.
+- **Controls unchanged:** working combination `65a8995d90f64873`; I8-DEV `4a4cbab99b62a68f`, `pivot` `c8be4a441dda27e5`, compact separate `a9f550a50c76558c`.
+- **Findings:** a 4H surface (the model's scattering photosphere) changes 4.6% of the sphere by more than 10 codes over the film, mostly geometry (3.8%). Visible disk light +5.8% over the film, +21.5% at the end. The effect scales with k (1H 0.4%, 7H 8.2%), and k is the dominant uncertainty.
+- **Recommended:** keep the plane, disclosed. Next, the emergent surface and angular law of a scattering atmosphere in the reference.
+- **Next action:** independent review. Stop before another I9 iteration, a new preset or production. Push only on request.
+
+**Earlier status · SCIENCE-01/04 reviewed (2026-12-18); SCIENCE-01/05 then received.**
 - **Start from:** `science-01-iteration-04` at the commit recording this review; new branch `science-01-iteration-05`. Brief in [requirements.md](requirements.md); review kept locally in `renders/refinements/SCIENCE-01/05/review-of-04/`.
 - **Decision:** cropped C200 stays, truncation disclosed; working combination `65a8995d90f64873` unchanged; surface and interior open.
 - **First, separately:** the /04 corrections (no bisection in height cover, summary estimators, native 3.75 scale and 16-bit crops, interior wording) and a small resume checkpoint (renderer validation on both paths, schema checks, empty outputs, exception-safe encoders).
@@ -2059,3 +2066,28 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Main new evidence from the review:** at 4H the steady proxy rises to +92% at the last frame, but with frequency shifts and a limb law only +16.5%; /04 held its 3 r_g value for the last 3,976 frames. The extra O563 disk light offsets half the sky light it hides at the opening.
 
 **Next authorized action.** SCIENCE-01/05 on the owner's go-ahead: does a raised emitting surface change the visible film enough to model?
+
+### SCIENCE-01 / 05 delivered · 2026-12-18
+
+**Question.** Does a raised emitting surface change the visible film enough to model? Branch `science-01-iteration-05` from `38810f1` (clean but for the untracked local files).
+
+**Done.**
+- **/04 corrections** from stored results, inventory-checked: height cover had no bisection; film averages both ways; direct O563 → S563; native 16-bit statistics and the ×3.75 mapping; the interior explanation (Killing energy; positive-E rays between 122.5° and 127.8° are dark too).
+- **Resume checkpoint `c7dea5d`.**
+- **A float64 thin and raised surface reference** (`tools/science05_surface.py`). Checks: another integrator; the analytic plane; the shader's g and μ; convergence over grid, step and quadrature.
+- **Staged transfer** over 22 radii (proxy, bolometric, limb, visible band; taper; annular; rotation).
+- **A steady GPU control** (I8-DEV with `disk_flux_power = 0`) agreeing with the reference to ≤ 0.55% of the disk light.
+- **Raised surfaces substituted** into it and presented through the film's display at 20 states, with a sampling bridge, seams, poles, the frames around the sample-count switches, a decomposition and film integrals.
+
+**Results.** 4H: +5.8% visible disk light over the film, 4.6% of the sphere over 10 codes (3.8% geometric, 0.35% absorbable by exposure); 1H 0.4%; 7H 8.2%. Light separates from extent; geometry does not.
+
+**Decision proposed.** Keep the plane, disclosed. The surface height (thermalisation 1.6–3.0 H, scattering 3.5–4.1 H in the same model) is the dominant uncertainty.
+
+**Process notes.**
+- A first study pass mislabelled slab images. It is kept in `superseded-before-68cc29d/`; light and cover were unaffected.
+- Every reported number was regenerated at `68cc29d`.
+- The region calibration (`tools/science05_calibration.py`) was added after the regression began.
+
+**Verification.** CPU 278 passed, 84 skipped; isolated GL 362 passed, every file exit 0, no native crashes; conventional GL not run (14.96 GiB headroom, needs about 16.7); 11 freezes exact; sources unchanged at `68cc29d`. RTX 3050 verified by GL_RENDERER. No headset check, no production render, nothing uploaded.
+
+**Next authorized action.** Independent review. I9 stays open. Push only on request.

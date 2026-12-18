@@ -51,12 +51,26 @@ Phase 0 waves are a procedural graphics demonstration. Their center, radius and 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.
 
 
+## SCIENCE-01 / 05 a raised emitting surface in the visible band (analysis only; presets unchanged)
+
+Details: [SCIENCE-01-05.md](SCIENCE-01-05.md).
+- **Reference.** Float64 Schwarzschild rays from the falling observer meet the plane or a slab z = ±kH(ρ) by bracketed events on a continuous signed distance. At the hit:
+  - g = (−p·u_obs)/(−p·u_em), with circular rotation Ω = ρ^(−3/2) off the plane (Ω = r^(−3/2) changes nothing measurable: the surface is within 1° of the plane);
+  - μ = (p·n)/(−p·u_em), with the metric-normalised outward normal;
+  - emitter-to-observer delay in PG time.
+- **Transfer stages.** Proxy F, bolometric g⁴F, limb (1 + 2.06μ)/2.373, and visible band as a blackbody at gT (I_ν,obs = g³I_ν,em(ν/g)) through CIE 1931.
+- **Where the surface sits.** In scenario B's own atmosphere (isothermal Gaussian, assumed) photons thermalise at 1.6–3.0 H and last scatter at 3.5–4.1 H. 4H is the plausible geometric surface, 7H a stress case. The one-zone disk is radiation-pressure dominated and formally unstable.
+- **Effect.** Against the plane, a 4H surface brightens the visible disk by +4% at 14 r_g, +17% at the horizon and +21.5% at the last frame (+5.8% over the film). It changes 4.6% of the sphere by more than 10 display codes over the film. Most of that is geometry (silhouette, displaced images), not a brightness change. The effect scales with k: 0.4% and 8.2% for 1 and 7 H.
+- **Status.** The plane is retained; its error is disclosed and the emitting surface is open. A uniform 1 + 2.06μ limb law on a scattering atmosphere is itself an approximation.
+
 ## SCIENCE-01 / 04 extent and height of the emitting surface (analysis only; presets unchanged)
 
 Details: [SCIENCE-01-04.md](SCIENCE-01-04.md).
 - **Extent:** C200 is a deliberate truncation. A disk to 563 r_g (its self-gravity estimate, not an observed edge) would hide 29% of the sky's light at the opening and change 2% of the sphere by more than 10 codes over the film; its effect fades below 60 r_g.
 - **Height (scenario B, one-zone alpha disk):** H = 0.08 r_g at 10, 0.28 at 30, 0.61 at 200, 1.22 at 563; H/r ≤ 0.011. The emitting surface is bracketed at 1, 4 (about electron-scattering depth 1 above a Gaussian atmosphere) and 7 H (the radiation-MHD photosphere of [Hirose, Krolik & Stone 2006](https://arxiv.org/abs/astro-ph/0510741)), modelled as z = ±kH(ρ) with no wall emission. The thin plane underestimates how far inward and upward the visible surface lies near the hole; photometry is untested.
-- **Interior:** inside the horizon, rays with photon energy E = 1 + cos α √(2/R) < 0 would come from the eternal solution's other exterior; they are dark (α > 127.7° at 0.75 r_g), as rendered.
+- **Interior (corrected in SCIENCE-01/05):** E = 1 + √(2/R) cos α is the photon's conserved Killing energy, not a locally measured energy. Every observer measures a positive frequency.
+  - **What is dark.** A backward ray with E ≤ 0 cannot reach our exterior disk or sky, and neither can positive-E rays between the renderer's critical angle and the zero-E angle (122.5° to 127.8° at R = 0.75). They return to the horizon.
+  - **The rendered region is correct for this source model.** It is dark for exterior sources only. Emitters inside the horizon, a collapsing star's surface and the eternal solution's other regions are omitted, and no general statement about collapse geometries follows.
 
 ## SCIENCE-01 / 02 later images (opt-in `disk_delay = "later"`; presets unchanged)
 
