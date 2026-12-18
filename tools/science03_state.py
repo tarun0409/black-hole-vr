@@ -30,9 +30,10 @@ def config(mode="separate", width=7680, delay="later", **changes):
     return replace(O.PRESETS["I8-DEV"], disk_delay=delay, width=width, height=width // 2, **MODES[mode], **changes)
 
 
-def renderer(cfg, profile=False):
+def renderer(cfg, profile=False, fixture=False):
+    """fixture: SCIENCE-01/04, a small test configuration (other texture sizes of the disk's fields) that the strict preflight would refuse."""
     from cosmic_engine import offline as O
-    return O.OfflineRenderer(cfg, require_renderer="RTX 3050", profile=profile)
+    return O.OfflineRenderer(cfg, require_renderer="RTX 3050", profile=profile, fixture=fixture)
 
 
 def shot():

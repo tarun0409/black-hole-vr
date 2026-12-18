@@ -396,9 +396,18 @@ def representative_shots(fall: RadialInfall, timeline: InfallTimeline, seconds: 
     return shots
 
 
-def boundary_reuse_problems(c: RenderConfig) -> list[str]:
+# SCIENCE-01/04: what the fused schedule and the shared accumulation were proven on. The tested scope is the resolved I8-DEV preset with the
+# compact later map; any size of the sphere is allowed. A study fixture (OfflineRenderer(..., fixture=True), never the command line) may also
+# change the texture sizes of the disk's fields, for quick tests; nothing physical.
+BOUNDARY_REUSE_FREE = ("name", "width", "height", "disk_delay", "boundary_schedule", "boundary_buffers")
+BOUNDARY_REUSE_FIXTURE = ("field_size", "disk_domain_sizes", "disk_domain_crop")
+
+
+def boundary_reuse_problems(c: RenderConfig, fixture: bool = False) -> list[str]:
     """SCIENCE-01/03: why a configuration cannot use the fused schedule or the shared accumulation; empty when it can. Both are proven for the
-    I8 journey with the compact later map only, and anything else is refused, never rendered some other way under the same name."""
+    I8 journey with the compact later map only, and anything else is refused, never rendered some other way under the same name.
+    SCIENCE-01/04: the structural conditions below are necessary, not sufficient; every other setting must also be the tested preset's."""
+    from .journey import SCHEDULES
     from .lens import disk_two_pass
     total = c.boundary_total
     wants = {"boundary_schedule must be separate or fused": c.boundary_schedule in ("separate", "fused"),
@@ -408,14 +417,20 @@ def boundary_reuse_problems(c: RenderConfig) -> list[str]:
              "boundary_flag = geometric on the equirectangular sphere": c.boundary_flag == "geometric" and c.projection == "equirectangular",
              "an open shutter": c.shutter_degrees > 0,
              "boundary_total = 32 and base samples that divide it": total == 32 and all(n >= 1 and 32 % n == 0 for n in (c.temporal_samples, c.strong_samples)),
-             "a single-pass lens_disk mode": c.lens_disk != "off" and not disk_two_pass(c.lens_disk)}
-    return [k for k, ok in wants.items() if not ok]
+             "a single-pass lens_disk mode": c.lens_disk != "off" and not disk_two_pass(c.lens_disk),
+             "a known journey": c.journey in SCHEDULES}
+    problems = [k for k, ok in wants.items() if not ok]
+    tested, free = asdict(PRESETS["I8-DEV"]), BOUNDARY_REUSE_FREE + (BOUNDARY_REUSE_FIXTURE if fixture else ())
+    changed = sorted(k for k, v in asdict(c).items() if k not in free and v != tested[k])
+    if changed:
+        problems.append("the tested I8-DEV settings (differs in " + ", ".join(changed) + ")")
+    return problems
 
 
 class OfflineRenderer:
     """Renders frames of a configuration through the production scene code."""
 
-    def __init__(self, config: RenderConfig, require_renderer: str | None = None, profile: bool = False):
+    def __init__(self, config: RenderConfig, require_renderer: str | None = None, profile: bool = False, fixture: bool = False):
         from .preview import ShaderPreview
 
         if config.field_reuse not in FIELD_REUSE:
@@ -423,7 +438,7 @@ class OfflineRenderer:
         if config.spatial_samples < 1 or config.temporal_samples < 1 or config.strong_samples < 1:
             raise ValueError("Sample counts must be at least 1")
         self.fused, self.shared = config.boundary_schedule != "separate", config.boundary_buffers != "separate"
-        if (self.fused or self.shared) and (problems := boundary_reuse_problems(config)):
+        if (self.fused or self.shared) and (problems := boundary_reuse_problems(config, fixture)):
             raise ValueError("boundary_schedule / boundary_buffers need: " + "; ".join(problems))
         self.config = config
         self.profile = profile
@@ -864,9 +879,34 @@ void main() {
 
     def _refine_setup(self):
         """Targets of the refinement (allocated once): the current temporal sample, the base samples' luminance minimum and
-        maximum, the flag (also a depth mask), the refined accumulation and the composite."""
-        if getattr(self, "sample_fbo", None) is not None:
+        maximum, the flag (also a depth mask), the refined accumulation and the composite.
+        SCIENCE-01/04: all or nothing. A failure part-way releases what was made and leaves the renderer as before, so a retry builds it all."""
+        if getattr(self, "_refine_ready", False):
             return
+        try:
+            self._refine_build()
+        except BaseException:
+            self._refine_release()
+            raise
+        self._refine_ready = True
+
+    REFINE_OBJECTS = ("lum_quad", "flag_quad", "composite_quad", "geo_quad", "lum_prog", "flag_prog", "geo_prog", "composite_prog",
+                      "shared_fbo", "refined_fbo", "scene_masked", "composite_fbo", "flag_fbo", "lmin_fbo", "lmax_fbo", "sample_fbo",
+                      "refined", "composite_tex", "mask_depth", "flag_tex", "lmin", "lmax", "sample_tex")
+
+    def _refine_release(self):
+        """Releases whatever the refinement made (framebuffers before their textures; the shared accumulation's texture is not its own).
+        A failure to release one object does not stop the others, and the first error raised by the caller is the one that propagates."""
+        self._refine_ready = False
+        for name in self.REFINE_OBJECTS:
+            item = self.__dict__.pop(name, None)
+            if item is not None:
+                try:
+                    item.release()
+                except Exception:
+                    pass
+
+    def _refine_build(self):
         ctx = self.ctx
         size = self.size if self.config.boundary_flag != "geometric" else (1, 1)    # the geometric flag never reads them (768 MiB at 8K)
         self.sample_tex = ctx.texture(size, 4, dtype="f4")
@@ -1168,9 +1208,8 @@ void main() {
         return np.frombuffer(data, np.float32).reshape(self.size[1], self.size[0], 4)[::-1, :, :3].copy()
 
     def close(self):
-        if self.shared and hasattr(self, "shared_fbo"):           # it shares the accumulation's texture: released before its owner
-            for item in (self.shared_fbo, self.scene_masked, self.flag_fbo, self.mask_depth, self.flag_tex):
-                item.release()
+        if self.shared:                                           # it shares the accumulation's texture: released before its owner
+            self._refine_release()
         for item in (self.frame, self.accum_fbo, self.accum, self.copy_quad, self.copy):
             item.release()
         if self.delay is not None:
@@ -1193,6 +1232,51 @@ void main() {
         self.view.wnd.close()
 
 
+_ENGINE_SHA256 = {}
+
+
+def engine_sha256() -> str:
+    """SCIENCE-01/04: SHA-256 over the engine's Python sources and shaders (path and bytes), read once per process."""
+    if not _ENGINE_SHA256:
+        root, h = Path(__file__).resolve().parent, hashlib.sha256()
+        for f in sorted([*root.glob("*.py"), *(x for x in (root / "shaders").rglob("*") if x.is_file())]):
+            h.update(f.relative_to(root).as_posix().encode() + b"\0" + f.read_bytes() + b"\0")
+        _ENGINE_SHA256["value"] = h.hexdigest()
+    return _ENGINE_SHA256["value"]
+
+
+def _file_record(path: Path) -> dict:
+    data = path.read_bytes()
+    return {"file": path.name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+
+def _same_file(path: Path, rec) -> bool:
+    """The file exists and has the recorded size and SHA-256 (an empty, truncated or swapped file does not)."""
+    try:
+        return isinstance(rec, dict) and path.stat().st_size == rec.get("bytes") and _file_record(path)["sha256"] == rec.get("sha256")
+    except OSError:
+        return False
+
+
+def _same_renderer(recorded, renderer, require_renderer) -> bool:
+    if renderer is not None:
+        return recorded == getattr(renderer, "renderer", None)
+    return not require_renderer or (isinstance(recorded, str) and require_renderer in recorded)
+
+
+def output_identity(config: RenderConfig, shot: Shot, method: str, **what) -> dict:
+    """SCIENCE-01/04: what an output on disk was made from; a finished output is reused only when all of it matches. The renderer string is
+    compared separately (it is known only once a renderer exists)."""
+    return json.loads(json.dumps({"method": method, "digest": config.digest(), "config": asdict(config), "shot": asdict(shot),
+                                  "engine_sha256": engine_sha256(), **what}))
+
+
+def _write_json_atomic(path: Path, data) -> None:
+    partial = path.with_name(path.name + ".partial")
+    partial.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    partial.replace(path)
+
+
 def render_segment(config: RenderConfig, shot: Shot, frames: range, out: Path,
                    require_renderer: str | None = None, renderer: OfflineRenderer | None = None,
                    encode: str | None = None, stills: tuple[int, ...] = ()) -> dict:
@@ -1203,40 +1287,54 @@ def render_segment(config: RenderConfig, shot: Shot, frames: range, out: Path,
     optionally scaled ("hevc-master,h264-preview@3840x1920"), frames stream to one FFmpeg
     process per output, out/<codec>[-WxH].mp4 (spherically tagged for equirectangular output);
     metadata goes to out/segment.json, the frames listed in `stills` are also saved as PNG,
-    and a finished segment is skipped whole."""
+    and a finished segment is skipped whole.
+
+    SCIENCE-01/04: a finished output is reused only if its record names the same identity (output_identity: method, configuration and digest,
+    shot, the exact frame or frames with their step, the engine's sources and shaders, the renderer) and every file still has its recorded size
+    and SHA-256. Outputs are written beside their target and renamed; the record is written last, also by rename. config.json is written
+    only once a frame is to be rendered, so a run that reuses everything changes nothing."""
     if encode:
         return _stream_segment(config, shot, frames, out, require_renderer, renderer, encode, stills)
     from PIL import Image
 
     out.mkdir(parents=True, exist_ok=True)
-    (out / "config.json").write_text(json.dumps({"config": asdict(config), "digest": config.digest(),
-                                                  "shot": asdict(shot)}, indent=1), encoding="utf-8")
     own = renderer is None
     renderer = renderer or OfflineRenderer(config, require_renderer)
-    done, skipped, wall = 0, 0, 0.0
+    if getattr(renderer, "config", config).digest() != config.digest():
+        raise ValueError("render_segment: the renderer was made for another configuration")
+    done, skipped, wall, described = 0, 0, 0.0, False
     try:
         for index in frames:
             png, sidecar = out / f"frame_{index:06d}.png", out / f"frame_{index:06d}.json"
+            t = index / config.fps
+            identity = output_identity(config, shot, "offline.render_segment png", frame_index=index, film_seconds=t)
             if png.exists() and sidecar.exists():
                 try:
                     meta = json.loads(sidecar.read_text(encoding="utf-8"))
                 except (ValueError, OSError):
                     meta = {}            # TEMPORAL-01/01: a sidecar cut short by an interruption means the frame is not done
-                if meta.get("digest") == config.digest():
+                if (meta.get("digest") == config.digest() and meta.get("identity") == identity
+                        and _same_renderer(meta.get("renderer"), renderer, None) and _same_file(png, meta.get("output"))):
                     skipped += 1
                     continue
-            t = index / config.fps
             if not shot.start - 1e-9 <= t <= shot.end + 1e-9:
                 raise ValueError(f"Frame {index} (t = {t:.4f} s) lies outside shot {shot.name}")
+            if not described:
+                _write_json_atomic(out / "config.json", {"config": asdict(config), "digest": config.digest(), "shot": asdict(shot)})
+                described = True
+            sidecar.unlink(missing_ok=True)     # the old record goes before its frame is replaced
             began = clock.perf_counter()
             rgb, meta = renderer.render(t, shot)
-            meta["frame_index"] = index
+            meta["frame_index"], meta["identity"], meta["digest"] = index, identity, config.digest()
             begin_write = clock.perf_counter()
             if rgb.dtype == np.uint16:
                 from .media import write_png
                 write_png(png, rgb)      # TEMPORAL-01/01: 16-bit RGB PNG (10-bit output; PIL cannot write it)
             else:
-                Image.fromarray(rgb).save(png, compress_level=1)
+                partial = png.with_name(png.name + ".partial")
+                Image.fromarray(rgb).save(partial, format="PNG", compress_level=1)
+                partial.replace(png)
+            meta["output"] = _file_record(png)
             meta["timing"]["write_s"] = clock.perf_counter() - begin_write
             meta["timing"]["frame_s"] = clock.perf_counter() - began
             partial = sidecar.with_name(sidecar.name + ".partial")       # TEMPORAL-01/01: the sidecar marks a finished frame,
@@ -1262,10 +1360,19 @@ def _stream_segment(config, shot, frames, out, require_renderer, renderer, codec
         scale = tuple(int(v) for v in size.split("x")) if size else None
         outputs[out / (f"{name}-{size}.mp4" if size else f"{name}.mp4")] = (name, scale)
     record = out / "segment.json"
+    stills = tuple(sorted(int(k) for k in stills if k in frames))
+    identity = output_identity(config, shot, "offline.render_segment stream", frames=[frames.start, frames.stop, frames.step], codec=codec, stills=list(stills))
     if record.exists() and all(video.exists() for video in outputs):
-        previous = json.loads(record.read_text(encoding="utf-8"))
+        try:
+            previous = json.loads(record.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            previous = {}
+        files = previous.get("files") or {}
         same = (previous.get("digest") == config.digest() and previous.get("codec") == codec
-                and previous.get("frames") == [frames.start, frames.stop])
+                and previous.get("frames") == [frames.start, frames.stop] and previous.get("identity") == identity
+                and _same_renderer(previous.get("renderer"), renderer, require_renderer)
+                and set(files) == {p.name for p in outputs} | {f"frame_{k:06d}.png" for k in stills}
+                and all(_same_file(out / name, rec) for name, rec in files.items()))
         if same:
             return {"rendered": 0, "skipped": len(frames), "wall_s": 0.0}
     for index in frames:
@@ -1274,6 +1381,10 @@ def _stream_segment(config, shot, frames, out, require_renderer, renderer, codec
             raise ValueError(f"Frame {index} (t = {t:.4f} s) lies outside shot {shot.name}")
     own = renderer is None
     renderer = renderer or OfflineRenderer(config, require_renderer)
+    if getattr(renderer, "config", config).digest() != config.digest():
+        if own:
+            renderer.close()
+        raise ValueError("render_segment: the renderer was made for another configuration")
     spherical = config.projection == "equirectangular"
     encoders = [media.Encoder(video, renderer.size, config.fps, name, scale, spherical, DELIVERY[config.delivery].tag if config.delivery else "bt709")
                 for video, (name, scale) in outputs.items()]
@@ -1285,7 +1396,13 @@ def _stream_segment(config, shot, frames, out, require_renderer, renderer, codec
             meta["frame_index"] = index
             meta["timing"]["encode_blocked_s"] = sum(encoder.write(rgb) for encoder in encoders)
             if index in stills:
-                Image.fromarray(rgb).save(out / f"frame_{index:06d}.png", compress_level=1)
+                still = out / f"frame_{index:06d}.png"
+                if rgb.dtype == np.uint16:
+                    media.write_png(still, rgb)          # 16-bit RGB (PIL cannot write it); written beside and renamed
+                else:
+                    partial = still.with_name(still.name + ".partial")
+                    Image.fromarray(rgb).save(partial, format="PNG", compress_level=1)
+                    partial.replace(still)
             meta["timing"]["frame_s"] = clock.perf_counter() - began
             metas.append(meta)
         encoded = {video.name: encoder.close() for video, encoder in zip(outputs, encoders)}
@@ -1297,9 +1414,10 @@ def _stream_segment(config, shot, frames, out, require_renderer, renderer, codec
         if own:
             renderer.close()
     wall = clock.perf_counter() - began_all
-    record.write_text(json.dumps({"config": asdict(config), "digest": config.digest(), "shot": asdict(shot),
-                                  "frames": [frames.start, frames.stop], "codec": codec, "encoder": encoded,
-                                  "wall_s": wall, "frame_meta": metas}, indent=1), encoding="utf-8")
+    files = {p.name: _file_record(p) for p in [*outputs, *(out / f"frame_{k:06d}.png" for k in stills)]}
+    _write_json_atomic(record, {"config": asdict(config), "digest": config.digest(), "shot": asdict(shot),
+                                "frames": [frames.start, frames.stop], "codec": codec, "encoder": encoded, "identity": identity,
+                                "renderer": getattr(renderer, "renderer", None), "files": files, "wall_s": wall, "frame_meta": metas})
     return {"rendered": len(metas), "skipped": 0, "wall_s": wall}
 
 

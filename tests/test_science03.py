@@ -151,12 +151,12 @@ class Renderer(unittest.TestCase):
     def setUpClass(cls):
         cls.out = {}
         for m in MODES:                                              # one renderer at a time, each living through every situation
-            r = renderer(config(m, 256, **cls.SMALL))
+            r = renderer(config(m, 256, **cls.SMALL), fixture=True)
             try:
                 cls.out[m] = {f.__name__: f(r) for f in (masks, high_range, counted, crossing, targets, *((failures,) if m != "separate" else ()))}
             finally:
                 r.close()
-        r = renderer(config("combined", 256, **cls.SMALL))            # a restarted renderer, the frames in reverse
+        r = renderer(config("combined", 256, **cls.SMALL), fixture=True)            # a restarted renderer, the frames in reverse
         try:
             cls.reversed = [observe(r, k) for k in CROSSING[::-1]][::-1]
         finally:

@@ -4,11 +4,11 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/03 passed review (2026-12-18); SCIENCE-01/04 received, not started. I9 open.**
+**Current status · SCIENCE-01/04 in progress (2026-12-18): checkpoint 1 done (review fixes, combined control frozen). I9 open.**
 - **Branch:** `science-01-iteration-04` from `0ea47db`. Brief in [requirements.md](requirements.md); review and checks kept locally in `renders/refinements/SCIENCE-01/04/review-of-03/`.
 - **Working combination (opt-in):** I8-DEV + `later` + `fused` + `shared`, digest `65a8995d90f64873`. Controls unchanged.
-- **First checkpoint of /04:** fix resume identity, transactional refinement setup and preflight scope (all reproduced), then freeze the combined control.
-- **Next action:** SCIENCE-01/04. Push only on request.
+- **Checkpoint 1 (done):** resume reuses an output only when its whole identity and bytes match; refinement setup is all-or-nothing; the fused/shared preflight accepts only the tested I8-DEV settings (texture sizes only for `fixture=True` tests). Combined control frozen from the untouched engine (`tools/science04_freeze.py`, equal to /03's freeze on 19 frames) and verified exact on the fixed engine.
+- **Next action:** SCIENCE-01/04 sections 2–5 (controls, geometry, height, viewer impact). Push only on request.
 
 **Earlier status · SCIENCE-01/03 delivered (2026-12-18), since passed review for fresh renders of the tested configuration.**
 - **Branch:** `science-01-iteration-03` from `d145a22`. [Report](docs/SCIENCE-01-03.md); bundle `renders/refinements/SCIENCE-01/03/independent-review.zip`.
@@ -2004,3 +2004,11 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Corrections:** relative, not absolute, radius error; ten hashed timed 8K frames; ledger measured at frame zero; O563 was refused for its smoothing setting, not its lens.
 
 **Next authorized action.** SCIENCE-01/04: how much sky and disk a finite emitting surface hides.
+
+### SCIENCE-01 / 04 checkpoint 1 · 2026-12-18
+
+**Done.** The review's three defects fixed in `cosmic_engine/offline.py` with `tests/test_science04.py` (CPU: resume identity for PNG and stream outputs, fresh-process resume, preflight case by case; GL: failures injected on a fresh renderer at the depth mask, the shared framebuffer and the first program, each leaving nothing behind and retrying to the control's pixels). `tests/test_science03.py` and `tools/science03_state.py` now mark their small-texture renderers as fixtures.
+
+**Order of work, recorded honestly:** the engine was edited before the combined freeze was recorded. The freeze was therefore recorded from a clean worktree of `9cf262e` (the untouched /03 engine), then verified on the fixed engine: exact.
+
+**Verification.** CPU 265 passed; `test_science04` GL 9 passed; `test_science03` GL 10 passed; combined freeze recorded (19 frames, equal to /03's separate freeze; 8K digest `65a8995d90f64873`) and verified exact. RTX 3050 by GL_RENDERER.
