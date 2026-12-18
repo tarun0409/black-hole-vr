@@ -4,7 +4,14 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/04 delivered (2026-12-18), awaiting independent review. I9 open.**
+**Current status · SCIENCE-01/04 reviewed (2026-12-18); SCIENCE-01/05 received, not started. I9 open.**
+- **Start from:** `science-01-iteration-04` at the commit recording this review; new branch `science-01-iteration-05`. Brief in [requirements.md](requirements.md); review kept locally in `renders/refinements/SCIENCE-01/05/review-of-04/`.
+- **Decision:** cropped C200 stays, truncation disclosed; working combination `65a8995d90f64873` unchanged; surface and interior open.
+- **First, separately:** the /04 corrections (no bisection in height cover, summary estimators, native 3.75 scale and 16-bit crops, interior wording) and a small resume checkpoint (renderer validation on both paths, schema checks, empty outputs, exception-safe encoders).
+- **Main experiment:** float64 surface solver and staged transfer (proxy → bolometric → limb → visible band), then paired thin vs raised images through the last stored frame.
+- **Next action:** SCIENCE-01/05 when the owner says to start. Push only on request.
+
+**Earlier status · SCIENCE-01/04 delivered (2026-12-18), since reviewed.**
 - **Branch:** `science-01-iteration-04` from `0ea47db`. [Report](docs/SCIENCE-01-04.md); bundle `renders/refinements/SCIENCE-01/04/independent-review.zip`.
 - **Controls:** working combination I8-DEV + `later` + `fused` + `shared`, `65a8995d90f64873` (`tools/science04_freeze.py`); I8-DEV `4a4cbab99b62a68f`, `pivot` `c8be4a441dda27e5`, compact separate `a9f550a50c76558c` unchanged.
 - **Findings:** the 200 r_g truncation hides sky only early (2.0% of the sphere over 10 codes, film-weighted); the D3 crop changes nothing; finite height (1–7 H) moves the visible surface near the hole (steady source +2% to +35% within 30 r_g) while barely changing cover.
@@ -2042,3 +2049,13 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 - **Not timed:** the 8K runs, which overlapped a CPU survey.
 
 **Next authorized action.** Independent review of SCIENCE-01/04.
+
+### SCIENCE-01 / 04 reviewed · 2026-12-18
+
+**Reviewer's decision.** Keep cropped C200, disclosed; extent comparison and checkpoint 1 fixes accepted in their tested scope; the emitting surface and the interior interpretation stay open. No preset or production decision.
+
+**Confirmed here against the /04 sources:** `science04_height.cover` has no bisection despite its docstring and the report; `science04_native.py` maps 2K to 8K by 4 instead of 3.75; the report's interior explanation overstated what a negative Killing energy implies.
+
+**Main new evidence from the review:** at 4H the steady proxy rises to +92% at the last frame, but with frequency shifts and a limb law only +16.5%; /04 held its 3 r_g value for the last 3,976 frames. The extra O563 disk light offsets half the sky light it hides at the opening.
+
+**Next authorized action.** SCIENCE-01/05 on the owner's go-ahead: does a raised emitting surface change the visible film enough to model?

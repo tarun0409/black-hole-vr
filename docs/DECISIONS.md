@@ -681,7 +681,21 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
-## 2026-12-18 · SCIENCE-01/04 finite emitting surface: extent and height (awaiting review)
+## 2026-12-18 · SCIENCE-01/04 review: C200 kept, surface open; SCIENCE-01/05 received
+
+**Reviewer's decision.** I8 closed, I9 open. Keep cropped C200 as the working composition and disclose the 200 r_g truncation and the extra sky at the opening. The extent comparison and the checkpoint 1 fixes are accepted in their tested scope. The emitting surface and the interior interpretation stay open. No preset, default or production change.
+
+**Findings of the review** (checked here against the /04 sources where noted):
+- **Height is not settled by cover.** Rays integrated to the horizon and the last stored frame (which /04 held at its 3 r_g value for 3,976 frames) give, for C200 at 4H, +92% in the unshifted proxy at the last frame but +16.5% with frequency shifts and a limb law; film means 4H +9.7% (proxy) and +5.5% (shifted, limb). Neither is a display-code area.
+- **`science04_height.cover` has no bisection** (confirmed: its docstring and the report say it does; the code takes the first inside sample). Cover differences between the two grids reach 5.7e-4, not 1.2e-4.
+- **Extent light.** The extra O563 disk light offsets 49.8% of the sky light lost at the opening; "hidden sky" alone misses it. Time means of percentages and ratios of integrals differ (−9.92% vs −2.80% sky).
+- **Native crops.** The selector scales by 4, not 3.75 (confirmed in `science04_native.py`); the archived previews are high bytes only.
+- **Interior wording.** E is the conserved Killing energy, not local photon energy; nonpositive-E rays cannot reach our exterior sources, and some positive-E rays (between 122.5° and 127.8° at R = 0.75) cannot either. The dark region stays; the general claim in /04 was too strong.
+- **Resume edge cases:** renderer config and `require_renderer` not checked on both paths; malformed sidecars raise; empty outputs can be accepted; encoder construction not exception safe.
+
+**Next:** SCIENCE-01/05, a visible-band comparison of the thin disk against raised photospheres through the last stored frame, with the /04 corrections and resume fixes kept separate.
+
+## 2026-12-18 · SCIENCE-01/04 finite emitting surface: extent and height (reviewed)
 
 **Checkpoint 1.** The review's three defects fixed in `cosmic_engine/offline.py`: output identity for resume (PNG and stream), transactional refinement setup, preflight limited to the tested I8-DEV settings. The combined control was frozen from the untouched /03 engine and verifies exact.
 
