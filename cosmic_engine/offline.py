@@ -1246,22 +1246,67 @@ def engine_sha256() -> str:
 
 
 def _file_record(path: Path) -> dict:
-    data = path.read_bytes()
-    return {"file": path.name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+    """Size and SHA-256, read in 8 MiB blocks (SCIENCE-01/05: a video is never held in memory whole)."""
+    h, size = hashlib.sha256(), 0
+    with path.open("rb") as f:
+        while block := f.read(1 << 23):
+            h.update(block)
+            size += len(block)
+    return {"file": path.name, "bytes": size, "sha256": h.hexdigest()}
+
+
+def _valid_record(rec) -> bool:
+    """SCIENCE-01/05: a per-output record is {"bytes": positive int, "sha256": 64 hex digits}; anything else is a miss, never an error."""
+    return (isinstance(rec, dict) and type(rec.get("bytes")) is int and rec["bytes"] > 0 and isinstance(rec.get("sha256"), str)
+            and len(rec["sha256"]) == 64 and all(c in "0123456789abcdef" for c in rec["sha256"]))
 
 
 def _same_file(path: Path, rec) -> bool:
-    """The file exists and has the recorded size and SHA-256 (an empty, truncated or swapped file does not)."""
+    """The file exists, is not empty and has the recorded size and SHA-256 (an empty, truncated or swapped file does not; SCIENCE-01/05:
+    nor does a record of empty bytes or a malformed record)."""
     try:
-        return isinstance(rec, dict) and path.stat().st_size == rec.get("bytes") and _file_record(path)["sha256"] == rec.get("sha256")
+        return _valid_record(rec) and path.stat().st_size == rec["bytes"] and _file_record(path)["sha256"] == rec["sha256"]
     except OSError:
         return False
 
 
+def _nonempty(path: Path) -> dict:
+    """SCIENCE-01/05: the record of a just-written output, refused (before any metadata names it) when the output is empty."""
+    rec = _file_record(path)
+    if rec["bytes"] <= 0:
+        raise RuntimeError(f"{path.name}: the output is empty")
+    return rec
+
+
+def _load_record(path: Path) -> dict:
+    """A JSON record as a dict, or {} for anything else: missing, cut short, unparseable or not an object (SCIENCE-01/05: `[]` is a miss)."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def check_renderer(config: RenderConfig, renderer, require_renderer: str | None) -> None:
+    """SCIENCE-01/05: the same test of a supplied renderer before any reuse or work, on both output paths. It must carry exactly this configuration
+    (all fields, not only the digest) and satisfy the required renderer. A renderer we create ourselves is checked by OfflineRenderer itself."""
+    have = getattr(renderer, "config", None)
+    if have is not None and (have.digest() != config.digest() or asdict(have) != asdict(config)):
+        raise ValueError("render_segment: the renderer was made for another configuration")
+    name = getattr(renderer, "renderer", None)
+    if require_renderer and not (isinstance(name, str) and require_renderer in name):
+        raise RuntimeError(f"Active renderer is {name}; {require_renderer} is required")
+
+
 def _same_renderer(recorded, renderer, require_renderer) -> bool:
+    """Whether a record's renderer allows reuse. With a live renderer: exactly its GL_RENDERER string. Without one (SCIENCE-01/05 policy, the
+    stream path's warm check before any window opens): a recorded non-empty string that contains require_renderer when one is given. The live
+    renderer is checked again before any new work, so a cold run never proceeds on the wrong device."""
+    if not (isinstance(recorded, str) and recorded):
+        return False
     if renderer is not None:
         return recorded == getattr(renderer, "renderer", None)
-    return not require_renderer or (isinstance(recorded, str) and require_renderer in recorded)
+    return not require_renderer or require_renderer in recorded
 
 
 def output_identity(config: RenderConfig, shot: Shot, method: str, **what) -> dict:
@@ -1297,11 +1342,11 @@ def render_segment(config: RenderConfig, shot: Shot, frames: range, out: Path,
         return _stream_segment(config, shot, frames, out, require_renderer, renderer, encode, stills)
     from PIL import Image
 
+    if renderer is not None:
+        check_renderer(config, renderer, require_renderer)           # SCIENCE-01/05: before any reuse, as the stream path
     out.mkdir(parents=True, exist_ok=True)
     own = renderer is None
     renderer = renderer or OfflineRenderer(config, require_renderer)
-    if getattr(renderer, "config", config).digest() != config.digest():
-        raise ValueError("render_segment: the renderer was made for another configuration")
     done, skipped, wall, described = 0, 0, 0.0, False
     try:
         for index in frames:
@@ -1309,10 +1354,7 @@ def render_segment(config: RenderConfig, shot: Shot, frames: range, out: Path,
             t = index / config.fps
             identity = output_identity(config, shot, "offline.render_segment png", frame_index=index, film_seconds=t)
             if png.exists() and sidecar.exists():
-                try:
-                    meta = json.loads(sidecar.read_text(encoding="utf-8"))
-                except (ValueError, OSError):
-                    meta = {}            # TEMPORAL-01/01: a sidecar cut short by an interruption means the frame is not done
+                meta = _load_record(sidecar)     # TEMPORAL-01/01: a sidecar cut short by an interruption means the frame is not done
                 if (meta.get("digest") == config.digest() and meta.get("identity") == identity
                         and _same_renderer(meta.get("renderer"), renderer, None) and _same_file(png, meta.get("output"))):
                     skipped += 1
@@ -1334,7 +1376,7 @@ def render_segment(config: RenderConfig, shot: Shot, frames: range, out: Path,
                 partial = png.with_name(png.name + ".partial")
                 Image.fromarray(rgb).save(partial, format="PNG", compress_level=1)
                 partial.replace(png)
-            meta["output"] = _file_record(png)
+            meta["output"] = _nonempty(png)            # SCIENCE-01/05: an empty frame fails here, before its sidecar exists
             meta["timing"]["write_s"] = clock.perf_counter() - begin_write
             meta["timing"]["frame_s"] = clock.perf_counter() - began
             partial = sidecar.with_name(sidecar.name + ".partial")       # TEMPORAL-01/01: the sidecar marks a finished frame,
@@ -1362,13 +1404,13 @@ def _stream_segment(config, shot, frames, out, require_renderer, renderer, codec
     record = out / "segment.json"
     stills = tuple(sorted(int(k) for k in stills if k in frames))
     identity = output_identity(config, shot, "offline.render_segment stream", frames=[frames.start, frames.stop, frames.step], codec=codec, stills=list(stills))
+    if renderer is not None:
+        check_renderer(config, renderer, require_renderer)           # SCIENCE-01/05: before the warm check, as for cold work
     if record.exists() and all(video.exists() for video in outputs):
-        try:
-            previous = json.loads(record.read_text(encoding="utf-8"))
-        except (ValueError, OSError):
-            previous = {}
-        files = previous.get("files") or {}
-        same = (previous.get("digest") == config.digest() and previous.get("codec") == codec
+        previous = _load_record(record)
+        files = previous.get("files")
+        files = files if isinstance(files, dict) and all(isinstance(k, str) for k in files) else {}
+        same = bool(files) and (previous.get("digest") == config.digest() and previous.get("codec") == codec
                 and previous.get("frames") == [frames.start, frames.stop] and previous.get("identity") == identity
                 and _same_renderer(previous.get("renderer"), renderer, require_renderer)
                 and set(files) == {p.name for p in outputs} | {f"frame_{k:06d}.png" for k in stills}
@@ -1381,15 +1423,16 @@ def _stream_segment(config, shot, frames, out, require_renderer, renderer, codec
             raise ValueError(f"Frame {index} (t = {t:.4f} s) lies outside shot {shot.name}")
     own = renderer is None
     renderer = renderer or OfflineRenderer(config, require_renderer)
-    if getattr(renderer, "config", config).digest() != config.digest():
-        if own:
-            renderer.close()
-        raise ValueError("render_segment: the renderer was made for another configuration")
     spherical = config.projection == "equirectangular"
-    encoders = [media.Encoder(video, renderer.size, config.fps, name, scale, spherical, DELIVERY[config.delivery].tag if config.delivery else "bt709")
-                for video, (name, scale) in outputs.items()]
-    metas, began_all = [], clock.perf_counter()
+    # SCIENCE-01/05: the old record goes before any of its outputs is replaced. Each output is renamed into place on its own encoder's close, so a
+    # failure part-way can leave some outputs of the new run beside older ones: never a matching record, so never reused, but no rollback either.
+    # Studies use a folder per identity so that a good earlier generation is never in the way.
+    record.unlink(missing_ok=True)
+    encoders, metas, began_all = [], [], clock.perf_counter()
     try:
+        for video, (name, scale) in outputs.items():                # SCIENCE-01/05: construction inside the guard, so a failed second
+            encoders.append(media.Encoder(video, renderer.size, config.fps, name, scale, spherical,   # encoder aborts the first
+                                          DELIVERY[config.delivery].tag if config.delivery else "bt709"))
         for index in frames:
             began = clock.perf_counter()
             rgb, meta = renderer.render(index / config.fps, shot)
@@ -1405,16 +1448,21 @@ def _stream_segment(config, shot, frames, out, require_renderer, renderer, codec
                     partial.replace(still)
             meta["timing"]["frame_s"] = clock.perf_counter() - began
             metas.append(meta)
-        encoded = {video.name: encoder.close() for video, encoder in zip(outputs, encoders)}
+        encoded = {}
+        for video, encoder in zip(outputs, encoders):
+            encoded[video.name] = encoder.close()
+        files = {p.name: _nonempty(p) for p in [*outputs, *(out / f"frame_{k:06d}.png" for k in stills)]}   # SCIENCE-01/05: before the record
     except BaseException:
         for encoder in encoders:
-            encoder.abort()
+            try:
+                encoder.abort()
+            except Exception:       # noqa: BLE001  SCIENCE-01/05: a failing abort never replaces the primary exception
+                pass
         raise
     finally:
         if own:
             renderer.close()
     wall = clock.perf_counter() - began_all
-    files = {p.name: _file_record(p) for p in [*outputs, *(out / f"frame_{k:06d}.png" for k in stills)]}
     _write_json_atomic(record, {"config": asdict(config), "digest": config.digest(), "shot": asdict(shot),
                                 "frames": [frames.start, frames.stop], "codec": codec, "encoder": encoded, "identity": identity,
                                 "renderer": getattr(renderer, "renderer", None), "files": files, "wall_s": wall, "frame_meta": metas})
