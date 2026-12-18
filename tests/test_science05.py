@@ -240,3 +240,47 @@ class Encoders(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Reference(unittest.TestCase):
+    """The float64 surface reference (tools/science05_surface.py): conventions and the review's interior numbers, on a few rays (CPU)."""
+
+    def test_conventions_on_a_few_rays(self):
+        import math
+        import science05_surface as SF
+        rng = np.random.default_rng(3)
+        d = rng.normal(size=(1500, 3))
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        for R in (30.0, 3.0, 1.25):
+            alpha, E, L, u0, w0, e2 = SF.launch(R, d)
+            ok = E > 0
+            pu = (E + L * w0 * math.sqrt(2 / R)) / (1 - 2 / R)            # -p.u of the falling observer: the unit frequency
+            self.assertLess(np.abs(pu[ok] - 1).max(), 1e-8)
+            tr = SF.trace(R, d, [("C200", 0.0), ("C200", 4.0)])
+            thin, slab = SF.emission(R, tr, 0), SF.emission(R, tr, 1)
+            f = thin["face"]
+            vh = np.cross(SF.NORMAL, thin["x"])
+            vh /= np.linalg.norm(vh, axis=1, keepdims=True)
+            v = 1 / np.sqrt(thin["r"] - 2)
+            g_shader = 1 / ((1 / np.sqrt(1 - v * v)) * (tr["E"] / np.sqrt(1 - 2 / thin["r"]) + v * tr["L"] / thin["r"] * np.einsum("ij,ij->i", thin["t"], vh)))
+            self.assertLess(np.nanmax(np.abs(thin["g"] - g_shader)[f] / thin["g"][f]), 1e-12)
+            m = slab["mu"][slab["face"]]
+            self.assertTrue(((m > 0) & (m <= 1 + 1e-12)).all(), R)
+            self.assertGreater(np.nanmin(slab["timelike"][slab["face"]]), 0)
+            self.assertTrue((tr["crossings"][1, 0][tr["entries"][1] > 0] >= 1).all())
+
+    def test_interior_boundaries(self):
+        import math
+        import science05_surface as SF
+        R = 0.75
+        self.assertAlmostEqual(math.degrees(math.acos(-1 / math.sqrt(2 / R))), 127.761, places=3)
+        self.assertAlmostEqual(math.degrees(SF.critical_angle(R)), 122.538, places=3)
+        a = math.radians(125.0)
+        tr = SF.trace(R, np.array([[math.sin(a), 0.0, math.cos(a)]]), [("C200", 0.0)])
+        self.assertGreater(tr["E"][0], 0)
+        self.assertEqual(int(tr["end"][0]), 2, "positive E, yet back to the horizon: no exterior source")
+
+    def test_thickness_table_is_the_one_of_04(self):
+        import science05_surface as SF
+        self.assertEqual(float(SF.H(6.0)), 0.0)
+        self.assertAlmostEqual(float(SF.H(200.0)), 0.61, places=2)
