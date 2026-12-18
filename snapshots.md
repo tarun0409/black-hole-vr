@@ -4,11 +4,14 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/04 in progress (2026-12-18): checkpoint 1 done (review fixes, combined control frozen). I9 open.**
-- **Branch:** `science-01-iteration-04` from `0ea47db`. Brief in [requirements.md](requirements.md); review and checks kept locally in `renders/refinements/SCIENCE-01/04/review-of-03/`.
-- **Working combination (opt-in):** I8-DEV + `later` + `fused` + `shared`, digest `65a8995d90f64873`. Controls unchanged.
-- **Checkpoint 1 (done):** resume reuses an output only when its whole identity and bytes match; refinement setup is all-or-nothing; the fused/shared preflight accepts only the tested I8-DEV settings (texture sizes only for `fixture=True` tests). Combined control frozen from the untouched engine (`tools/science04_freeze.py`, equal to /03's freeze on 19 frames) and verified exact on the fixed engine.
-- **Next action:** SCIENCE-01/04 sections 2–5 (controls, geometry, height, viewer impact). Push only on request.
+**Current status · SCIENCE-01/04 delivered (2026-12-18), awaiting independent review. I9 open.**
+- **Branch:** `science-01-iteration-04` from `0ea47db`. [Report](docs/SCIENCE-01-04.md); bundle `renders/refinements/SCIENCE-01/04/independent-review.zip`.
+- **Controls:** working combination I8-DEV + `later` + `fused` + `shared`, `65a8995d90f64873` (`tools/science04_freeze.py`); I8-DEV `4a4cbab99b62a68f`, `pivot` `c8be4a441dda27e5`, compact separate `a9f550a50c76558c` unchanged.
+- **Findings:** the 200 r_g truncation hides sky only early (2.0% of the sphere over 10 codes, film-weighted); the D3 crop changes nothing; finite height (1–7 H) moves the visible surface near the hole (steady source +2% to +35% within 30 r_g) while barely changing cover.
+- **Recommended:** keep C200 with the crop, disclosed; next, a photometric slab surface in the float64 reference.
+- **Next action:** independent review. Stop before another I9 iteration, a new preset or production. Push only on request.
+
+**Earlier status · SCIENCE-01/04 checkpoint 1 (2026-12-18):** resume identity, transactional refinement setup and preflight scope fixed; combined control frozen.
 
 **Earlier status · SCIENCE-01/03 delivered (2026-12-18), since passed review for fresh renders of the tested configuration.**
 - **Branch:** `science-01-iteration-03` from `d145a22`. [Report](docs/SCIENCE-01-03.md); bundle `renders/refinements/SCIENCE-01/03/independent-review.zip`.
@@ -2012,3 +2015,30 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Order of work, recorded honestly:** the engine was edited before the combined freeze was recorded. The freeze was therefore recorded from a clean worktree of `9cf262e` (the untouched /03 engine), then verified on the fixed engine: exact.
 
 **Verification.** CPU 265 passed; `test_science04` GL 9 passed; `test_science03` GL 10 passed; combined freeze recorded (19 frames, equal to /03's separate freeze; 8K digest `65a8995d90f64873`) and verified exact. RTX 3050 by GL_RENDERER.
+
+### SCIENCE-01 / 04 delivered · 2026-12-18
+
+**Done.** Sections 2–5 of the brief, report [SCIENCE-01-04.md](docs/SCIENCE-01-04.md), bundle `renders/refinements/SCIENCE-01/04/independent-review.zip`. New CPU tools `tools/science04_geometry.py`, `_pixels`, `_height`, `_extent`, `_compare`, `_native`, `_timeline`, `_summary`, `_seam`, `_images`, `_bundle`. No engine change after checkpoint 1.
+
+**Decisions and rationale.**
+- **Controls:** extent is compared uncropped C200 → O563 with delay off on both sides (single-pass lens; O563's /02 refusal was `disk_outer_smooth` against the D3 crop). C400 and S563 separate coverage from outer material. Crop and emission time are measured on their own.
+- **Height:** an independent float64 slab model (z = ±kH(ρ), k = 0/1/4/7, scenario B's α-disk H). Visibility and a steady proxy first; photometry not attempted.
+- **Recommendation:** retain C200 (disclosed truncation; a creative choice for the opening) and the crop; pursue finite height as photometry next.
+
+**Verification.**
+- **Geometry:** the reference matches the reviewer's 8192² table within 2 × 10⁻⁵ and the shader masks on 99.66–99.97% of the sphere.
+- **Height:** the 1024²/257 survey agrees with 512²/129 to 1.2 × 10⁻⁴ (cover).
+- **Regression:** CPU 265 passed; isolated GL 349 passed; 11 freezes exact; sources unchanged. Conventional GL was skipped for headroom.
+- **Native 8K:** three controls, three states. C200c's digest equals I8-DEV.
+
+**Corrections found here.**
+- **Interior reference:** the first reference counted interior rays of negative photon energy as visible; fixed. The renderer was right.
+- **Mask images:** the early mask PNGs used the old reference and moved to `compare/superseded-old-reference/`.
+- **Driver counters:** native attempt 1 read them after the context closed. It is kept in `native-attempt1/`, and its hashes are identical.
+
+**Open.**
+- **Before review:** nothing.
+- **Still open in I9:** first-image age, thermodynamics and spectra, morphology, absolute brightness, sky gain, interior interpretation, and the bottom-pole row spread (I10).
+- **Not timed:** the 8K runs, which overlapped a CPU survey.
+
+**Next authorized action.** Independent review of SCIENCE-01/04.

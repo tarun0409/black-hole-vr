@@ -681,6 +681,18 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
+## 2026-12-18 · SCIENCE-01/04 finite emitting surface: extent and height (awaiting review)
+
+**Checkpoint 1.** The review's three defects fixed in `cosmic_engine/offline.py`: output identity for resume (PNG and stream), transactional refinement setup, preflight limited to the tested I8-DEV settings. The combined control was frozen from the untouched /03 engine and verifies exact.
+
+**Controls.** Every extent comparison is uncropped C200 against O563 (`disk_extent=563`, `disk_outer_smooth="400,486"`, `disk_outer_ramp=100`, `disk_domain_crop=""`), delay off on both sides, the same single-pass lens; C400 and S563 separate coverage from outer material; the crop and the emission-time bridge are measured on their own.
+
+**Findings.** The truncation hides sky early in the fall (2.0% of the sphere over 10 codes, film-weighted; none hidden disk). The crop is pixel-equivalent. Finite height moves the visible surface near the hole far more than it changes cover.
+
+**Recommendation.** Retain C200 with the crop and disclose the truncation; the opening's outer disk is a creative choice. Next science step: a photometric slab surface in the float64 reference (normals, limb law, shifts, emission time) at one or two heights, before any production surface.
+
+**Do not repeat:** compare a delayed C200 with a global-time O563; quote "disk light > 0" pixel counts as sky lost; integrate interior rays of negative photon energy as visible.
+
 ## 2026-12-18 · SCIENCE-01/03 review: technical pass; SCIENCE-01/04 received
 
 **Reviewer's decision.** Pass for fresh renders of the tested C200 configuration. The opt-in working combination is I8-DEV with `disk_delay = "later"`, `boundary_schedule = "fused"` and `boundary_buffers = "shared"` (8K digest `65a8995d90f64873`). Compact separate `a9f550a50c76558c`, `pivot` `c8be4a441dda27e5` and I8-DEV `4a4cbab99b62a68f` stay as controls. No preset or production decision. Use a new output directory per study identity until resume is fixed.

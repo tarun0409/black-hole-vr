@@ -51,6 +51,13 @@ Phase 0 waves are a procedural graphics demonstration. Their center, radius and 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.
 
 
+## SCIENCE-01 / 04 extent and height of the emitting surface (analysis only; presets unchanged)
+
+Details: [SCIENCE-01-04.md](SCIENCE-01-04.md).
+- **Extent:** C200 is a deliberate truncation. A disk to 563 r_g (its self-gravity estimate, not an observed edge) would hide 29% of the sky's light at the opening and change 2% of the sphere by more than 10 codes over the film; its effect fades below 60 r_g.
+- **Height (scenario B, one-zone alpha disk):** H = 0.08 r_g at 10, 0.28 at 30, 0.61 at 200, 1.22 at 563; H/r ≤ 0.011. The emitting surface is bracketed at 1, 4 (about electron-scattering depth 1 above a Gaussian atmosphere) and 7 H (the radiation-MHD photosphere of [Hirose, Krolik & Stone 2006](https://arxiv.org/abs/astro-ph/0510741)), modelled as z = ±kH(ρ) with no wall emission. The thin plane underestimates how far inward and upward the visible surface lies near the hole; photometry is untested.
+- **Interior:** inside the horizon, rays with photon energy E = 1 + cos α √(2/R) < 0 would come from the eternal solution's other exterior; they are dark (α > 127.7° at 0.75 r_g), as rendered.
+
 ## SCIENCE-01 / 02 later images (opt-in `disk_delay = "later"`; presets unchanged)
 
 Details: [SCIENCE-01-02.md](SCIENCE-01-02.md).

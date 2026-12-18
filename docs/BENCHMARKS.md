@@ -1,5 +1,17 @@
 # Benchmarks
 
+## SCIENCE-01 iteration 04 (2026-12-18, RTX 3050, GL_RENDERER checked)
+
+Details: [SCIENCE-01-04.md](SCIENCE-01-04.md) section 5. Native 7680 × 3840, frames 0, 4,509 and 24,975, one process per control, NVML whole-card sampling, driver counters read before the context closed. A CPU-only survey ran at the same time, so frame times (8.4–53 s) are not benchmarks.
+
+| Control | Card peak | Driver evictions | Driver available, start → end | Max system commit |
+| --- | --- | --- | --- | --- |
+| C200 (cropped D3, I8-DEV) | 3,900 MiB | 14 | 1,462 → 231 MiB | 22.8 GiB |
+| C200, uncropped D3 | 3,928 MiB | 126 | 1,270 → 197 MiB | 23.0 GiB |
+| O563 (uncropped) | 3,899 MiB | 124 | 1,270 → 213 MiB | 23.2 GiB |
+
+Uncropped D3 costs about 30 MiB of card headroom and many more evictions at 8K.
+
 ## SCIENCE-01 iteration 03 (2026-12-18, RTX 3050, GL_RENDERER checked)
 
 Details: [SCIENCE-01-03.md](SCIENCE-01-03.md) sections 5 and 6. Native 7680 × 3840, full production sampling, complete elapsed time with readback, median of six warm frames from two separate processes. `combined` = `later` with `boundary_schedule = "fused"` and `boundary_buffers = "shared"`; its pixels equal `later`'s bit for bit.

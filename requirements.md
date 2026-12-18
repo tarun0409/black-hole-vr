@@ -11464,7 +11464,7 @@ Check the file just pasted in the repo: SCIENCE-01-02-checks.zip
 ## 2026-12-18 · SCIENCE-01 / 04 — How much sky and disk does a finite emitting surface hide?
 
 - **Received:** 2026-12-18, in `science04.zip` (kept local, untracked) with the independent review of SCIENCE-01/03 and its checks; work on branch `science-01-iteration-04` from `0ea47db` (the completed SCIENCE-01/03).
-- **Status:** received; review checks reproduced; work not yet started.
+- **Status:** delivered on 2026-12-18 for independent review. See [SCIENCE-01-04.md](docs/SCIENCE-01-04.md).
 
 ```text
 # Cosmic Engine · SCIENCE-01/04

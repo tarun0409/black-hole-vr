@@ -1,5 +1,15 @@
 # Project status
 
+## SCIENCE-01 / 04 · 2026-12-18 (delivered; awaiting independent review)
+
+**I9 open.** Branch `science-01-iteration-04` from `0ea47db`. [Report](SCIENCE-01-04.md); bundle `renders/refinements/SCIENCE-01/04/independent-review.zip`.
+- **Fixed (checkpoint 1):** resume reuses an output only when its whole identity and bytes match; refinement setup is all-or-nothing; the fused/shared preflight accepts only the tested I8-DEV settings. Combined control frozen (`tools/science04_freeze.py`).
+- **Extent:** O563 against uncropped C200 changes 2.0% of the sphere by more than 10 codes over the film (8.0% at the opening, 0.4% at 14 r_g), almost all hidden sky. The D3 crop changes nothing.
+- **Height:** a slab of 1–7 H barely changes cover (≤ 1.7 points) but moves the visible surface; a steady source brightens by +2% to +35% within 30 r_g.
+- **Recommended:** keep C200 (disclosed truncation) and the crop; next, a photometric test of finite height in the reference.
+- **Regression:** CPU 265 passed; isolated GL 349 passed, all exit 0; conventional GL not run (14.4 GiB free, needs about 16.7); 11 freezes exact; sources unchanged.
+- **Next:** independent review. No preset, default or production change.
+
 ## SCIENCE-01 / 03 · 2026-12-18 (technical pass for fresh renders of the tested C200 configuration; corrections in 04)
 
 **I9 open.** Branch `science-01-iteration-03` from `d145a22`. [Report](SCIENCE-01-03.md); bundle `renders/refinements/SCIENCE-01/03/independent-review.zip`.
