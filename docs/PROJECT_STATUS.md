@@ -1,6 +1,6 @@
 # Project status
 
-## SCIENCE-01 / 03 · 2026-12-18 (delivered; awaiting independent review)
+## SCIENCE-01 / 03 · 2026-12-18 (technical pass for fresh renders of the tested C200 configuration; corrections in 04)
 
 **I9 open.** Branch `science-01-iteration-03` from `d145a22`. [Report](SCIENCE-01-03.md); bundle `renders/refinements/SCIENCE-01/03/independent-review.zip`.
 - **Verified:** making each disk field once and using one accumulation buffer give `later`'s exact pixels; 133.5 h of rendering against 161.2, 3,099 MiB against 3,903.

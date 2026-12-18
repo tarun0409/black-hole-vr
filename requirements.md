@@ -11414,7 +11414,7 @@ Stop for independent review. Keep the remaining I9 questions visible, including 
 ## 2026-12-17 · SCIENCE-01 / 03 — Keep the older inner disk and stop making each field twice
 
 - **Received:** 2026-12-17, pasted into the Claude Code session with `SCIENCE-01-02-checks.zip` (the reviewer's checks, kept local); work on branch `science-01-iteration-03` from `d145a22` (the completed SCIENCE-01/02).
-- **Status:** delivered on 2026-12-18; I9 open; awaiting independent review. See [SCIENCE-01-03.md](docs/SCIENCE-01-03.md).
+- **Status:** delivered on 2026-12-18; technical pass on review (2026-12-18) for fresh renders of the tested C200 configuration; corrections carried into SCIENCE-01/04. See [SCIENCE-01-03.md](docs/SCIENCE-01-03.md).
 
 ```text
 Cosmic Engine · SCIENCE-01/03
@@ -11459,4 +11459,72 @@ Deliver docs/SCIENCE-01-03.md and renders/refinements/SCIENCE-01/03/independent-
 Recommend the fastest proven exact path with defensible headroom or retain the original. Keep it opt-in pending independent review. Report how much of the projected 12.8 h premium remains. Then stop. The next science question is thickness and occultation, including a fair C200/O563 comparison with compatible controls. Keep first-image age, thermal and spectral assumptions, morphology, absolute brightness, sky gain and interior interpretation open. Preserve I10 convergence and I11 headset and delivery work. No master render, deletion, publication or external upload.
 
 Check the file just pasted in the repo: SCIENCE-01-02-checks.zip
+```
+
+## 2026-12-18 · SCIENCE-01 / 04 — How much sky and disk does a finite emitting surface hide?
+
+- **Received:** 2026-12-18, in `science04.zip` (kept local, untracked) with the independent review of SCIENCE-01/03 and its checks; work on branch `science-01-iteration-04` from `0ea47db` (the completed SCIENCE-01/03).
+- **Status:** received; review checks reproduced; work not yet started.
+
+```text
+# Cosmic Engine · SCIENCE-01/04
+## How much sky and disk does a finite emitting surface hide?
+
+Continue from the completed SCIENCE-01/03 checkout on the local Windows machine. This brief is self-contained. Read the repository guidance, requirements, latest status and decisions, PHYSICS, the SCIENCE-01 reports, and relevant JOURNEY-01/03–04 and TEMPORAL sections. Follow the existing branch and checkpoint practice. Record the real starting commit, dirty state, Python, OS, GL renderer and driver. d145a22 is the parent of /03. Do not reset to it. Preserve unrelated work, evidence, freezes, presets and masters.
+
+**Review outcome.** /03 passes for fresh renders of the tested C200 configuration. Keep I8 closed and I9 open. The opt-in working combination is I8-DEV plus `disk_delay="later"`, `boundary_schedule="fused"`, `boundary_buffers="shared"`. Its 8K digest is `65a8995d90f64873`. Keep compact separate `a9f550a50c76558c`, pivot `c8be4a441dda27e5` and I8-DEV `4a4cbab99b62a68f` unchanged. Keep all ten freezes and the /03 evidence. No preset or production decision.
+
+The question is whether the deliberate 200 r_g truncation or the zero-height approximation materially misrepresents what a falling viewer sees. Separate the effects of radial extent, height, opacity, lighting and presentation. Deliver a decision with evidence. Avoid making a new production shader a prerequisite for answering the question.
+
+### 1. Establish a trustworthy comparison
+
+Before touching the engine, freeze the resolved combined control alongside the previous ones. Include source and shader hashes, settings, camera, clock, sample times, active map state, linear RGBA32F, flag and final RGB16 hashes. Cover 4/8/16 samples at 2K and representative 8K stored frames including 19,812, 19,813 and 24,975. Compare against /03 before recording any new reference. Preserve the direct separate control. A mismatch needs localization.
+
+Address the review findings in a separate small checkpoint before relying on resumed research outputs. Keep historical records intact and put corrections in /04.
+
+- The offline PNG skip in `render_segment` accepts a same-digest sidecar after yaw changes from 0° to 15°, even with an empty PNG. The stream skip accepts an empty MP4 with an old shot, matching codec, digest and range. Reproduce these cases with temporary files. Use the existing production identity and integrity machinery where practical. Cover shot pose and bounds, the exact requested frame or sequence including step, method, precision, source and shaders, resolved settings, renderer and outputs. Verify before overwriting metadata. Commit successful outputs atomically and reject corrupt, swapped or stale content. Retain configuration digests. Test valid warm reuse, mode and camera changes, partial writes, requested stills and fresh-process recovery. Scope the repair to affected paths. Keep old masters safe. Use new identity-specific study directories regardless.
+- On a fresh renderer inject a failure after `sample_fbo` exists, then at or after `shared_fbo` creation. Today the first object doubles as a ready flag. Ensure rollback and safe close or deterministic disposal and clean reconstruction. Test retry against a fresh control, preserve the original failure, keep the existing warm failure tests. Do not force a real OOM or driver reset.
+- Distinguish supported study fixtures from public combinations. Reject incompatible options before opening a window where possible. Test unknown schedules, unjustified sampling variants, actual O563 settings, crop, delay and true two-pass modes individually. Never silently downgrade.
+- /03 timed four consecutive frames per pose and hashed only the last, giving ten distinct timed 8K matches in addition to three pre-edit freeze matches. Its max radius error 5.73e−8 is relative. The primary group uses four first crossings and mean radius in [6,17), with a light cut. The age bound is a local estimate. Correct these descriptions. Label the memory ledger as a frame-zero measurement. On activation the compact map adds about 10.67 MiB of mips beyond its 32 MiB base. Measure it live where relevant. Keep render measurements separate from projections.
+
+### 2. Resolve the compatible controls from code
+
+Keep the same Schwarzschild E=1 fall, scenario B, inclination 68°, roll 8°, fixed camera, 300 → 0.75 r_g, B-7.5min, 450 s at 60 fps, 180° shutter, Keplerian clock, seeds, material parameters, spectral model, exposure B, sky gain 0.5, spatial 2 × 2, main 4/8/16, 32 geometric boundary times and output transform. Keep the actual stored last frame 26,999 separate from the diagnostic endpoint at 450 s. Anchor the horizon to frame 24,975. Use the renderer's timeline and verify actual sample states. Do not reuse old isolated material layers as film states.
+
+1. Inspect `disk_delay.defines`, `disk_domains.outer_smooth`, crop validation, texture units, lens mode selection and the shader. /02's actual O563 refusal names `disk_outer_smooth`. A nonzero D3 crop also conflicts with the smooth extension. The old O563 overrides do not change `lens_disk`. Verify actual pass count with `disk_two_pass` and a live trace. Do not assume O563 needs a two-pass lens. Check that the 400–486 material transition is independent of the 463–563 coverage taper.
+2. First compare C200 cropped against C200 uncropped at identical parent texture resolution. Then compare uncropped C200 and O563 at the same resolution. O563 means `disk_extent=563`, `disk_outer_smooth="400,486"`, `disk_outer_ramp=100`, `disk_domain_crop=""`. Include an intermediate 400 extent or a coverage-only extension to separate the lost sky from new outer emission. Use a common lens, sampling and timing path. Check for shared-region changes introduced by the extent-dependent profile table, response normalization, D3 filtering and visibility.
+3. Use geometry and steady ring means first. If necessary, compare **both** sides with delay disabled and the same separate path, clearly labelling the control. Bridge from that C200 to the working C200. Quantify timing and sampling confounds. Do not compare delayed C200 directly with global-time O563 as if only extent changed. Enable a new delayed extension only when required and validated. Inspect generator history, D3 validity, held lookbacks, texture units, filter support and outer mean initialization. Do not simply delete a guard. If native full D3 is unsafe, measure matched lower-resolution controls and a convergence bridge. Retain existing guardrails.
+4. Provide a table of resolved changes and measured eligibility for each pair. Keep resolution and crop changes out of any physical difference attributed to extent.
+
+### 3. Independent geometry first
+
+Build a float64 reference for backward rays using the established infalling tetrad and null orbits. Check static geometry, capture versus escape, turning orbits, first visible surface and later visible crossings. Validate thin disk results against existing reference and actual shader masks. Use solid-angle weights throughout. Separate a ray's geometric support, opacity-weighted cover, loss of unobscured sky, replacement of another disk image and lost sky luminance. The last two can differ substantially from geometric area.
+
+An independent check uses u = 1/r, u'' = 3u² − u in orbital angle, local launch polar angle α from the outward radial, u(0) = 1/R and u'(0) = −(cos α + √(2/R))/(R sin α). Plane crossing phases are atan2(cos i, −sin i cos ψ) + kπ, with screen azimuth measured from the projected disk normal. Integrate the full sphere with a sharp inner radius 6. For a point-ray opacity control take smoothstep(0,1,(outer−r)/width), widths 1.8 and 100, composited in crossing order. Below are fractions of the entire local sphere from an independent 8192 × 8192 midpoint quadrature. Confirm convergence and explain discrepancies against these point-ray models before comparing filtered pixels. No extra files are needed.
+
+| Observer | Smooth C200 | Smooth O563 | Sharp C200 | Sharp O563 |
+|---:|---:|---:|---:|---:|
+| 300 | 0.053388 | 0.347387 | 0.054053 | 0.365058 |
+| 150 | 0.274498 | 0.423801 | 0.276011 | 0.429807 |
+| 60 | 0.413249 | 0.453599 | 0.413573 | 0.455756 |
+| 14 | 0.436681 | 0.445864 | 0.436750 | 0.446387 |
+
+At 300 the added cover is 29.40 percentage points with the assumed tapers and 31.10 with sharp edges. This is not a claim that 29.40% of sky light disappears. Diagnose the historical JOURNEY figures by identifying the original estimator, sample grid, footprint and edge definition.
+
+### 4. Test finite height as an independent variable
+
+- Derive a defensible range from the project's scenario B disk assumptions and primary sources. Cite sources and state uncertainties. Separate pressure scale height H, effective photospheric height, the optical depth assumption and any artistic sensitivity cases. The old 0.03 feature-scale example, a local flux bound and the steady disk estimates are distinct. Do not assume H is the emitting surface or that the self-gravity estimate of 563 r_g is an observed edge.
+- Define the coordinate convention explicitly. For example use cylindrical coordinates ρ = r sin θ and z = r cos θ about the disk normal and surfaces z = ±Z(ρ). State how the radial support, rims, taper and inner hole are treated. Distinguish a change in photospheric location from added absorption. Do not silently emit from a vertical wall.
+- Test zero height and a physically motivated bracket for both extents. Separate changes due to height alone, extent alone and their interaction. Solve for the first valid surface along the curved ray, including grazing entry, tangencies, repeated crossings, both faces, rims, capture and near-critical rays. Preserve occultation ordering. Use the thin limit, independent root checks, tightened integration and angular sampling to quantify convergence. Report unresolved solid angle and error relative to the measured effect. Keep plane-crossing counts distinct from surface encounters.
+- Use visibility-only or steady sources first. If height changes a meaningful region, make diagnostic images with documented assumptions for emission, surface normals, limb law, orbital motion, shifts and delay. A geometry-only mask cannot establish exact surface photometry. Keep the zero-height control and the current production science path intact.
+
+### 5. Decide using what reaches the viewer
+
+Survey the opening, crossing the outer region, 150, 60, 30, 14, 8, 5, 3, horizon, interior and last frame. Refine where the largest differences or visibility changes occur. Distinguish whole-sphere totals from forward, rear, lateral, pole and freely viewed rectilinear crops. Report sky solid angle and luminance, order-resolved direct and later disk light, occultation of the inner or far side, critical-region behaviour and sensitivity to ramp and resolution. Weight the journey by actual frame duration. Give matched linear-light, absolute display-code and perceptual comparisons at fixed presentation. Include representative native crops, readable masks, difference scales and short aligned sequences around changes. Check for seam, poles, shimmer and popping. Keep diagnostic and creative exposure separate.
+
+Use compact surveys and selected 8K confirmations where safe. Record actual resource use, driver availability, evictions, process/system commit, effective sampling cadence and allocation marks. Keep watchdog synchronization and memory stops. Use isolated GL test processes on this 4 GB laptop. Run CPU and isolated GL regressions, prior and new freezes and the actual study entry points on final sources. Only attempt monolithic GL with demonstrated headroom. Preserve failures, skipped coverage and exit codes. No weakening references.
+
+Recommend which approximation to retain, explicitly disclose or pursue further. Distinguish the physically supported result from a creative preference. If the main uncertainty is still greater than the effect, identify the experiment that would resolve it. Keep first-image age, thermodynamics and spectra, morphology, absolute brightness, sky gain and interior interpretation open. I10 remains convergence and I11 remains headset and delivery.
+
+Update the project status, decisions and relevant documentation. Deliver `docs/SCIENCE-01-04.md` and `renders/refinements/SCIENCE-01/04/independent-review.zip` with identical report, short index, reproducible patch against the recorded base, added or changed sources and tests, resolved controls, raw compact evidence, sampling conventions, representative images, logs, hashes and source verification. Include a small machine-readable trajectory or exact timeline implementation so an independent reviewer can integrate the estimates. Check paths, CRCs, report identity, patch application and source hashes. Leave large arrays local with an inventory. Stop for independent review. No default changes, master render, deletion, publication or external upload.
 ```

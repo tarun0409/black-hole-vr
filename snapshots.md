@@ -4,7 +4,13 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/03 delivered (2026-12-18), awaiting independent review. I9 open.**
+**Current status · SCIENCE-01/03 passed review (2026-12-18); SCIENCE-01/04 received, not started. I9 open.**
+- **Branch:** `science-01-iteration-04` from `0ea47db`. Brief in [requirements.md](requirements.md); review and checks kept locally in `renders/refinements/SCIENCE-01/04/review-of-03/`.
+- **Working combination (opt-in):** I8-DEV + `later` + `fused` + `shared`, digest `65a8995d90f64873`. Controls unchanged.
+- **First checkpoint of /04:** fix resume identity, transactional refinement setup and preflight scope (all reproduced), then freeze the combined control.
+- **Next action:** SCIENCE-01/04. Push only on request.
+
+**Earlier status · SCIENCE-01/03 delivered (2026-12-18), since passed review for fresh renders of the tested configuration.**
 - **Branch:** `science-01-iteration-03` from `d145a22`. [Report](docs/SCIENCE-01-03.md); bundle `renders/refinements/SCIENCE-01/03/independent-review.zip`.
 - **Controls:** `I8-DEV` `4a4cbab99b62a68f`; `pivot` `c8be4a441dda27e5`; the I9 benchmark `later` `a9f550a50c76558c`; `tools/science01_freeze.py`, `science02_freeze.py` and `science03_freeze.py verify` exact.
 - **New, opt-in:** `boundary_schedule = "fused"` and `boundary_buffers = "shared"`: the same pixels as `later`, 27.7 h less rendering, 804 MiB less on the card.
@@ -1986,3 +1992,15 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Verification.** CPU 258 passed; process-isolated GL 340 passed, all exit 0; conventional one-process GL not run (commit headroom 13.4 GiB, it needs about 16.7); all 10 freezes exact; sources unchanged. RTX 3050 verified by GL_RENDERER. No headset check, no production render, nothing uploaded.
 
 **Next authorized action.** Independent review. I9 stays open. Push only on request.
+
+### SCIENCE-01 / 03 reviewed · 2026-12-18
+
+**Reviewer's decision.** Technical pass for fresh renders of the tested C200 configuration; use the three opt-in settings together; separate path is the truth control, `pivot` the fallback. No preset or production decision.
+
+**Reproduced here.** The reviewer's audit and CPU probes, run on the submitted ZIP (SHA-256 `2b1d9249…`), give their `results.json` and `probes.json` exactly.
+
+**Defects to fix first in /04:** resume accepts a changed shot, an empty PNG or an empty MP4 with a matching digest; a failure partway through the first refinement setup leaves it marked ready; preflight accepts an unknown journey, 2/32 sampling and uncropped O563.
+
+**Corrections:** relative, not absolute, radius error; ten hashed timed 8K frames; ledger measured at frame zero; O563 was refused for its smoothing setting, not its lens.
+
+**Next authorized action.** SCIENCE-01/04: how much sky and disk a finite emitting surface hides.

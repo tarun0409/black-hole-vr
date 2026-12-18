@@ -681,7 +681,21 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
-## 2026-12-18 · `later` accepted as I9 benchmark; SCIENCE-01/03 each field made once (awaiting review)
+## 2026-12-18 · SCIENCE-01/03 review: technical pass; SCIENCE-01/04 received
+
+**Reviewer's decision.** Pass for fresh renders of the tested C200 configuration. The opt-in working combination is I8-DEV with `disk_delay = "later"`, `boundary_schedule = "fused"` and `boundary_buffers = "shared"` (8K digest `65a8995d90f64873`). Compact separate `a9f550a50c76558c`, `pivot` `c8be4a441dda27e5` and I8-DEV `4a4cbab99b62a68f` stay as controls. No preset or production decision. Use a new output directory per study identity until resume is fixed.
+
+**Defects found by the review, reproduced here on the submitted ZIP:**
+- **Resume reuses wrong images.** `render_segment` skips a frame whose sidecar has the same digest even after the shot changes (yaw 0° → 15°) or when the PNG is empty; the stream path accepts an empty MP4. Older than /03; not the cause of /03's agreement, whose loops draw afresh.
+- **Setup is not transactional.** A failure after `sample_fbo` exists leaves `_refine_setup` believing it is done.
+- **Preflight is wider than reported.** An unknown journey, 2/32 sampling and the uncropped O563 settings pass `boundary_reuse_problems`.
+- **Wording:** the boundary radius error is relative (5.73e-8); ten timed 8K frames, not every timed frame, were hashed; the texture ledger is a frame-zero figure (the active map adds about 10.67 MiB of mips).
+
+**Correction to SCIENCE-01/03:** O563 does not need a two-pass lens. Its /02 refusal names `disk_outer_smooth`, which conflicts with a nonzero D3 crop.
+
+**Next:** SCIENCE-01/04, the finite emitting surface: radial extent (C200 against O563) and height, with these fixes in a separate first checkpoint.
+
+## 2026-12-18 · `later` accepted as I9 benchmark; SCIENCE-01/03 each field made once (technical pass)
 
 **Reviewer's decision.** The compact `disk_delay = "later"` is the opt-in I9 scientific benchmark and the preferred emission-time choice for a future I9 preset; `pivot` stays as the fallback. No new preset. The full-size second map is dropped.
 
