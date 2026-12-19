@@ -681,6 +681,20 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
+## 2026-12-20 · SCIENCE-01/08 upper atmosphere: one surface for the film; full distributed transfer as a selective, bracketed interior reference (pending review)
+
+**/07 review (received with the /08 brief).** Accepted: the 120-ray sign discrepancy was angular sampling; the source-slope comparison holds within the tested family (main film V/E − 1 +1.00468% at b = 2.06, +0.99083% at 1.5). Interpretation corrected in the new records: V/E − 1 and 1 − E/V kept apart; the no-hit shares not yet a proof of grazing; "never forward" replaced by forward-window shares; the stress-case jitter reported separately.
+
+**Recommended.** Keep the vertical-depth-one surface as the reference for the film (film gain of V over E +0.5% to +1.8% across the tested profiles; interior frames hold 14–16% of the film's excess light). For the final interior (R ≲ 2) use full distributed transfer as a selective reference where interior brightness matters, reported as a bracket over the vertical tail (1 − E/V 2.9–9.6% at the last frame), or disclose it. Do not use the hybrid (E on E rays, V elsewhere) as a reference: it recovers 66% of the gap at the end but 2% at 5 r_g, drops the above-surface light of hit rays and seams at the hit boundary. Production plane, C200 crop and working combination `65a8995d90f64873` unchanged; I8 closed, I9 open.
+
+**Evidence.** At b = 2.06 the interior excess of distributed emission over the depth-one surface is genuine grazing emission from the upper atmosphere: no missed roots, deep columns or missing depth-one solutions; no-hit rays stay ≥ 3.5 H high at τ_v < 0.5 but are optically thick along the line of sight (89% of their light beyond τ = 1). At the last frame no-hit rays carry 66.6% of the net (3.91% of V), almost all on rays crossing the support's edge cylinders inside the window: the inner ISCO edge 54%, the outer rim 12%. V/E − 1 film / interior frames / last frame: Gaussian +1.005 / +4.25 / +6.24%; p = 3 +0.557 / +2.26 / +3.12%; p = 1.5 +1.592 / +7.01 / +9.96%; matched depth one p = 3 / 1.5 +0.705 / +1.303% film, +4.28 / +8.22% last; proper height and rotation aloft ≤ 0.003 points; ±5% shear −0.11 / +0.09 film, −0.38 / +0.32 last; combinations +0.51 to +1.77% film, +2.97 to +10.55% last (interaction ≤ 0.3 points). Interior frames (7.5% of the film) hold 14–16% of the film's integrated excess; 1 − E/V at the last frame 2.9–9.6%. Numerical spread ≤ 0.04 points. RTX display (5 r_g, horizon, 1.25 r_g, last), V vs E over 10 codes: Gaussian 1.15 / 1.24 / 1.11 / 1.66%, p = 1.5 up to 2.66%, p = 3 down to 0.11%; change of the signed V − E residual (p = 1.5) up to 2.63%. The hybrid (E on E rays, V elsewhere) recovers 66% of the last-frame gap but 2% at 5 r_g and seams at the hit boundary (0.9% of boundary pairs over 10 codes beyond both models).
+
+**Alternatives.** One surface everywhere (rejected for the interior: the excess is real and 3–10%); the hybrid as the interior reference (rejected: seams, incomplete); a self-consistent atmosphere now (deferred: not needed for the film; for the interior the inner-edge convention matters first).
+
+**Revisit when** interior frames carry scientific claims, when gas inside the ISCO (plunging region) is modelled, or when a self-consistent vertical structure replaces the diagnostic profile family.
+
+Reference: [SCIENCE-01-08.md](SCIENCE-01-08.md); `renders/refinements/SCIENCE-01/08/independent-review.zip`.
+
 ## 2026-12-19 · SCIENCE-01/07 source dependence: keep the surface for the film; distributed transfer selectively for the final interior (pending review)
 
 **/06 review (received with the /07 brief).** The stationary matched comparison is accepted for the prescribed source; vertical electron depth one stays the candidate reference surface; distributed emission is a sensitivity case, not an upper bound. Corrections asked and made in [SCIENCE-01-06-corrections.md](SCIENCE-01-06-corrections.md) (free-free coupling, surface fallback, I6 luminance categories, the 0.05-point claim, estimators).

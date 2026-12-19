@@ -1,5 +1,14 @@
 # Project status
 
+## SCIENCE-01 / 08 · 2026-12-20 (delivered; independent review pending)
+
+**I9 open.** Branch `science-01-iteration-08` from `0b6dade`. [Report](SCIENCE-01-08.md); bundle `renders/refinements/SCIENCE-01/08/independent-review.zip`. /06 and /07 recorded as reviewed.
+- **Question:** does the upper atmosphere require a separate interior reference?
+- **Findings:** At b = 2.06 the interior excess of distributed emission over the depth-one surface is genuine grazing emission from the upper atmosphere: no missed roots, deep columns or missing depth-one solutions; no-hit rays stay ≥ 3.5 H high at τ_v < 0.5 but are optically thick along the line of sight (89% of their light beyond τ = 1). At the last frame no-hit rays carry 66.6% of the net (3.91% of V), almost all on rays crossing the support's edge cylinders inside the window: the inner ISCO edge 54%, the outer rim 12%. V/E − 1 film / interior frames / last frame: Gaussian +1.005 / +4.25 / +6.24%; p = 3 +0.557 / +2.26 / +3.12%; p = 1.5 +1.592 / +7.01 / +9.96%; matched depth one p = 3 / 1.5 +0.705 / +1.303% film, +4.28 / +8.22% last; proper height and rotation aloft ≤ 0.003 points; ±5% shear −0.11 / +0.09 film, −0.38 / +0.32 last; combinations +0.51 to +1.77% film, +2.97 to +10.55% last (interaction ≤ 0.3 points). Interior frames (7.5% of the film) hold 14–16% of the film's integrated excess; 1 − E/V at the last frame 2.9–9.6%. Numerical spread ≤ 0.04 points. RTX display (5 r_g, horizon, 1.25 r_g, last), V vs E over 10 codes: Gaussian 1.15 / 1.24 / 1.11 / 1.66%, p = 1.5 up to 2.66%, p = 3 down to 0.11%; change of the signed V − E residual (p = 1.5) up to 2.63%. The hybrid (E on E rays, V elsewhere) recovers 66% of the last-frame gap but 2% at 5 r_g and seams at the hit boundary (0.9% of boundary pairs over 10 codes beyond both models).
+- **Recommended:** keep the depth-one surface for the film; use full distributed transfer selectively for the final interior, bracketed over the vertical tail; the hybrid is a diagnostic, not a reference; next consequential I9 issue the inner-edge convention (not started). Production plane, crop and working combination `65a8995d90f64873` unchanged.
+- **Regression:** CPU 314 passed, 84 skipped; process-isolated GL 398 passed in 48 files, every file exit 0, no native crashes; conventional one-process GL not run (14.18 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact; sources unchanged at `3b4b6d5`.
+- **Next:** independent review. Stop before /09, deployment or production changes.
+
 ## SCIENCE-01 / 07 · 2026-12-19 (delivered; independent review pending)
 
 **I9 open.** Branch `science-01-iteration-07` from `d74a7ab`. [Report](SCIENCE-01-07.md); bundle `renders/refinements/SCIENCE-01/07/independent-review.zip`. /06 review recorded; corrections in [SCIENCE-01-06-corrections.md](SCIENCE-01-06-corrections.md).

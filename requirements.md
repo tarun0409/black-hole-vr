@@ -11693,7 +11693,7 @@ Return the exact paths to docs/SCIENCE-01-07.md and renders/refinements/SCIENCE-
 ## 2026-12-19 · SCIENCE-01 / 08 — Does the upper atmosphere require a separate interior reference?
 
 - **Received:** 2026-12-19, as `SCIENCE-01-08-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/08/brief/`); includes the independent review of /07. To start from the completed /07 tip (`0b6dade`).
-- **Status:** in progress.
+- **Status:** delivered on 2026-12-20; independent review pending. See [SCIENCE-01-08.md](docs/SCIENCE-01-08.md).
 
 ```text
 # Cosmic Engine · SCIENCE-01/08 · Does the upper atmosphere require a separate interior reference?
