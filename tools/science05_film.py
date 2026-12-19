@@ -46,6 +46,17 @@ def estimates(R, base, cand, r):
             "nearest_state": float(nearest(R, f, r).mean()), "held_below_3": float(interp(R, held, r).mean())}
 
 
+def film_states(records):
+    """Only production-grid anchor states belong in the film interpolant."""
+    chosen = {name: row for name, row in records.items()
+              if isinstance(row, dict) and "observer_radius" in row and not name.startswith("f19")
+              and row.get("reference") == "2048" and "@" not in name}
+    r = [float(row["observer_radius"]) for row in chosen.values()]
+    if len(r) < 2 or not all(np.isfinite(r)) or min(r) <= 0 or len(set(r)) != len(r):
+        raise ValueError("Need distinct, positive, finite 2K film anchors")
+    return chosen
+
+
 def main():
     r = frames()
     sv = json.loads((BASE / "sphere/survey-512.json").read_text())
@@ -67,7 +78,7 @@ def main():
                                                 for x, c, m in zip(R, cov, mv)}}
     pres = BASE / "present/present.json"
     if pres.exists():
-        p = {s: v for s, v in json.loads(pres.read_text()).items() if isinstance(v, dict) and "observer_radius" in v and not s.startswith("f19")}
+        p = film_states(json.loads(pres.read_text()))
         PR = [v["observer_radius"] for v in p.values()]
         for k in ("k1", "k4", "k7"):
             out["display"][k] = {q: {"interpolated": float(interp(PR, [v["k"][k][q] for v in p.values()], r).mean()), "nearest": float(nearest(PR, [v["k"][k][q] for v in p.values()], r).mean())}

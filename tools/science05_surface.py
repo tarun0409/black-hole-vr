@@ -10,8 +10,8 @@ cross(n, outward)). Cylindrical rho = sqrt(r^2 - z^2), z = r x.n.
 Surfaces: the plane (k = 0) or the slab |z| <= k H(rho), 6 <= rho <= outer, with H the scenario B pressure scale height table of /04
 (piecewise linear, H(6) = 0). The signed function s = max(|z| - kH(rho), 6 - rho, rho - outer) is continuous and negative inside; an entry
 is a + -> - change. Every RK4 step (phi step h) tests each surface; brackets are refined by bisection (RK4 sub-steps from the bracket's
-start, never interpolation); steps where s stays positive but comes within a margin are probed at three interior Hermite points so a narrow
-graze is not missed (counted). The plane is hit where z changes sign at 6 <= rho <= outer. An entry through the outer rim (rho - outer the
+start, never interpolation); steps where s stays positive but comes within a margin are probed at three interior RK4 points to reduce the risk of a missed
+graze (counted). The plane is hit where z changes sign at 6 <= rho <= outer. An entry through the outer rim (rho - outer the
 largest term) absorbs and emits nothing. Up to MAX_ENTRIES entries are kept per surface (repeated entries, the tapered opacity).
 Termination: escape (u <= 0, or beyond every surface moving out), the horizon reached moving in (also for interior observers, whose rays
 leave outward first), E <= 0 (cannot reach any exterior source), or phi = 12 pi (counted, unresolved).
@@ -93,7 +93,23 @@ def _rk4(u, w, T, E, L, h):
     a2, b2, c2 = _deriv(u + 0.5 * h * a1, w + 0.5 * h * b1, E, L)
     a3, b3, c3 = _deriv(u + 0.5 * h * a2, w + 0.5 * h * b2, E, L)
     a4, b4, c4 = _deriv(u + h * a3, w + h * b3, E, L)
-    return (u + h / 6 * (a1 + 2 * a2 + 2 * a3 + a4), w + h / 6 * (b1 + 2 * b2 + 2 * b3 + b4), T + h / 6 * (c1 + 2 * c2 + 2 * c3 + c4))
+    un = u + h / 6 * (a1 + 2 * a2 + 2 * a3 + a4)
+    wn = w + h / 6 * (b1 + 2 * b2 + 2 * b3 + b4)
+    Tn = T + h / 6 * (c1 + 2 * c2 + 2 * c3 + c4)
+    # On rays moving out to a distant source the 1/u^2 term is poorly
+    # sampled. Integrate the large radial term analytically. From the null
+    # constraint, T' = r'/(1+sqrt(2/r)) + 1/(E/L-w), w=u'. Only switch
+    # on rapidly outward steps. No change to the orbit or surface bracket.
+    fast = (un > 0) & (un < .97 * u) & (wn < 0) & (w < 0)
+    if np.any(fast):
+        r0, r1 = 1 / u[fast], 1 / un[fast]
+        q0, q1 = np.sqrt(2*r0), np.sqrt(2*r1)
+        radial = r1-r0 - 2*(q1-q0) + 4*np.log1p((q1-q0)/(q0+2))
+        inv_b = E[fast]/L[fast]
+        residual = (1/(inv_b-a1[fast]) + 2/(inv_b-a2[fast])
+                    + 2/(inv_b-a3[fast]) + 1/(inv_b-a4[fast]))
+        Tn[fast] = T[fast] + radial + (h if np.ndim(h)==0 else h[fast]) / 6 * residual
+    return un, wn, Tn
 
 
 def _geom(u, phi, nz1, nz2):
@@ -143,14 +159,18 @@ def trace(R, d, surfaces, h=math.pi / 512, chunk=200_000, margin=1.2, bisect=48)
             phin = phi + h
             rn, zn, rhon = _geom(un, phin, nz1, z2)
             Hn = H(rhon)
-            crossed = (np.sign(zn) != np.sign(z)) & np.isfinite(zn) & np.isfinite(z)
+            # A finite plane hit can precede u=0 in the terminal step.
+            # Test z/r, which remains well-defined beyond that step. The
+            # positive-radius check below discards roots after escape.
+            direction_z = np.cos(phin)*nz1 + np.sin(phin)*z2
+            crossed = np.sign(direction_z) != np.sign(z)
             for si, (e, k) in enumerate(surfaces):
                 outer = EXTENTS[e][0]
                 if k == 0:
                     cur = zn
                     cand = crossed
                 else:
-                    cur = _s(zn, rhon, k, outer, Hn)
+                    cur = np.where(un > 0, _s(zn, rhon, k, outer, Hn), np.inf)
                     cand = (prev_s[si] > 0) & (cur <= 0)
                     first_in = np.full(cur.size, h)
                     # a step that jumps over the whole slab: both ends outside, the plane crossed between them at 6 <= rho <= outer
@@ -162,7 +182,7 @@ def trace(R, d, surfaces, h=math.pi / 512, chunk=200_000, margin=1.2, bisect=48)
                             mid = 0.5 * (lo_ + hi_)
                             uh, wh, _ = _rk4(u[j], w[j], T[j], Ei[j], Li[j], mid)
                             rr, zz, ro = _geom(uh, phi + mid, nz1, z2[j])
-                            over = np.sign(zz) != np.sign(z[j])
+                            over = np.sign(np.cos(phi + mid)*nz1 + np.sin(phi + mid)*z2[j]) != np.sign(z[j])
                             hi_, lo_ = np.where(over, mid, hi_), np.where(over, lo_, mid)
                         uh, wh, _ = _rk4(u[j], w[j], T[j], Ei[j], Li[j], hi_)
                         rr, zz, ro = _geom(uh, phi + hi_, nz1, z2[j])
@@ -190,21 +210,23 @@ def trace(R, d, surfaces, h=math.pi / 512, chunk=200_000, margin=1.2, bisect=48)
                         mid = 0.5 * (lo + hi)
                         uh, wh, _ = _rk4(u[j], w[j], T[j], Ei[j], Li[j], mid)
                         rr, zz, ro = _geom(uh, phi + mid, nz1, z2[j])
-                        ins = (np.sign(zz) != sgn0) if k == 0 else (_s(zz, ro, k, outer, H(ro)) <= 0)
+                        ins = (np.sign(np.cos(phi + mid)*nz1 + np.sin(phi + mid)*z2[j]) != sgn0) if k == 0 else (_s(zz, ro, k, outer, H(ro)) <= 0)
                         # for a probed graze the first inside point may lie before the end sample: bisect on [0, first inside]
                         hi, lo = np.where(ins, mid, hi), np.where(ins, lo, mid)
                     counters["bisections"] += j.size
                     uh, wh, Th = _rk4(u[j], w[j], T[j], Ei[j], Li[j], hi)
                     rr, zz, ro = _geom(uh, phi + hi, nz1, z2[j])
                     if k == 0:
-                        hit = (ro >= INNER) & (ro <= outer)
+                        hit = (uh > 0) & (ro >= INNER) & (ro <= outer)
                         kind = np.where(z[j] > 0, 1, -1)      # the side the backward ray arrives from (its emitting face)
                     else:
                         hit = np.ones(j.size, bool)
-                        rb, zb, rob = _geom(u[j], phi + lo, nz1, z2[j])   # just outside: which term was largest
-                        terms = np.stack([np.abs(zb) - k * H(rob), INNER - rob, rob - outer])
+                        # Evaluate all constraints at the same converged event. The start
+                        # radius can still lie inside the hole while the face hit is outside.
+                        terms = np.stack([np.abs(zz) - k * H(ro), INNER - ro, ro - outer])
                         top = terms.argmax(0)
-                        kind = np.where(top == 0, np.where(zb > 0, 1, -1), np.where(top == 2, 2, 3))   # +-1 face, 2 outer rim, 3 inner rim
+                        side = np.where(zz == 0, z[j], zz)  # zero-height face approached from z[j]
+                        kind = np.where(top == 0, np.where(side > 0, 1, -1), np.where(top == 2, 2, 3))   # +-1 face, 2 outer rim, 3 inner rim
                     gj = idx[j[hit]]
                     m = rec["entries"][si, gj]
                     ok = m < MAX_ENTRIES
