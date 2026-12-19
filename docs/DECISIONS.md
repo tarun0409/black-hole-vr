@@ -695,7 +695,9 @@ Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 - **Independent C++ survey of visible disk Y, film mean:** 1H +1.38%, thermalisation proxy +2.56%, scattering depth 1 **+5.18%**, 4H +5.78%, 7H +10.69% (last frame: +4.73 / +8.72 / +18.66 / +21.56 / +45.52%). Variants: total depth 2/3 +5.34%; Gaussian-normalised free-free +2.43%; polarized Milne angular law moves the scattering-surface result by only −0.02 points.
 - **Correction to /05's wording:** the scattering photosphere is not 3.5–4.1 H at every knot; the innermost knots have τ_es,0 < 1 (zero height is a convention there).
 
-**Pending (owner's choice).** A proposed patch (`science05-review-crlf.patch`: the four solver/film fixes and a test file) and an RTX replay of four display comparisons (plane, sharp 4H, scattering depth, thermalisation proxy at 14 r_g, 5 r_g, horizon, last) through the stored STEADY layers. Neither has been applied or run.
+**Pending (owner's choice).** A proposed patch (`science05-review-crlf.patch`: the four solver/film fixes and a test file), not applied.
+
+**RTX replay run 2026-12-19 (RTX 3050, GL_RENDERER checked; driver 576.28):** replayed plane within 0.125 codes of the stored frames. Sphere over 10 codes against the plane, sharp edges: 14 r_g 4H 10.87% / scattering depth 9.55% / thermalisation 1.31%; 5 r_g 8.98 / 8.38 / 4.77%; horizon 4.37 / 4.19 / 3.00%; last 3.61 / 3.26 / 2.05%. Scattering depth against 4H: 0.01-0.39%. `replay-20261219-083756.zip` (18 files) kept in `renders/refinements/SCIENCE-01/05/review-of-05/replay/`, for the reviewer.
 
 Reference: `renders/refinements/SCIENCE-01/05/review-of-05/` (local).
 

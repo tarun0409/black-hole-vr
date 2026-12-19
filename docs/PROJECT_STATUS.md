@@ -13,7 +13,8 @@
 - **Raised surface:** a float64 reference reproduces the review's independent table and the steady GPU disk. At 4H the visible disk is +5.8% over the film (+21.5% at the end), and 4.6% of the sphere changes by more than 10 codes (3.8% geometric). 1H: 0.4%; 7H: 8.2%.
 - **Recommended:** keep the plane, disclosed. Resolve the surface height and emission law of the scattering atmosphere in the reference before any production surface.
 - **Regression:** CPU 278 passed, 84 skipped; isolated GL 362 passed, every file exit 0, no native crashes; conventional GL not run (14.96 GiB headroom, needs about 16.7); 11 freezes exact; sources unchanged at `68cc29d`.
-- **Next:** owner's choice on the review's patch and RTX replay. No preset, default or production change.
+- **Replay done (2026-12-19):** scattering-depth surface 9.55% / 8.38% / 4.19% / 3.26% of the sphere over 10 codes at 14 r_g / 5 r_g / horizon / last (4H 10.87 / 8.98 / 4.37 / 3.61%; thermalisation 1.31 / 4.77 / 3.00 / 2.05%).
+- **Next:** the replay ZIP goes back to the reviewer; the review patch is unapplied. No preset, default or production change.
 
 ## SCIENCE-01 / 04 · 2026-12-18 (reviewed: C200 kept, extent and fixes accepted in tested scope; surface and interior open; corrections in 05)
 
