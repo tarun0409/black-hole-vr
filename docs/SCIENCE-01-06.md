@@ -27,7 +27,7 @@ and working combination `65a8995d90f64873` (unchanged). No default, preset, shad
   | Comparison | 14 r_g | 8 r_g | 5 r_g | Horizon | Last |
   | --- | ---: | ---: | ---: | ---: | ---: |
   | Distributed vs plane | 11.20% | 11.64% | 9.23% | 4.90% | 4.76% |
-  | Surface vs plane | 9.55% | 10.45% | 8.37% | 4.19% | 3.33% |
+  | Surface vs plane | 9.55% | 10.44% | 8.37% | 4.19% | 3.33% |
   | Distributed vs surface | 0.04% | 0.13% | 1.15% | 1.24% | 1.66% |
 
   At the last frame none of the change falls in the forward view: it lies below (46%), left (30%), right (21%) and above (3%).
@@ -181,7 +181,7 @@ for convergence only.
 | | | | surface–plane | 35.04% | 25.53% | 9.55% | 2.49 | 137 |
 | | | | distributed–surface | 10.58% | 1.64% | 0.04% | 0.33 | 49 |
 | 8 r_g | ≤ 0.125 | 0.41% / 94 | distributed–plane | 31.10% | 23.25% | 11.64% | 3.22 | 191 |
-| | | | surface–plane | 29.97% | 22.19% | 10.45% | 2.77 | 179 |
+| | | | surface–plane | 29.97% | 22.19% | 10.44% | 2.77 | 179 |
 | | | | distributed–surface | 11.14% | 4.64% | 0.13% | 0.47 | 147 |
 | 5 r_g | ≤ 0.125 | 1.00% / 96 | distributed–plane | 24.10% | 15.74% | 9.23% | 3.00 | 205 |
 | | | | surface–plane | 23.26% | 14.83% | 8.37% | 2.51 | 221 |
