@@ -4,7 +4,15 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/06 delivered (2026-12-19). I9 open; independent review pending.**
+**Current status · SCIENCE-01/07 delivered (2026-12-19). I9 open; independent review pending.**
+- **Branch:** `science-01-iteration-07` from `d74a7ab` (the completed /06 tip): code `076d463`, records. [Report](docs/SCIENCE-01-07.md); /06 corrections [SCIENCE-01-06-corrections.md](docs/SCIENCE-01-06-corrections.md); bundle `renders/refinements/SCIENCE-01/07/independent-review.zip`.
+- **Question:** is keeping a single scattering surface robust when the atmospheric source changes, especially near and inside the horizon?
+- **Findings:** Over the film (frame means, 21 states, N 768, ds 0.0125) distributed emission adds +1.005% / +0.991% / +0.941% visible light over the depth-one surface at limb slopes 2.06 / 1.5 / 0; paired shifts −0.014 and −0.064 points, numerical spread ≤ 0.002 points. Per state V/E − 1 at 2.06 → 1.5 → 0: 5 r_g +1.51 / +1.45 / +1.19%, horizon +3.23 / +3.17 / +2.91%, last +6.24 / +6.35 / +6.77% (±0.03). Inside the horizon 61% of |V − E| (last frame) is on grazing rays through the upper atmosphere that never reach τ_v = 1. RTX display, V vs E over 10 codes at 2.06 / 1.5: 1.15 / 1.27% (5 r_g), 1.24 / 1.29% (horizon), 1.66 / 1.72% (last); the paired residual change exceeds 10 codes only on 0.038% of the sphere at the last frame (max 12.3 codes), none forward. The 120-ray discrepancy was angular sampling (effective sample count 2.2 at the last frame). Two-basis reconstruction exact (1.6e-15 vs direct; reference ≤ 2e-4 at slopes 0, 0.8, 1.5, 2.06). Milne (Thomson, computed): the 2.06 law within −1.6…+3.4%; it moves plane and surface light by +0.4…+2.6% and E/P by −0.02 points over the film.
+- **Recommended:** keep the depth-one surface for the film; distributed transfer selectively for the final interior; next consequential I9 issue the upper atmosphere's vertical structure and kinematics (not started). Plane, C200 crop and working combination `65a8995d90f64873` unchanged.
+- **Regression:** CPU 303 passed, 84 skipped; process-isolated GL 387 passed in 47 files, every file exit 0, no native crashes; conventional one-process GL not run (13.69 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact; sources unchanged at `076d463`.
+- **Next action:** independent review. Stop before /08, deployment or production. Push only on request.
+
+**Earlier status · SCIENCE-01/06 delivered (2026-12-19), since reviewed (accepted for the prescribed source; surface the candidate; distributed emission a sensitivity case; corrections made in /07).**
 - **Branch:** `science-01-iteration-06` from `ab9d18e`: the /05 review patch (`a355c2d`, checked against an independent RK4; /05 measurements unchanged), the tracer, reference, analysis and tests (`009edcb`), records. [Report](docs/SCIENCE-01-06.md); bundle `renders/refinements/SCIENCE-01/06/independent-review.zip`.
 - **Question:** does distributed emission through the stratified atmosphere justify replacing the τ_es = 1 surface in the reference?
 - **Findings:** distributed emission adds +1.00% visible light over the surface over the film (+6.29% vs plane, +5.18% surface vs plane), +6.2% at the last frame. RTX display, sphere over 10 codes, distributed vs surface 0.04 / 0.13 / 1.15 / 1.24 / 1.66% at 14 / 8 / 5 r_g / horizon / last; at the last frame nothing forward. The prescribed source's limb slope moves the gain by up to 1.5 points.
@@ -2173,3 +2181,27 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **/07 brief.** `SCIENCE-01-07-Codex.md` (logged in requirements.md; copy in `renders/refinements/SCIENCE-01/07/brief/`). Question: is keeping a single scattering surface robust when the source changes, especially near and inside the horizon? Two-basis reconstruction of the linear source family, converged grids, matched 1.5 display comparisons, a Milne benchmark, and a recommendation. Branch `science-01-iteration-07` from `d74a7ab`.
 
 **Next authorized action.** SCIENCE-01/07 implementation through the review bundle; stop for independent review before /08.
+
+## 2026-12-19 · SCIENCE-01/07 delivered (source dependence of surface vs distributed emission)
+
+**Brief.** `SCIENCE-01-07-Codex.md` (logged in requirements.md): record the /06 review and correct /06; reproduce the 120-ray subsets and resolve the discrepancy; a two-basis reconstruction of the linear source family checked against independent direct evaluations; converged grids; slope sensitivity with both estimators; a Milne benchmark; matched 1.5 display comparisons; a recommendation.
+
+**Work.**
+- **Tracer** `tools/science07/atmosphere07.cpp`: the /06 tracer plus basis integrals A, B per model, direct slope, free-free coupling switch, node offsets and stratified jitter, per-ray records. Direct 2.06 = /06 to 4.5e-16; basis = direct to 1.6e-15; basis = independent reference (direct per slope) ≤ 2e-4 per state at slopes 0, 0.8, 1.5, 2.06.
+- **Surveys and convergence:** 21 and 41 states, N 512–1536 (3072 at key states), ds 0.025–0.00625, orbit step, offsets, four jitter seeds; film V/E within 0.002 points, slope shifts within 0.001.
+- **120-ray subsets:** regenerated identically; effective sample counts 39 → 2.2 from 14 r_g to the last frame; the brightest two rays 76.2% at the end. The −1.23% last-frame value is sampling; 75% of the last-frame volume light lies within 5% of the escape-cone edge.
+- **Milne:** Feautrier solver (isotropic and Thomson), classical constants recovered.
+- **Display:** both slopes from one map bake; reconstructed 2.06 maps match /06 (1-ulp rounding, a few edge pixels); two unchanged runner runs on the RTX 3050 (576.28); cross-slope analysis `tools/science07_display.py`; compact lossless RGB16 for last and 5 r_g.
+- **Corrections to /06** recorded separately; the /06 report and evidence unchanged.
+
+**Findings.** Over the film (frame means, 21 states, N 768, ds 0.0125) distributed emission adds +1.005% / +0.991% / +0.941% visible light over the depth-one surface at limb slopes 2.06 / 1.5 / 0; paired shifts −0.014 and −0.064 points, numerical spread ≤ 0.002 points. Per state V/E − 1 at 2.06 → 1.5 → 0: 5 r_g +1.51 / +1.45 / +1.19%, horizon +3.23 / +3.17 / +2.91%, last +6.24 / +6.35 / +6.77% (±0.03). Inside the horizon 61% of |V − E| (last frame) is on grazing rays through the upper atmosphere that never reach τ_v = 1. RTX display, V vs E over 10 codes at 2.06 / 1.5: 1.15 / 1.27% (5 r_g), 1.24 / 1.29% (horizon), 1.66 / 1.72% (last); the paired residual change exceeds 10 codes only on 0.038% of the sphere at the last frame (max 12.3 codes), none forward. The 120-ray discrepancy was angular sampling (effective sample count 2.2 at the last frame). Two-basis reconstruction exact (1.6e-15 vs direct; reference ≤ 2e-4 at slopes 0, 0.8, 1.5, 2.06). Milne (Thomson, computed): the 2.06 law within −1.6…+3.4%; it moves plane and surface light by +0.4…+2.6% and E/P by −0.02 points over the film.
+
+**Decision (recommended, pending review).** Keep the surface for the film; distributed transfer selectively for the final interior; next I9 issue the upper atmosphere's vertical structure and kinematics. Alternatives: replace the surface everywhere (rejected); require a self-consistent atmosphere now (deferred).
+
+**Verification.** CPU 303 passed, 84 skipped; process-isolated GL 387 passed in 47 files, every file exit 0, no native crashes; conventional one-process GL not run (13.69 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact; sources unchanged at `076d463`.
+
+**Open.** Prescribed linear grey source (no scattering solution, thermalisation or colour correction); Milne check on faces only; corotation at height, coordinate height; five display states; GPU execution time not measured. Open questions from /05 and /06 kept.
+
+**Artifacts.** `renders/refinements/SCIENCE-01/07/` (brief, cpu, maps, display, analysis, regression, independent-review.zip); code in `tools/science07/`, `tools/science07_*.py`, `tests/test_science07.py`, data in `tools/data/science07/`.
+
+**Next authorized action.** Independent review. Stop before /08, deployment or production changes. Push only on request.

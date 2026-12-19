@@ -11644,7 +11644,7 @@ Integrate maintainable code and tests into the project. Recheck CPU, relevant is
 ## 2026-12-19 · SCIENCE-01 / 07 — Is the single scattering surface robust when the atmospheric source changes?
 
 - **Received:** 2026-12-19, as `SCIENCE-01-07-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/07/brief/`); includes the independent review of /06. To branch from the completed /06 tip (`d74a7ab`).
-- **Status:** in progress.
+- **Status:** delivered on 2026-12-19; independent review pending. See [SCIENCE-01-07.md](docs/SCIENCE-01-07.md).
 
 ```text
 # Cosmic Engine · SCIENCE-01/07 · Local Codex task

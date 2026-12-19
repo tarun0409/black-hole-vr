@@ -1,5 +1,14 @@
 # Project status
 
+## SCIENCE-01 / 07 · 2026-12-19 (delivered; independent review pending)
+
+**I9 open.** Branch `science-01-iteration-07` from `d74a7ab`. [Report](SCIENCE-01-07.md); bundle `renders/refinements/SCIENCE-01/07/independent-review.zip`. /06 review recorded; corrections in [SCIENCE-01-06-corrections.md](SCIENCE-01-06-corrections.md).
+- **Question:** is the single scattering surface robust when the atmospheric source changes, especially near and inside the horizon?
+- **Findings:** Over the film (frame means, 21 states, N 768, ds 0.0125) distributed emission adds +1.005% / +0.991% / +0.941% visible light over the depth-one surface at limb slopes 2.06 / 1.5 / 0; paired shifts −0.014 and −0.064 points, numerical spread ≤ 0.002 points. Per state V/E − 1 at 2.06 → 1.5 → 0: 5 r_g +1.51 / +1.45 / +1.19%, horizon +3.23 / +3.17 / +2.91%, last +6.24 / +6.35 / +6.77% (±0.03). Inside the horizon 61% of |V − E| (last frame) is on grazing rays through the upper atmosphere that never reach τ_v = 1. RTX display, V vs E over 10 codes at 2.06 / 1.5: 1.15 / 1.27% (5 r_g), 1.24 / 1.29% (horizon), 1.66 / 1.72% (last); the paired residual change exceeds 10 codes only on 0.038% of the sphere at the last frame (max 12.3 codes), none forward. The 120-ray discrepancy was angular sampling (effective sample count 2.2 at the last frame). Two-basis reconstruction exact (1.6e-15 vs direct; reference ≤ 2e-4 at slopes 0, 0.8, 1.5, 2.06). Milne (Thomson, computed): the 2.06 law within −1.6…+3.4%; it moves plane and surface light by +0.4…+2.6% and E/P by −0.02 points over the film.
+- **Recommended:** keep the depth-one surface for the film; use distributed transfer selectively for the final interior; next consequential I9 issue the vertical structure and kinematics of the upper atmosphere (not started). Plane, crop and working combination `65a8995d90f64873` unchanged.
+- **Regression:** CPU 303 passed, 84 skipped; process-isolated GL 387 passed in 47 files, every file exit 0, no native crashes; conventional one-process GL not run (13.69 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact; sources unchanged at `076d463`.
+- **Next:** independent review. Stop before /08, deployment or production changes.
+
 ## SCIENCE-01 / 06 · 2026-12-19 (delivered; independent review pending)
 
 **I9 open.** Branch `science-01-iteration-06` from `ab9d18e`. [Report](SCIENCE-01-06.md); bundle `renders/refinements/SCIENCE-01/06/independent-review.zip`.

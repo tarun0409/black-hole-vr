@@ -681,6 +681,20 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
+## 2026-12-19 · SCIENCE-01/07 source dependence: keep the surface for the film; distributed transfer selectively for the final interior (pending review)
+
+**/06 review (received with the /07 brief).** The stationary matched comparison is accepted for the prescribed source; vertical electron depth one stays the candidate reference surface; distributed emission is a sensitivity case, not an upper bound. Corrections asked and made in [SCIENCE-01-06-corrections.md](SCIENCE-01-06-corrections.md) (free-free coupling, surface fallback, I6 luminance categories, the 0.05-point claim, estimators).
+
+**Recommended.** Keep the depth-one surface as the reference for the film average: the distributed gain over it (+1.00%) barely depends on the source (−0.014 points at slope 1.5, −0.064 at 0, numerical spread ≤ 0.002) and is no larger than the angular-law uncertainty of either surface (+1.2% film, Milne vs linear). For the final interior (horizon on) use distributed transfer selectively or disclose the shortfall: the surface misses 2.9–6.8% of the light there at every slope, mostly on grazing rays through the upper atmosphere. A self-consistent scattering solution is not needed for the slope question; the next consequential I9 issue is the upper atmosphere's vertical structure and kinematics. Plane in production, C200 crop and working combination `65a8995d90f64873` unchanged; I8 closed, I9 open.
+
+**Evidence.** Over the film (frame means, 21 states, N 768, ds 0.0125) distributed emission adds +1.005% / +0.991% / +0.941% visible light over the depth-one surface at limb slopes 2.06 / 1.5 / 0; paired shifts −0.014 and −0.064 points, numerical spread ≤ 0.002 points. Per state V/E − 1 at 2.06 → 1.5 → 0: 5 r_g +1.51 / +1.45 / +1.19%, horizon +3.23 / +3.17 / +2.91%, last +6.24 / +6.35 / +6.77% (±0.03). Inside the horizon 61% of |V − E| (last frame) is on grazing rays through the upper atmosphere that never reach τ_v = 1. RTX display, V vs E over 10 codes at 2.06 / 1.5: 1.15 / 1.27% (5 r_g), 1.24 / 1.29% (horizon), 1.66 / 1.72% (last); the paired residual change exceeds 10 codes only on 0.038% of the sphere at the last frame (max 12.3 codes), none forward. The 120-ray discrepancy was angular sampling (effective sample count 2.2 at the last frame). Two-basis reconstruction exact (1.6e-15 vs direct; reference ≤ 2e-4 at slopes 0, 0.8, 1.5, 2.06). Milne (Thomson, computed): the 2.06 law within −1.6…+3.4%; it moves plane and surface light by +0.4…+2.6% and E/P by −0.02 points over the film.
+
+**Alternatives.** Replace the surface with distributed emission everywhere (rejected: the film gain is ~1% and within the angular-law uncertainty); require a stronger atmosphere reference now (deferred: not needed for the source question, possibly for the interior); keep the surface everywhere without disclosure (rejected for the interior).
+
+**Revisit when** interior frames carry scientific claims, or a self-consistent atmosphere (source function, thermalisation, vertical structure, kinematics) enters the reference.
+
+Reference: [SCIENCE-01-07.md](SCIENCE-01-07.md); `renders/refinements/SCIENCE-01/07/independent-review.zip`.
+
 ## 2026-12-19 · SCIENCE-01/06 distributed emission: keep the scattering surface as the candidate; distributed emission a checked upper bound (pending review)
 
 **Recommended.** Do not replace the vertical-electron-depth-one surface in the reference with distributed emission on this evidence. The extra change is small except near the end, lies outside the forward view at the last frame, and is the same size as the uncertainty of the prescribed source. Keep the plane in production, the C200 crop and the working combination `65a8995d90f64873`; I8 closed, I9 open.
