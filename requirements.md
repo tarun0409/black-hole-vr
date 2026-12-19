@@ -11612,7 +11612,7 @@ Keep first-image age, broader thermal and spectral assumptions, morphology, abso
 ## 2026-12-19 · SCIENCE-01 / 06 — Does distributed emission through a stratified atmosphere change the result enough to replace the scattering surface?
 
 - **Received:** 2026-12-19, as `LOCAL-CODEX.md` in `SCIENCE-01-06-Local-Codex.zip` (kept local, untracked; copy in `renders/refinements/SCIENCE-01/06/brief/`), with provisional C++ tracer, survey results, prepared display maps and the /05 review patch; to start from `science-01-iteration-05`.
-- **Status:** in progress. See [SCIENCE-01-06.md](docs/SCIENCE-01-06.md).
+- **Status:** delivered on 2026-12-19; independent review pending. See [SCIENCE-01-06.md](docs/SCIENCE-01-06.md).
 
 ```text
 # Local Codex task · SCIENCE-01/06

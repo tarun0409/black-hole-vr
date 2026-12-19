@@ -681,6 +681,22 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
+## 2026-12-19 · SCIENCE-01/06 distributed emission: keep the scattering surface as the candidate; distributed emission a checked upper bound (pending review)
+
+**Recommended.** Do not replace the vertical-electron-depth-one surface in the reference with distributed emission on this evidence. The extra change is small except near the end, lies outside the forward view at the last frame, and is the same size as the uncertainty of the prescribed source. Keep the plane in production, the C200 crop and the working combination `65a8995d90f64873`; I8 closed, I9 open.
+
+**Distributed emission vs the surface.** Over the film, distributed emission adds +1.00% visible light to the surface's +5.18% (+6.29% against the plane; 21 and 41 states, finer step and resolution within 0.05 points); per state +0.4% at 14 r_g rising to +6.2% at the last frame. RTX display, sphere over 10 codes, distributed vs surface: 0.04% / 0.13% / 1.15% / 1.24% / 1.66% at 14 r_g / 8 r_g / 5 r_g / horizon / last (against the plane 11.20 / 11.64 / 9.23 / 4.90 / 4.76%; surface vs plane 9.55 / 10.45 / 8.37 / 4.19 / 3.33%, reproducing the /05 replay within 0.07 points). At the last frame none of the over-10 change is in the forward view (down 46%, left 30%, right 21%). The limb slope of the prescribed source moves the gain by up to 1.5 points, comparable to the whole gap.
+
+**Validated.** The provisional C++ tracer reproduces on Windows (MSVC) to 4e-9; an independent NumPy reference agrees per ray to ~1e-5 (99th percentile 0.26% at the map step on 800 unbiased rays); the prepared maps rebuild bit-identically except ≤ 9 surface-edge pixels per state; the RTX output unpacks losslessly and its metrics recompute exactly. No material defect; nothing rerun for a fix.
+
+**Also.** The /05 review patch is applied as its own commit (`a355c2d`) after an independent RK4 check; the /05 measurements are kept as they were.
+
+**Alternatives.** Replace the surface with distributed emission now (rejected: within the source-model uncertainty, and the source is prescribed, not solved); keep only the plane (unchanged for production; the surface remains the physical candidate).
+
+**Revisit when** a self-consistent scattering and thermalisation solution (source function, colour correction, limb law from the solution) is in the reference, or when the end-state side views matter for a delivered framing.
+
+Reference: [SCIENCE-01-06.md](SCIENCE-01-06.md); `renders/refinements/SCIENCE-01/06/independent-review.zip`.
+
 ## 2026-12-19 · SCIENCE-01/05 RTX replay reviewed: scattering depth the candidate for physical study, 4H the comparison
 
 **Reviewer's decision.** Accept the replay as a four-state display check of the sensitivity to disk height. Keep the cropped C200 plane, the working combination `65a8995d90f64873`, I8 closed and I9 open. No production or repository change, no rollback. The variable electron-scattering depth is the candidate for physical study; 4H stays a convenient comparison. The image match cannot locate where radiation decouples from the real atmosphere; thermalisation depth is a different quantity.

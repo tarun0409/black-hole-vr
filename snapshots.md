@@ -4,12 +4,21 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/05 reviewed (2026-12-19). I9 open.**
+**Current status · SCIENCE-01/06 delivered (2026-12-19). I9 open; independent review pending.**
+- **Branch:** `science-01-iteration-06` from `ab9d18e`: the /05 review patch (`a355c2d`, checked against an independent RK4; /05 measurements unchanged), the tracer, reference, analysis and tests (`009edcb`), records. [Report](docs/SCIENCE-01-06.md); bundle `renders/refinements/SCIENCE-01/06/independent-review.zip`.
+- **Question:** does distributed emission through the stratified atmosphere justify replacing the τ_es = 1 surface in the reference?
+- **Findings:** distributed emission adds +1.00% visible light over the surface over the film (+6.29% vs plane, +5.18% surface vs plane), +6.2% at the last frame. RTX display, sphere over 10 codes, distributed vs surface 0.04 / 0.13 / 1.15 / 1.24 / 1.66% at 14 / 8 / 5 r_g / horizon / last; at the last frame nothing forward. The prescribed source's limb slope moves the gain by up to 1.5 points.
+- **Validated:** tracer reproduced on Windows (4e-9), independent reference per ray ~1e-5, maps rebuilt bit-identically (≤ 9 surface-edge pixels), RTX output lossless, surface vs plane reproduces the /05 replay within 0.07 points.
+- **Recommended:** keep the scattering surface as the reference candidate; distributed emission is a checked upper bound under a prescribed source. Plane, C200 crop and working combination `65a8995d90f64873` unchanged.
+- **Regression:** CPU 294 passed, 84 skipped; process-isolated GL 378 passed in 46 files, every file exit 0, no native crashes; conventional one-process GL not run (13.27 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact; sources unchanged at `009edcb`.
+- **Next action:** independent review. Stop before /07, deployment or production. Push only on request.
+
+**Earlier status · SCIENCE-01/05 reviewed (2026-12-19), since followed by /06.**
 - **Review:** height matters; keep the plane and the crop; working combination unchanged. Next display check: the variable scattering-depth surface against the thermalisation proxy and 4H, sharp edges. Review kept locally in `renders/refinements/SCIENCE-01/05/review-of-05/`.
 - **Offered, not done:** a patch (classification at the root, final outward step, delay on fast outward steps, film anchors; one test file) and an RTX replay of four display comparisons from the stored STEADY layers. Its hashes, the layers and 36 display sources all match locally; the patch dry-run applies.
 - **Replay done:** RTX replay run 2026-12-19 (RTX 3050, GL_RENDERER checked; driver 576.28): replayed plane within 0.125 codes of the stored frames. Sphere over 10 codes against the plane, sharp edges: 14 r_g 4H 10.87% / scattering depth 9.55% / thermalisation 1.31%; 5 r_g 8.98 / 8.38 / 4.77%; horizon 4.37 / 4.19 / 3.00%; last 3.61 / 3.26 / 2.05%. Scattering depth against 4H: 0.01-0.39%. `replay-20261219-083756.zip` (18 files) kept in `renders/refinements/SCIENCE-01/05/review-of-05/replay/`, for the reviewer.
 - **Replay reviewed (2026-12-19):** accepted as a four-state check; scattering depth the candidate for physical study, 4H the comparison; scattering vs 4H differ by more than 10 codes on 0.005–0.39% of the sphere. Suggested next diagnostic: matched sub-pixel coverage, side views at the last frame, luminance before glare. Kept in `renders/refinements/SCIENCE-01/05/review-of-05/rtx-review/`.
-- **Next action:** wait for the owner's brief. The review patch stays unapplied until the owner decides. Push only on request.
+- **Next action (then):** wait for the owner's brief; the review patch was later applied in /06 (`a355c2d`).
 
 **Earlier status · SCIENCE-01/05 delivered (2026-12-18), since reviewed.**
 - **Branch:** `science-01-iteration-05` from `38810f1`; checkpoint `c7dea5d` (resume), tools `68cc29d`. [Report](docs/SCIENCE-01-05.md); bundle `renders/refinements/SCIENCE-01/05/independent-review.zip`.
@@ -2129,3 +2138,25 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Suggested next diagnostic:** matched sub-pixel coverage on both sides, side views at the last frame, and luminance before glare with nonpositive luminance separated from out-of-gamut channels.
 
 **Next authorized action.** None: waiting for the owner's brief.
+
+## 2026-12-19 · SCIENCE-01/06 delivered (distributed emission through the atmosphere)
+
+**Brief.** `LOCAL-CODEX.md` in `SCIENCE-01-06-Local-Codex.zip` (logged in requirements.md; copy in `renders/refinements/SCIENCE-01/06/brief/`): take over the provisional C++ atmosphere tracer, surveys, probes and prepared display maps; validate them; apply the /05 review patch separately; run the RTX display comparison; integrate, test, document and package.
+
+**Work.**
+- **Patch (`a355c2d`).** The CRLF variant applied after `git apply --check` (the LF variant does not apply). Independent RK4 at π/32768: the fast-outward delay converges to 64.72031 (original 64.971 at π/512); the terminal plane hit at r = 189.7106 is found (the original missed it at π/512 and π/1024). /05 figures kept.
+- **Tracer.** Built with MSVC through a binary-stdout wrapper, source unchanged. All supplied CSVs reproduce (≤ 4e-9). `model.dat` regenerates from the repository (≤ 3e-14); the photosphere sits at τ_es = 1.
+- **Independent reference** (`tools/science06_reference.py`): 60 supplied, 800 unbiased and 157 targeted rays (inner edge, outer rim, grazing). Plane and surface ≤ 2e-5 (8e-4 on dim inner-edge rays at the last state); distributed emission median 1.4e-5, 99th percentile 0.26% at the map step. An apparent inner-edge offset was the reference's own sampling (converges onto the tracer at 16× samples). No material tracer defect; no survey rerun for a fix.
+- **Convergence:** step, orbit step, N 512–1024 and 21 → 41 states within 0.05 points on the film. Free-free extinction ~1e-6. Limb slope 2.06 → 1.5: up to 1.5 points.
+- **Display (RTX 3050, 576.28).** Supplied runner unchanged; control within 0.125 codes; CPU plane vs GPU plane 0.06–1.0% over 10 codes (the floor). Lossless RGB16, metrics recomputed exactly, regional split and six-direction views added (`tools/science06_analysis.py`). Maps rebuilt from source (`tools/science06_maps.py`).
+- **Tests:** `tests/test_science06.py` (11): limb law and flux, table regeneration, photosphere depth, reference vs stored tracer values, the built tracer rerun, packings, regions, metrics.
+
+**Decision (recommended, pending review).** Keep the surface; do not replace it with distributed emission on this evidence. Alternatives: replace now (rejected: within the prescribed source's uncertainty); plane only (production unchanged).
+
+**Verification.** Regression: CPU 294 passed, 84 skipped; process-isolated GL 378 passed in 46 files, every file exit 0, no native crashes; conventional one-process GL not run (13.27 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact; sources unchanged at `009edcb`.
+
+**Open.** Prescribed source (no scattering solution, thermalisation or colour correction); coordinate height; unlit outer rim seen only at 300 r_g; ~1% unresolved structure on rare inner-edge rays; display floor 0.06–1.0%; no film-average screen percentage from five states; GPU execution time not measured; SciPy probes not run (NumPy reference instead). Open questions from /05 kept.
+
+**Artifacts.** `renders/refinements/SCIENCE-01/06/` (brief, patch, maps, maps-rebuilt, display, analysis, cpu, regression, independent-review.zip); code in `tools/science06/`, `tools/science06_*.py`, `tests/test_science06.py`, data in `tools/data/science06/`.
+
+**Next authorized action.** Independent review. Stop before /07, deployment or production changes. Push only on request.

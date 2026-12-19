@@ -1,5 +1,15 @@
 # Project status
 
+## SCIENCE-01 / 06 · 2026-12-19 (delivered; independent review pending)
+
+**I9 open.** Branch `science-01-iteration-06` from `ab9d18e`. [Report](SCIENCE-01-06.md); bundle `renders/refinements/SCIENCE-01/06/independent-review.zip`.
+- **/05 review patch** applied separately (`a355c2d`), checked against an independent RK4; /05 measurements unchanged.
+- **Tracer validated:** reproduced on Windows; independent reference agrees per ray to ~1e-5; maps rebuild; RTX output lossless.
+- **Distributed emission vs the surface.** Over the film, distributed emission adds +1.00% visible light to the surface's +5.18% (+6.29% against the plane; 21 and 41 states, finer step and resolution within 0.05 points); per state +0.4% at 14 r_g rising to +6.2% at the last frame. RTX display, sphere over 10 codes, distributed vs surface: 0.04% / 0.13% / 1.15% / 1.24% / 1.66% at 14 r_g / 8 r_g / 5 r_g / horizon / last (against the plane 11.20 / 11.64 / 9.23 / 4.90 / 4.76%; surface vs plane 9.55 / 10.45 / 8.37 / 4.19 / 3.33%, reproducing the /05 replay within 0.07 points). At the last frame none of the over-10 change is in the forward view (down 46%, left 30%, right 21%). The limb slope of the prescribed source moves the gain by up to 1.5 points, comparable to the whole gap.
+- **Recommended:** keep the scattering surface as the reference candidate; distributed emission is a checked upper bound, not a replacement. Plane, crop and working combination unchanged.
+- **Regression:** CPU 294 passed, 84 skipped; process-isolated GL 378 passed in 46 files, every file exit 0, no native crashes; conventional one-process GL not run (13.27 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact; sources unchanged at `009edcb`.
+- **Next:** independent review. Stop before /07, deployment or production changes.
+
 ## SCIENCE-01 / 05 · 2026-12-18 (reviewed 2026-12-19: height matters, plane kept; scattering-depth surface next; review patch and RTX replay pending)
 
 **I9 open.** Branch `science-01-iteration-05` from `38810f1`. [Report](SCIENCE-01-05.md); bundle `renders/refinements/SCIENCE-01/05/independent-review.zip`.

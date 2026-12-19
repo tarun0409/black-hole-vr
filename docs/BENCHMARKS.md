@@ -1,5 +1,13 @@
 # Benchmarks
 
+## SCIENCE-01 iteration 06 (2026-12-19, RTX 3050, GL_RENDERER checked)
+
+Details: [SCIENCE-01-06.md](SCIENCE-01-06.md) section 7. `NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2`, `3.3.0 NVIDIA 576.28`; nothing else on the GPU.
+- **Display (interactive-style presentation, not GPU execution time):** 2048 × 1024, look I6, srgb-bt709, 10-bit, through `cinema.PostProcessor`. Timed between `ctx.finish()` calls: upload of the linear frame, glare and present, float readback. Median of two repeats 160–194 ms per frame, the same for plane, surface and distributed disks (they arrive as images); first call 180–453 ms including allocation. 4 models × 5 states, 3 calls each.
+- **Offline CPU tracer (throughput):** MSVC `/O2 /openmp`, 14 threads on 16 logical cores. One state's 4096 × 2048 ray map with all three models: 8.2–13.2 s. Survey of 21 states at N = 768: 30 s; N = 1024, step 0.01: 64 s (the first surveys shared the CPU with reference probes: upper bounds).
+- **Memory:** working set peak 596 MiB, commit 1.16 GiB; GL_NVX 3.93 of 4.00 GiB VRAM available.
+- **Not measured:** GPU execution time alone (no timer queries); any GPU implementation of the volume integral.
+
 ## SCIENCE-01 iteration 05 (2026-12-18, RTX 3050, GL_RENDERER checked)
 
 No benchmark this iteration.

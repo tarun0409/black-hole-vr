@@ -51,6 +51,15 @@ Phase 0 waves are a procedural graphics demonstration. Their center, radius and 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.
 
 
+## SCIENCE-01 / 06 distributed emission through the scattering atmosphere (analysis only; presets unchanged)
+
+Details: [SCIENCE-01-06.md](SCIENCE-01-06.md).
+- **Model.** Gaussian electron-scattering atmosphere (τ_es0 and H from the /04 table), α′ = τ_es0 √(2/π) e^(−s²/2)/H, s = |z|/H, proper fluid-frame path ds′ = r² dφ/(gL); gas on Ω = ρ^(−3/2) orbits at every height; z is coordinate height.
+- **Source (prescribed, not solved).** S = Y(gT)(1 + 2.06 τ_vertical)/(1 + 2.06·2/3), T the local effective temperature. Its plane-parallel formal integral gives the limb law (1 + 2.06μ)/norm with unit flux, so it is the surfaces' emitter spread over depth. No scattering solution (S = (1 − ε)J + εB), thermalisation or colour correction; the spectrum does not depend on depth. Free-free opacity added to the extinction changes the result by ~1e-6 (negligible at s ≈ 3.5–4); that does not test thermalisation.
+- **Effect.** Light-weighted emission height 3.83 H (the surface: 3.5–4.1 H). Over the film +6.29% visible light against the plane, +1.00% against the τ_es = 1 surface; +6.2% against the surface at the last frame. Changing the limb slope (2.06 → 1.5) moves the gain by up to 1.5 points.
+- **Boundaries.** Annulus 6 ≤ ρ ≤ 200 (no gas inside the ISCO); the surface exists only where τ_es0 ≥ 1 (all but ρ ≤ 6.00013); an outer rim entered from outside at τ_vertical ≥ 1 is unlit (only the 300 r_g state sees it, 0.16% of the sphere); cutoffs at s > 9 and line-of-sight depth 22 (< 1e-9).
+- **Status.** The scattering surface remains the reference candidate; distributed emission is an upper bound on what a finite-thickness layer adds under this prescribed source.
+
 ## SCIENCE-01 / 05 a raised emitting surface in the visible band (analysis only; presets unchanged)
 
 Details: [SCIENCE-01-05.md](SCIENCE-01-05.md).
