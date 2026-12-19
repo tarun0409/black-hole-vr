@@ -11532,7 +11532,7 @@ Update the project status, decisions and relevant documentation. Deliver `docs/S
 ## 2026-12-18 · SCIENCE-01 / 05 — Does a raised emitting surface change the visible film enough to model?
 
 - **Received:** 2026-12-18, in `science05.zip` (kept local, untracked; copy in `renders/refinements/SCIENCE-01/05/review-of-04/`) with the independent review of SCIENCE-01/04; to start from `science-01-iteration-04`.
-- **Status:** delivered on 2026-12-18 for independent review. See [SCIENCE-01-05.md](docs/SCIENCE-01-05.md).
+- **Status:** delivered on 2026-12-18; reviewed 2026-12-19 (height matters; plane kept; scattering-depth surface the next candidate; a review patch and an RTX replay offered, no new brief). See [SCIENCE-01-05.md](docs/SCIENCE-01-05.md).
 
 ```text
 # Cosmic Engine · SCIENCE-01/05

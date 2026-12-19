@@ -4,7 +4,12 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/05 delivered (2026-12-18), awaiting independent review. I9 open.**
+**Current status · SCIENCE-01/05 reviewed (2026-12-19). I9 open.**
+- **Review:** height matters; keep the plane and the crop; working combination unchanged. Next display check: the variable scattering-depth surface against the thermalisation proxy and 4H, sharp edges. Review kept locally in `renders/refinements/SCIENCE-01/05/review-of-05/`.
+- **Offered, not done:** a patch (classification at the root, final outward step, delay on fast outward steps, film anchors; one test file) and an RTX replay of four display comparisons from the stored STEADY layers. Its hashes, the layers and 36 display sources all match locally; the patch dry-run applies.
+- **Next action:** owner's choice: run the replay and/or apply the patch. Push only on request.
+
+**Earlier status · SCIENCE-01/05 delivered (2026-12-18), since reviewed.**
 - **Branch:** `science-01-iteration-05` from `38810f1`; checkpoint `c7dea5d` (resume), tools `68cc29d`. [Report](docs/SCIENCE-01-05.md); bundle `renders/refinements/SCIENCE-01/05/independent-review.zip`.
 - **Controls unchanged:** working combination `65a8995d90f64873`; I8-DEV `4a4cbab99b62a68f`, `pivot` `c8be4a441dda27e5`, compact separate `a9f550a50c76558c`.
 - **Findings:** a 4H surface (the model's scattering photosphere) changes 4.6% of the sphere by more than 10 codes over the film, mostly geometry (3.8%). Visible disk light +5.8% over the film, +21.5% at the end. The effect scales with k (1H 0.4%, 7H 8.2%), and k is the dominant uncertainty.
@@ -2091,3 +2096,17 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Verification.** CPU 278 passed, 84 skipped; isolated GL 362 passed, every file exit 0, no native crashes; conventional GL not run (14.96 GiB headroom, needs about 16.7); 11 freezes exact; sources unchanged at `68cc29d`. RTX 3050 verified by GL_RENDERER. No headset check, no production render, nothing uploaded.
 
 **Next authorized action.** Independent review. I9 stays open. Push only on request.
+
+### SCIENCE-01 / 05 reviewed · 2026-12-19
+
+**Reviewer's decision.** Height of the radiating layer matters. Keep the C200 plane with the crop and the working combination; the surface is not determined. The scattering-depth surface is the next candidate, against the thermalisation proxy and 4H on one sharp-edge convention.
+
+**Findings.**
+- **Display.** Reweighting to the 16 2K anchors: 4H 4.589% over 10 codes, remainder 3.818%.
+- **Solver defects reproduced:** classification at the root; a missed plane crossing on a final outward step; the delay on fast outward steps; film anchors.
+- **Independent C++ survey:** scattering depth 1 gives +5.18% visible disk light over the film and +18.66% at the last frame. The thermalisation proxy gives +2.56% and +8.72%.
+- **Wording to correct:** the scattering photosphere's 3.5–4.1 H range excludes the innermost knots, where τ_es,0 < 1.
+
+**Verified here.** Archive checksums; the four STEADY layers and 36 display sources match the replay's manifest; the review patch (CRLF variant) applies as a dry run. Nothing run or applied.
+
+**Next authorized action.** None yet: waiting for the owner on the RTX replay and the patch.

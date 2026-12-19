@@ -681,7 +681,25 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
-## 2026-12-18 · SCIENCE-01/05 raised emitting surface: the plane kept, disclosed; the surface height is the dominant uncertainty (awaiting review)
+## 2026-12-19 · SCIENCE-01/05 review: height matters; plane kept; scattering-depth surface the next candidate
+
+**Reviewer's decision.** Accept /05 as evidence that the height of the radiating layer matters. Keep the C200 thin plane with the crop as the working control, and the fused/shared configuration `65a8995d90f64873` unchanged. I8 closed, I9 open. No effect on production, presets or masters. The film estimates do not determine the emitting surface. A fixed 4H stays a comparison. The variable scattering-depth (τ_es = 1) surface is the better candidate for the next display check, to be compared with the thermalisation proxy and 4H on one sharp-edge convention.
+
+**Findings of the review** (on the /05 source, snapshot `de887af0…`, HEAD `0f94712`):
+- **Display reweighting.** Using only the 16 distinct 2K anchors (dropping the 1K sampling-bridge entries) gives 4H 4.58920% over 10 codes (was 4.58888%); 1H 0.397%, 7H 8.245%; uniform scale 0.348%, geometric remainder 3.818%.
+- **Solver defects, reproduced:**
+  - (1) face/rim classification mixed the start-of-step radius with the refined angle: 353 changes at the last 4H survey; light +21.515% → +21.572%;
+  - (2) a plane crossing on a step ending at u ≤ 0 is missed (one ray near 189.71 r_g);
+  - (3) the PG delay on fast outward steps is off by up to 0.25 M at the sample angles; the proposed analytic split brings it to 1.6 × 10⁻⁵ M;
+  - (4) the film tool should exclude auxiliary resolutions and reject duplicate radii.
+- **Independent C++ survey of visible disk Y, film mean:** 1H +1.38%, thermalisation proxy +2.56%, scattering depth 1 **+5.18%**, 4H +5.78%, 7H +10.69% (last frame: +4.73 / +8.72 / +18.66 / +21.56 / +45.52%). Variants: total depth 2/3 +5.34%; Gaussian-normalised free-free +2.43%; polarized Milne angular law moves the scattering-surface result by only −0.02 points.
+- **Correction to /05's wording:** the scattering photosphere is not 3.5–4.1 H at every knot; the innermost knots have τ_es,0 < 1 (zero height is a convention there).
+
+**Pending (owner's choice).** A proposed patch (`science05-review-crlf.patch`: the four solver/film fixes and a test file) and an RTX replay of four display comparisons (plane, sharp 4H, scattering depth, thermalisation proxy at 14 r_g, 5 r_g, horizon, last) through the stored STEADY layers. Neither has been applied or run.
+
+Reference: `renders/refinements/SCIENCE-01/05/review-of-05/` (local).
+
+## 2026-12-18 · SCIENCE-01/05 raised emitting surface: the plane kept, disclosed; the surface height is the dominant uncertainty (reviewed 2026-12-19)
 
 **Question.** Does a raised emitting surface change the visible film enough to model?
 

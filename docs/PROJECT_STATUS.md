@@ -1,6 +1,6 @@
 # Project status
 
-## SCIENCE-01 / 05 · 2026-12-18 (delivered; awaiting independent review)
+## SCIENCE-01 / 05 · 2026-12-18 (reviewed 2026-12-19: height matters, plane kept; scattering-depth surface next; review patch and RTX replay pending)
 
 **I9 open.** Branch `science-01-iteration-05` from `38810f1`. [Report](SCIENCE-01-05.md); bundle `renders/refinements/SCIENCE-01/05/independent-review.zip`.
 - **/04 corrected:**
@@ -13,7 +13,7 @@
 - **Raised surface:** a float64 reference reproduces the review's independent table and the steady GPU disk. At 4H the visible disk is +5.8% over the film (+21.5% at the end), and 4.6% of the sphere changes by more than 10 codes (3.8% geometric). 1H: 0.4%; 7H: 8.2%.
 - **Recommended:** keep the plane, disclosed. Resolve the surface height and emission law of the scattering atmosphere in the reference before any production surface.
 - **Regression:** CPU 278 passed, 84 skipped; isolated GL 362 passed, every file exit 0, no native crashes; conventional GL not run (14.96 GiB headroom, needs about 16.7); 11 freezes exact; sources unchanged at `68cc29d`.
-- **Next:** independent review. No preset, default or production change.
+- **Next:** owner's choice on the review's patch and RTX replay. No preset, default or production change.
 
 ## SCIENCE-01 / 04 · 2026-12-18 (reviewed: C200 kept, extent and fixes accepted in tested scope; surface and interior open; corrections in 05)
 
