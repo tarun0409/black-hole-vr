@@ -125,8 +125,12 @@ def kinematics(phi, u, w, E, L, nrm, slope=None, sign=None):
     return g, rho, g * np.einsum("ij,ij->i", p, n)
 
 
-def ray(model, light, R, alpha, psi, samples=65536, window=0.315, ff=0.0):
-    """Plane, surface (vertical electron depth one) and distributed-emission Y for one backward ray. Returns a dict."""
+def ray(model, light, R, alpha, psi, samples=65536, window=0.315, ff=0.0, slopes=(), ffmode=0):
+    """Plane, surface (vertical electron depth one) and distributed-emission Y for one backward ray. Returns a dict.
+
+    SCIENCE-01/07 additions: slopes, a sequence of limb slopes b evaluated directly on the same samples (keys 'plane@b', 'es@b',
+    'volume@b', each with source (1 + b tau) / (1 + 2b/3) or law (1 + b mu) / (1 + 2b/3)); ffmode 1 puts free-free in the extinction
+    only (0, the /06 behaviour, also adds it to the vertical depth of the source)."""
     nrm = frame(alpha, psi)
     amp = math.hypot(nrm[0], nrm[1])
     root = math.atan2(nrm[0], -nrm[1])
@@ -136,6 +140,8 @@ def ray(model, light, R, alpha, psi, samples=65536, window=0.315, ff=0.0):
            "rho_es": np.nan, "g_es": np.nan, "E": E}
     if E <= 0:
         return out
+    for b in slopes:
+        out["plane@%g" % b] = out["es@%g" % b] = out["volume@%g" % b] = 0.0
     tau, got_es = 0.0, False
     rr, HH, ee, ff_t, fc = model["rho"], model["H"], model["es"], model["ff"], model["face"]
     mid = root
@@ -145,6 +151,8 @@ def ray(model, light, R, alpha, psi, samples=65536, window=0.315, ff=0.0):
             if 1 / 200 <= u[0] <= 1 / 6:
                 g, rho, mu = kinematics(np.array([mid]), u, w, E, L, nrm, np.zeros(1), np.ones(1))
                 out.update(coverP=1.0, muz=abs(mu[0]), plane=float(light.Y(rho, g)[0] * (1 + LIMB * abs(mu[0])) / NORM))
+                for b in slopes:
+                    out["plane@%g" % b] = float(light.Y(rho, g)[0] * (1 + b * abs(mu[0])) / (1 + 2 * b / 3))
         lo, hi = max(0.0, mid - window), min(end, mid + window)
         if hi > lo and tau < 30:
             d = (hi - lo) / samples
@@ -162,7 +170,7 @@ def ray(model, light, R, alpha, psi, samples=65536, window=0.315, ff=0.0):
                 s = zz / Hh
                 from math import erfc
                 verfc = np.vectorize(erfc)
-                tv = col * verfc(s / math.sqrt(2)) + ff * cff * verfc(s)
+                tv = col * verfc(s / math.sqrt(2)) + (ff * cff * verfc(s) if ffmode == 0 else 0.0)
                 # entering through the outer rim inside the photosphere: an opaque, unlit wall (flagged; the tracer does the same)
                 if i[0] > 0 and rho[i[0] - 1] > OUTER and tv[0] >= 1 and tau < 30:
                     out["wall"] = math.exp(-tau)
@@ -172,8 +180,12 @@ def ray(model, light, R, alpha, psi, samples=65536, window=0.315, ff=0.0):
                 k = (col * math.sqrt(2 / math.pi) * np.exp(-s * s / 2) + ff * cff * 2 / math.sqrt(math.pi) * np.exp(-s * s)) / Hh
                 dt = k * d / (g * L * u[i] ** 2)
                 before = tau + np.cumsum(dt) - dt
-                src = light.Y(ro, g) * (1 + LIMB * tv) / NORM
-                out["volume"] += float(np.sum(src * np.exp(-before) * -np.expm1(-dt)))
+                yy = light.Y(ro, g)
+                att = np.exp(-before) * -np.expm1(-dt)
+                src = yy * (1 + LIMB * tv) / NORM
+                out["volume"] += float(np.sum(src * att))
+                for b in slopes:
+                    out["volume@%g" % b] += float(np.sum(yy * (1 + b * tv) / (1 + 2 * b / 3) * att))
                 tau += float(dt.sum())
                 if not got_es:
                     inside = np.flatnonzero((zz <= face) & (face > 0))
@@ -199,6 +211,8 @@ def ray(model, light, R, alpha, psi, samples=65536, window=0.315, ff=0.0):
                         got_es = True
                         out.update(coverES=1.0, mu_es=float(mu[0]), rho_es=float(rho_b[0]), g_es=float(g[0]),
                                    es=float(light.Y(rho_b, g)[0] * (1 + LIMB * mu[0]) / NORM))
+                        for bb in slopes:
+                            out["es@%g" % bb] = float(light.Y(rho_b, g)[0] * (1 + bb * mu[0]) / (1 + 2 * bb / 3))
         if got_es and tau > 30 and out["coverP"]:
             break
         mid += math.pi

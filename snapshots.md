@@ -2160,3 +2160,16 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Artifacts.** `renders/refinements/SCIENCE-01/06/` (brief, patch, maps, maps-rebuilt, display, analysis, cpu, regression, independent-review.zip); code in `tools/science06/`, `tools/science06_*.py`, `tests/test_science06.py`, data in `tools/data/science06/`.
 
 **Next authorized action.** Independent review. Stop before /07, deployment or production changes. Push only on request.
+
+## 2026-12-19 · SCIENCE-01/06 reviewed; SCIENCE-01/07 started
+
+**Reviewer's decision on /06 (in the /07 brief).** The stationary matched comparison is accepted for the prescribed source. Vertical electron depth one stays the candidate reference surface. Distributed emission is kept as a sensitivity case, not an upper bound: there is no established bound on other source functions.
+
+**Review findings to correct or carry.**
+- **Reintegration of the main 21-state CSV over 27,000 frames:** +6.30453% volume vs plane, +5.17905% surface vs plane, +1.00468% volume vs surface (a mean of direct ratios); the dense 41-state value is +1.00275%. The six disjoint cube faces reconstruct all 45 matched threshold fractions; the 100° forward window overlaps them and must be reported separately. At the last frame, volume vs surface: forward window 0.00356% of the over-10 area, down face 46.08%.
+- **The 1.5-point sensitivity** compared volume with the plane at one state; it does not bound the film-average volume vs surface gap. On the 120-ray log, the horizon V/E gains are +2.476% (slope 2.06) and +2.257% (1.5); the last are -1.228% and -1.585%, the opposite sign of the converged +6.23%. The brightest two rays supply 76.19% of the final volume light in that subset.
+- **Corrections asked:** the C++ free-free switch changes both extinction and the source depth (the report said extinction only); the surface fallback where the midplane depth is below one; negative channels of positive luminance vs nonpositive luminance in I6; how the 0.05-point convergence claim was computed; signed percentage points with the estimator and grid named.
+
+**/07 brief.** `SCIENCE-01-07-Codex.md` (logged in requirements.md; copy in `renders/refinements/SCIENCE-01/07/brief/`). Question: is keeping a single scattering surface robust when the source changes, especially near and inside the horizon? Two-basis reconstruction of the linear source family, converged grids, matched 1.5 display comparisons, a Milne benchmark, and a recommendation. Branch `science-01-iteration-07` from `d74a7ab`.
+
+**Next authorized action.** SCIENCE-01/07 implementation through the review bundle; stop for independent review before /08.

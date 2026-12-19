@@ -11640,3 +11640,52 @@ Assess whether integrating emission along a ray through a stratified atmosphere 
 
 Integrate maintainable code and tests into the project. Recheck CPU, relevant isolated GL tests, baseline freezes and local GPU/memory diagnostics following project policy. Record measured results, assumptions, errors, limits, any unavailable checks, and rollback in docs/SCIENCE-01-06.md and refresh project records. Preserve earlier checkpoints. Package renders/refinements/SCIENCE-01/06/independent-review.zip containing the same report, short index, final code or verifiable diff, hashes, commands, tests and logs, compact CPU and GPU evidence and representative matched views including side views. Verify CRCs and report identity. Keep large raw files local and list their hashes. Return the two exact local paths and a short status. Stop before /07, deployment or production changes.
 ```
+
+## 2026-12-19 · SCIENCE-01 / 07 — Is the single scattering surface robust when the atmospheric source changes?
+
+- **Received:** 2026-12-19, as `SCIENCE-01-07-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/07/brief/`); includes the independent review of /06. To branch from the completed /06 tip (`d74a7ab`).
+- **Status:** in progress.
+
+```text
+# Cosmic Engine · SCIENCE-01/07 · Local Codex task
+
+Proceed through implementation, local validation, reporting and independent-review packaging. Work locally on the existing branch history. Follow AGENTS.md, read snapshots.md with requirements.md, log this prompt verbatim, and check status, decisions, physics and benchmarks. Preserve unrelated changes. Record the /06 review and branch from its current completed tip for /07. Keep the thin cropped C200 control and working combination 65a8995d90f64873. I8 closed, I9 open. No preset, shader, default, master, Phase 6, production render, external upload or push.
+
+## Independent review of /06
+
+Accept the stationary matched comparison for the prescribed source. Keep vertical electron depth one as the candidate reference surface. Retain distributed emission as a sensitivity case. There is no established upper bound on other source functions.
+
+- Reintegrating the main 21-state CSV over 27,000 frames gives +6.30453% volume vs plane, +5.17905% surface vs plane and +1.00468% volume vs surface. The last number is an average of direct ratios. The dense 41-state value is +1.00275%. The six disjoint cube-face summaries reconstruct all 45 matched display threshold fractions. The 100° forward window overlaps the cube faces. Report its result separately. In the last volume–surface comparison the forward window contains about 0.00356% of the over-ten area. The downward cube face contains 46.08%.
+- The reported 1.5 percentage point sensitivity compares volume with the plane at a single state. It cannot establish the uncertainty in the film-average volume vs surface gap. At the horizon the rounded source log gives direct V/E gains of +2.476% and +2.257% for slopes 2.06 and 1.5, a shift of about −0.219 points. At the end it gives −1.228% and −1.585%. Here E denotes the depth-one surface. The baseline final sign disagrees with the converged survey near +6.23%. The brightest two rays supply 76.19% of final volume light in the uniform 120-ray subset of ref800.csv. Agreement between two solvers on those rays validates their calculations at those directions, not their angular integral. Distinguish the 120 uniform and 40 targeted rays at each state.
+- Preserve /06 raw evidence. Add a correction record. The C++ free-free switch modifies both the extinction coefficient and the vertical depth entering the source. Recheck the report’s extinction-only wording. Clarify the surface fallback when the midplane depth is below one. Distinguish negative channels of positive luminance from nonpositive luminance in I6. Check how the 0.05-point convergence claim was calculated. Use consistent signed percentage points and name the estimator and exact grid behind each headline.
+
+## Question for /07
+
+Is the decision to retain a single scattering surface robust when the atmospheric source changes, especially near and inside the horizon? Separate angular sampling, numerical transfer error and genuine model sensitivity. This is a reference-only investigation. Avoid unrelated features.
+
+### 1. Resolve the discrepancy efficiently
+
+Reproduce the 120-ray subsets from the original inputs. Tabulate the direct volume/surface ratios by slope and state, nonzero counts, brightest one and two shares, and effective sample count (sum of contributions squared divided by sum of squared contributions). Show which directions dominate. Check power concentration near the escape boundary and the inner and outer edges. Resolve any disagreement with the review before interpreting it.
+
+For fixed extinction and trajectories the linear source family needs only two basis integrals. Accumulate them together in float64 for each plane, surface and volume ray. For slope b reconstruct intensity as (A + b B)/(1 + 2 b/3). On a face A is shifted intensity and B is A times the emission cosine. For volume use the attenuated shifted spectrum and that same integrand times vertical depth, with exactly the same optical-depth quadrature. The existing height or tau moments of already limb-weighted Y are not this second basis. Confirm with independent direct evaluations at 0, 1.5 and 2.06 and a held-out intermediate slope. Verify the constant plane-parallel limit and flux normalization. Keep extinction, rotation, disk flux, spectrum, support, sharp rim, and camera identical for this test. Include an extinction-only free-free check and distinguish the prior coupled variant.
+
+### 2. Establish the answer on converged grids
+
+Use the /06 deterministic spherical quadrature and critical-angle focusing. Compare 21 and 41 playback states at matched angular and integration settings. Vary angular resolution and line-of-sight step separately. Include convergence at the last stored frame, horizon and 5 r_g, plus offset or independently stratified angular sampling to expose missed narrow features. Use the actual camera at frame 26,999 and test convergence of paired differences. Preserve solver checks at grazing directions, the rim and the inner edge. Document unresolved residuals rather than tuning to a target. If uncertainty overlaps the effect, refine locally until the decision is supported or state the measured limitation.
+
+For each slope report V/P−1, E/P−1 and V/E−1 by state and as both playback-frame means of direct ratios and ratios of integrated light. P is the thin plane. Use the same log-radius interpolation and 27,000 actual frames. Compute the change in V/E−1 between slopes directly on the same rays and frames. Give signed shifts in percentage points. Also report integrated absolute spatial differences, light redistributed between directions, and where the effect is concentrated. Slope zero is a stress case. A change of slope is a controlled sensitivity test and supplies no physical upper bound. Check the linear law against a flux-normalized conservative electron-scattering Milne angular benchmark on plane and surface if available. Do not claim a volume scattering solution from an emergent angular law alone.
+
+### 3. Verify the display impact
+
+Reuse valid /06 GPU evidence for the 2.06 case. Keep original STEADY frames, 2 × 2 matched sampling, calibrated linear light, I6 and exposure path. Produce matched 1.5 comparisons at the same five camera states with the existing 2K presentation. Validate the reconstructed 2.06 maps before relying on them. If maps need rebuilding, generate both basis fields in the same trace, tile as necessary and reuse them for all slopes. Honor the RTX 3050 4 GB safeguards, verified renderer, temperature and memory limits, and process isolation. Do not rerender the film.
+
+Compare volume vs surface directly for each slope. Also compare the change of source within each model. Report RGB16/257 maximum-channel differences above 1, 3 and 10, mean, maximum, solid-angle and six disjoint face results, plus a separate 100° forward view. Preserve a paired spatial measure of the change in the signed volume-minus-surface residual across slopes. Compare with numerical and matched-plane discrepancies without subtracting thresholded areas as if they were pixel errors. Include the final downward view, both sides and the near-hole arc at 5 r_g. Review sky treatment, glare and negative luminance where they affect the decision. Five snapshots do not determine a whole-film display area.
+
+### 4. Finish and return
+
+Make an explicit recommendation on keeping the surface, using distributed transfer selectively, or requiring a stronger atmosphere reference. Separate the film-average and final interior decisions. Keep physical limitations explicit. If the source dependence is small, identify the next consequential I9 issue without starting another iteration.
+
+Run the relevant CPU tests, process-isolated GL regression and eleven freezes on final sources. Document failures, skips, timings and device details. Update project records. Include source hashes, patch, reproducible commands, raw compact CSVs and JSON, paired quadrature diagnostics, matched views and tests. Include compact lossless RGB16 evidence for at least the last and 5 r_g volume/surface pairs at both slopes with a decoder, or exact integer per-pixel difference maps if size prevents that. Preserve larger arrays locally with hashes. Verify the archive, report identity and patch applicability.
+
+Return the exact paths to docs/SCIENCE-01-07.md and renders/refinements/SCIENCE-01/07/independent-review.zip. Stop for independent review before /08.
+```
