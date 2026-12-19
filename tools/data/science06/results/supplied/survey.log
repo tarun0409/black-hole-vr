@@ -1,0 +1,45 @@
+
+real	0m1.518s
+user	0m9.790s
+sys	0m0.008s
+coarse done
+
+real	0m2.799s
+user	0m17.895s
+sys	0m0.018s
+medium done
+
+real	0m5.267s
+user	0m33.491s
+sys	0m0.011s
+small done
+
+real	0m10.448s
+user	1m6.735s
+sys	0m0.037s
+tiny done
+
+real	0m5.166s
+user	0m33.442s
+sys	0m0.021s
+orbit done
+
+real	1m37.153s
+user	7m20.130s
+sys	0m0.395s
+main done
+
+real	0m37.640s
+user	2m18.677s
+sys	0m0.093s
+low done
+
+real	0m26.394s
+user	2m2.050s
+sys	0m0.026s
+absorption done
+
+real	1m2.835s
+user	3m57.364s
+sys	0m0.148s
+dense done

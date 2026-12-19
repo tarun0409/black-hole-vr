@@ -1,0 +1,6 @@
+build/
+*.obj
+*.exe
+science06-*/
+science06-*.zip
+data/

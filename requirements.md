@@ -11608,3 +11608,35 @@ Deliver `docs/SCIENCE-01-05.md` and `renders/refinements/SCIENCE-01/05/independe
 
 Keep first-image age, broader thermal and spectral assumptions, morphology, absolute brightness, sky gain and interior interpretation open unless the evidence resolves them directly. I10 remains convergence and I11 headset and delivery. Stop for independent review. No default or preset changes, production film render, destructive cleanup, publishing or external upload.
 ```
+
+## 2026-12-19 · SCIENCE-01 / 06 — Does distributed emission through a stratified atmosphere change the result enough to replace the scattering surface?
+
+- **Received:** 2026-12-19, as `LOCAL-CODEX.md` in `SCIENCE-01-06-Local-Codex.zip` (kept local, untracked; copy in `renders/refinements/SCIENCE-01/06/brief/`), with provisional C++ tracer, survey results, prepared display maps and the /05 review patch; to start from `science-01-iteration-05`.
+- **Status:** in progress. See [SCIENCE-01-06.md](docs/SCIENCE-01-06.md).
+
+```text
+# Local Codex task · SCIENCE-01/06
+
+Take over the current Cosmic Engine iteration locally. The owner has approved /06 and restored the local implementation and independent ChatGPT review workflow. Finish the iteration through the independent-review bundle. No need to wait for an intermediate design decision.
+
+## Starting point
+
+Read AGENTS.md, snapshots.md, requirements.md and relevant project records. Preserve unrelated work. The supplied snapshot was branch science-01-iteration-05, HEAD 0f94712c389835403dbc3cf4b92c952c4d6adb72, snapshot de887af0691c. Check for local drift. Follow repo branch and logging conventions for science-01-iteration-06. Record the /05 review and this brief. No push, production film, change to presets, master or default, or Phase 6 work. Keep the thin C200 crop and working combination 65a8995d90f64873. I8 closed, I9 open.
+
+The /05 review supported height sensitivity. The original RTX check of four STEADY states showed the scattering surface vs plane over ten codes on 9.551%, 8.379%, 4.187% and 3.264% of the sphere at 14, 5, horizon and last respectively. The direct scattering vs 4H area was no larger than 0.387%. The last forward crop missed most of the change. Record those as previous evidence. Inspect the included /05 patch to correct face classification, terminal crossing, delay integration and duplicate film anchors in a separate reversible step. Check first whether equivalent fixes exist. Apply only one patch variant if needed, using git apply --check first. Keep the original measurements intact.
+
+## Objective
+
+Assess whether integrating emission along a ray through a stratified atmosphere changes the result enough to justify replacing the single scattering surface in the reference. Compare thin plane, vertical electron depth 1 and distributed emission with matched sampling. Distinguish a prescribed source from a self-consistent scattering solution. Preserve all open science questions.
+
+## Existing work to reuse
+
+- code/ contains the provisional C++17/OpenMP tracer, optical depth inputs, model table, generator and Python analysis. results/ contains existing survey CSVs, 60 independent ray probes and logs. No Windows build is required to read these. Use the handoff root as cwd. Regenerate the summary with Python code/summary.py REPO_ROOT. Use the project virtual environment. Check the map manifest inputs against source and data before reuse. Identify dependencies and document exact commands. The independent probes need SciPy. The supplied Linux shell commands are reproduction references. Adapt paths and binary stdout for Windows if recompiling. Do not require an entire rerun or install a compiler solely to use validated precomputed maps.
+- The model uses a Gaussian scattering coefficient, proper path increment r² dφ/(g L), and a grey source proportional to (1 + 2.06 τ_vertical)/(1 + 2 × 2.06/3) times the shifted Planck spectrum. Check that its plane-parallel formal integral recovers the chosen limb law. It is a prescribed source, with a separate free-free opacity sensitivity. Audit radial boundary events, cutoff, grazing cases, dark outer rim, unresolved near-edge structure, normalization, signs and orbit convergence. Report errors honestly. The initial 21-state CPU run gave about +6.30% visible Y vs plane and +5.18% for a single scattering surface, as playback-frame means. These are provisional, never acceptance thresholds. Verify against the denser 41-state grid, ray samples, and changing step and resolution.
+- send/ has a draft Python display runner and five prepared map archives. Each averages a 4096 × 2048 grid into 2048 × 1024 pixels. The script has not been run on the GPU. Inspect and test it first. Run send/replay06.py --repo REPO_ROOT --check-maps, then run without --check-maps using the repository's normal Python environment. The script needs existing renders/refinements/SCIENCE-01/05/layers/STEADY-{14rg,8rg,5rg,horizon,last}.npz. Verify hashes and resolve mismatches without overwriting /05. Confirm RTX 3050 and preserve existing 4 GB guards. Avoid regenerating scenes where layers are available. Diagnose and fix failures locally. No production shader changes.
+- Verify the stored control replay and quantify the matched CPU plane vs original GPU plane separately. Check newly exposed sky, occlusion, negative luminance vs negative channels, sky-free and additive sensitivities. Compare both raised models directly and against plane. Report solid-angle RGB16/257 differences above 1, 3, 10, mean, max, regional results, and matched timing with what is included. Inspect forward and lateral views, especially at the end. Check the lossless RGB16 unpacking, results and ZIP inventory. Five display checkpoints cannot establish a film-average screen percentage. Reuse valid results, fix material problems and rerun only affected measurements.
+
+## Finish
+
+Integrate maintainable code and tests into the project. Recheck CPU, relevant isolated GL tests, baseline freezes and local GPU/memory diagnostics following project policy. Record measured results, assumptions, errors, limits, any unavailable checks, and rollback in docs/SCIENCE-01-06.md and refresh project records. Preserve earlier checkpoints. Package renders/refinements/SCIENCE-01/06/independent-review.zip containing the same report, short index, final code or verifiable diff, hashes, commands, tests and logs, compact CPU and GPU evidence and representative matched views including side views. Verify CRCs and report identity. Keep large raw files local and list their hashes. Return the two exact local paths and a short status. Stop before /07, deployment or production changes.
+```
