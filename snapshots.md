@@ -8,7 +8,8 @@ During iteration 10 review the owner requested a verbatim log of incoming detail
 - **Review:** height matters; keep the plane and the crop; working combination unchanged. Next display check: the variable scattering-depth surface against the thermalisation proxy and 4H, sharp edges. Review kept locally in `renders/refinements/SCIENCE-01/05/review-of-05/`.
 - **Offered, not done:** a patch (classification at the root, final outward step, delay on fast outward steps, film anchors; one test file) and an RTX replay of four display comparisons from the stored STEADY layers. Its hashes, the layers and 36 display sources all match locally; the patch dry-run applies.
 - **Replay done:** RTX replay run 2026-12-19 (RTX 3050, GL_RENDERER checked; driver 576.28): replayed plane within 0.125 codes of the stored frames. Sphere over 10 codes against the plane, sharp edges: 14 r_g 4H 10.87% / scattering depth 9.55% / thermalisation 1.31%; 5 r_g 8.98 / 8.38 / 4.77%; horizon 4.37 / 4.19 / 3.00%; last 3.61 / 3.26 / 2.05%. Scattering depth against 4H: 0.01-0.39%. `replay-20261219-083756.zip` (18 files) kept in `renders/refinements/SCIENCE-01/05/review-of-05/replay/`, for the reviewer.
-- **Next action:** return the replay ZIP to the reviewer; the patch stays unapplied until the owner decides. Push only on request.
+- **Replay reviewed (2026-12-19):** accepted as a four-state check; scattering depth the candidate for physical study, 4H the comparison; scattering vs 4H differ by more than 10 codes on 0.005–0.39% of the sphere. Suggested next diagnostic: matched sub-pixel coverage, side views at the last frame, luminance before glare. Kept in `renders/refinements/SCIENCE-01/05/review-of-05/rtx-review/`.
+- **Next action:** wait for the owner's brief. The review patch stays unapplied until the owner decides. Push only on request.
 
 **Earlier status · SCIENCE-01/05 delivered (2026-12-18), since reviewed.**
 - **Branch:** `science-01-iteration-05` from `38810f1`; checkpoint `c7dea5d` (resume), tools `68cc29d`. [Report](docs/SCIENCE-01-05.md); bundle `renders/refinements/SCIENCE-01/05/independent-review.zip`.
@@ -2113,3 +2114,18 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Next authorized action.** None yet: waiting for the owner on the RTX replay and the patch.
 
 **Update.** RTX replay run 2026-12-19 (RTX 3050, GL_RENDERER checked; driver 576.28): replayed plane within 0.125 codes of the stored frames. Sphere over 10 codes against the plane, sharp edges: 14 r_g 4H 10.87% / scattering depth 9.55% / thermalisation 1.31%; 5 r_g 8.98 / 8.38 / 4.77%; horizon 4.37 / 4.19 / 3.00%; last 3.61 / 3.26 / 2.05%. Scattering depth against 4H: 0.01-0.39%. `replay-20261219-083756.zip` (18 files) kept in `renders/refinements/SCIENCE-01/05/review-of-05/replay/`, for the reviewer.
+
+### SCIENCE-01 / 05 RTX replay reviewed · 2026-12-19
+
+**Reviewer's decision.** The replay is accepted as a four-state display check of height sensitivity. The plane, the crop and the working combination stay as they are. The scattering-depth surface is the candidate for physical study, 4H the comparison, and thermalisation a different quantity.
+
+**Findings.**
+- **Integrity:** the returned files match the issued manifest, maps, sources and runner.
+- **Scattering vs 4H:** they differ by more than 10 codes on 0.005% (14 r_g), 0.005% (5 r_g), 0.21% (horizon) and 0.39% (last frame) of the sphere.
+- **Scattering vs thermal:** up to 3.94% at 5 r_g.
+- **Where the change lies at the last frame:** mostly outside the forward view; 0.72% of the disk-light change is forward.
+- **Sampling:** four rays per pixel move the integrated gains by at most 0.03 points, but edges vary by up to 7.9% at the end.
+
+**Suggested next diagnostic:** matched sub-pixel coverage on both sides, side views at the last frame, and luminance before glare with nonpositive luminance separated from out-of-gamut channels.
+
+**Next authorized action.** None: waiting for the owner's brief.

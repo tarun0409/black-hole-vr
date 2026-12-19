@@ -681,6 +681,21 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
+## 2026-12-19 · SCIENCE-01/05 RTX replay reviewed: scattering depth the candidate for physical study, 4H the comparison
+
+**Reviewer's decision.** Accept the replay as a four-state display check of the sensitivity to disk height. Keep the cropped C200 plane, the working combination `65a8995d90f64873`, I8 closed and I9 open. No production or repository change, no rollback. The variable electron-scattering depth is the candidate for physical study; 4H stays a convenient comparison. The image match cannot locate where radiation decouples from the real atmosphere; thermalisation depth is a different quantity.
+
+**Findings.**
+- **Integrity.** The returned ZIP matches the issued manifest, map hashes, sources and runner. Replayed plane within 32/257 code. Forward plane previews identical to /05's.
+- **Direct comparisons (sphere over 10 codes).** Scattering vs 4H: 0.0052% at 14 r_g, 0.0054% at 5, 0.21% at the horizon, 0.39% at the last frame. Scattering vs thermal: 0.07%, 3.94%, 2.45%, 1.45%. Thresholded scores are cutoff-sensitive: scattering vs 4H differs by more than 1 code on 8.48% at 5 r_g.
+- **Where.** At the last frame only 0.72% of the absolute disk-light change lies in the 100° forward view (left 36.8%, right 28.6%, below 20.0%, above 14.5%).
+- **Sampling (CPU, 2K against 4 rays per pixel).** Scattering gain: 3.867 → 3.867% at 14 r_g; 18.633 → 18.660% at the last frame. Local edge sensitivity 0.2–7.9%, largest at the end.
+- **Negative channels.** 34,479 negative RGB components at 5 r_g (0.55%); their display impact is not established.
+
+**Recommended next diagnostic (not a brief).** Matched sub-pixel coverage on plane and raised surfaces, side views at the last frame, and luminance before glare with nonpositive luminance separated from out-of-gamut channels.
+
+Reference: `renders/refinements/SCIENCE-01/05/review-of-05/rtx-review/` (local).
+
 ## 2026-12-19 · SCIENCE-01/05 review: height matters; plane kept; scattering-depth surface the next candidate
 
 **Reviewer's decision.** Accept /05 as evidence that the height of the radiating layer matters. Keep the C200 thin plane with the crop as the working control, and the fused/shared configuration `65a8995d90f64873` unchanged. I8 closed, I9 open. No effect on production, presets or masters. The film estimates do not determine the emitting surface. A fixed 4H stays a comparison. The variable scattering-depth (τ_es = 1) surface is the better candidate for the next display check, to be compared with the thermalisation proxy and 4H on one sharp-edge convention.
