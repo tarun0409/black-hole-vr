@@ -2205,3 +2205,17 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Artifacts.** `renders/refinements/SCIENCE-01/07/` (brief, cpu, maps, display, analysis, regression, independent-review.zip); code in `tools/science07/`, `tools/science07_*.py`, `tests/test_science07.py`, data in `tools/data/science07/`.
 
 **Next authorized action.** Independent review. Stop before /08, deployment or production changes. Push only on request.
+
+## 2026-12-19 · SCIENCE-01/07 reviewed; SCIENCE-01/08 started
+
+**Reviewer's decision on /07 (in the /08 brief).** The resolution of the 120-ray sign discrepancy and the source-slope comparison within the tested family are accepted. Main 27,000-frame V/E − 1: +1.00468% (b = 2.06), +0.99083% (b = 1.5), difference −0.01385 points; last frame at N = 3072 +6.2321% at 2.06. /06 is recorded as reviewed with the corrections supplied in /07. /07 raw results preserved.
+
+**Interpretation corrections for the new records.**
+- +6.24% is V/E − 1; the surface's shortfall relative to V is 1 − E/V ≈ 5.87%. Do not interchange denominators ("the surface misses 6.2–6.8%" in /07 used the wrong denominator).
+- At the last frame (b = 2.06) rays with no E hit carry 61.27% of the integrated absolute difference, 66.61% of the net gain and 3.91% of total V light (3.90% at N = 3072). Whether they really graze the atmosphere is not yet shown: a missing hit cannot distinguish a thin column, an edge, a boundary convention or a missed event, and a small vertical depth does not imply a small line-of-sight depth.
+- The forward 100° square holds 6.69% of the V–E over-10 area at the horizon and 0.00356% at the last frame; "never forward" is wrong. The slope response has exceptions outside the horizon (14 r_g). The stress-case (b = 0) jitter reaches 0.0024 points and is reported separately.
+- Verified by the reviewer: both document copies, all 25 code manifest hashes, direct film ratios, the compact RGB16 comparisons (V–E over 10 at 2.06: 1.15147% at 5 r_g, 1.66301% last; paired residual change 0% and 0.03813%).
+
+**/08 brief.** `SCIENCE-01-08-Codex.md` (logged in requirements.md; copy in `renders/refinements/SCIENCE-01/08/brief/`). Question: does the upper atmosphere require a separate interior reference? Locate the no-hit contribution, then vary the vertical profile (p = 2, 3, 1.5, matched-height controls), coordinate vs proper height and rotation aloft; a diagnostic hybrid (E on E rays, V elsewhere); matched display at 5 r_g, horizon, 1.25 r_g and last. Branch `science-01-iteration-08` from `0b6dade`.
+
+**Next authorized action.** SCIENCE-01/08 through the review bundle; stop for independent review before /09.

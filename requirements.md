@@ -11644,7 +11644,7 @@ Integrate maintainable code and tests into the project. Recheck CPU, relevant is
 ## 2026-12-19 · SCIENCE-01 / 07 — Is the single scattering surface robust when the atmospheric source changes?
 
 - **Received:** 2026-12-19, as `SCIENCE-01-07-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/07/brief/`); includes the independent review of /06. To branch from the completed /06 tip (`d74a7ab`).
-- **Status:** delivered on 2026-12-19; independent review pending. See [SCIENCE-01-07.md](docs/SCIENCE-01-07.md).
+- **Status:** delivered on 2026-12-19; reviewed (accepted within the tested source family; interpretation corrections carried into /08, see the /08 brief). See [SCIENCE-01-07.md](docs/SCIENCE-01-07.md).
 
 ```text
 # Cosmic Engine · SCIENCE-01/07 · Local Codex task
@@ -11688,4 +11688,60 @@ Make an explicit recommendation on keeping the surface, using distributed transf
 Run the relevant CPU tests, process-isolated GL regression and eleven freezes on final sources. Document failures, skips, timings and device details. Update project records. Include source hashes, patch, reproducible commands, raw compact CSVs and JSON, paired quadrature diagnostics, matched views and tests. Include compact lossless RGB16 evidence for at least the last and 5 r_g volume/surface pairs at both slopes with a decoder, or exact integer per-pixel difference maps if size prevents that. Preserve larger arrays locally with hashes. Verify the archive, report identity and patch applicability.
 
 Return the exact paths to docs/SCIENCE-01-07.md and renders/refinements/SCIENCE-01/07/independent-review.zip. Stop for independent review before /08.
+```
+
+## 2026-12-19 · SCIENCE-01 / 08 — Does the upper atmosphere require a separate interior reference?
+
+- **Received:** 2026-12-19, as `SCIENCE-01-08-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/08/brief/`); includes the independent review of /07. To start from the completed /07 tip (`0b6dade`).
+- **Status:** in progress.
+
+```text
+# Cosmic Engine · SCIENCE-01/08 · Does the upper atmosphere require a separate interior reference?
+
+Run this iteration locally through implementation, evidence, regression, and independent-review packaging. Follow the repository’s AGENTS.md, requirements.md, snapshots.md and relevant project records. Log this brief verbatim. Inspect the worktree, preserve unrelated work and start from the completed /07 tip following repo conventions. Record /06 as reviewed with the supplied corrections and /07 as reviewed below. Keep production on the thin C200 plane and working combination 65a8995d90f64873. The depth-one surface is the candidate science reference. I8 closed, I9 open. No default, preset, production shader, master, Phase 6, publishing, push or destructive cleanup.
+
+## /07 independent review
+
+Accept the resolution of the 120-ray sign discrepancy and the source-slope comparison within the tested family. The main 27,000-frame average of V/E − 1 is +1.00468% for b = 2.06 and +0.99083% for b = 1.5. Their difference is −0.01385 percentage points. At the last frame the N = 3072 estimate is +6.2321% at 2.06. The large discrepancy in the sparse sample is angular sampling. Preserve /07 raw results.
+
+Correct the interpretation in the new records.
+
+- V is distributed emission, E the vertical electron-depth-one surface, P the thin plane. +6.24% is V/E − 1. Expressing E’s shortfall relative to V gives 1 − E/V ≈ 5.87% on the main grid. Do not interchange the denominators.
+- At the last frame with b = 2.06, rays with no E hit account for 61.27% of the integrated absolute difference, 66.61% of the net gain, and 3.91% of the total V light. At N = 3072 the latter is 3.90%. Establish whether those rays genuinely graze the atmosphere. A missing hit alone cannot distinguish an optically thin column, edge, boundary convention or missed event. A small vertical depth does not imply a small line-of-sight depth.
+- The forward 100° square contains 6.69% of the V–E over-ten-code area at the horizon and 0.00356% at the last frame, b = 2.06. The forward cube face and this square are separate measures. Avoid “never forward.” The slope response also has exceptions outside the horizon, including 14 r_g. Report the convergence limit separately for the stress case, whose reported jitter reaches 0.0024 points.
+- The independent reviewer verified both document copies, all 25 code manifest hashes, direct film ratios and the compact RGB16 comparisons at 5 r_g and the last frame. At b = 2.06 the latter two V–E over-ten shares are 1.15147% and 1.66301%. The paired residual change exceeds ten on 0% and 0.03813% respectively.
+
+## Decision to make
+
+Determine whether the interior excess remains consequential after changing the vertical density profile, coordinate-height convention and velocity above the disk. Separate movement of E from changes in the diffuse emission above it. Answer for the mean film, the final interior, and the particular directions affected. Do not expand into a production renderer, a general atmosphere solver or a new source-slope sweep.
+
+### 1. Locate the contribution first
+
+- Reproduce /07 Gaussian P, E and V with b = 2.06, common rays, fixed C200 support, local Page–Thorne flux, spectral response, orbit, orientation and exposure. Reuse verified inputs, /07 controls, basis code and stored STEADY layers. Check the /07 limit before introducing new physics.
+- For rays with no E hit record minimum height in H, greatest vertical optical depth along supported segments, cumulative comoving line-of-sight optical depth, emission-weighted radius and height, contribution by segment, radial entry or exit, and termination status. Distinguish a genuinely shallow crossing from a missed surface root, a missing depth-one solution, rim and ISCO effects. For E-hit rays separate light emitted before the first E crossing from deeper contributions and attenuation. Give mutually exclusive accounting that reconstructs total V, signed V−E and absolute differences. Flag dark walls separately.
+- Start at 5, 3, 2, 1.6, 1.25, 1 and the actual last stored radius near 0.75036343 r_g. Include 14 r_g as an exterior check. Resolve where the excess begins and where it moves on the sphere. R is the observer position. The emitting gas remains outside the ISCO.
+
+### 2. Controlled physics variations
+
+- Start with Gaussian, a lighter tail and a heavier tail. A useful diagnostic family is density proportional to exp[−(|z|/a)^p] at p = 2, 3 and 1.5. Normalize to the same one-sided scattering column and RMS height at each cylindrical radius. For a proper distance variable l, a = H sqrt[Γ(1/p)/Γ(3/p)] in the untruncated family. Verify normalization numerically, recover the Gaussian at p = 2, and solve each model’s vertical depth-one locus and normal consistently. Choose the integration extent from the omitted optical depth and demonstrate convergence of the grazing signal. Do not blindly reuse a Gaussian nine-H cutoff or angular search window. These are controlled sensitivity cases, not measured density profiles.
+- Separate photosphere displacement from tail shape. Include a matched-height control, for example rescale each alternative at fixed column to put depth one at the Gaussian locus. Report the resulting change in RMS height and flag where matching is undefined. Keep partially transparent material in V even where no E exists.
+- Isolate coordinate height versus proper length. Specify the spatial slice, vertical path and frame. One check uses fixed cylindrical radius ρ on a Schwarzschild time slice outside the ISCO with r² = ρ² + z² and (dl/dz)² = ρ²/r² + (z/r)²/(1−2/r). Verify the equatorial limit. Normalize in the chosen length variable. Do not double-count that Jacobian in the invariant photon path.
+- Test a physically motivated variation of circular motion aloft, recovering the equatorial rate, alongside the /07 cylindrical rotation. Show how large the velocity change actually is in the emitting layers. If tiny, add a clearly labeled bounded shear sensitivity with justified scale. Enforce a timelike four-velocity. Recompute frequency shift, emission cosine and comoving optical path together. Keep the normal orthogonal to the flow. Do not change the source law to compensate.
+- Vary one factor at a time. Then combine the most informative credible variations to check interaction. Keep opacity and source-depth conventions explicit. Avoid presenting a tested range as a physical upper bound.
+
+### 3. Convergence, controls and decision
+
+Use critical-angle focusing, independent offsets and local adaptive checks on high-contribution directions and thin tails. Refine angular, path and height cutoffs separately. Compare with independent adaptive or otherwise distinct integration on representative rays selected by power and disagreement, plus an unbiased validation sample. Report the remaining numerical spread with each material change. Test the near-critical and annulus boundary cases where a class can flip. Include normalization, optically thin and deep-column limits, conservation of weights and exact baseline recovery in automated tests.
+
+Carry the baseline and decision-changing variants through matched 21- and 41-state playback estimates or a demonstrated equivalent refinement over all 27,000 actual frames. Keep frame means of direct ratios and ratios of integrated light separate. Report V/P, E/P, V/E, signed and absolute differences, redistribution, no-hit shares and the fraction of the whole film’s excess originating inside the horizon. Use a separate time-weighted interior summary. Show whether changes in absolute brightness are common to both models.
+
+For the reference decision, evaluate the diagnostic hybrid that keeps E on rays hitting E and uses V only for rays missing E. Compare that hybrid against full V in linear light and on screen. Account for transmission and sky once. Check for discontinuities across the hit boundary and nearby camera frames. Do not implement a hard switch at the horizon. If the hybrid introduces artifacts, document them and retain the clean comparison.
+
+### 4. Matched display and delivery
+
+Use local RTX 3050 with existing 4 GB guardrails, device verification and matched I6 settings. Reuse valid /07 images. Generate the minimum new matched display maps needed to discriminate the baseline, hybrid, and physically informative variants at 5 r_g, the horizon, an intermediate interior position and the last frame. Keep matched subpixel coverage. Give downward, left, right and forward comparisons, six disjoint faces, and the separate 100° forward window. Compare changes within E and V and the signed change of V−E across variants. Report directly paired RGB16/257 thresholds 1, 3 and 10, mean and maximum, with negative luminance, sky, glare and sampling controls. Treat unresolved sky recovery or poor numerical convergence explicitly. No film-wide display percentage from sparse checkpoints. Add a short matched local sequence if testing temporal stability.
+
+Conclude which contribution dominates, whether the effect survives plausible alternatives and whether one surface, a selective reference, or stronger physics is justified. Identify the next consequential I9 issue without starting /09. Run CPU tests, isolated GL regression and all eleven freezes on final sources. Record timings, memory, renderer, exact methods, assumptions, numerical limits, failures, skips, rollback and project records.
+
+Return docs/SCIENCE-01-08.md and renders/refinements/SCIENCE-01/08/independent-review.zip. Package the identical report, brief, source hashes, applicable patch, tests, logs, commands, compact per-state integrals and ray samples, matched views, lossless RGB16 evidence and decoder for the last and one intermediate state. Include enough data to reconstruct the no-hit split and film estimates. Keep large working arrays local with hashes. Verify CRCs, paths, hashes and patch applicability. Stop for independent review.
 ```
