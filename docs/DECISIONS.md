@@ -681,7 +681,21 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
-## 2026-12-20 · SCIENCE-01/10 vertical support: E stays for film comparisons with a supported height; the profile range needs revising (pending review)
+## 2026-12-21 · SCIENCE-01/11 added vertical support: E stays the film reference with a stated support height; selective V when support is concentrated near the photosphere (pending review)
+
+**/10 review (received with the /11 brief).** Accepted conditional on the grey static model with its prescribed visible source; reviewer checks (193 CRCs, report copies, brief, 23 code hashes, 27,000 radii, survey averages, both RGB16 checkpoints, an independent collocation recovering 21 depth-one heights to 8e-9 H) recorded apart from local tests. Clarifications in [SCIENCE-01-10-clarifications.md](SCIENCE-01-10-clarifications.md).
+
+**Recommended.** Keep E as the film reference with its height from a stated support assumption; selective V for interior frames when support is concentrated near the photosphere or the tail is extended (the same E height hides V − E changes of +0.28 to +6.88 points of P at the last frame); the support level is not constrained, so carry E/P as a height-parameterised sensitivity. P frozen; no production switch. Next I9 question (not started): the photosphere height and gradient at 8–40 r_g in a magnetically supported scenario-B disk with its column, calibrated against radiation MHD.
+
+**Evidence.** The old Gaussian's photosphere height (3.53–3.72 H) needs an extra upward force of 72–73% of gravity at τ_es = 1, equivalent to uniform support f ≈ 0.71 of gravity (70% of the weight) or to f_skin ≈ 0.72 above τ ≈ 10 (0.9–1.7% of the weight, interior a 0.6 H slab). E/P follows the photosphere height (last frame +5.04% at f = 0, +17.61% at f = 0.7, +29.69% at f = 0.8; film +1.49 / +4.93 / +7.55%); V/E follows the structure above it: at identical E the last-frame V/E − 1 is +0.34% (uniform), +1.01% (skin), +5.95% (Gaussian tail). Uniform support to f = 0.8 keeps V/E − 1 ≤ 0.17% over the film. The radiation-dominated vertical equations are exponentially ill-conditioned (relaxation replaces shooting); the /10 row interpolation misplaced the thin E surface (fixed by aligned blending, ≤ 0.009 points at zero force). RTX display at the last frame, V vs E over 10 codes: 0.15% (uniform), 0.35% (skin), 1.60% (Gaussian tail); E at f = 0.7 vs f = 0, 1.8%.
+
+**Alternatives.** Choose one support fraction for the film (rejected: no evidence selects it; the photosphere height depends exponentially on the force distribution); use V everywhere (not needed under declining-density support: ≤ 0.17% over the film); keep the old Gaussian (rejected as a structure: its tail is the largest V − E case at a given height); calibrate on published radiation-MHD runs (not possible: different mass, column, radius and pressure regime).
+
+**Revisit when** the photosphere height or the upper-layer vertical force at 8-40 r_g is constrained for scenario B, when the column changes, or when a radiation-MHD vertical structure at comparable parameters is available.
+
+Reference: [SCIENCE-01-11.md](SCIENCE-01-11.md); `renders/refinements/SCIENCE-01/11/independent-review.zip`.
+
+## 2026-12-20 · SCIENCE-01/10 vertical support: E stays for film comparisons with a supported height; the profile range needs revising (accepted by review, conditional on the grey static model; clarifications in /11)
 
 **/09 review (received with the /10 brief).** Accepted: the /08 corrections, and smooth column changes near either boundary have a small interior effect compared with changing the vertical profile; E for film comparisons, V selectively for the interior, Hy diagnostic. Corrections recorded in [SCIENCE-01-09-corrections.md](SCIENCE-01-09-corrections.md): 768^2 rays per state; maxima over all states (+0.06016 Gaussian R = 1, +0.10081 p = 1.5 R = 1.25, +0.03532 p = 3 last; the 0.03 ceiling fails; interaction up to 1.43e-5); display coverage limited to five Gaussian checkpoints; interventions kept apart; the opening trend sampled, not a proven divergence; gas inside the ISCO untested; 8-40 r_g radial shares.
 

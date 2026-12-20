@@ -51,6 +51,25 @@ Phase 0 waves are a procedural graphics demonstration. Their center, radius and 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.
 
 
+## SCIENCE-01 / 11 added vertical support and the image (analysis only; presets unchanged)
+
+Details: [SCIENCE-01-11.md](SCIENCE-01-11.md); /10 clarifications in [SCIENCE-01-10-clarifications.md](SCIENCE-01-10-clarifications.md).
+- **Inversion.** For a prescribed profile under the /10 closure, the required extra acceleration per unit column is a_req = x − Γ(1 − μ) − dp_g/dμ (QH units; analytic dp_g/dμ = ε p x^(p−1)/a_H^p + k dε/dμ), and the required extra pressure is p_x(μ) = ∫ a_req dμ. The Gaussian needs a_req/x = 0.7171–0.7324 at τ_es = 1 over 8–40 r_g (0.7306 at 8 r_g; 0.65–0.68 at τ = 10, 0.78–0.79 at τ = 0.01, about 0.20 at the midplane). p_x(1) equals the /10 deficit (0.370–0.373 of the weight), with half of it at τ ≈ 380–790. p = 1.5 needs a downward force over 0.4–5.4% of the column. This is the force a prescribed profile needs, not a measured magnetic force.
+- **Forward model.** An added acceleration f(μ) Qz with 0 ≤ f < 1; radiation counted once; the tail at τ = 1e−10 is isothermal with variance ε/(1 − f) about Γ(1 − μ)/(1 − f). Constant f equals Q → (1 − f)Q in the vertical equations only.
+  - Laws: constant; skin f_body + (f_skin − f_body)/(1 + (μ/μ_t)^q) with μ_t = τ_t/τ0; body-only; radial smootherstep weights.
+  - Fixed: the one-zone column, flux, grey closure and linear heating. Illustrative force laws, not a magnetic model (no tension, buoyancy, time dependence or column change).
+- **Numerics.** In the radiation-dominated annuli (Γ ≈ 1, ε ~ 1e−3) the vertical equations have a growing mode of order exp(Γ/√((1 − f)ε)), so shooting reaches its precision limit. Relaxation (trapezoid in ln μ, ln p_g, Henyey elimination, Newton with continuation) is decisive. It agrees with /10 to 6e−7 H at f = 0 and recovers manufactured Gaussian and p = 3 profiles to ≤ 1e−6 H. Its mesh and top-boundary changes are ≤ 1e−6 H.
+- **Effect.**
+  - The old Gaussian's photosphere height (3.53–3.72 H) corresponds to uniform f ≈ 0.71 (70% of the weight supported), or to f_skin ≈ 0.72 above τ ≈ 10 (0.9–1.7% of the weight, interior RMS 0.6 H).
+  - E/P follows the photosphere height. At the last frame E/P − 1 is +5.04% (f = 0), +17.61% (f = 0.7) and +29.69% (f = 0.8); the film frame means are +1.49%, +4.93% and +7.55%.
+  - V/E follows the structure above τ = 1. At identical E (the f = 0.7 heights) the last-frame V/E − 1 is +0.34% (uniform), +1.01% (skin) and +5.95% (Gaussian tail); film frame means +0.10%, +0.25% and +0.96%.
+  - Uniform support up to f = 0.8 keeps V/E − 1 ≤ 0.17% (film) and ≤ 0.56% (last frame).
+  - Inner support (r ≲ 40–60 r_g) gives 92% of the uniform case's E change. Relativistic vertical gravity lowers the last-frame E/P − 1 by 2 points at f = 0.7.
+  - The /10 row interpolation misplaced the thin E surface between rows (τ_es up to 8). An aligned blending (atm11 `vblend=1`) puts τ_es = 1 on it exactly and changes the zero-force V/E by ≤ 0.009 points.
+  - Numerical spread ≤ 0.022 points (V/E) and ≤ 0.004 (E/P) at the last frame.
+  - RTX display, last frame, over 10 codes: V vs E 0.005% (f = 0), 0.15% (f = 0.7), 0.35% (skin), 1.60% (Gaussian tail); E at f = 0.7 vs f = 0, 1.8%. Large isolated differences are coverage changes at the atmosphere's edge.
+- **Status.** E stays the film reference with a stated support height; selective V for interior frames when support is concentrated near the photosphere or the tail is extended. The support level is not constrained by available evidence, so E/P is a height-parameterised sensitivity. Next I9 question (not started): the photosphere height and gradient at 8–40 r_g in a magnetically supported scenario-B disk, with its column, calibrated against radiation MHD.
+
 ## SCIENCE-01 / 10 vertical support of the scattering atmosphere (analysis only; presets unchanged)
 
 Details: [SCIENCE-01-10.md](SCIENCE-01-10.md); /09 corrections in [SCIENCE-01-09-corrections.md](SCIENCE-01-09-corrections.md).

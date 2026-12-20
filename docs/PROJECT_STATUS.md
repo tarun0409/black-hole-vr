@@ -1,6 +1,15 @@
 # Project status
 
-## SCIENCE-01 / 10 · 2026-12-20 (delivered; independent review pending)
+## SCIENCE-01 / 11 · 2026-12-21 (delivered; independent review pending)
+
+**I9 open.** Branch `science-01-iteration-11` from `b2f5b2e`. [Report](SCIENCE-01-11.md); bundle `renders/refinements/SCIENCE-01/11/independent-review.zip`. /10 recorded as accepted (conditional); clarifications in [SCIENCE-01-10-clarifications.md](SCIENCE-01-10-clarifications.md).
+- **Question:** how much extra support would change the image?
+- **Findings:** The old Gaussian's photosphere height (3.53–3.72 H) needs an extra upward force of 72–73% of gravity at τ_es = 1, equivalent to uniform support f ≈ 0.71 of gravity (70% of the weight) or to f_skin ≈ 0.72 above τ ≈ 10 (0.9–1.7% of the weight, interior a 0.6 H slab). E/P follows the photosphere height (last frame +5.04% at f = 0, +17.61% at f = 0.7, +29.69% at f = 0.8; film +1.49 / +4.93 / +7.55%); V/E follows the structure above it: at identical E the last-frame V/E − 1 is +0.34% (uniform), +1.01% (skin), +5.95% (Gaussian tail). Uniform support to f = 0.8 keeps V/E − 1 ≤ 0.17% over the film. The radiation-dominated vertical equations are exponentially ill-conditioned (relaxation replaces shooting); the /10 row interpolation misplaced the thin E surface (fixed by aligned blending, ≤ 0.009 points at zero force). RTX display at the last frame, V vs E over 10 codes: 0.15% (uniform), 0.35% (skin), 1.60% (Gaussian tail); E at f = 0.7 vs f = 0, 1.8%.
+- **Recommended:** keep E as the film reference with its height from a stated support assumption; selective V for interior frames when support is concentrated near the photosphere or the tail is extended (the same E height hides V − E changes of +0.28 to +6.88 points of P at the last frame); the support level is not constrained, so carry E/P as a height-parameterised sensitivity. P frozen; no production switch. Next I9 question (not started): the photosphere height and gradient at 8–40 r_g in a magnetically supported scenario-B disk with its column, calibrated against radiation MHD.
+- **Regression:** CPU 352 passed, 84 skipped; process-isolated GL 436 passed in 51 files, every file exit 0, no native crashes; conventional one-process GL not run (14.82 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact; sources unchanged at `00fefa4`.
+- **Next:** independent review. Stop before /12, deployment or production changes.
+
+## SCIENCE-01 / 10 · 2026-12-20 (delivered; accepted by independent review conditional on the grey static model, clarifications recorded in /11)
 
 **I9 open.** Branch `science-01-iteration-10` from `8eb29f0`. [Report](SCIENCE-01-10.md); bundle `renders/refinements/SCIENCE-01/10/independent-review.zip`. /09 recorded as accepted; corrections in [SCIENCE-01-09-corrections.md](SCIENCE-01-09-corrections.md).
 - **Question:** can the disk support the atmosphere we render?

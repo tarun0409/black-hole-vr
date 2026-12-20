@@ -39,8 +39,8 @@ def main(out=None):
         st = a["states"].get(n, {})
         L.append(f"| {n} | " + " | ".join((f"{st[k]['E/P-1']:+.2f} / {st[k]['V/E-1']:+.3f}" if k in st else "–") for k in STATES) + " |")
     L += ["", "### Last frame: changes against f0b (paired rays) and origin of the light", "",
-          "Percent of P for the changes. no-hit = rays without an E hit; shares by emission radius of the attenuated no-hit light and of the net V − E. |V − E|/E = sum over rays.", "",
-          "| Case | dE/P | dV/P | d(V−E)/P | no-hit / V | no-hit / net | no-hit 8–40 | no-hit ≥ 100 | no-hit ≥ 180 | net 8–40 | |V−E|/E |",
+          "Percent of P for the changes. no-hit = rays without an E hit; shares by emission radius of the attenuated no-hit light and of the net V − E. Σ abs(V − E)/E: per-ray absolute differences summed, over total E.", "",
+          "| Case | dE/P | dV/P | d(V−E)/P | no-hit / V | no-hit / net | no-hit 8–40 | no-hit ≥ 100 | no-hit ≥ 180 | net 8–40 | Σ abs(V − E)/E |",
           "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for n in ORDER:
         r = a["states"].get(n, {}).get("last")
@@ -67,6 +67,28 @@ def main(out=None):
             cell = lambda k: f"{c[k]['V/E-1'] - base[k]['V/E-1']:+.4f}" if k in c and k in base else "–"
             dep = f"{c['last']['E/P-1'] - base['last']['E/P-1']:+.4f}" if "last" in c else "–"
             L.append(f"| {n} | {cell('14rg')} | {cell('3rg')} | {cell('horizon')} | {cell('last')} | {dep} |")
+    dp = B / "analysis/display11.json"
+    if dp.exists():
+        d = json.loads(dp.read_text(encoding="utf-8"))
+        cov = json.loads((B / "analysis/coverage11.json").read_text(encoding="utf-8")) if (B / "analysis/coverage11.json").exists() else {}
+        P = (("volume_f0b_vs_es_f0b", "V vs E, f = 0"), ("volume_f70_vs_es_f70", "V vs E, f = 0.7"), ("volume_skm70_vs_es_skm70", "V vs E, skin matched"),
+             ("volume_hg70_vs_es_hg70", "V vs E, Gaussian matched"), ("es_f70_vs_es_f0b", "E: f = 0.7 vs f = 0"), ("es_f70_vs_es", "E: f = 0.7 vs old Gaussian"),
+             ("es_skm70_vs_es_f70", "E: skin matched vs f = 0.7"), ("volume_skm70_vs_volume_f70", "V: skin matched vs f = 0.7"),
+             ("volume_hg70_vs_volume_f70", "V: Gaussian matched vs f = 0.7"), ("volume_vs_es", "V vs E, old Gaussian (/09)"))
+        L += ["", "### Display (RTX 3050)", "", f"{d['renderer']}, driver {d['driver']}. Fraction of the sphere over 1 / 3 / 10 RGB16/257 maximum-channel codes (percent), "
+              "mean and max (codes), within the forward 100° window over 10 (percent of the window), and the share of the over-10 area where sky coverage changes.", ""]
+        for lab, st in d["states"].items():
+            L += [f"**{lab}**", "", "| Pair | over 1 / 3 / 10 | mean | max | forward 100°, over 10 | coverage share |", "| --- | --- | ---: | ---: | ---: | ---: |"]
+            for k, nm in P:
+                m = st["matched"][k]
+                c = cov.get(lab, {}).get(k, {}).get("share_with_coverage_change")
+                L.append(f"| {nm} | {100 * m['over_1']:.4f} / {100 * m['over_3']:.4f} / {100 * m['over_10']:.4f} | {m['mean']:.3f} | {m['max']:.1f} | "
+                         f"{100 * m['regions']['forward100']['within_over_10']:.5f} | {'–' if c is None else f'{100 * c:.0f}%'} |")
+            for n, r in st["residual"].items():
+                L.append(f"| change of signed V − E, {n} vs f = 0 | {100 * r['over_1']:.4f} / {100 * r['over_3']:.4f} / {100 * r['over_10']:.4f} | – | {r['max']:.1f} | – | – |")
+            lin = st["linear"]
+            L += ["", "Linear light (fraction of P): " + "; ".join(f"{n}: dE {lin[n]['E']['signed_over_P']:+.4f}, dV {lin[n]['V']['signed_over_P']:+.4f}, d(V − E) {lin[n]['D']['signed_over_P']:+.4f}"
+                                                      for n in ("f70", "skm70", "hg70")) + ".", ""]
     text = "\n".join(L) + "\n"
     if out:
         Path(out).write_text(text, encoding="utf-8", newline="\n")
