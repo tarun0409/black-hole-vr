@@ -11749,7 +11749,7 @@ Return docs/SCIENCE-01-08.md and renders/refinements/SCIENCE-01/08/independent-r
 ## 2026-12-20 · SCIENCE-01 / 09 — Which disk boundary actually changes the interior view?
 
 - **Received:** 2026-12-20, as `SCIENCE-01-09-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/09/brief/`); includes the independent review of /08. To start from the completed /08 tip (`cdd021b`).
-- **Status:** delivered 2026-12-20 for independent review (docs/SCIENCE-01-09.md; renders/refinements/SCIENCE-01/09/independent-review.zip).
+- **Status:** delivered 2026-12-20 (docs/SCIENCE-01-09.md; renders/refinements/SCIENCE-01/09/independent-review.zip); accepted by independent review with corrections, recorded in docs/SCIENCE-01-09-corrections.md (SCIENCE-01/10).
 
 ```text
 # Cosmic Engine · SCIENCE-01/09 · Which disk boundary actually changes the interior view?
@@ -11803,4 +11803,60 @@ Conclude which intervention measurably changes the view, where, and whether it c
 Run the CPU suite, process-isolated GL regression and all eleven freezes on the final sources. Record renderer, timing, memory, skips, failures, command lines, exact revisions, assumptions and rollback. Verify the patch on a clean export and check ZIP paths, CRCs and hashes.
 
 Return `docs/SCIENCE-01-09.md` and `renders/refinements/SCIENCE-01/09/independent-review.zip`. Include the identical report, brief, /08 corrections, changed code and applicable patch, hashes, tests and logs, compact state integrals, paired ray and radial evidence, matched views, and lossless RGB16 with decoder at the last frame and one intermediate state. Include a small standalone reconstruction script for the principal overlap, intervention, film and display tables. Leave large working arrays local with hashes. Stop for independent review.
+```
+
+## 2026-12-20 · SCIENCE-01 / 10 — Can the disk support the atmosphere we render?
+
+- **Received:** 2026-12-20, as `SCIENCE-01-10-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/10/brief/`); includes the independent review of /09. To start from the completed /09 tip (`8eb29f0`).
+- **Status:** in progress.
+
+```text
+# Cosmic Engine · SCIENCE-01/10 · Can the disk support the atmosphere we render?
+
+Complete this iteration locally through implementation, validation, regression and independent-review packaging. Start at the completed /09 tip including records. Check the worktree, preserve unrelated files, follow AGENTS.md and the repo conventions, log this brief verbatim in requirements.md, and update snapshots.md and the science records. Keep /08 and /09 raw evidence intact. I8 closed, I9 open. Analysis only. Preserve production thin C200 and combination `65a8995d90f64873`, defaults, presets and production shaders. No master changes, Phase 6, publishing, push or destructive cleanup.
+
+## Decision
+
+Determine how a vertically supported density profile changes the electron depth-one surface E and the distributed transfer V, compared with the /09 Gaussian and /08 tail variations. Keep P as the frozen plane. Decide whether E remains adequate for film comparisons, where full V still matters and whether the tested profile range needs revising. A conditional solution with an explicit heating and support model is useful. Do not claim a unique physical atmosphere or a universal bound from the one-zone data.
+
+## Independent review to record
+
+Accept the /08 corrections and the /09 conclusion that changing the column smoothly near either boundary has a small interior effect compared with changing the vertical profile. Keep E for film comparisons, V selectively for the interior and Hy diagnostic. The independent review checked ZIP integrity, both reports and brief, all 27 source-manifest hashes, the 12 corrected /08 film rows, playback radii, survey sums, radial bins and both compact RGB16 checkpoints. Add a concise /09 correction to the report package and project records.
+
+- The main survey has 768² = 589,824 rays per state. B = 1024 is orbit steps per π. Compute maxima from all states, including R = 1, and name the observable. For the combined 1 + 20 r_g tapers the change in 100(V−E)/P reaches +0.06016 points at R = 1 for Gaussian (seven checks +0.05564 to +0.07239), +0.10081 at R = 1.25 for p = 1.5, and +0.03532 at the last frame for p = 3. The blanket 0.03 ceiling fails. The p = 1.5 interaction reaches about 1.43e−5 points at R = 8. The changes are small, sometimes resolved. For the corresponding strict interior mean of 100(V/E−1) the shifts are +0.01862, +0.03619 and +0.01009 points.
+- The last-frame 0.04224% of the sphere above ten codes is the Gaussian combined-taper change in the signed V−E residual. Display coverage was five Gaussian checkpoints. Neither the heavy-tail peak at R = 1.25 nor the Gaussian peak at R = 1 has a matched /09 display test for that profile and state. Separate smooth tapers, sharp displacements, wall conventions and source-off controls. The sampled opening trend does not prove mathematical divergence as width tends to zero. Gas inside the ISCO remains untested. Reuse existing data for these corrections.
+- At the last frame, 8–40 r_g supplies 92.39% of Gaussian V on rays missing E and 83.46% of the net V−E by radial bin accounting. At the horizon the corresponding shares are 80.26% and 83.66%. Prioritize these annuli while retaining the full support for transfer. Emission location alone does not measure sensitivity to a local change.
+
+## 1. Reproduce the force check before changing the tracer
+
+Use scenario B from `tools/journey01_disk.py`, the one-zone inputs from `tools/light02_scenario.py` and the exact /09 baseline model table. Confirm the mass, luminosity, Page–Thorne per-face flux F₀, two-sided Σ, one-sided scattering depth τ₀, H, and units. Audit the meaning of H in the one-zone equations and its reuse as Gaussian RMS height. Keep H as a comparison scale when solving for the vertical structure.
+
+Reproduce this independent diagnostic at the existing rows nearest cylindrical radii 8, 10, 14, 16, 20, 30 and 40 r_g. It is a new controlled test under specified assumptions. Use SI, vertical acceleration Qz with Q = GM/r³ as in the one-zone code, column m measured downward from the surface, m₀ = Σ/2 = τ₀/κ_es, and u = sqrt(2/π). Assume constant heating per mass, F(m) = F₀(1−m/m₀), constant scattering opacity, and a grey Eddington temperature proxy with gas and radiation temperatures identified.
+
+- Gaussian half-column weight W = u m₀ Q H. Integrated radiation force ΔP_rad = κ_es F₀ m₀/(2c). Gas pressure at the midplane P_g0 = u m₀ k_B T₀/(H μ m_p), with T₀⁴ = 3 F₀ (τ₀/2 + 2/3)/(4 σ_SB) and negligible surface gas pressure.
+- Check the fractional support deficit 1 − (P_g0 + ΔP_rad)/W by analytic and independent numerical integration. Using κ_es = 0.034 m²/kg, μ = 0.62 and unrounded table radii gives about 0.3703–0.3727. This is a pressure-budget diagnostic specific to that closure. It says nothing directly about the size or sign of a brightness error. If it differs, reconcile inputs before interpreting it.
+- Plot or tabulate the cumulative force residual against column and height, including the scattering layers. Compare the Gaussian with p = 1.5 and 3 at the same column and RMS height. Distinguish missing pressure support from the freedom to change the density, heating or gravity. State explicitly which residual is local and which is integrated.
+
+## 2. Solve a minimal vertical model
+
+Use a one-dimensional, plane-parallel, grey hydrostatic calculation in each annulus as a controlled alternative. For methodological context see [Hubeny & Hubeny, equations 33–42](https://arxiv.org/pdf/astro-ph/9804288) and [Blaes et al. on magnetic support](https://arxiv.org/abs/astro-ph/0601380). Document assumptions and departures. A full non-LTE or radiation-MHD calculation is outside this iteration.
+
+1. Fix F₀ and m₀. For the baseline heating above, solve dz/dm = −1/ρ_gas and dP_g/dm = Qz − κ_es F(m)/c with a stated equation of state and consistent grey temperature closure. Equivalently solve total pressure once. Enforce reflection symmetry with z(m₀) = 0, F(m₀) = 0 and the correct outward flux at the surface. Treat the low-column boundary by asymptotics or a converged finite cutoff. Do not add radiation force twice, prescribe a Gaussian height to the solution, or silently clip negative pressures.
+2. Start with the seven radii. Check one alternative normalized heating law, for example F = F₀[1−(m/m₀)²], varying only that assumption. Separately test a justified relativistic vertical gravity correction with documented coordinates and units at the key annuli. Keep the original one-zone column fixed when isolating these effects. Identify any unsupported, inverted or unstable layers and report the limits of a static grey model. Leave magnetic or turbulent support as an explicit uncertainty unless independently constrained. Do not tune it to match a desired image.
+3. Verify column, midplane symmetry, force balance, luminosity and convergence under mesh and top-boundary refinement. Recover the analytic isothermal gas-only Gaussian with radiation force disabled in a separate test. Cross-check representative annuli by independent quadrature or a second solution method. Compare RMS height, heights at τ_es = 10, 1, 0.1 and 0.01 where defined, density gradients and the high-altitude column against /08. Use both r_g and H units.
+4. Extend converged profiles across the emitting disk using verified radial interpolation. Test sensitivity to low-column rows near 6, poorly constrained outer rows and radial resolution. If an equilibrium fails, show why and quantify the affected light. Carry through a clearly labelled fallback sensitivity using the old profiles outside the valid range with a smooth transition and a transition-width check. Never report a mixed model as a fully solved disk.
+
+## 3. Measure the effect on the film
+
+- Keep /09 sharp C200 support and wall convention, b = 2.06, orbital kinematics, ray schedule, source law, spectral response, calibration and exposure fixed. The grey solution supplies density and scattering depth. Keep the prescribed visible source based on the same effective temperature to isolate geometry. Describe this as a transfer sensitivity. Keep energy balance of the structural calculation separate from the prescribed visible source.
+- Derive E, its normal and V extinction from the same monotone column/height data. Handle optically thin rows, tangencies and grazing tails. Check the tracer’s profile-specific curvature approximation and any search window, cutoff or lookup inherited from the analytic profiles. Reproduce /09 via a tabulated Gaussian control. Include independent direct ray integration for bright misses, affected hits, critical directions and a uniform sample. Test the vertical and grazing optical depths and convergence of the paired differences.
+- At the opening, R near 14, 5, 3, 2, 1.6, 1.25, 1 and the actual last frame, report changes in E/P, V/P, V/E−1, 1−E/V, signed and absolute differences, redistribution, no-hit shares and radial origin. Separate common movement of E and V from their difference. Compare against the /08 p = 1.5, 2, 3 values. Attribute shape versus height using an RMS-matched Gaussian control if material. Avoid inferring a boundary effect from ray labels.
+- Use matched playback estimates for the baseline and decision-changing cases, 21 states checked against 41 or equivalent refinement, over 27,000 frames. Separate direct frame means, ratios of integrated light and the 2,024 strict interior frames. Frame 24,975 is the horizon. Bound sampling error at the actual extrema. If the tested family fails to constrain the result, state exactly which freedom remains.
+- On the verified local RTX 3050, retain 4 GB safeguards and matched I6 presentation. Reuse unchanged controls. Render decisive cases at an exterior control, the horizon, the largest measured interior departure and the last frame. Include R = 1 if distinct and material. Measure changes within E and V and in the signed residual, matched sky and subpixels, linear light and RGB16/257 maximum-channel thresholds 1, 3, 10, mean, max, solid-angle-weighted sphere, six disjoint faces and the separate forward 100° window. Keep within-window percentages separate from shares. Do not extrapolate stills to film-wide display or temporal claims.
+
+## Delivery
+
+Give a decision with assumptions, numerical spread and remaining physical uncertainty. Identify the next material I9 question without starting /11. Run CPU tests, process-isolated GL regression and all eleven freezes on the final sources. Record device, timings, memory, failures, skips, commands, revisions and rollback. Verify patch applicability on a clean export, ZIP paths, CRCs and hashes.
+
+Return `docs/SCIENCE-01-10.md` and `renders/refinements/SCIENCE-01/10/independent-review.zip`. Include the identical report, brief, /09 corrections, patch and source hashes, tests and logs, compact annulus profiles and force residuals, key rays, state integrals and frame radii, comparison views, lossless RGB16 for the last and peak intermediate checkpoints, plus a small standalone script to reconstruct the main tables and display metrics. Keep large arrays local with hashes. Stop for independent review.
 ```
