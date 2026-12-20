@@ -377,7 +377,7 @@ Regression ran on the final sources, `renders/refinements/SCIENCE-01/10/regressi
 | Sources | Unchanged during the run (HEAD `08c5f0a` before and after) |
 | GPU device | RTX 3050 confirmed from GL_RENDERER for the display run; no other GPU job ran alongside it or the GL suite |
 
-Added after the regression began: the report and the records (no code).
+Added after the regression began: the report, the records, and a packaging fix in `tools/science10_bundle.py` (the compact RGB16 evidence was excluded by a size cap meant for the model tables; CPU only, not exercised by the suites).
 
 ## 10. Files and artifacts
 
