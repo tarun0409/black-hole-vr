@@ -681,7 +681,21 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
-## 2026-12-20 · SCIENCE-01/08 upper atmosphere: one surface for the film; full distributed transfer as a selective, bracketed interior reference (pending review)
+## 2026-12-20 · SCIENCE-01/09 disk boundaries: no boundary changes the interior view; reference decision unchanged (pending review)
+
+**/08 review (received with the /09 brief).** Accepted for the tested family and the reference decision: E for the film, V as the selective interior reference across profile tails, Hy a diagnostic only. Boundary attribution left open. Corrections reproduced and recorded in [SCIENCE-01-08-corrections.md](SCIENCE-01-08-corrections.md): overlapping inner/outer labels (not an edge measurement), label moves, bit identity stated precisely, weighted no-hit statements, film range from +0.5103%, hybrid recovery 10.99% integrated vs 20.74% frame-mean ratio, 2,024 strict interior frames (Gaussian +4.2499%, share 15.3254%).
+
+**Recommended.** Decision unchanged: the depth-one surface for the film; full distributed transfer as the selective interior reference bracketed over the vertical tail; the hybrid a diagnostic only. Next I9 question (not started): the vertical structure of the upper atmosphere at 8–40 r_g; the outer-rim treatment second, only if the opening frames carry a scientific claim; plunging-region gas untested. No default, preset, shader or master changed; I8 closed, I9 open.
+
+**Evidence.** No disk boundary measurably changes the interior view. C2 tapers of the column at the inner edge (0.05, 0.25, 1 r_g) and the outer rim (1, 5, 20 r_g), alone and together, with H and T held and E recomputed (no face where τ0 ≤ 1), change D = V − E at the interior states by at most 0.03% of P (last-frame baseline 7.40%; profile spread ±4–5 points), additively (interaction ≤ 1e-5 points), for p = 2, 1.5 and 3; the strict-interior film V/E − 1 by ≤ 0.04 points; on the RTX display the signed V − E residual by ≤ 0.042% of the sphere over 10 codes at the last frame (V vs E 1.66%). Numerical spread of those changes 0.01–0.02 points. The no-hit light is emitted at 8–40 r_g (median 15–17 r_g at the last frame, 0.003% below 7 r_g); the /08 'inner edge 54%' was a geometric label. The inner column is self-tapered: 6–7 r_g supplies 3.6% of the last-frame residual. The outer rim matters only at the opening: a taper replaces the black-wall convention by a lit lateral face, V/E − 1 at 300 r_g +0.35% (20 r_g taper) to +35.6% (0.05 r_g), with no convergent zero-width limit; film frame mean +0.03 to +0.27 points, integrated ≤ 0.007, strict interior ≤ 0.006; display ≤ 0.16% of the sphere over 10 codes at the opening. A sharp inner displacement exposes a hot lateral face (D ×76 of P) unless the black-wall rule is mirrored at the inner edge (then +0.37% of P).
+
+**Alternatives.** Attribute the excess to the inner edge (rejected: a geometric label; tapers and source-off bands change it by ≤ 3.6%); adopt a tapered outer rim (not adopted: changes only the opening, through an unconstrained lateral source; zero-width limit divergent); a sharp displaced edge as the control (rejected without a wall rule: exposes a hot lateral face).
+
+**Revisit when** the opening frames carry a scientific claim (outer rim), when gas inside the ISCO is modelled, or when a constrained vertical structure replaces the profile family.
+
+Reference: [SCIENCE-01-09.md](SCIENCE-01-09.md); `renders/refinements/SCIENCE-01/09/independent-review.zip`.
+
+## 2026-12-20 · SCIENCE-01/08 upper atmosphere: one surface for the film; full distributed transfer as a selective, bracketed interior reference (accepted by independent review; corrections recorded in /09)
 
 **/07 review (received with the /08 brief).** Accepted: the 120-ray sign discrepancy was angular sampling; the source-slope comparison holds within the tested family (main film V/E − 1 +1.00468% at b = 2.06, +0.99083% at 1.5). Interpretation corrected in the new records: V/E − 1 and 1 − E/V kept apart; the no-hit shares not yet a proof of grazing; "never forward" replaced by forward-window shares; the stress-case jitter reported separately.
 

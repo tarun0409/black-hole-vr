@@ -1,6 +1,15 @@
 # Project status
 
-## SCIENCE-01 / 08 · 2026-12-20 (delivered; independent review pending)
+## SCIENCE-01 / 09 · 2026-12-20 (delivered; independent review pending)
+
+**I9 open.** Branch `science-01-iteration-09` from `cdd021b`. [Report](SCIENCE-01-09.md); bundle `renders/refinements/SCIENCE-01/09/independent-review.zip`. /08 recorded as accepted; corrections in [SCIENCE-01-08-corrections.md](SCIENCE-01-08-corrections.md).
+- **Question:** which disk boundary actually changes the interior view?
+- **Findings:** No disk boundary measurably changes the interior view. C2 tapers of the column at the inner edge (0.05, 0.25, 1 r_g) and the outer rim (1, 5, 20 r_g), alone and together, with H and T held and E recomputed (no face where τ0 ≤ 1), change D = V − E at the interior states by at most 0.03% of P (last-frame baseline 7.40%; profile spread ±4–5 points), additively (interaction ≤ 1e-5 points), for p = 2, 1.5 and 3; the strict-interior film V/E − 1 by ≤ 0.04 points; on the RTX display the signed V − E residual by ≤ 0.042% of the sphere over 10 codes at the last frame (V vs E 1.66%). Numerical spread of those changes 0.01–0.02 points. The no-hit light is emitted at 8–40 r_g (median 15–17 r_g at the last frame, 0.003% below 7 r_g); the /08 'inner edge 54%' was a geometric label. The inner column is self-tapered: 6–7 r_g supplies 3.6% of the last-frame residual. The outer rim matters only at the opening: a taper replaces the black-wall convention by a lit lateral face, V/E − 1 at 300 r_g +0.35% (20 r_g taper) to +35.6% (0.05 r_g), with no convergent zero-width limit; film frame mean +0.03 to +0.27 points, integrated ≤ 0.007, strict interior ≤ 0.006; display ≤ 0.16% of the sphere over 10 codes at the opening. A sharp inner displacement exposes a hot lateral face (D ×76 of P) unless the black-wall rule is mirrored at the inner edge (then +0.37% of P).
+- **Recommended:** decision unchanged: the depth-one surface for the film; full distributed transfer as the selective interior reference bracketed over the vertical tail; the hybrid a diagnostic only. Next I9 question (not started): the vertical structure of the upper atmosphere at 8–40 r_g; the outer-rim treatment second, only if the opening frames carry a scientific claim; plunging-region gas untested. Production plane, crop and working combination `65a8995d90f64873` unchanged.
+- **Regression:** CPU 331 passed, 84 skipped; process-isolated GL 415 passed in 49 files, every file exit 0, no native crashes; conventional one-process GL not run (13.74 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact; sources unchanged at `55140dd`.
+- **Next:** independent review. Stop before /10, deployment or production changes.
+
+## SCIENCE-01 / 08 · 2026-12-20 (delivered; accepted by independent review, corrections recorded in /09)
 
 **I9 open.** Branch `science-01-iteration-08` from `0b6dade`. [Report](SCIENCE-01-08.md); bundle `renders/refinements/SCIENCE-01/08/independent-review.zip`. /06 and /07 recorded as reviewed.
 - **Question:** does the upper atmosphere require a separate interior reference?

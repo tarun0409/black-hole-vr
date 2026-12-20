@@ -11749,7 +11749,7 @@ Return docs/SCIENCE-01-08.md and renders/refinements/SCIENCE-01/08/independent-r
 ## 2026-12-20 · SCIENCE-01 / 09 — Which disk boundary actually changes the interior view?
 
 - **Received:** 2026-12-20, as `SCIENCE-01-09-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/09/brief/`); includes the independent review of /08. To start from the completed /08 tip (`cdd021b`).
-- **Status:** in progress.
+- **Status:** delivered 2026-12-20 for independent review (docs/SCIENCE-01-09.md; renders/refinements/SCIENCE-01/09/independent-review.zip).
 
 ```text
 # Cosmic Engine · SCIENCE-01/09 · Which disk boundary actually changes the interior view?
