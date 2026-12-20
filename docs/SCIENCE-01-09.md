@@ -343,7 +343,7 @@ Regression ran on the final sources, `renders/refinements/SCIENCE-01/09/regressi
 | Sources | Unchanged during the run (HEAD `55140dd` before and after) |
 | GPU device | RTX 3050 confirmed from GL_RENDERER for the display run; no other GPU job ran alongside it or the GL suite |
 
-Added after the regression began: `tools/science09_tables.py`'s output, the report and the records (no code).
+Added after the regression began: `tools/science09_tables.py`'s output, the report and the records; `tools/science09_bundle.py` now also packs the per-ray probe arrays (packaging only, CPU).
 
 ## 11. Files and artifacts
 

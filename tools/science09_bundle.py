@@ -70,7 +70,7 @@ def main():
                 z.writestr(name, scrub(p.read_text(encoding="utf-8", errors="replace")))
             elif keep and p.suffix == ".png" and not runner_png:
                 z.write(p, name)
-            elif keep and p.suffix == ".npz" and name.startswith("analysis/compact-rgb16-"):
+            elif keep and p.suffix == ".npz" and name.startswith(("analysis/compact-rgb16-", "cpu/probes/")):
                 z.write(p, name)
             else:
                 left.append({"file": name, "bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
