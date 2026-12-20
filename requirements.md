@@ -11808,7 +11808,7 @@ Return `docs/SCIENCE-01-09.md` and `renders/refinements/SCIENCE-01/09/independen
 ## 2026-12-20 · SCIENCE-01 / 10 — Can the disk support the atmosphere we render?
 
 - **Received:** 2026-12-20, as `SCIENCE-01-10-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/10/brief/`); includes the independent review of /09. To start from the completed /09 tip (`8eb29f0`).
-- **Status:** in progress.
+- **Status:** delivered 2026-12-20 for independent review (docs/SCIENCE-01-10.md; renders/refinements/SCIENCE-01/10/independent-review.zip).
 
 ```text
 # Cosmic Engine · SCIENCE-01/10 · Can the disk support the atmosphere we render?

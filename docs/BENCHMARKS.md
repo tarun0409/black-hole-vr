@@ -1,5 +1,12 @@
 # Benchmarks
 
+## SCIENCE-01 iteration 10 (2026-12-20, RTX 3050, GL_RENDERER checked)
+
+Details: [SCIENCE-01-10.md](SCIENCE-01-10.md) section 7. `NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2`, `3.3.0 NVIDIA 576.28`; nothing else on the GPU (nvidia-smi 0 MiB before), 58-60 °C.
+- **Display (presentation, not GPU execution time):** `tools/science08/replay08.py` unchanged, 2048 × 1024, look I6, srgb-bt709, 10-bit, 7 kinds per state, five states; median repeat 154-175 ms, first call 155-438 ms; process peak 0.88 GiB working set, 1.1 GiB commit; GL_NVX 3.93 of 4.00 GiB available; eviction counter unchanged during the run (15,875, system total).
+- **Offline CPU tracer (throughput):** MSVC `/O2 /openmp /fp:precise`, 14 threads. `rays` survey per state at N 768: tabulated Gaussian 3.5-7.9 s, solved profile with skin splitting 6.4-15.2 s (21 states 245 s against 354 s including the reduction); map trace 4096 × 2048 rays: 3-13 s (Gaussian profiles), 9-138 s (solved; 14 r_g slowest). Vertical solve, 199 rows: about 40 s (NumPy).
+- **Not measured:** GPU execution time alone.
+
 ## SCIENCE-01 iteration 09 (2026-12-20, RTX 3050, GL_RENDERER checked)
 
 Details: [SCIENCE-01-09.md](SCIENCE-01-09.md) section 8. `NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2`, `3.3.0 NVIDIA 576.28`; nothing else on the GPU (nvidia-smi 0 MiB before the run).
