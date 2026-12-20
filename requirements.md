@@ -11693,7 +11693,7 @@ Return the exact paths to docs/SCIENCE-01-07.md and renders/refinements/SCIENCE-
 ## 2026-12-19 · SCIENCE-01 / 08 — Does the upper atmosphere require a separate interior reference?
 
 - **Received:** 2026-12-19, as `SCIENCE-01-08-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/08/brief/`); includes the independent review of /07. To start from the completed /07 tip (`0b6dade`).
-- **Status:** delivered on 2026-12-20; independent review pending. See [SCIENCE-01-08.md](docs/SCIENCE-01-08.md).
+- **Status:** delivered on 2026-12-20; accepted by independent review for the tested atmosphere family and the reference decision (recorded with /09; corrections in [SCIENCE-01-08-corrections.md](docs/SCIENCE-01-08-corrections.md)). See [SCIENCE-01-08.md](docs/SCIENCE-01-08.md).
 
 ```text
 # Cosmic Engine · SCIENCE-01/08 · Does the upper atmosphere require a separate interior reference?
@@ -11744,4 +11744,63 @@ Use local RTX 3050 with existing 4 GB guardrails, device verification and matche
 Conclude which contribution dominates, whether the effect survives plausible alternatives and whether one surface, a selective reference, or stronger physics is justified. Identify the next consequential I9 issue without starting /09. Run CPU tests, isolated GL regression and all eleven freezes on final sources. Record timings, memory, renderer, exact methods, assumptions, numerical limits, failures, skips, rollback and project records.
 
 Return docs/SCIENCE-01-08.md and renders/refinements/SCIENCE-01/08/independent-review.zip. Package the identical report, brief, source hashes, applicable patch, tests, logs, commands, compact per-state integrals and ray samples, matched views, lossless RGB16 evidence and decoder for the last and one intermediate state. Include enough data to reconstruct the no-hit split and film estimates. Keep large working arrays local with hashes. Verify CRCs, paths, hashes and patch applicability. Stop for independent review.
+```
+
+## 2026-12-20 · SCIENCE-01 / 09 — Which disk boundary actually changes the interior view?
+
+- **Received:** 2026-12-20, as `SCIENCE-01-09-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/09/brief/`); includes the independent review of /08. To start from the completed /08 tip (`cdd021b`).
+- **Status:** in progress.
+
+```text
+# Cosmic Engine · SCIENCE-01/09 · Which disk boundary actually changes the interior view?
+
+Complete this iteration locally through implementation, independent numerical checks, matched display evidence, regression and packaging. Start from the completed /08 tip including its records. Inspect the worktree, preserve unrelated work, follow AGENTS.md and repository conventions, and log this brief verbatim in requirements.md. Update snapshots.md and the project records. Keep the original /08 evidence intact.
+
+I8 closed, I9 open. Production remains the thin C200 plane and working combination `65a8995d90f64873`. Keep defaults, presets, production shaders, master and Phase 6 untouched. No publishing, push or destructive cleanup. Keep the experiments in analysis tools. Return the two artifacts below without a source ZIP.
+
+## Independent review to record
+
+Accept /08 for the tested atmosphere family and the reference decision. Keep E (vertical electron-depth-one surface) for film comparisons and full V (distributed transfer) as a selective interior reference across profile tails. Retain Hy only as a diagnostic. The attribution to a specific boundary remains open.
+
+The independent review verified the 203 ZIP entries by CRC, matching report and brief, 36 file hashes, playback estimates, the supplied N = 768 rays, and directly paired RGB16 comparisons at 1.25 r_g and the last frame. Gaussian V/E − 1 is +1.0047% as a 27,000-frame mean and +0.8842% as a ratio of integrated light. The last frame gives +6.2398% at N = 768 and +6.2321% at N = 3072. The Gaussian V versus E over-ten-code fractions are 1.11224% and 1.66301% of the sphere at the two supplied checkpoints.
+
+Write a short /08 correction in the records and include it in the review bundle. Reproduce these findings locally before using them.
+
+- At the last frame, rays missing E carry 3.9121% of total V, 66.6081% of signed V − E and 61.2701% of the absolute difference. The grazing signal is well supported. However, the /08 classifier gives the inner flag priority over the outer flag. Of the 12,766 luminous rays assigned to inner after excluding thin rows and missed roots, 10,270 also have the outer flag. They carry 99.9966% of that class’s light. As shares of the total net excess, both flags account for 53.87887%, inner alone 0.00183%, outer alone 12.43412%, thin 0.29331%. These are geometric labels within the search window. Neither the 53.88% nor the 0.00183% measures the effect of changing the inner boundary.
+- At the horizon in p15 versus k-p15-eps15, changing the cutoff moves the inner label from 0.3865% to 13.74% of net excess while V/E − 1 stays +5.05402%. At 1.25 r_g the base versus p2m inner share moves from 10.5325% to 0.0805%. Check the actual tiny numerical differences before claiming bit identity. The reported emission-radius histogram bins per-ray mean radii. Compute segment contributions below to locate the light itself.
+- At the last frame 12 luminous no-hit rays dip below 3.5 H and five reach vertical depth ≥ 0.5. These carry negligible power and are in the thin-row subset. Use weighted statements and report exceptions. The tested film range including combo-light begins at +0.5103%. Distinguish integrated recovery by Hy (10.99% of Gaussian film net) from the ratio of frame-mean gains over E (20.74%). Restrict temporal conclusions to the measured linear-light samples.
+- cpu/summary08.json counts 2,025 interior frames. The scheduled horizon frame 24,975 evaluates to about 1.9999999999998. Classify the horizon explicitly and use frames 24,976–26,999 for the strict interior, 2,024 frames. Test the boundary and regenerate corrected tables from existing surveys. Expect Gaussian interior +4.2499% and 15.3254% of film integrated excess. No need to rerender /08.
+
+## 1. Separate crossing, emission and attenuation
+
+Reproduce the /08 Gaussian baseline on common rays with b = 2.06, unchanged orbit, orientation, calibration, spectrum, source law and exposure. Use R for the observer, ρ for disk cylindrical radius. Include R near 14, 5, 3, 2, 1.6, 1.25, 1 and the actual final frame near 0.75036343 r_g. Reuse verified existing controls.
+
+- Trace ordered crossings of both cylinders and the midplane independently of the atmospheric search window and optical-depth early termination. Track direction, image order, height, actual local opacity and foreground transmission. Distinguish geometric crossings from those within material. Keep the legacy flags separately. Give inner only, outer only, both and neither, cross-tabulated by hit, thin-row, dark wall and missed-root status. Test that changing the search padding alone leaves geometry and converged light stable.
+- Accumulate the actual attenuated V contribution of each segment into radial bins, splitting at bin boundaries. Include fine bins close to 6 and 200 and resolve the bright annuli in between. Bin E by first physical hit. Track transmission, V emitted before and after the E hit, and surviving sky separately. Sum the bins back to the unbinned totals. Keep changes on rays that gain or lose E hits. Report any missed roots and dim tails separately.
+- Inspect selected bright double-crossing rays and comparable controls with a distinct integration method. Include rays near tangencies, radial cutoffs, the critical cone and τ_vertical = 1, plus a uniform validation sample. Diagnose root or truncation errors before interpreting the edge experiment.
+
+## 2. Change the boundaries on paired rays
+
+The primary experiment is a controlled sensitivity test within the existing disk model. Keep the same physical quantities on the shared disk. Do not change mass, accretion rate, flux normalization, disk age, exposure or the orbit to compensate.
+
+- Start with the original sharp support 6 ≤ ρ ≤ 200. Smoothly reduce the scattering column to zero over a resolved narrow band just outside 6, then separately just inside 200, then both. Use a differentiable monotone taper. State widths in r_g and local H, justify them from the model and test at least two widths per edge plus the zero-width limit. Show actual changes to the depth-one height and column. Hold the prescribed temperature and H of the remaining gas fixed for this experiment. Recompute opacity, source depth, the E locus, normals, transmission and any wall behavior consistently. Handle τ₀ < 1 without a fictitious E face and retain V there. Freeze the original P as a common denominator.
+- Include a separate sharp-boundary displacement control at each edge within the table domain, paired to the taper widths or removed column. Distinguish loss of emitting area from a change in opacity or occultation. Use a source-disabled control at fixed opacity or a formal transfer decomposition to separate removed local emission from light revealed or obscured farther along the ray. Include the sky once. Check the opening R = 300 for outer-wall effects.
+- For each observable Q report Q₀, Qᵢ − Q₀, Qₒ − Q₀ and Qᵢₒ − Qᵢ − Qₒ + Q₀. State the signs, absolute units and denominators. Evaluate V/P₀, E/P₀, (V − E)/P₀ and V/E − 1 separately. Retain total absolute per-ray differences and signed changes so cancellation and common brightness changes are visible. Report results on fixed baseline ray groups as well as the full sphere. Compare the effects with the /08 profile spread. Repeat the decisive cases for p = 1.5 and 3 at least at the horizon, 1.25 r_g and last frame.
+- These interventions measure sensitivity to the specified edge treatments. They cannot determine the luminosity of gas inside the ISCO. Keep the primary experiment free of assumed plunging-region emission, inward extrapolation of circular orbits or a new production disk. Explicitly identify what remains unconstrained. If a physical inflow model is warranted, say which measured effect motivates it.
+
+## 3. Numerical and VR decision
+
+Use the smallest runs that resolve the decision. Start at the key states. Refine the radial table, path step, angular grid with shifted nodes or jitter, and search padding separately. Recheck the optical-depth cap, support and termination logic. Resolve paired changes against their own convergence spread. Mark unresolved signs as such. Add automated tests for overlap accounting, horizon membership, zero perturbation, bin closure, wall and thin-row limits, transmission and independent ray agreement.
+
+Carry the baseline and consequential cases through matched 21-state playback estimates over all 27,000 frames. Verify the decision with 41 states or equivalent local refinement. Separate direct frame means, integrated ratios and strict interior results. Include any significant early exterior effect. Use existing evidence when settings and hashes match.
+
+Use the local RTX 3050 with the existing 4 GB precautions and verified renderer. For the decisive comparison, use matched I6 presentation at the horizon, 1.25 r_g and last frame plus an exterior control. Include calibrated before-display light, paired changes within E and V, and the change in the signed V − E residual. Use matched subpixels, sky coverage, glare and negative-value checks. Give solid-angle-weighted RGB16/257 max-channel thresholds 1, 3 and 10, mean and maximum, six disjoint faces and the separate forward 100° window. Separate within-view fractions from shares of total affected area. No film-wide display or flicker inference from stills.
+
+Conclude which intervention measurably changes the view, where, and whether it changes the reference decision. If the effects are small or depend strongly on the chosen width, say so. Prioritize the next I9 question by the measured impact and remaining uncertainty. Do not start /10.
+
+## Delivery
+
+Run the CPU suite, process-isolated GL regression and all eleven freezes on the final sources. Record renderer, timing, memory, skips, failures, command lines, exact revisions, assumptions and rollback. Verify the patch on a clean export and check ZIP paths, CRCs and hashes.
+
+Return `docs/SCIENCE-01-09.md` and `renders/refinements/SCIENCE-01/09/independent-review.zip`. Include the identical report, brief, /08 corrections, changed code and applicable patch, hashes, tests and logs, compact state integrals, paired ray and radial evidence, matched views, and lossless RGB16 with decoder at the last frame and one intermediate state. Include a small standalone reconstruction script for the principal overlap, intervention, film and display tables. Leave large working arrays local with hashes. Stop for independent review.
 ```
