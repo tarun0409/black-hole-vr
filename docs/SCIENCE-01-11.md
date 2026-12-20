@@ -523,6 +523,15 @@ These are offline throughput figures, not interactive frame intervals. GPU work 
 
 Large arrays stay local, listed with hashes in the bundle's `local-files.json`.
 
+**Bundle check** (`tools/science11_bundle.py`, after the regression):
+- 45.4 MiB and 248 entries. CRC OK, no duplicate paths, no local paths.
+- The report and the clarifications are byte-identical to `docs/`.
+- The patch applies to a clean export of `b2f5b2e`.
+- All 25 changed code files equal the regression sources except `tools/science11_tables.py`, which was committed after the regression (§8).
+- The compact RGB16 evidence decodes exactly.
+- The standalone `reconstruct.py` runs on the extracted bundle (exit 0) and reproduces the inversion, state, film and display numbers.
+- 280 large working files stay local with hashes.
+
 **Rollback.** Nothing in production changed. To discard /11, check out `b2f5b2e` (the completed /10 state) or delete the branch; the files outside the repository are working outputs only.
 
 ## 11. Assumptions, approximations and limitations
