@@ -11924,7 +11924,7 @@ Return `docs/SCIENCE-01-11.md` and `renders/refinements/SCIENCE-01/11/independen
 ## 2026-12-21 · SCIENCE-01 / 12 — Can the disk column and support be constrained together?
 
 - **Received:** 2026-12-21, as `SCIENCE-01-12-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/12/brief/`); includes the independent review of /11. To start from the completed /11 tip (`95f0571`).
-- **Status:** delivered 2026-12-21 for independent review (docs/SCIENCE-01-12.md; renders/refinements/SCIENCE-01/12/independent-review.zip).
+- **Status:** delivered 2026-12-21 for independent review (docs/SCIENCE-01-12.md; renders/refinements/SCIENCE-01/12/independent-review.zip); accepted by independent review as a conditional sensitivity study, clarifications recorded in docs/SCIENCE-01-12-clarifications.md (SCIENCE-01/13).
 
 ```text
 # Cosmic Engine · SCIENCE-01/12 · Can the disk column and support be constrained together?
@@ -11997,4 +11997,73 @@ Lead with a decision table covering numerical correction, column, support, film 
 Run CPU tests, isolated GL regression and all eleven freezes on final sources. Record timings, memory, skips, failures, renderer, exact commands, revisions and rollback. Verify the patch on the completed /11 base and check final hashes, archive paths, CRCs, duplicate names and reconstruction from a clean extraction.
 
 Return `docs/SCIENCE-01-12.md` and `renders/refinements/SCIENCE-01/12/independent-review.zip`. Include the identical report, /11 clarifications, this brief, applicable patch and changed sources, manifests, records, compact source-comparison table, profiles and interpolation probes, paired state and radial integrals, frame radii, key rays, matched views, lossless RGB16 at final and intermediate checkpoints, test logs and a standalone reconstruction script. Keep large arrays local with hashes. No full source archive is needed.
+```
+
+## 2026-12-21 · SCIENCE-01 / 13 — Does the prescribed source predict the light that escapes?
+
+- **Received:** 2026-12-21, as `SCIENCE-01-13-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/13/brief/`); includes the independent review of /12. To start from the completed /12 tip (`74e505e`).
+- **Status:** in progress.
+
+```text
+# Cosmic Engine · SCIENCE-01/13 · Does the prescribed source predict the light that escapes?
+
+Complete /13 locally from the completed /12 tip including records. Follow AGENTS.md and repository conventions. Inspect the worktree, preserve unrelated work and prior raw evidence, log this brief verbatim in requirements.md and update snapshots.md and the relevant science records. I8 closed, I9 open. Analysis only. Freeze production, the C200 thin plane, combination `65a8995d90f64873`, presets, shaders, defaults, master and Phase 6. No push, publishing or destructive cleanup.
+
+## Decision
+
+Close the force-law sweep. Use the existing structures to test the assumption shared by the plane P, electron depth-one surface E and distributed transfer V. The current source gives a shifted blackbody spectrum at T_eff with a prescribed depth factor (1 + 2.06 τ_es)/(1 + 2.06 × 2/3). How much do true absorption and scattering change the escaping spectrum, its angular distribution, and the relative accuracy of E? Distinguish a change in total light from a change in the error of an approximation. Identify what the physics allows us to use as a film reference.
+
+## Carry forward the independent review
+
+Accept /12 as a conditional sensitivity study. Add concise /12 clarifications and include them in the review bundle. Preserve the original records.
+
+- The reviewer checked 225 archive entries, both documents and the brief, 25 manifest hashes, the playback radii, 228 film reductions, 17 direct comparisons and three signed residual comparisons at each of two RGB16 checkpoints. A separate collocation solve in ln μ with ln(p_g/μ) and top τ_es = 1e−9 used sampled profiles as initial guesses. All 160 depth-one heights agree within 5e−6 H. Keep local regression results separate from these checks.
+- The interpolation repair stands. The five controls change the checked film quantities by less than 0.00001 percentage points. At the final frame f70-C1 E is identical to /11 and V peaks at 32/257 ≈ 0.125 code difference. The stored anchored ∫k ds differs from one by up to 2.03e−6 at the tested midpoints. Exact continuum identities have finite table and quadrature errors.
+- Inspect mixed face/no-face intervals. At r ≈ 6.000148 r_g the interpolated face can be positive when the one-sided τ₀ is below one. The f70 probe reports τ on that face ≈ 0.904. For /13 explicitly distinguish a missing E surface from a truncated or occulting edge. Preserve V's real column. Bound any difference on old-source rays including occultation before attributing a change to new physics. Keep the prior edge convention as a control.
+- At C = 0.1 compare skin70-t10 directly with skin70-mu. The latter moves final E/P down 9.239 points but V/P down only 0.832 points. Directly comparing the two E images changes 1.33406% of the final sphere by more than ten codes. Comparing V images changes 0.05837%. The +8.98155% V/E residual is largely a loss of accuracy of E. Reproduce these comparisons. Obtain the missing targeted refinement of skinmu-C0.1 at least at the last and intermediate states (N, orbit, transfer), and check its 21-state film estimate with 41 states or adaptive refinement. The C = 0.04 fractional-column screen reached +10.03% at N = 384. Keep screening and converged results separate. Limit bounds to the cases tested.
+- The /12 midplane τ* was a scaled one-zone diagnostic shared by every support law. Recompute it from each profile. A fixed T_eff at a given radius also means the old E is never intrinsically cooler merely because its height changes. Check radius, angle, coverage and redshift before assigning causes.
+
+## 1. Reconstruct the depths from the local gas
+
+Use scenario B, the /12 flux per face F₀, one-zone comparison H, constant κ_es = 0.034 m²/kg, and the existing grey temperature and density profiles. Write m for downward mass column, μ = m/m₀ for fractional column and u for the outward angle cosine. Keep τ_es, true absorption, total optical depth and effective thermalisation depth separate.
+
+Start at the ten /12 annuli with the same 16 combinations for inexpensive depth checks. For the transfer study concentrate on f70-C1, skin70-C0.1 and skinmu-C0.1. Use f70-C0.04 as a low-column stress case and the unsupported C = 1 solution as a control. Reuse verified structures. Avoid new support parameters.
+
+- Preserve the /12 estimate for comparison. Compute local grey κ_a = 6.4 × 10¹⁸ ρ T^(−7/2) in SI from the solved ρ and T. Integrate κ_a dm and the local effective depth ∫√[3κ_a(κ_a + κ_es)] dm from the top. Separately evaluate √[3τ_a(τ_a + τ_es)] with integrated columns. Record where each reaches unity, the local T, z/H, τ_es and the gradient there, plus any missing crossing. The two expressions need not agree for depth-dependent coefficients.
+- Repeat the depth integral for frequency-specific true absorption. For a reproducible continuum test use fully ionised H/He with X = 0.70 and Y = 0.30, Gaunt factor 1 and coherent isotropic electron scattering. Keep /12 molecular weight and κ_es for comparability. For cgs ρ, number densities in cm⁻³, T in K, ν in Hz and m_p in grams, use n_e = 0.85ρ/m_p and ΣZ_i²n_i = ρ/m_p. The free-free coefficient per cm is 3.7 × 10⁸ T^(−1/2) n_e ΣZ_i²n_i ν^(−3) [1 − exp(−hν/kT)]. Convert to opacity per mass before integrating. Verify units and the low-frequency limit. This is a controlled continuum model. Flag cool annuli, partial ionisation, bound-free edges, lines, metals and energy exchange outside it. Never add the grey mean to this monochromatic absorption.
+- Method references are [Davis et al., Eq. 3](https://arxiv.org/pdf/astro-ph/0408590), [Rybicki & Lightman, chapter 5](https://faculty.wcas.northwestern.edu/yoram/teaching/23astron441CP2013/00web/01papers/rlChap5.pdf) and [Hubeny et al. on AGN disk atmospheres](https://arxiv.org/abs/astro-ph/9911317). Use references for definitions and limitations. Record direct checks and unavailable material separately. No imported colour factor or fitted magnetic fraction.
+
+## 2. Solve the finite atmosphere and check its energy budget
+
+Adapt the /07 Feautrier work or implement an independently verified equivalent. In a static plane-parallel half slab let dτν = (κ_aν + κ_es) dm, εν = κ_aν/(κ_aν + κ_es), and Sν = (1−εν)Jν + εν Bν[T(m)]. Use zero incident light at the top, reflection symmetry at the midplane, and no artificial black lower boundary. Start with fixed /12 temperature and density. This solves for the radiation field given LTE thermal emissivity. It does not solve non-LTE level populations or establish radiative equilibrium.
+
+Benchmark with pure isothermal absorption through both halves, a constant source, the /07 conservative isotropic Milne limit with appropriate deep flux, and the exact /12 prescribed linear-source limit. Check the formal integral of the converged source against emergent angle intensities, positivity, the energy moment and convergence in depth, angular and frequency quadrature. Resolve the top, grazing rays, the thermalisation layer and the midplane. Use stable implicit or accelerated methods for large scattering depths.
+
+Independent test at r = 14.14945094448 r_g, T_eff ≈ 26,473.91 K. Values use fixed /12 profiles and no renormalisation. Grey runs use the local Kramers opacity above at every frequency. The final column uses the monochromatic coefficient. Both 550 nm columns are local Fν/[πBν(T_eff)] at ν = c/(550 nm), integrated over the outward hemisphere. The grey bolometric ratio uses B = σT⁴/π.
+
+| Case | Local grey τ_eff at midplane | Grey F_bol/F₀ | Grey 550 nm | Free-free 550 nm |
+| --- | ---: | ---: | ---: | ---: |
+| f70-C1 | 22.7620 | 0.981322 | 0.108824 | 0.534599 |
+| skin70-C0.1 | 2.8740 | 0.673104 | 0.053304 | 0.266895 |
+| skinmu-C0.1 | 3.3203 | 0.724117 | 0.074642 | 0.360897 |
+| f70-C0.04 | 0.7250 | 0.118656 | 0.018133 | 0.394471 |
+
+Reproduce or explain differences with measured convergence. These are numerical benchmarks for deliberately simple assumptions. They are unsuitable as target film brightnesses.
+
+Compute the full continuum F_bol/F₀ by integrating over frequency, including tail bounds. Check F(m)/F₀ against 1−μ and 4π∫κ_aν(Bν−Jν)dν against F₀/m₀. Separate solver conservation from disagreement with prescribed heating. If defects exceed numerical error, show where the energy is lost or gained. Keep those cases explicitly conditional. Never silently rescale a failed energy budget. If useful, show a separately labelled flux-normalised shape comparison alongside the raw output. Quantify whether a diluted blackbody can represent both intensity and angular dependence across the relevant bands. Report residuals even when a fit fails.
+
+## 3. Measure the film consequence without changing production
+
+Use solved annuli spanning emitting radii 6–200 r_g, refining radial interpolation against withheld direct solves. The /12 f70-C1 radial integrals place about 73% of the opening V light at ≥40 r_g and 27% of the final V light inside 8 r_g. Restricting the calculation to 8–40 r_g would miss both. Show the contribution of weakly modelled regions. If a spectrum is unavailable, explicitly mask its contribution and give a bound or labelled baseline substitution. Keep geometry, kinematics, sky, exposure, source flux scale, subpixels and timing fixed.
+
+- Compute observer bands with the existing spectral response using Iν,obs = g³ Iν,em(ν_obs/g). Check against the shifted Planck control, frequency coverage and direct quadrature. A single blackbody temperature lookup cannot represent an arbitrary spectrum.
+- Keep frozen P₀, E₀ and V₀ controls. Evaluate analysis-only P and E with the same new angular intensities at their respective hit angles. Separate absolute source changes from E/P geometry changes. For key matched rays compute V from the same local depth-dependent source and total extinction at the local photon frequency along the ray. Use the existing fluid-frame path element. Validate the flat slab limit against E before interpreting a curved-ray residual. Label the use of independent local slabs as an approximation to multidimensional scattering.
+- First screen the opening, 14, 5, 2, 1.25, 1 r_g and the final frame. Focus on the two C = 0.1 skin cases and the C = 1 control. Carry the informative comparison through 21 states over the 27,000 actual playback radii with targeted refinement. Give direct ratio means, integrated light, strict interior (24,976–26,999), horizon (24,975), extrema and last separately. Keep selective V results distinct from film-wide estimates. Where full spectral V is impractical, use converged representative rays and angular subsets with explicit coverage and error estimates. No extrapolation of sparse V to a film bound.
+- Render matched I6 stills for the leading comparison on the RTX 3050 using existing 4 GB precautions. Include opening, horizon, 1.25 r_g and final, with linear light, chromaticity and solid-angle weighted RGB16/257 thresholds 1, 3, 10, peak and location, six disjoint faces, forward 100° view and sky coverage. Separate spectral effects from coverage. Keep still-image conclusions separate from motion and headset judgments.
+
+## Delivery
+
+State what is robust, what fails energy closure and what can be trusted about E versus V. Give the next consequential I9 decision. Keep production frozen and stop before /14. Run CPU tests, process-isolated GL regression and all eleven freezes on final sources. Record revisions, exact commands, renderer, timings, memory, failures, skips and rollback. Check patch application on the completed /12 base, archive paths, duplicates, CRCs, hashes and reconstruction after clean extraction.
+
+Return `docs/SCIENCE-01-13.md` and `renders/refinements/SCIENCE-01/13/independent-review.zip`. Include identical report, /12 clarifications, brief, records, applicable patch and changed sources, manifests, compact profiles, opacity and unit checks, angular spectra and energy residuals, benchmark and convergence tables, selected rays, state and radial integrals, playback radii, matched views, two lossless RGB16 checkpoints, regression logs and a standalone reconstruction script. Keep large arrays local with hashes. No full source ZIP.
 ```
