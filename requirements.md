@@ -11864,7 +11864,7 @@ Return `docs/SCIENCE-01-10.md` and `renders/refinements/SCIENCE-01/10/independen
 ## 2026-12-20 · SCIENCE-01 / 11 — How much extra support would change the image?
 
 - **Received:** 2026-12-20, as `SCIENCE-01-11-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/11/brief/`); includes the independent review of /10. To start from the completed /10 tip (`b2f5b2e`).
-- **Status:** delivered 2026-12-21 for independent review (docs/SCIENCE-01-11.md; renders/refinements/SCIENCE-01/11/independent-review.zip).
+- **Status:** delivered 2026-12-21 for independent review (docs/SCIENCE-01-11.md; renders/refinements/SCIENCE-01/11/independent-review.zip); accepted by independent review as a conditional study with qualifications, recorded in docs/SCIENCE-01-11-clarifications.md (SCIENCE-01/12).
 
 ```text
 # Cosmic Engine · SCIENCE-01/11 · How much extra support would change the image?
@@ -11919,4 +11919,82 @@ Use the verified local RTX 3050 with existing 4 GB precautions for matched I6 st
 Give the reference decision and next consequential I9 question. Do not start /12. Run CPU tests, process-isolated GL regression and all eleven freezes on the final sources. Record renderer, timings, memory, skips, failures, sources, exact commands, revisions and rollback. Verify patch applicability, archive paths, CRCs and hashes.
 
 Return `docs/SCIENCE-01-11.md` and `renders/refinements/SCIENCE-01/11/independent-review.zip`. Include the identical report, /10 clarifications, brief, applicable patch and source hashes, tests and logs, compact profiles with force budgets and matched heights, paired state and radial integrals, frame radii, key rays, matched views and lossless RGB16 at final and intermediate checkpoints. Include a small standalone reconstruction script for the main force, film and display numbers. Keep large working tables local with hashes. Stop for independent review.
+```
+
+## 2026-12-21 · SCIENCE-01 / 12 — Can the disk column and support be constrained together?
+
+- **Received:** 2026-12-21, as `SCIENCE-01-12-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/12/brief/`); includes the independent review of /11. To start from the completed /11 tip (`95f0571`).
+- **Status:** delivered 2026-12-21 for independent review (docs/SCIENCE-01-12.md; renders/refinements/SCIENCE-01/12/independent-review.zip).
+
+```text
+# Cosmic Engine · SCIENCE-01/12 · Can the disk column and support be constrained together?
+
+Complete /12 locally from the completed /11 tip including records. Follow AGENTS.md and repository conventions. Inspect the worktree, preserve unrelated work, log this brief verbatim in requirements.md and update snapshots.md and relevant science records. Keep /10 and /11 evidence and tools reproducible. I8 closed, I9 open. Analysis only. Freeze the thin C200 production plane P, working combination `65a8995d90f64873`, production shaders, presets, defaults, master and Phase 6. No push, publishing or destructive cleanup.
+
+## Decision to make
+
+Can comparable radiation-MHD results actually select a vertical electron depth-one surface E and the density gradient around it for scenario B? How much does the assumed one-sided mass column affect E versus P and distributed transfer V versus E? First separate any numerical change from the physical sensitivity. Conclude whether E remains adequate as a conditional film reference, where V is needed, and whether further force-law sweeps have scientific value. An explicitly unconstrained result is valid. Complete the numerical work even if external data are inaccessible.
+
+## Carry forward the independent review
+
+Accept the /10 clarifications and /11 as a conditional study with the following qualifications. Add a concise /11 clarification record and include it in the bundle. Distinguish the reviewer's independent checks from the local regression.
+
+- Review checked 248 archive entries, the report, clarifications, brief, 26 final manifest hashes, 27,000 playback radii, survey reductions and both compact RGB16 checkpoints. A separate higher-order collocation solve in ln μ with ln(p_g/μ), top τ_es = 1e−9 and exported samples as initial guesses recovered 42 depth-one heights across six laws and seven annuli within 3e−6 H.
+- The uniform f70 and height-matched Gaussian hg70 have identical last-frame E pixels. Comparing their V images directly, the maximum absolute channel change exceeds ten codes on 1.51874% of the final sphere and 1.01277% at R = 1.25 r_g. Reproduce this from the /11 compact files. The last-frame 100(V/E−1) is +0.34327% for f70, +1.00822% for skm70 and +5.95240% for hg70. Keep hg70 as a diagnostic. skm70 targets f70 with seven unmatched inner rows. Check the positive d ln ρ/d(z/H) around τ_es = 1 in skm70 and report its extent. Static inversions alone give no growth rate.
+- Exponential amplification in one-way shooting does not establish exponential physical sensitivity of the boundary-value solution. Correct that inference. At the row near 14.14945 r_g and uniform f = 0.70, check centered perturbations ±1e−4, then halve the step. The reviewer finds d(z₁/H)/df ≈ 11.19 for a uniform perturbation and ≈ 2.04 per unit amplitude for δf[1−exp(−(τ_es/50)²)] applied at depth. These are local derivatives.
+
+## 1. Resolve the column inconsistency before attributing an image change
+
+In /11 `tools/science11/atmosphere11.cpp`, inspect `vshape` with vblend = 1 and the corresponding reference. Let s = |z|/H, g be the fraction of one-sided column above s, and k = ρH/m₀. Shifting each bracketing row to align its face and clamping negative s to zero can hold g constant while using positive k. The other row then starts above its midplane. Aligning τ_es(E) alone leaves the column unchecked.
+
+Independent continuum diagnostic using the /11 .dat offsets and fresh solves of the two bracketing rows, with τ₀ weights and the same clamp. At each radial midpoint the target for both columns is 1.
+
+| Case | Cylindrical radius in r_g | g(0) | Integral of k from 0 upward |
+| --- | ---: | ---: | ---: |
+| f70-in40w20 | 46.107128 | 0.966911 | 1.005659 |
+| f70 | 8.110104 | 0.997914 | 0.999568 |
+| skm70 | 8.110104 | 0.993078 | 0.998571 |
+
+Recheck against actual .vprof tables, including the finite tail. Trace which quantities feed attenuation, source and step selection. Measure g(0), ∫k ds, k + dg/ds, monotonicity, positivity, τ_es(E), and continuity across joins. Separate deep errors from τ_es ≈ 0.01–10. Include smooth rows, the radial transition, both disk edges and the τ₀ = 1 crossing. Keep /11 blending as a named control.
+
+Implement a consistent analysis interpolation. For example, map s monotonically to each source row with both the midplane and depth-one height anchored, and include the mapping derivative in k. Alternatively interpolate cumulative optical depth monotonically, derive density from it and locate E on that same curve. Ensure stability at vanishing face height. For τ₀ < 1 mark the missing surface and preserve the distributed column. Track any effect of the existing boundary treatment separately. Check with direct off-grid vertical solves and radial refinement independent of the interpolator. Test analytic profiles and refinement of the vertical mesh and tail.
+
+Compare old and corrected results at C = 1 on common rays, especially the transition case, the inner edge and the last frame. Report changes in E and V separately against measured numerical spread. A deep column error may be optically hidden. If a tested result shifts materially, revise that result with a clear link to its original value.
+
+## 2. Test whether the published observables are comparable
+
+Start with [Jiang et al. 2019, Figs. 3, 6 and 10 and §§3.2–3.5](https://doi.org/10.3847/1538-4357/ab4a00) and [the preprint](https://arxiv.org/abs/1904.01674). The [2025 study](https://arxiv.org/abs/2505.09671) starts at 50 r_g. Check for directly usable published profiles or tabulations in the inner radii. Bound the search and record source, figure, measurement method, precision and access limits. Distinguish full-text checks from supplied leads.
+
+- Tabulate mass, Ṁ convention, efficiency, gravity, radius and steady region, averaging, height definition, integration path, one- versus two-sided column and opacity. Scenario B has M = 10⁹ solar masses, L/L_Edd = 0.03, η ≈ 0.0572 and Ṁ ≈ 0.0525 in units 10 L_Edd/c². Verify conventions. Keep RMS height, one-zone H, scattering surface and thermalisation surface distinct.
+- AGN0.07 reports Rosseland depth roughly 2 at 6 r_g and 100 at 14 r_g, measured toward the rotation axis in polar angle, including absorption and scattering. Our τ_es is vertical at fixed cylindrical radius. The authors' factor of roughly ten uses their own α-disk comparator. Neither this factor nor 100/2397 directly measures the scenario-B column multiplier.
+- Where feasible compare paths by integrating electron depth at fixed spherical radius with cylindrical radius r sin θ, z = r cos θ and the appropriate path element. State the missing domain, opacity and geometry assumptions. Label this a path diagnostic. Use comparable public data only where supported, with uncertainty and radial limits. Avoid inferring a force fraction from a pressure ratio, a plotted scale height or α alone.
+
+## 3. Isolate column and support
+
+Start from the /11 scenario-B grey model. At fixed F₀, Q, one-zone reference H, electron opacity, heating F/F₀ = 1−μ and prescribed visible source b = 2.06, multiply one-sided m₀ and τ₀ by C. Recompute μ = m/m₀, temperature, ε, hydrostatic solution, density, opacities used in transfer and emergent heights consistently. Keep Γ fixed. This is a controlled sensitivity test. Document which steady accretion and thermalisation conditions remain unverified. Never tune brightness to compensate.
+
+Screen C = 1, 0.3, 0.1, 0.04 for zero support, uniform f = 0.70 and skin70-t10 with f = 0.70/[1+(τ_es/10)²]. The low values are stress cases. Add one control holding the transition fixed in fractional column μ instead of absolute depth, starting from the same C = 1 law. Compare a global reduction with one confined smoothly to the inner overlap region for the most informative case. Avoid extrapolating a simulation calibration beyond its steady region.
+
+Independent check near 14.14945 r_g, baseline τ₀ ≈ 2397.24. Values are z₁/H with H held fixed.
+
+| Support | C = 1 | C = 0.1 | C = 0.04 |
+| --- | ---: | ---: | ---: |
+| Uniform 0.70 | 3.423589 | 3.348383 | 3.307102 |
+| skin70-t10 | 3.240399 | 3.228746 | 3.209233 |
+
+Use continuation as needed. Check pressure balance, top and mesh sensitivity, density slope, inverted mass, height in H and r_g, optical depth above the surface and the validity of the grey closure. Report where optical thickness or thermalisation fails or is unknown. Measure the change with C at fixed support and the difference between those changes across support laws. Separate loss of an E surface from changing thickness above it.
+
+## 4. Carry only informative cases through the film and display
+
+Reuse hashed controls where valid. Screen at the opening, R near 14, 5, 2, 1.25 and 1 r_g and the actual last frame. Carry a matched C = 1 and reduced-column pair for uniform and skin support through the full comparison, plus any case that changes the decision. Use common rays and subpixels. Show signed and absolute differences, E/P−1, V/P−1 and V/E−1, missed-surface light, and radial attribution including 6–8, 8–15, 15–40 and ≥100 r_g. Preserve finer bins near the edges. Check extrema with angular, orbit and transfer refinement.
+
+Estimate playback on all 27,000 actual frame radii from 21 states, checking key results with 41 states or targeted refinement. Separate frame means from integrated-light ratios. Frame 24,975 is the horizon. Strict interior is 24,976–26,999. Identify maxima across states. Use the local RTX 3050 and existing 4 GB precautions for matched I6 stills at an informative exterior state, horizon, largest distinct interior discrepancy and last frame. Compare E across C, V across C and V versus E. Include linear light, solid-angle weighted RGB16/257 maximum-channel thresholds 1, 3 and 10, mean, peak and location, six disjoint faces, the separate forward 100° window and sky coverage. Resolve outliers. Stills establish no temporal or perceptual equivalence.
+
+## Delivery
+
+Lead with a decision table covering numerical correction, column, support, film and interior effects, display area and calibration status. If support remains unconstrained, retain a conditional range and name the missing measurement. Recommend the next consequential I9 question, including whether to move on from force-law sweeps. Stop before /13.
+
+Run CPU tests, isolated GL regression and all eleven freezes on final sources. Record timings, memory, skips, failures, renderer, exact commands, revisions and rollback. Verify the patch on the completed /11 base and check final hashes, archive paths, CRCs, duplicate names and reconstruction from a clean extraction.
+
+Return `docs/SCIENCE-01-12.md` and `renders/refinements/SCIENCE-01/12/independent-review.zip`. Include the identical report, /11 clarifications, this brief, applicable patch and changed sources, manifests, records, compact source-comparison table, profiles and interpolation probes, paired state and radial integrals, frame radii, key rays, matched views, lossless RGB16 at final and intermediate checkpoints, test logs and a standalone reconstruction script. Keep large arrays local with hashes. No full source archive is needed.
 ```

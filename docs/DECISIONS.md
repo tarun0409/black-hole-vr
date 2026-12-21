@@ -681,7 +681,21 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
-## 2026-12-21 · SCIENCE-01/11 added vertical support: E stays the film reference with a stated support height; selective V when support is concentrated near the photosphere (pending review)
+## 2026-12-21 · SCIENCE-01/12 column and support: E a conditional film reference; selective V for shelf-like atmospheres; stop force-law sweeps (pending review)
+
+**/11 review (received with the /12 brief).** Accepted /10 clarifications and /11 as a conditional study; reviewer checks (248 entries, 26 manifest hashes, 27,000 radii, survey reductions, both RGB16 checkpoints, a higher-order collocation recovering 42 heights within 3e-6 H) recorded apart from local tests. Clarifications in [SCIENCE-01-11-clarifications.md](SCIENCE-01-11-clarifications.md), including the corrected sensitivity inference (local derivatives 11.19 and 2.04, not exponential).
+
+**Recommended.** E stays a conditional film reference (support acting in optical depth, a stated photosphere height, any column 0.04-1 x: V/E <= 0.26% film, <= 1.11% last); selective V for shelf-like atmospheres (skin, column-fraction, extended tails); support level and distribution unconstrained, so keep the conditional range; stop force-law sweeps. Next I9 question (not started): validity of the prescribed thermal source where E forms (scattering-dominated, non-LTE, colour correction).
+
+**Evidence.** The /11 row blending lost or double-counted column (g(0) down to 0.921 at the inner edge, 0.967 in the radial transition); a column-preserving anchored blending (atm12 vblend=2) fixes it, and the error was optically hidden (photosphere heights within 0.007 H, film <= 1e-5 points, stills <= 0.1 code). At fixed support in absolute optical depth, reducing the one-sided column to 0.1 or 0.04 changes the photosphere by -0.02 to -0.20 H and the last-frame E/P by -0.09 to -0.59 points and V/E by +0.09 to +0.30 points. Attaching the same skin support to the column fraction instead drops the photosphere to 1.5 H at C = 0.1, E/P by 9.3 points and raises V/E to +8.98% at the last frame (+2.17% film). Jiang et al. 2019 (free full text) publishes no inner profiles; its Rosseland polar-path depths and ~6 deg photosphere are not comparable observables. RTX last frame, V vs E over 10 codes: 0.15-0.19% (uniform), 0.28-0.29% (skin), 1.49% (column-fraction).
+
+**Alternatives.** Calibrate the column or force on published radiation-MHD runs (not possible: no inner profiles; different mass, opacity, path and column; context only); keep sweeping force laws (rejected: the result is controlled by unmeasured properties a sweep cannot constrain); adopt a reduced column (not justified: thermalisation unverified, and the column barely matters at fixed optical-depth support).
+
+**Revisit when** a vertically resolved radiation-MHD structure at scenario-B parameters is available, or when the source/thermalisation study changes E/P.
+
+Reference: [SCIENCE-01-12.md](SCIENCE-01-12.md); `renders/refinements/SCIENCE-01/12/independent-review.zip`.
+
+## 2026-12-21 · SCIENCE-01/11 added vertical support: E stays the film reference with a stated support height; selective V when support is concentrated near the photosphere (accepted by review as a conditional study; clarifications in /12)
 
 **/10 review (received with the /11 brief).** Accepted conditional on the grey static model with its prescribed visible source; reviewer checks (193 CRCs, report copies, brief, 23 code hashes, 27,000 radii, survey averages, both RGB16 checkpoints, an independent collocation recovering 21 depth-one heights to 8e-9 H) recorded apart from local tests. Clarifications in [SCIENCE-01-10-clarifications.md](SCIENCE-01-10-clarifications.md).
 

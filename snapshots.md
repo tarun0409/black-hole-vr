@@ -4,7 +4,15 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/11 delivered (2026-12-21). I9 open; independent review pending.**
+**Current status · SCIENCE-01/12 delivered (2026-12-21). I9 open; independent review pending.**
+- **Branch:** `science-01-iteration-12` from `95f0571` (the completed /11 tip): code `b655606`, records. [Report](docs/SCIENCE-01-12.md); /11 clarifications [SCIENCE-01-11-clarifications.md](docs/SCIENCE-01-11-clarifications.md); bundle `renders/refinements/SCIENCE-01/12/independent-review.zip`.
+- **Question:** can the disk column and support be constrained together?
+- **Findings:** The /11 row blending lost or double-counted column (g(0) down to 0.921 at the inner edge, 0.967 in the radial transition); a column-preserving anchored blending (atm12 vblend=2) fixes it, and the error was optically hidden (photosphere heights within 0.007 H, film <= 1e-5 points, stills <= 0.1 code). At fixed support in absolute optical depth, reducing the one-sided column to 0.1 or 0.04 changes the photosphere by -0.02 to -0.20 H and the last-frame E/P by -0.09 to -0.59 points and V/E by +0.09 to +0.30 points. Attaching the same skin support to the column fraction instead drops the photosphere to 1.5 H at C = 0.1, E/P by 9.3 points and raises V/E to +8.98% at the last frame (+2.17% film). Jiang et al. 2019 (free full text) publishes no inner profiles; its Rosseland polar-path depths and ~6 deg photosphere are not comparable observables. RTX last frame, V vs E over 10 codes: 0.15-0.19% (uniform), 0.28-0.29% (skin), 1.49% (column-fraction).
+- **Recommended:** E stays a conditional film reference (support acting in optical depth, a stated photosphere height, any column 0.04-1 x: V/E <= 0.26% film, <= 1.11% last); selective V for shelf-like atmospheres (skin, column-fraction, extended tails); support level and distribution unconstrained, so keep the conditional range; stop force-law sweeps. Next I9 question (not started): validity of the prescribed thermal source where E forms (scattering-dominated, non-LTE, colour correction).
+- **Regression:** CPU 359 passed, 84 skipped; process-isolated GL 443 passed in 52 files, every file exit 0, no native crashes; conventional one-process GL not run (12.49 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact; sources unchanged at `b655606`.
+- **Next action:** independent review. Stop before /13, deployment or production. Push only on request.
+
+**Earlier status · SCIENCE-01/11 delivered (2026-12-21), since reviewed (accepted as a conditional study; clarifications recorded in docs/SCIENCE-01-11-clarifications.md).**
 - **Branch:** `science-01-iteration-11` from `b2f5b2e` (the completed /10 tip): code `00fefa4`, records. [Report](docs/SCIENCE-01-11.md); /10 clarifications [SCIENCE-01-10-clarifications.md](docs/SCIENCE-01-10-clarifications.md); bundle `renders/refinements/SCIENCE-01/11/independent-review.zip`.
 - **Question:** how much extra support would change the image?
 - **Findings:** The old Gaussian's photosphere height (3.53–3.72 H) needs an extra upward force of 72–73% of gravity at τ_es = 1, equivalent to uniform support f ≈ 0.71 of gravity (70% of the weight) or to f_skin ≈ 0.72 above τ ≈ 10 (0.9–1.7% of the weight, interior a 0.6 H slab). E/P follows the photosphere height (last frame +5.04% at f = 0, +17.61% at f = 0.7, +29.69% at f = 0.8; film +1.49 / +4.93 / +7.55%); V/E follows the structure above it: at identical E the last-frame V/E − 1 is +0.34% (uniform), +1.01% (skin), +5.95% (Gaussian tail). Uniform support to f = 0.8 keeps V/E − 1 ≤ 0.17% over the film. The radiation-dominated vertical equations are exponentially ill-conditioned (relaxation replaces shooting); the /10 row interpolation misplaced the thin E surface (fixed by aligned blending, ≤ 0.009 points at zero force). RTX display at the last frame, V vs E over 10 codes: 0.15% (uniform), 0.35% (skin), 1.60% (Gaussian tail); E at f = 0.7 vs f = 0, 1.8%.
@@ -2355,3 +2363,27 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Artifacts.** `renders/refinements/SCIENCE-01/11/` (brief, clarifications, structure, checks, cpu, tables, maps, display, analysis, regression, independent-review.zip).
 
 **Next authorized action.** Independent review of SCIENCE-01/11; stop before /12. Push only on request.
+
+## 2026-12-21 · SCIENCE-01/11 reviewed; SCIENCE-01/12 started
+
+**/11 review.** Accepted the /10 clarifications and /11 as a conditional study; reviewer checks recorded apart from local tests; clarifications recomputed in docs/SCIENCE-01-11-clarifications.md (f70 vs hg70 V 1.51874% over 10 codes; skm70 positive density slope 0.61-0.65 H; local height derivatives 11.19 and 2.04 replacing the /11 exponential-sensitivity inference).
+
+**/12 brief.** `SCIENCE-01-12-Codex.md` (logged in requirements.md; copy in `renders/refinements/SCIENCE-01/12/brief/`). Question: can the disk column and support be constrained together?
+
+## 2026-12-21 · SCIENCE-01/12 delivered (column and support)
+
+**Decision.** E stays a conditional film reference (support acting in optical depth, a stated photosphere height, any column 0.04-1 x: V/E <= 0.26% film, <= 1.11% last); selective V for shelf-like atmospheres (skin, column-fraction, extended tails); support level and distribution unconstrained, so keep the conditional range; stop force-law sweeps. Next I9 question (not started): validity of the prescribed thermal source where E forms (scattering-dominated, non-LTE, colour correction).
+
+**Findings.** The /11 row blending lost or double-counted column (g(0) down to 0.921 at the inner edge, 0.967 in the radial transition); a column-preserving anchored blending (atm12 vblend=2) fixes it, and the error was optically hidden (photosphere heights within 0.007 H, film <= 1e-5 points, stills <= 0.1 code). At fixed support in absolute optical depth, reducing the one-sided column to 0.1 or 0.04 changes the photosphere by -0.02 to -0.20 H and the last-frame E/P by -0.09 to -0.59 points and V/E by +0.09 to +0.30 points. Attaching the same skin support to the column fraction instead drops the photosphere to 1.5 H at C = 0.1, E/P by 9.3 points and raises V/E to +8.98% at the last frame (+2.17% film). Jiang et al. 2019 (free full text) publishes no inner profiles; its Rosseland polar-path depths and ~6 deg photosphere are not comparable observables. RTX last frame, V vs E over 10 codes: 0.15-0.19% (uniform), 0.28-0.29% (skin), 1.49% (column-fraction).
+
+**Approach.** Column diagnostics of the /11 blending on the actual tables and against direct off-grid solves; anchored column-preserving blending in a new tracer mode with an independent reference; literature conventions table and a polar-path diagnostic; column multiplier C = 1, 0.3, 0.1, 0.04 for none, uniform, skin (absolute depth) and the column-fraction control at ten annuli; reduced-column tracer tables; screen and 13 full surveys with 41-state checks and refinement; RTX stills at 14 r_g, the horizon, 1.25 r_g and the last frame.
+
+**Alternatives considered.** Calibration on published runs (no usable profiles); more force-law sweeps (no further constraint); adopting a reduced column (thermalisation unverified).
+
+**Verification.** CPU 359 passed, 84 skipped; process-isolated GL 443 passed in 52 files, every file exit 0, no native crashes; conventional one-process GL not run (12.49 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact; sources unchanged at `b655606`. Display controls equal /11 to 0 codes; bundle checks in the report.
+
+**Open issues.** Support level and depth attachment unconstrained; thermalisation at low column; the next I9 question is the thermal source where E forms.
+
+**Artifacts.** `renders/refinements/SCIENCE-01/12/` (brief, clarifications, interp, column, path, cpu, tables, maps, display, analysis, regression, independent-review.zip).
+
+**Next authorized action.** Independent review of SCIENCE-01/12; stop before /13. Push only on request.

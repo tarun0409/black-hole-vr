@@ -1,6 +1,15 @@
 # Project status
 
-## SCIENCE-01 / 11 · 2026-12-21 (delivered; independent review pending)
+## SCIENCE-01 / 12 · 2026-12-21 (delivered; independent review pending)
+
+**I9 open.** Branch `science-01-iteration-12` from `95f0571`. [Report](SCIENCE-01-12.md); bundle `renders/refinements/SCIENCE-01/12/independent-review.zip`. /11 recorded as accepted (conditional study); clarifications in [SCIENCE-01-11-clarifications.md](SCIENCE-01-11-clarifications.md).
+- **Question:** can the disk column and support be constrained together?
+- **Findings:** The /11 row blending lost or double-counted column (g(0) down to 0.921 at the inner edge, 0.967 in the radial transition); a column-preserving anchored blending (atm12 vblend=2) fixes it, and the error was optically hidden (photosphere heights within 0.007 H, film <= 1e-5 points, stills <= 0.1 code). At fixed support in absolute optical depth, reducing the one-sided column to 0.1 or 0.04 changes the photosphere by -0.02 to -0.20 H and the last-frame E/P by -0.09 to -0.59 points and V/E by +0.09 to +0.30 points. Attaching the same skin support to the column fraction instead drops the photosphere to 1.5 H at C = 0.1, E/P by 9.3 points and raises V/E to +8.98% at the last frame (+2.17% film). Jiang et al. 2019 (free full text) publishes no inner profiles; its Rosseland polar-path depths and ~6 deg photosphere are not comparable observables. RTX last frame, V vs E over 10 codes: 0.15-0.19% (uniform), 0.28-0.29% (skin), 1.49% (column-fraction).
+- **Recommended:** E stays a conditional film reference (support acting in optical depth, a stated photosphere height, any column 0.04-1 x: V/E <= 0.26% film, <= 1.11% last); selective V for shelf-like atmospheres (skin, column-fraction, extended tails); support level and distribution unconstrained, so keep the conditional range; stop force-law sweeps. Next I9 question (not started): validity of the prescribed thermal source where E forms (scattering-dominated, non-LTE, colour correction).
+- **Regression:** CPU 359 passed, 84 skipped; process-isolated GL 443 passed in 52 files, every file exit 0, no native crashes; conventional one-process GL not run (12.49 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact; sources unchanged at `b655606`.
+- **Next:** independent review. Stop before /13, deployment or production changes.
+
+## SCIENCE-01 / 11 · 2026-12-21 (delivered; accepted by independent review as a conditional study, clarifications recorded in /12)
 
 **I9 open.** Branch `science-01-iteration-11` from `b2f5b2e`. [Report](SCIENCE-01-11.md); bundle `renders/refinements/SCIENCE-01/11/independent-review.zip`. /10 recorded as accepted (conditional); clarifications in [SCIENCE-01-10-clarifications.md](SCIENCE-01-10-clarifications.md).
 - **Question:** how much extra support would change the image?
