@@ -1,9 +1,9 @@
 """SCIENCE-01/13 standalone reconstruction of the main numbers from the review bundle (NumPy only; no repository code).
 
   python reconstruct.py BUNDLE_DIR
-reads BUNDLE_DIR/transfer/energy.csv and angular_spectra.csv, tables/state-*.json, tables/frames.txt, vrays/vrays13.json and
+reads BUNDLE_DIR/transfer/energy.csv, spectra.json and angular_spectra.csv, tables/state-*.json, tables/frames.txt, vrays/vrays13.json and
 analysis/compact-rgb16-*.npz and prints
-  1. energy    F(m)/F0 at the top, at tau_es = 1 and at the midplane, and 4 pi int kappa_a (B - J) dnu / (F0/m0) median, per case and opacity
+  1. energy    F(m)/F0 at the top, at tau_es = 1 and at the midplane, and 4 pi int kappa_a (B - J) dnu / (F0/m0): its maximum over 1e-6 < mu < 0.999 and its column integral (equal to the emergent F/F0), per case and opacity
   2. limb      I(u)/I(1) at 550 nm and 1000 nm for the solved spectra against the film's (1 + 2.06 u)/3.06
   3. states    E/P - 1 with the prescribed source (old) and with the solved spectra (new), and E_new/E0, P_new/P0, at the key states
   4. film      frame means, integrated ratios and strict-interior means of E/P - 1 (old, new) over the 27,000 frames (linear in ln R)
@@ -58,7 +58,8 @@ def film(st, fr, a, b):
 
 def main(folder):
     folder = Path(folder)
-    print("1. energy at 14.149 r_g: F/F0 top, at tau_es = 1, midplane | heating 4 pi int k_a (B - J) dnu / (F0/m0): median, max")
+    print("1. energy at 14.149 r_g: F/F0 top, at tau_es = 1, midplane | heating 4 pi int k_a (B - J) dnu / (F0/m0): max (subsampled), and its column integral against F/F0 at the top")
+    sp = json.loads((folder / "transfer" / "spectra.json").read_text(encoding="utf-8"))
     g = defaultdict(list)
     for r in rows(folder / "transfer" / "energy.csv"):
         g[(r["case"], r["opacity"])].append(r)
@@ -66,7 +67,11 @@ def main(folder):
         F = np.array([float(r["F_over_F0"]) for r in rr])
         t = np.array([float(r["tau_es"]) for r in rr])
         h = np.array([float(r["heating_over_F0_per_m0"]) for r in rr])
-        print("  %-12s %-4s F/F0 %.4f %.4f %.4f | heat %.3f %.3g" % (c, o, F[0], F[np.argmin(np.abs(t - 1))], F[-1], np.median(h), h.max()))
+        mc = np.array([float(r["mu_column"]) for r in rr])
+        s = (mc > 1e-6) & (mc < 0.999)                              # the report's selection (spectra.json); energy.csv is subsampled in depth
+        x = sp[c][next(iter(sp[c]))]["ff" if o == "ff" else "grey"]          # full depth grid (energy.csv is subsampled)
+        print("  %-12s %-4s F/F0 %.4f %.4f %.4f | heat max %.3g | full grid: F_bol/F0 %.4f, int heat dm / F0 %.4f" % (
+            c, o, F[0], F[np.argmin(np.abs(t - 1))], F[-1], h[s].max(), x["Fbol_over_F0"], x["heating_over_F0_m0"]["integral_over_F0"]))
     print("2. limb: I(u)/I(1) at u = 0.1, 0.5 against the film law (1 + 2.06 u)/3.06 = %.3f, %.3f" % (1.206 / 3.06, 2.03 / 3.06))
     for r in rows(folder / "transfer" / "angular_spectra.csv"):
         if r["lambda_nm"] in ("550", "1000") and r["u"] in ("0.1", "0.5"):

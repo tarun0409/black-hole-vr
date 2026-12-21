@@ -104,7 +104,7 @@ Every reviewer value (in brackets) lies inside the measured convergence spread.
 
 **Full continuum and energy** (`transfer/spectra.json`, `energy.csv`, `angular_spectra.csv`).
 - **Grid:** 120 frequencies, with the tails bounded (below the grid ≤ 5e−8, above ≤ 3e−4 of the total).
-- **Solver conservation:** in pure scattering the flux moment is constant to 2e−3 (test). With absorption, the top flux from the formal integral agrees with the moment flux within 6e−4 in every case (`solver_conservation`).
+- **Solver conservation:** in pure scattering the flux moment is constant to 2e−3 (test). With absorption, the top flux from the formal integral agrees with the moment flux within 6e−4 in every case (`solver_conservation`). The column integral of the heating, ∫4π∫κ_aν(B_ν − J_ν)dν dm, equals the emergent F_bol within 5e−4 in every case. The heating medians below are over the solver's depth grid (1e−6 < μ < 0.999); `energy.csv` is a subsample.
 
 | Case | Opacity | F_bol/F0 | F/F0 at τ_es = 1 | max \|F/F0 − (1 − μ)\| | heating / (F0/m0), median [min, max] |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -383,6 +383,7 @@ On the committed sources `f98bd75`, run alone apart from the temporal02 rerun no
   - The hung process (the freeze and its ffmpeg) was stopped. Rerun alone with 11.46 GiB free, it verified exact.
   - Both logs are kept: `freeze-temporal02-memoryerror.log` and `freeze-temporal02.log`.
 - **Sources:** unchanged during the run (HEAD `f98bd75` before and after, no uncommitted sources).
+- **After the regression:** only the packaging files `tools/science13_bundle.py` (superseded images kept local) and `tools/science13/reconstruct.py` (energy check on the full depth grid) changed. Neither is imported by the tests. `tests/test_science13.py` was rerun on them: 9 passed. The bundle check lists them as changed since the regression.
 
 ## 10. Performance and resources
 

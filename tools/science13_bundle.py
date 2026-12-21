@@ -23,7 +23,8 @@ from science05_bundle import manifest  # noqa: E402
 from temporal03_bundle import scrub  # noqa: E402
 
 BASE, B.START = ROOT / "renders/refinements/SCIENCE-01/13", "74e505e"
-SKIP = ("brief/", "cpu/film/rays-", "maps/basis/", "maps/data/", "source/")
+SKIP = ("brief/", "cpu/film/rays-", "maps/basis/", "maps/data/", "source/", "maps-g4/", "source-g4/", "cpu/film-g4/rays-")
+SUPERSEDED = ("display-g4/", "analysis-g4/")          # the first pass: text summaries only, images and arrays stay local
 TEXT = (".log", ".json", ".csv", ".txt", ".py", ".md", ".sh")
 CASES = ("none-C1", "f70-C1", "skin70-C0.1", "skinmu-C0.1")
 KEEP = ("lam_em", "u", "mu_s", "main_r", "main_T", "main_rho", "main_I", "main_Fbol_over_F0", "main_Teff", "main_tau0", "main_m0", "main_H", "main_F0",
@@ -90,7 +91,7 @@ def main():
             if p.is_dir() or p == out or name.startswith("vrays/") and name.endswith(".json"):
                 continue
             keep = not name.startswith(SKIP) or name.startswith("source/") and p.suffix in (".json", ".log")
-            runner_png = name.startswith("display/") and p.suffix == ".png"
+            runner_png = name.startswith("display/") and p.suffix == ".png" or name.startswith(SUPERSEDED) and p.suffix in (".png", ".npz")
             if keep and p.suffix in TEXT:
                 z.writestr(name, scrub(p.read_text(encoding="utf-8", errors="replace")))
             elif keep and p.suffix == ".png" and not runner_png:
