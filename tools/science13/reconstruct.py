@@ -86,6 +86,9 @@ def main(folder):
                                                                  s["sum_E_new"] / s["sum_E0"], s["sum_P_new"] / s["sum_P0"]))
     print("4. film E/P-1 (percent): frame mean, integrated, strict interior | old, then new")
     for n, d in D.items():
+        if len(d["states"]) < 21:
+            print("  %-12s screen only (%d states, N = %d): no film estimate" % (n, len(d["states"]), d["N"]))
+            continue
         o, w_ = film(d["states"], fr, "sum_E0", "sum_P0"), film(d["states"], fr, "sum_E_new", "sum_P_new")
         print("  %-12s old %+.4f %+.4f %+.4f | new %+.4f %+.4f %+.4f" % (n, *[100 * v for v in o], *[100 * v for v in w_]))
     print("5. V rays: V/E-1 (percent) prescribed -> solved on identical rays, and V_old against the tracer's V0")
