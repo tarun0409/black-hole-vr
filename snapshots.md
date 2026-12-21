@@ -2419,5 +2419,7 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 
 **Artifacts.** `renders/refinements/SCIENCE-01/13/` (brief, clarifications, depths, transfer, source, cpu, tables, vrays, maps, display, analysis, regression, superseded *-g4, independent-review.zip).
 
+**Bundle.** independent-review.zip 51.1 MiB, 194 entries: CRC, duplicates, identical report and clarifications, no local paths, patch on 74e505e, compact RGB16 exact, reconstruction exit 0; 583 files kept local with hashes.
+
 **Next authorized action.** Independent review of SCIENCE-01/13; stop before /14. Push only on request.
 

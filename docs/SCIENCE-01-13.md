@@ -437,6 +437,8 @@ python tools/science13_display.py renders/refinements/SCIENCE-01/13/display/scie
 | `maps/`, `display/`, `analysis/` | display maps, RTX run and analysis |
 | `*-g4/` | the superseded first pass |
 
+**Bundle check** (`tools/science13_bundle.py`): 51.1 MiB, 194 entries; CRC OK; no duplicates; the report and the /12 clarifications identical to `docs/`; no local paths; the patch applies to a clean export of `74e505e`; sources equal those hashed for the regression except the two packaging files noted in §9; both compact RGB16 checkpoints decode exactly; `reconstruct.py` runs after clean extraction (exit 0, `reconstruct-check.txt`). 583 large or superseded files stay local, listed with SHA-256 in `local-files.json`.
+
 **Rollback.** /13 adds analysis tools only. `git checkout 74e505e` (or deleting the new files) restores the accepted /12 state. No production file, preset, shader or default changed, and the eleven freezes are unchanged.
 
 ## 12. Assumptions and limitations
