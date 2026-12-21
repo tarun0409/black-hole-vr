@@ -1,5 +1,12 @@
 # Benchmarks
 
+## SCIENCE-01 iteration 13 (2026-12-21, RTX 3050, GL_RENDERER checked)
+
+Details: [SCIENCE-01-13.md](SCIENCE-01-13.md) section 10. `NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2`, `3.3.0 NVIDIA 576.28`; two single-threaded CPU ray jobs ran during the display run (wall time not a clean benchmark).
+- **Display (presentation, not GPU execution time):** `tools/science08/replay08.py` unchanged, 2048 x 1024, look I6, srgb-bt709, 10-bit, 14 presentations per state, four states, 3 min 06 s; median repeat 170-207 ms, first call 164-466 ms; process peak 1.28 GiB working set, 1.77 GiB commit; 3.93 of 4.00 GiB video memory available.
+- **Offline throughput (CPU):** /12 structure about 30 s (3,000 points, one BLAS thread; oversubscribed BLAS took 15 min and was stopped); source tables 39 radii x 110 wavelengths x 16 angles in 13-17 min per structure (four in parallel, one thread each); band tables < 10 s; screen 4 cases x 7 states at N 384 in 3 min; film 3 cases x 21 states at N 768 in 19 min (with a concurrent map bake); spectral V about 3 s per ray; atm13 map tracing 9-60 s per state (477 s for 12).
+- **Not measured:** GPU execution time alone; interactive frame intervals (no change to the interactive renderer); the depth survey, reviewer table, spectra and skinmu refinement were not timed separately.
+
 ## SCIENCE-01 iteration 12 (2026-12-21, RTX 3050, GL_RENDERER checked)
 
 Details: [SCIENCE-01-12.md](SCIENCE-01-12.md) section 10. `NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2`, `3.3.0 NVIDIA 576.28`; no other GPU or CPU job during the display run.

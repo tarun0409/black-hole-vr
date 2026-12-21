@@ -4,7 +4,15 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/12 delivered (2026-12-21). I9 open; independent review pending.**
+**Current status · SCIENCE-01/13 delivered (2026-12-21). I9 open; independent review pending.**
+- **Branch:** `science-01-iteration-13` from `74e505e` (the completed /12 tip): code `f98bd75`, records. [Report](docs/SCIENCE-01-13.md); /12 clarifications [SCIENCE-01-12-clarifications.md](docs/SCIENCE-01-12-clarifications.md); bundle `renders/refinements/SCIENCE-01/13/independent-review.zip`.
+- **Question:** does the prescribed source predict the light that escapes?
+- **Findings:** The solved spectra (free-free + electron scattering, Feautrier, fixed /12 temperature) fail energy closure in every case (free-free C = 1 +36-40% from hot deep layers; reduced columns 0.47-1.06 x F0, grey 0.12-0.99); they are not diluted blackbodies (free-free fits 8-21% rms) and darken less toward the limb (b ~ 1.5-1.75 at 550 nm against 2.06). Optical free-free light thermalises near tau_es 1-3, the bolometric light at tau_es 12-90; the /12 one-zone tau* tracked only the uniform profile. In the film the solved spectra lower E/P - 1 in every case: film mean by 0.08-0.32 points, strict interior by 0.5-2.2, last frame by 0.8-3.5 (skin70-C0.1 +16.53% -> +13.06%); raw, flux-normalised and cool-masked variants agree within 0.35 points; the cause is the non-Planck spectral shape sampled at E's larger Doppler factors. Absolute brightness (E_new/E0 0.31-1.03) and colour are conditional on the failed energy budget. On identical selected rays V and E change alike (V_new/V0 = E_new/E0 within 0.01-0.02); no-hit V light dims to 0.34-0.43. RTX display: the spectral change covers 2.9-9.5% of the sphere over 10 codes, 10-30x the change between support laws; coverage unchanged; controls equal /12 to 0 codes. A first pass clamped g at 4 (the film reaches 8.63) and was superseded (kept as *-g4).
+- **Recommended:** E stays the film reference for geometry and relative light with a stated spectral uncertainty (E/P interior +-3.5 points, film mean +-0.3); the prescribed blackbody stays a labelled artistic source, neither confirmed nor replaced; no colour factor. Next I9 decision (not started): whether to solve an energy-conserving (radiative-equilibrium) LTE temperature before any spectral source enters the film.
+- **Regression:** CPU 368 passed, 84 skipped; process-isolated GL 452 passed in 53 files, every file exit 0, no native crashes; conventional one-process GL not run (10.65 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact (temporal02 verified in a standalone rerun after an in-run MemoryError at 2.9 GiB free); sources unchanged at `f98bd75`.
+- **Next action:** independent review. Stop before /14, deployment or production. Push only on request.
+
+**Earlier status · SCIENCE-01/12 delivered (2026-12-21), since reviewed (accepted as a conditional sensitivity study; clarifications recorded in docs/SCIENCE-01-12-clarifications.md).**
 - **Branch:** `science-01-iteration-12` from `95f0571` (the completed /11 tip): code `b655606`, records. [Report](docs/SCIENCE-01-12.md); /11 clarifications [SCIENCE-01-11-clarifications.md](docs/SCIENCE-01-11-clarifications.md); bundle `renders/refinements/SCIENCE-01/12/independent-review.zip`.
 - **Question:** can the disk column and support be constrained together?
 - **Findings:** The /11 row blending lost or double-counted column (g(0) down to 0.921 at the inner edge, 0.967 in the radial transition); a column-preserving anchored blending (atm12 vblend=2) fixes it, and the error was optically hidden (photosphere heights within 0.007 H, film <= 1e-5 points, stills <= 0.1 code). At fixed support in absolute optical depth, reducing the one-sided column to 0.1 or 0.04 changes the photosphere by -0.02 to -0.20 H and the last-frame E/P by -0.09 to -0.59 points and V/E by +0.09 to +0.30 points. Attaching the same skin support to the column fraction instead drops the photosphere to 1.5 H at C = 0.1, E/P by 9.3 points and raises V/E to +8.98% at the last frame (+2.17% film). Jiang et al. 2019 (free full text) publishes no inner profiles; its Rosseland polar-path depths and ~6 deg photosphere are not comparable observables. RTX last frame, V vs E over 10 codes: 0.15-0.19% (uniform), 0.28-0.29% (skin), 1.49% (column-fraction).
@@ -2387,3 +2395,29 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Artifacts.** `renders/refinements/SCIENCE-01/12/` (brief, clarifications, interp, column, path, cpu, tables, maps, display, analysis, regression, independent-review.zip).
 
 **Next authorized action.** Independent review of SCIENCE-01/12; stop before /13. Push only on request.
+## 2026-12-21 · SCIENCE-01/12 reviewed; SCIENCE-01/13 started
+
+**/12 review.** Accepted as a conditional sensitivity study; reviewer checks recorded apart from local tests; clarifications in docs/SCIENCE-01-12-clarifications.md (skin vs skinmu E 1.33406% / V 0.05837% over 10 codes; mixed face interval 6.000129-6.000166 r_g bounded at <= 6.6e-8 % of light; skinmu refinement converged to about 0.02 points).
+
+**/13 brief.** `SCIENCE-01-13-Codex.md` (logged in requirements.md; copy in `renders/refinements/SCIENCE-01/13/brief/`). Question: does the prescribed source predict the light that escapes?
+
+## 2026-12-21 · SCIENCE-01/13 delivered (escaping spectrum)
+
+**Decision.** E stays the film reference for geometry and relative light with a stated spectral uncertainty (E/P interior +-3.5 points, film mean +-0.3); the prescribed blackbody stays a labelled artistic source, neither confirmed nor replaced; no colour factor. Next I9 decision (not started): whether to solve an energy-conserving (radiative-equilibrium) LTE temperature before any spectral source enters the film.
+
+**Findings.** The solved spectra (free-free + electron scattering, Feautrier, fixed /12 temperature) fail energy closure in every case (free-free C = 1 +36-40% from hot deep layers; reduced columns 0.47-1.06 x F0, grey 0.12-0.99); they are not diluted blackbodies (free-free fits 8-21% rms) and darken less toward the limb (b ~ 1.5-1.75 at 550 nm against 2.06). Optical free-free light thermalises near tau_es 1-3, the bolometric light at tau_es 12-90; the /12 one-zone tau* tracked only the uniform profile. In the film the solved spectra lower E/P - 1 in every case: film mean by 0.08-0.32 points, strict interior by 0.5-2.2, last frame by 0.8-3.5 (skin70-C0.1 +16.53% -> +13.06%); raw, flux-normalised and cool-masked variants agree within 0.35 points; the cause is the non-Planck spectral shape sampled at E's larger Doppler factors. Absolute brightness (E_new/E0 0.31-1.03) and colour are conditional on the failed energy budget. On identical selected rays V and E change alike (V_new/V0 = E_new/E0 within 0.01-0.02); no-hit V light dims to 0.34-0.43. RTX display: the spectral change covers 2.9-9.5% of the sphere over 10 codes, 10-30x the change between support laws; coverage unchanged; controls equal /12 to 0 codes. A first pass clamped g at 4 (the film reaches 8.63) and was superseded (kept as *-g4).
+
+**Approach.** Grey and free-free depths for 16 structures at ten annuli; a Feautrier finite atmosphere benchmarked analytically and against /07 Milne; the reviewer table reproduced within its convergence spread; full-continuum energy budgets and diluted-blackbody fits; emergent angular spectra at 33 radii per structure with 6 withheld; per-ray re-weighting of the frozen film P and E (21 states, N 768) with attribution; spectral V on 168 selected rays per case; RTX stills at the opening, horizon, 1.25 r_g and last frame.
+
+**Revision within the iteration.** The first pass tabulated ln g only to ln 4 and wavelengths to 5,000 nm while the film reaches g = 8.63; the absolute control exposed it (-17% at the last frame). Grids widened, tables, film, rays, maps and display rebuilt; the control closes within 1.2%; a test guards the range; superseded outputs kept as `*-g4/`.
+
+**Alternatives considered.** Adopting the solved spectra or a colour factor as the film source (energy closure fails); film-wide spectral V (impractical here; selected rays instead).
+
+**Verification.** CPU 368 passed, 84 skipped; process-isolated GL 452 passed in 53 files, every file exit 0, no native crashes; conventional one-process GL not run (10.65 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact (temporal02 verified in a standalone rerun after an in-run MemoryError at 2.9 GiB free); sources unchanged at `f98bd75`. Display controls equal /12 to 0 codes; bundle checks in the report.
+
+**Open issues.** Energy closure of the solved atmospheres; cool annuli outside the continuum model; film-wide V under a spectral source.
+
+**Artifacts.** `renders/refinements/SCIENCE-01/13/` (brief, clarifications, depths, transfer, source, cpu, tables, vrays, maps, display, analysis, regression, superseded *-g4, independent-review.zip).
+
+**Next authorized action.** Independent review of SCIENCE-01/13; stop before /14. Push only on request.
+

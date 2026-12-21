@@ -1,6 +1,15 @@
 # Project status
 
-## SCIENCE-01 / 12 · 2026-12-21 (delivered; independent review pending)
+## SCIENCE-01 / 13 · 2026-12-21 (delivered; independent review pending)
+
+**I9 open.** Branch `science-01-iteration-13` from `74e505e`. [Report](SCIENCE-01-13.md); bundle `renders/refinements/SCIENCE-01/13/independent-review.zip`. /12 recorded as accepted (conditional sensitivity study); clarifications in [SCIENCE-01-12-clarifications.md](SCIENCE-01-12-clarifications.md).
+- **Question:** does the prescribed source predict the light that escapes?
+- **Findings:** The solved spectra (free-free + electron scattering, Feautrier, fixed /12 temperature) fail energy closure in every case (free-free C = 1 +36-40% from hot deep layers; reduced columns 0.47-1.06 x F0, grey 0.12-0.99); they are not diluted blackbodies (free-free fits 8-21% rms) and darken less toward the limb (b ~ 1.5-1.75 at 550 nm against 2.06). Optical free-free light thermalises near tau_es 1-3, the bolometric light at tau_es 12-90; the /12 one-zone tau* tracked only the uniform profile. In the film the solved spectra lower E/P - 1 in every case: film mean by 0.08-0.32 points, strict interior by 0.5-2.2, last frame by 0.8-3.5 (skin70-C0.1 +16.53% -> +13.06%); raw, flux-normalised and cool-masked variants agree within 0.35 points; the cause is the non-Planck spectral shape sampled at E's larger Doppler factors. Absolute brightness (E_new/E0 0.31-1.03) and colour are conditional on the failed energy budget. On identical selected rays V and E change alike (V_new/V0 = E_new/E0 within 0.01-0.02); no-hit V light dims to 0.34-0.43. RTX display: the spectral change covers 2.9-9.5% of the sphere over 10 codes, 10-30x the change between support laws; coverage unchanged; controls equal /12 to 0 codes. A first pass clamped g at 4 (the film reaches 8.63) and was superseded (kept as *-g4).
+- **Recommended:** E stays the film reference for geometry and relative light with a stated spectral uncertainty (E/P interior +-3.5 points, film mean +-0.3); the prescribed blackbody stays a labelled artistic source, neither confirmed nor replaced; no colour factor. Next I9 decision (not started): whether to solve an energy-conserving (radiative-equilibrium) LTE temperature before any spectral source enters the film.
+- **Regression:** CPU 368 passed, 84 skipped; process-isolated GL 452 passed in 53 files, every file exit 0, no native crashes; conventional one-process GL not run (10.65 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact (temporal02 verified in a standalone rerun after an in-run MemoryError at 2.9 GiB free); sources unchanged at `f98bd75`.
+- **Next:** independent review. Stop before /14, deployment or production changes.
+
+## SCIENCE-01 / 12 · 2026-12-21 (delivered; accepted by independent review as a conditional sensitivity study, clarifications recorded in /13)
 
 **I9 open.** Branch `science-01-iteration-12` from `95f0571`. [Report](SCIENCE-01-12.md); bundle `renders/refinements/SCIENCE-01/12/independent-review.zip`. /11 recorded as accepted (conditional study); clarifications in [SCIENCE-01-11-clarifications.md](SCIENCE-01-11-clarifications.md).
 - **Question:** can the disk column and support be constrained together?

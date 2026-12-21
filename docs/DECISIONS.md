@@ -681,7 +681,21 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
-## 2026-12-21 · SCIENCE-01/12 column and support: E a conditional film reference; selective V for shelf-like atmospheres; stop force-law sweeps (pending review)
+## 2026-12-21 · SCIENCE-01/13 escaping spectrum: E/P robust in sign, absolute brightness and colour conditional; next an energy-conserving temperature (pending review)
+
+**/12 review (received with the /13 brief).** Accepted /12 as a conditional sensitivity study; reviewer checks (225 entries, 25 manifest hashes, the radii, 228 film reductions, 17 direct and 3 signed residual comparisons at each RGB16 checkpoint, an independent collocation recovering 160 heights within 5e-6 H) recorded apart from local tests. Clarifications in [SCIENCE-01-12-clarifications.md](SCIENCE-01-12-clarifications.md), with the skinmu-C0.1 refinement (converged to about 0.02 points at the last frame, 0.004 on the film).
+
+**Recommended.** E stays the film reference for geometry and relative light with a stated spectral uncertainty (E/P interior +-3.5 points, film mean +-0.3); the prescribed blackbody stays a labelled artistic source, neither confirmed nor replaced; no colour factor. Next I9 decision (not started): whether to solve an energy-conserving (radiative-equilibrium) LTE temperature before any spectral source enters the film.
+
+**Evidence.** The solved spectra (free-free + electron scattering, Feautrier, fixed /12 temperature) fail energy closure in every case (free-free C = 1 +36-40% from hot deep layers; reduced columns 0.47-1.06 x F0, grey 0.12-0.99); they are not diluted blackbodies (free-free fits 8-21% rms) and darken less toward the limb (b ~ 1.5-1.75 at 550 nm against 2.06). Optical free-free light thermalises near tau_es 1-3, the bolometric light at tau_es 12-90; the /12 one-zone tau* tracked only the uniform profile. In the film the solved spectra lower E/P - 1 in every case: film mean by 0.08-0.32 points, strict interior by 0.5-2.2, last frame by 0.8-3.5 (skin70-C0.1 +16.53% -> +13.06%); raw, flux-normalised and cool-masked variants agree within 0.35 points; the cause is the non-Planck spectral shape sampled at E's larger Doppler factors. Absolute brightness (E_new/E0 0.31-1.03) and colour are conditional on the failed energy budget. On identical selected rays V and E change alike (V_new/V0 = E_new/E0 within 0.01-0.02); no-hit V light dims to 0.34-0.43. RTX display: the spectral change covers 2.9-9.5% of the sphere over 10 codes, 10-30x the change between support laws; coverage unchanged; controls equal /12 to 0 codes. A first pass clamped g at 4 (the film reaches 8.63) and was superseded (kept as *-g4).
+
+**Alternatives.** Adopt the solved spectra as the film source (rejected: energy closure fails by 6-88%); adopt a diluted-blackbody or imported colour factor (rejected: free-free fits miss by 8-21% rms, grey fits are unphysical); keep the prescribed source without qualification (rejected: E/P inside the horizon moves by up to 3.5 points with the source).
+
+**Revisit when** an energy-conserving temperature structure is available at the emitting radii.
+
+Reference: [SCIENCE-01-13.md](SCIENCE-01-13.md); `renders/refinements/SCIENCE-01/13/independent-review.zip`.
+
+## 2026-12-21 · SCIENCE-01/12 column and support: E a conditional film reference; selective V for shelf-like atmospheres; stop force-law sweeps (accepted by review as a conditional sensitivity study; clarifications in /13)
 
 **/11 review (received with the /12 brief).** Accepted /10 clarifications and /11 as a conditional study; reviewer checks (248 entries, 26 manifest hashes, 27,000 radii, survey reductions, both RGB16 checkpoints, a higher-order collocation recovering 42 heights within 3e-6 H) recorded apart from local tests. Clarifications in [SCIENCE-01-11-clarifications.md](SCIENCE-01-11-clarifications.md), including the corrected sensitivity inference (local derivatives 11.19 and 2.04, not exponential).
 

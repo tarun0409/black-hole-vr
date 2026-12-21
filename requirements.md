@@ -12002,7 +12002,7 @@ Return `docs/SCIENCE-01-12.md` and `renders/refinements/SCIENCE-01/12/independen
 ## 2026-12-21 · SCIENCE-01 / 13 — Does the prescribed source predict the light that escapes?
 
 - **Received:** 2026-12-21, as `SCIENCE-01-13-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/13/brief/`); includes the independent review of /12. To start from the completed /12 tip (`74e505e`).
-- **Status:** in progress.
+- **Status:** delivered 2026-12-21 for independent review (docs/SCIENCE-01-13.md; renders/refinements/SCIENCE-01/13/independent-review.zip).
 
 ```text
 # Cosmic Engine · SCIENCE-01/13 · Does the prescribed source predict the light that escapes?
