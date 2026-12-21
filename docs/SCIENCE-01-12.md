@@ -517,6 +517,15 @@ These are offline throughput figures, not interactive frame intervals.
 
 Large arrays stay local with hashes (`local-files.json` in the bundle).
 
+**Bundle check** (`tools/science12_bundle.py`, after the regression):
+- 48.6 MiB and 225 entries; CRC OK, no duplicate names, no local paths.
+- The report and the /11 clarifications are byte-identical to `docs/`.
+- The patch applies to a clean export of `95f0571`.
+- The 25 changed code files equal the regression sources, and nothing was added since.
+- Both compact RGB16 checkpoints decode exactly.
+- `reconstruct.py` runs on the clean extraction with exit 0.
+- 554 large working files stay local with hashes.
+
 **Rollback.** Nothing in production changed. To discard /12, check out `95f0571` (the completed /11 state).
 
 ## 12. Assumptions and limitations
