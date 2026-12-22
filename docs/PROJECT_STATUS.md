@@ -1,6 +1,15 @@
 # Project status
 
-## SCIENCE-01 / 15 · 2026-12-22 (delivered; independent review pending)
+## SCIENCE-01 / 16 · 2026-12-22 (delivered; independent review pending)
+
+**I9 open.** Branch `science-01-iteration-16` from `82b1528`. [Report](SCIENCE-01-16.md); bundle `renders/refinements/SCIENCE-01/16/independent-review.zip`. /15 recorded as accepted (conditional Compton-exchange experiment); clarifications in [SCIENCE-01-15-clarifications.md](SCIENCE-01-15-clarifications.md).
+- **Question:** does recombination change the light seen during the fall?
+- **Findings:** LTE recombination alone changes the film's light by at most 3.1% where all controls pass. Hydrogen bound-free opacity raises it by 26-114% at the last frame (E/E0 0.888 skin70, 0.654 skinmu, 1.065 none-C1) and by 53-91% at the opening on the credible domain: the photosphere absorbs the disk's own ultraviolet light, cool layers warm (68 r_g 7,700 -> 10,900 K) and Compton exchange falls from 0.105 to 0.024 F0 at 14 r_g. The heating law stops mattering for skin70 (ramp against uniform at the last frame -30.4% -> -0.4%; within 6% in the band even with a tenth of the hydrogen opacity). E/P - 1 at the last frame stays +13.9% / +6.8% / +4.7%. V/E - 1 at the last frame under C: +0.90 +- 0.02% (skin70), +8.21 +- 0.10% (skinmu), +0.38 +- 0.09% (none-C1), against +0.88, +7.89 and +0.24% under A. Credible domain 6.1-100 / 6.1-108 / 6.1-93 r_g; 45-52% of the solved light at the opening and 0.5-0.8% at the last frame lies outside it. LTE is doubtful at 7-43 r_g in skin70 (n = 2 and 3 populations 2-3.4x), and metals could move the 14 r_g band by up to 12-24%. 987 of 1,097 states accepted (77 of them balanced but outside /15's strict stopping rule); failures at 6.03-6.15 r_g and beyond 108-147 r_g recorded.
+- **Recommended:** Keep the prescribed source in the film, labelled, and E as the geometric reference. For physical comparisons use the source with bound-free opacity (model C or D) instead of /15's. Next I9 decision (not started): let the density respond to the solved temperature and opacity, or close the physical-source question.
+- **Regression:** On the final sources `5e24c69`: CPU 405 passed / 84 skipped; process-isolated GL 489 passed in 56 files, none skipped, no native crashes; all eleven freezes exact on the RTX 3050. The conventional one-process GL run was skipped (12.7 GiB of commit free, about 16.7 needed).
+- **Next:** independent review. Stop before /17, deployment or production changes.
+
+## SCIENCE-01 / 15 · 2026-12-22 (delivered; accepted by independent review as a conditional Compton-exchange experiment; force table and depth label corrected in /16)
 
 **I9 open.** Branch `science-01-iteration-15` from `911b463`. [Report](SCIENCE-01-15.md); bundle `renders/refinements/SCIENCE-01/15/independent-review.zip`. /14 recorded as accepted (conditional free-free energy experiment); clarifications in [SCIENCE-01-14-clarifications.md](SCIENCE-01-14-clarifications.md).
 - **Question:** can Compton scattering balance the disk atmosphere?

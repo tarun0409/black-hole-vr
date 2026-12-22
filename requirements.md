@@ -12157,7 +12157,7 @@ Return `docs/SCIENCE-01-14.md` and `renders/refinements/SCIENCE-01/14/independen
 ## 2026-12-22 · SCIENCE-01 / 15 — Can Compton scattering balance the disk atmosphere?
 
 - **Received:** 2026-12-22, as `SCIENCE-01-15-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/15/brief/`); includes the independent review of /14. To start from the completed /14 tip (`911b463`).
-- **Status:** delivered 2026-12-22 for independent review (docs/SCIENCE-01-15.md; renders/refinements/SCIENCE-01/15/independent-review.zip).
+- **Status:** delivered 2026-12-22 for independent review (docs/SCIENCE-01-15.md; renders/refinements/SCIENCE-01/15/independent-review.zip); accepted by independent review as a conditional Compton-exchange experiment, corrections recorded in docs/SCIENCE-01-15-clarifications.md (SCIENCE-01/16).
 
 ```text
 # Cosmic Engine · SCIENCE-01/15 · Can Compton scattering balance the disk atmosphere?
@@ -12234,7 +12234,7 @@ Return `docs/SCIENCE-01-15.md`, `docs/SCIENCE-01-14-clarifications.md` and `rend
 ## 2026-12-22 · SCIENCE-01 / 16 — Does recombination change the light seen during the fall?
 
 - **Received:** 2026-12-22, as `SCIENCE-01-16-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/16/brief/`); includes the independent review of /15. To start from the completed /15 tip with its records (`82b1528`).
-- **Status:** in progress (branch `science-01-iteration-16`). The brief says no push; that overrides the standing instruction to keep the remote up to date for this iteration.
+- **Status:** delivered 2026-12-22 for independent review (docs/SCIENCE-01-16.md; renders/refinements/SCIENCE-01/16/independent-review.zip).
 
 ```text
 # Cosmic Engine · SCIENCE-01/16 · Does recombination change the light seen during the fall?

@@ -681,7 +681,21 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
-## 2026-12-22 · SCIENCE-01/15 Compton exchange: uniform heating admissible; heating of the photosphere still matters for skin70; V repaired; bound-free opacity next, or stop (pending review)
+## 2026-12-22 · SCIENCE-01/16 recombination and bound-free opacity: the light rises, the heating law stops mattering, E's accuracy does not change; density response next, or stop (pending review)
+
+**/15 review (received with the /16 brief).** Accepted /15 as a conditional Compton-exchange experiment. Corrections in [SCIENCE-01-15-clarifications.md](SCIENCE-01-15-clarifications.md): the 3% force figure does not hold near the inner edge, `last_scattering` is a total-extinction depth, and T_eff >= 1e4 K is a radial selection.
+
+**Recommended.** Keep the prescribed source in the film, labelled, and E as the geometric reference. For physical comparisons use the source with bound-free opacity (model C or D) instead of /15's. Next I9 decision (not started): let the density respond to the solved temperature and opacity, or close the physical-source question.
+
+**Evidence.** LTE recombination alone changes the film's light by at most 3.1% where all controls pass. Hydrogen bound-free opacity raises it by 26-114% at the last frame (E/E0 0.888 skin70, 0.654 skinmu, 1.065 none-C1) and by 53-91% at the opening on the credible domain: the photosphere absorbs the disk's own ultraviolet light, cool layers warm (68 r_g 7,700 -> 10,900 K) and Compton exchange falls from 0.105 to 0.024 F0 at 14 r_g. The heating law stops mattering for skin70 (ramp against uniform at the last frame -30.4% -> -0.4%; within 6% in the band even with a tenth of the hydrogen opacity). E/P - 1 at the last frame stays +13.9% / +6.8% / +4.7%. V/E - 1 at the last frame under C: +0.90 +- 0.02% (skin70), +8.21 +- 0.10% (skinmu), +0.38 +- 0.09% (none-C1), against +0.88, +7.89 and +0.24% under A. Credible domain 6.1-100 / 6.1-108 / 6.1-93 r_g; 45-52% of the solved light at the opening and 0.5-0.8% at the last frame lies outside it. LTE is doubtful at 7-43 r_g in skin70 (n = 2 and 3 populations 2-3.4x), and metals could move the 14 r_g band by up to 12-24%. 987 of 1,097 states accepted (77 of them balanced but outside /15's strict stopping rule); failures at 6.03-6.15 r_g and beyond 108-147 r_g recorded.
+
+**Alternatives.** Put model C in the film (rejected: LTE is doubtful and metals are missing where the light forms, and the opening is half outside the credible domain); a non-LTE or metal model first (deferred: a larger step needing new data, and the heating result survives large opacity errors); more heating laws (rejected: they no longer move the light).
+
+**Revisit when** the density follows the solved temperature, or non-LTE populations are available.
+
+Reference: [SCIENCE-01-16.md](SCIENCE-01-16.md); `renders/refinements/SCIENCE-01/16/independent-review.zip`.
+
+## 2026-12-22 · SCIENCE-01/15 Compton exchange: uniform heating admissible; heating of the photosphere still matters for skin70; V repaired; bound-free opacity next, or stop (accepted by independent review as a conditional Compton-exchange experiment; force table and depth label corrected in /16)
 
 **/14 review (received with the /15 brief).** Accepted /14 as a conditional free-free energy experiment. The V comparison is corrected in [SCIENCE-01-14-clarifications.md](SCIENCE-01-14-clarifications.md).
 

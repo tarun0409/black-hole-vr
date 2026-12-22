@@ -21,7 +21,7 @@ Models: **A** fully ionised (= /15), **B** ionisation balance, **C** = B + hydro
 
 **Recommendation.** Keep the prescribed source in the film, labelled. Use model C or D in place of the /15 source for any physical comparison. **Next I9 decision:** let the density respond to the solved temperature and opacity, or close the physical-source question with the range above (§9).
 
-**Checks.** @@CHECKS@@ Review bundle: `renders/refinements/SCIENCE-01/16/independent-review.zip`.
+**Checks.** 405 CPU tests pass, 489 tests pass process-isolated on the RTX 3050 with none skipped, and all eleven freezes are exact (§10). Review bundle: `renders/refinements/SCIENCE-01/16/independent-review.zip`.
 
 ## 1. The /15 review
 
@@ -123,7 +123,7 @@ The measured effects are 6–100%, so resolution is not the limit. Excited level
 | B, none-C1 at 6.03, 6.2–6.3 and beyond 58.7 r_g | Recombination front at large depth; up to 2% off, or no convergence. A table built through them is 36% wrong at 70 r_g and is not used |
 | C with ρ heating at 6.01, 6.0005 and 6.0002 r_g | Singular matrix from cold starts; solved again from the uniform state. The last one still does not converge. All lie outside the credible domain |
 
-No state was clipped, capped, renormalised or interpolated across.
+No state was clipped, capped or renormalised. Failed radii are never bridged in the credible domain; the "all radii" figures and the stills use them as solved.
 
 **Credible coverage** is separate. At each radius I take the worst of four views (550 nm, 2 µm, and 550 nm seen at g = 4.4 and 7), weighted by the escaping light:
 - H⁻ would supply at most 10% of the absorption;
@@ -385,7 +385,11 @@ Stopped before /17.
 
 ## 10. Regression
 
-@@REGRESSION@@
+On the committed sources `5e24c69` (HEAD and sources unchanged during the run), `regression/`, 76 min in total, with nothing else running:
+- **CPU suite:** 405 passed, 84 skipped, in four parallel shards of whole test files (5 min). This is /15's 387 plus the 18 tests in `tests/test_science16.py`. The skips are tests that need the GPU context or an environment switch; the isolated suite below runs them.
+- **Process-isolated GL suite:** 489 passed, none skipped, in 56 files, every file exit 0, no native crashes (33 min). The runner's own totals line prints empty, as in /15; the count comes from the progress lines of the 56 logs.
+- **Conventional one-process GL:** not run. 12.7 GiB of commit headroom against about 16.7 needed; every test ran isolated.
+- **Freezes:** all eleven exact (science01–04, journey01–04, temporal01–03), one at a time with 11.8–20.5 GiB free (38 min). No retry was needed. GL_RENDERER in the freeze logs: RTX 3050.
 
 ## 11. Performance, failures, files and rollback
 
