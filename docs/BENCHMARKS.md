@@ -1,5 +1,12 @@
 # Benchmarks
 
+## SCIENCE-01 iteration 16 (2026-12-22, RTX 3050, GL_RENDERER checked)
+
+Details: [SCIENCE-01-16.md](SCIENCE-01-16.md) sections 8 and 11. `NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2`, `3.3.0 NVIDIA 576.28`; no other GPU or CPU job during the display run.
+- **Display (presentation, not GPU execution time):** `tools/science08/replay08.py` unchanged, 2048 x 1024, look I6, srgb-bt709, 10-bit, 16 presentations per state, four states, 3 min 54 s; median repeat 172-223 ms, first call 172-466 ms; process peak 1.48 GiB working set, 1.92 GiB commit; 3.75 of 4.00 GiB video memory free.
+- **Coupled atmosphere (NumPy, one thread per process, nine at once):** median 30 s per state, 6 s to 16 min; 397 jobs in 2 h 31 min, with four more processes on the last 110.
+- **Not measured:** GPU execution time alone; interactive frame intervals (no change to the interactive renderer).
+
 ## SCIENCE-01 iteration 15 (2026-12-22, RTX 3050, GL_RENDERER checked)
 
 Details: [SCIENCE-01-15.md](SCIENCE-01-15.md) section 11. `NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2`, `3.3.0 NVIDIA 576.28`; no other GPU or CPU job during the display run.

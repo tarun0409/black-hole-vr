@@ -80,13 +80,13 @@ def main(run, run12, maps, out):
         imgs = {}
         vws = (("down", 0, -90, 100), ("left", -90, 0, 100), ("right", 90, 0, 100), ("front", 0, 0, 100), ("front40", 0, 0, 40))
         rowsv = [("plane, prescribed", "plane"), ("E skin prescribed", "es_skin"), ("E skin A", "es_skinA"), ("E skin B", "es_skinB"), ("E skin C", "es_skinC"), ("E skin C, ramp", "es_skinMC"),
-                 ("E skin C composite", "es_skinX"), ("E skinmu C", "es_skinmuC")]
+                 ("E C composite", "es_skinX"), ("E skinmu C", "es_skinmuC")]
         for nm, k in rowsv:
             u8 = (F[k] >> 8).astype(np.uint8)
             for name, yaw, pitch, fov in vws:
                 imgs[(nm, name)] = view(u8, yaw, pitch, fov=fov, size=300)
-        heats = [("skin C vs prescribed", code_difference(F["es_skinC"], F["es_skin"])), ("skin B vs A", code_difference(F["es_skinB"], F["es_skinA"])), ("skin C vs B", code_difference(F["es_skinC"], F["es_skinB"])),
-                 ("skin D vs C", code_difference(F["es_skinD"], F["es_skinC"])), ("skin C, ramp vs uniform", code_difference(F["es_skinMC"], F["es_skinC"]))]
+        heats = [("C vs prescr.", code_difference(F["es_skinC"], F["es_skin"])), ("skin B vs A", code_difference(F["es_skinB"], F["es_skinA"])), ("skin C vs B", code_difference(F["es_skinC"], F["es_skinB"])),
+                 ("skin D vs C", code_difference(F["es_skinD"], F["es_skinC"])), ("C ramp vs unif.", code_difference(F["es_skinMC"], F["es_skinC"]))]
         for nm, d in heats:
             hm = heat(d.astype(float))
             for name, yaw, pitch, fov in vws:
