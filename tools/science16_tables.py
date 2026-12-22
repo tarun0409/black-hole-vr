@@ -224,6 +224,27 @@ def film(out, folder="cpu"):
     text(out, "film16.json" if folder == "cpu" else "film16-41.json")
 
 
+GAPS = {"skin70-C0.1": (6.35, 7.2, 11.7, 40.0, 44.6, 48.0), "skinmu-C0.1": (7.2, 11.7, 21.5, 48.0), "none-C1": (6.35, 7.2, 22.0, 25.0)}
+
+
+def held(out, case, model, r):
+    """The film's table ratio at a radius it does not contain against a direct solve there (observer bands, same u and g grid)."""
+    import science13_film as FI
+    import science16_solve as S
+    r = float(r)
+    c = S.state(case, r, model)
+    FI.SRC = BASE / "source" / f"uniform-{model}"
+    t = FI.Tables(case)
+    u, g = np.array([0.1, 0.3, 0.5, 0.75, 1.0]), np.array([1.0, 2.0, 4.4, 6.0, 7.0])
+    d = np.array([S.band_ratio(c, float(x), u) for x in g])
+    q = np.array([t.lookup(t.ratio, np.full(u.size, r), u, np.full(u.size, x)) for x in g])
+    e = q / d - 1
+    i = int(np.searchsorted(t.r, r))
+    res = {"case": case, "model": model, "r": r, "between": [float(t.r[i - 1]), float(t.r[i])], "accepted": bool(c.converged) or S.settled(c.hist[-1]), "u": u.tolist(), "g": g.tolist(), "direct": d.tolist(), "table/direct-1": e.tolist(), "worst": float(np.abs(e).max())}
+    write(out, f"held-{case}-{model}-{r:.6g}.json", res)
+    print("%-12s %s r %-7.5g in %.4g-%.4g ok %s u=0.5: g1 %+.2f%% g4.4 %+.2f%% g7 %+.2f%% worst %.2f%%" % (case, model, r, *res["between"], res["accepted"], 100 * e[0, 2], 100 * e[2, 2], 100 * e[4, 2], 100 * res["worst"]), flush=True)
+
+
 def write(out, name, d):
     Path(out).mkdir(parents=True, exist_ok=True)
     (Path(out) / name).write_text(json.dumps(d, indent=1), encoding="utf-8", newline="\n")
@@ -252,6 +273,8 @@ if __name__ == "__main__":
     a = sys.argv
     if a[1] == "coverage":
         coverage(a[2])
+    elif a[1] == "held":
+        held(*a[2:])
     elif a[1] == "film":
         film(a[2], *a[3:])
     else:

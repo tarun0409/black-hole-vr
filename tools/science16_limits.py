@@ -1,6 +1,6 @@
 """SCIENCE-01/16: size of what models A-D leave out.
   python tools/science16_limits.py estimate OUT        solved model C states -> OUT/limits.json
-  python tools/science16_limits.py test OUT CASE R T   one matched model C solve with a changed opacity (T from TESTS) -> OUT/test-CASE-R-T.json
+  python tools/science16_limits.py test OUT CASE R T [LAW]   one matched model C solve with a changed opacity (T from TESTS) -> OUT/test-CASE-R-T[-LAW].json
 Metals are not in any solve. Two textbook scales bound them:
   deep gas   Kramers laws (Schwarzschild 1958; Carroll & Ostlie eqs 9.22-9.23, m^2/kg): bf 4.34e21 (g/t) Z (1+X) rho T^-3.5, ff 3.68e18 g_ff (1-Z)(1+X) rho T^-3.5, so bf/ff = 1179 Z/(1-Z)/t with the
              guillotine factor t = 1 to 100, Z = 0.0134 (Asplund et al. 2009)
@@ -26,15 +26,16 @@ RADII = (6.1, 6.3, 8.0, 14.149450944479696, 30.0, 50.32557370786742, 68.37623628
 
 
 HOT = 4e4                                                                    # K, where the added metal-like opacity switches on (smoothly, as (T/HOT)^6)
-TESTS = {"base": {}, "metal2": {"ff": 2.0}, "metal10": {"ff": 10.0}, "b2b3": {"levels": (2.8, 2.2)}, "b2b3low": {"levels": (0.88, 1.4)}}
+TESTS = {"base": {}, "metal2": {"ff": 2.0}, "metal10": {"ff": 10.0}, "b2b3": {"levels": (2.8, 2.2)}, "b2b3low": {"levels": (0.88, 1.4)},
+         "bf0.3": {"scale": 0.3}, "bf0.1": {"scale": 0.1}, "bf0.03": {"scale": 0.03}, "bf0.01": {"scale": 0.01}}
 
 
-def test(out, case, r, name):
+def test(out, case, r, name, law="uniform"):
     r = min(np.concatenate([*S.main_radii(), S.EXTRA]), key=lambda x: abs(x - r))
-    c, q = S.state(case, float(r), "C"), TESTS[name]
-    col = S.column(case, float(r), "C", "uniform", dict(S.OPTS))
+    c, q = S.state(case, float(r), "C", law), TESTS[name]
+    col = S.column(case, float(r), "C", law, dict(S.OPTS))
+    col.cont.sH = col.cont.sH * q.get("scale", 1.0)
     if "levels" in q:
-        col.cont.sH = col.cont.sH.copy()
         col.cont.sH[1:3] *= np.array(q["levels"])[:, None]
     if "ff" in q:
         old = col.cont.parts
@@ -46,11 +47,11 @@ def test(out, case, r, name):
     with np.errstate(all="ignore"):
         col.solve(np.exp(np.interp(np.log(col.m), np.log(c.m), np.log(c.T))), iters=70, start="none")
     h = S.clean(col.hist)[-1]
-    e = {"case": case, "r": float(r), "test": name, "change": q, "accepted": S.C.accepted(col.hist), "settled": S.settled(h), "int_abs": h["int_abs"], "dlnT": h["dlnT"], "emergent/F0-1": S.formal_flux(col),
+    e = {"case": case, "r": float(r), "law": law, "test": name, "change": q, "accepted": S.C.accepted(col.hist), "settled": S.settled(h), "int_abs": h["int_abs"], "dlnT": h["dlnT"], "emergent/F0-1": S.formal_flux(col),
          "band": {g: float(S.band_ratio(col, float(g), [0.5])[0]) for g in ("1", "4.4", "7")}, "T_tau_0.1_1_3_10_100": np.exp(np.interp(np.log([0.1, 1, 3, 10, 100]), np.log(S.KES * col.m), np.log(col.T))).tolist()}
     Path(out).mkdir(parents=True, exist_ok=True)
-    (Path(out) / f"test-{case}-{r:.6g}-{name}.json").write_text(json.dumps(e, indent=1), encoding="utf-8", newline="\n")
-    print("%-12s r %-8.5g %-8s ok %s emerg %+.1e | g1 %.4f g4.4 %.4f g7 %.4f | T %s" % (case, r, name, e["accepted"] or e["settled"], e["emergent/F0-1"], *e["band"].values(), " ".join("%.0f" % t for t in e["T_tau_0.1_1_3_10_100"])), flush=True)
+    (Path(out) / f"test-{case}-{r:.6g}-{name}{'' if law == 'uniform' else '-' + law}.json").write_text(json.dumps(e, indent=1), encoding="utf-8", newline="\n")
+    print("%-12s r %-8.5g %-7s %-8s ok %s emerg %+.1e | g1 %.4f g4.4 %.4f g7 %.4f | T %s" % (case, r, law, name, e["accepted"] or e["settled"], e["emergent/F0-1"], *e["band"].values(), " ".join("%.0f" % t for t in e["T_tau_0.1_1_3_10_100"])), flush=True)
 
 
 def planck_share(T, lam):
@@ -96,4 +97,4 @@ def main(out):
 
 if __name__ == "__main__":
     a = sys.argv
-    main(a[2]) if a[1] == "estimate" else test(a[2], a[3], float(a[4]), a[5])
+    main(a[2]) if a[1] == "estimate" else test(a[2], a[3], float(a[4]), *a[5:])

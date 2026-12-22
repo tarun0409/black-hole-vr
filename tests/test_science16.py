@@ -182,6 +182,27 @@ class Coupled(unittest.TestCase):
         self.assertLess(np.max(np.abs(S.within(c, ly[None], x)[0] - want)), 1e-9)
 
 
+class Acceptance(unittest.TestCase):
+    def entry(self, **k):
+        d = {"converged": True, "start": "warm9", "tried": [{"start": "warm9", "dlnT": 1e-7}], "field_recheck": 1e-7, "int_abs_residual/F0": 1e-8, "surface_flux/F0-1": 0.0, "emergent_formal/F0-1": 0.0, "depth_flux_error/F0": 0.0}
+        return d | k
+
+    def test_failures(self):
+        import science16_tables as T
+        self.assertEqual(T.failures(self.entry()), [])
+        self.assertEqual(T.failures(self.entry(converged=False)), [])                       # settled: only the full-step rule is missed
+        self.assertEqual(T.failures(self.entry(converged=False, tried=[{"start": "warm9", "dlnT": 0.2}])), ["not converged"])
+        self.assertEqual(T.failures(self.entry(converged=False, **{"int_abs_residual/F0": 1e-5})), ["not converged"])
+        self.assertEqual(len(T.failures(self.entry(**{"emergent_formal/F0-1": -0.0011}))), 1)     # a settled or accepted state still has to meet the flux targets
+        self.assertEqual(len(T.failures(self.entry(**{"depth_flux_error/F0": float("nan")}))), 1)
+
+    def test_run(self):
+        import science16_tables as T
+        r = [6.0, 9.0, 13.0, 15.0, 30.0, 60.0]
+        self.assertEqual(T.run(r, [1, 0, 1, 1, 1, 0]), [13.0, 30.0])                       # stops at the first failed radius on each side
+        self.assertIsNone(T.run(r, [1, 1, 0, 1, 1, 1]))
+
+
 TAB = ROOT / "renders/refinements/SCIENCE-01/16/source/uniform-C/skin70-C0.1.npz"
 
 
