@@ -29,7 +29,7 @@ TEXT = (".log", ".json", ".csv", ".txt", ".py", ".md", ".sh")
 def table(tag, case):
     """Compact float32 table set of one source."""
     z, b = np.load(BASE / f"source/{tag}/{case}.npz"), np.load(BASE / f"source/{tag}/{case}-bands.npz")
-    bad = ~np.isfinite(z["main_I"]) | (z["main_I"] < 0)
+    bad = ~np.isfinite(z["main_I"]) | (z["main_I"] < 0) | (z["main_I"] > 1e30)
     z = {k: z[k] for k in z.files} | {"main_I": np.where(bad, np.nan, z["main_I"])}
     out = {k: z[k].astype(np.float32) for k in ("lam_em", "u", "mu_s", "main_r", "main_T", "main_rho", "main_es", "main_hii", "main_I", "main_Teff", "main_m0", "main_F0", "held_r", "held_I", "held_T")}
     out["invalid_cells"] = bad.sum((1, 2)).astype(np.int32)
