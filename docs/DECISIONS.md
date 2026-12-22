@@ -681,7 +681,21 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
-## 2026-12-22 · SCIENCE-01/14 thermal balance: uniform heating inadmissible for free-free gas; balanced spectra depend on the heating profile; Compton exchange next (pending review)
+## 2026-12-22 · SCIENCE-01/15 Compton exchange: uniform heating admissible; heating of the photosphere still matters for skin70; V repaired; bound-free opacity next, or stop (pending review)
+
+**/14 review (received with the /15 brief).** Accepted /14 as a conditional free-free energy experiment. The V comparison is corrected in [SCIENCE-01-14-clarifications.md](SCIENCE-01-14-clarifications.md).
+
+**Recommended.** Keep the prescribed source in the film, labelled, and E as the geometric reference. The uniform-heating Compton source is the first that closes the energy budget without an arbitrary control; use it only as a labelled comparison source. Next I9 decision (not started): add bound-free opacity to the same solver (hydrogen alone is 1.0-1.8 x free-free at 550 nm in the photosphere), or close the physical-source question.
+
+**Evidence.** With Compton exchange the original uniform heating gives a finite, converged atmosphere on every fixed column and radius solved (387 states over five structures; emergent flux within 7.1e-6 F0 and local balance within 2.1e-8 F0 where T_eff >= 1e4 K); at zero coupling it fails as in /14, and T_top scales as 1/lambda. Supported domain 6.124-72.68 r_g (theta_e <= 6.1e-4); only the innermost 0.003 r_g is relativistic, in gas already excluded as too cool. Uniform heating leaves the skin above tau_es 0.01 out of force balance (up to 2.4 g). The /14 gap between heating controls does not close for skin70 (rho/ramp at g = 7: 1.77 -> 1.74): the ramp withholds heat from the photosphere itself (tau_es < 2.4), while uniform and rho agree within 7%. Film, last frame, uniform heating: skin70 E/E0 0.669 and E/P - 1 +12.95% (ramp 0.466, +14.25%), skinmu 0.520 and +6.56%, none-C1 0.497 and +4.41%. Compton exchange changes the stills by <= 3 codes against /14 for the same heating law. V integration repaired (path step; table source read at equal column fraction): the published /14 V/E values were 0.4-0.8 points too low; now V/E - 1 at the last frame is +0.83% (skin70), +7.91% (skinmu), +0.21% (none-C1) under uniform heating, and hardly depends on the heating law (<= 0.16 points).
+
+**Alternatives.** Put the uniform-heating source in the film (rejected for now: bound-free opacity is missing where the visible light forms); keep refining Compton scattering (rejected: it changes the stills by <= 3 codes); readjust the density first (deferred: it matters above tau_es 0.01, not where the light forms).
+
+**Revisit when** bound-free opacity is included, or a vertically resolved heating profile is available.
+
+Reference: [SCIENCE-01-15.md](SCIENCE-01-15.md); `renders/refinements/SCIENCE-01/15/independent-review.zip`.
+
+## 2026-12-22 · SCIENCE-01/14 thermal balance: uniform heating inadmissible for free-free gas; balanced spectra depend on the heating profile; Compton exchange next (accepted by review as a conditional free-free energy experiment; V values corrected in /15)
 
 **/13 review (received with the /14 brief).** Accepted /13 as a fixed-temperature transfer experiment. Corrections in [SCIENCE-01-13-clarifications.md](SCIENCE-01-13-clarifications.md): thermalisation depths, the tail bound, and withdrawal of the +-3.5-point uncertainty reading.
 

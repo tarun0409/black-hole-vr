@@ -6,7 +6,7 @@ Recorded in SCIENCE-01/15 (2026-12-22). The review accepted the /13 clarificatio
 - **a path step too coarse in dense gas**, which made the review's direct estimate come out too high;
 - **a table reading that made every solved V 0.36–0.88% too dim**, which made the published /14 values too low.
 
-The corrected /14 values are higher by 0.4–0.8 points and replace the published ones (§3). One /14 expectation was also wrong: Compton exchange does not pull the two heating controls together (SCIENCE-01-15 §4).
+The corrected /14 values are higher by 0.4–0.8 points and replace the published ones (§3). One /14 expectation was also wrong: Compton exchange does not pull the two heating controls together (SCIENCE-01-15 §5).
 
 ## What the reviewer checked (reviewer checks, not local tests)
 
@@ -86,7 +86,7 @@ Standard errors over four repeats.
 
 ### The sampler and its support
 
-- **Unbiased.** In a population of 600 rays per structure with known totals, 4,000 synthetic experiments give a bias ≤ 0.0013%. The nominal 68% and 95% intervals cover the truth 68–69% and 94–96% of the time.
+- **Unbiased.** In a population of 600 rays per structure with known totals, 4,000 synthetic experiments give a bias ≤ 0.0009%. The nominal 68% and 95% intervals cover the truth 66–69% and 95% of the time.
 - **Rays it could not draw** (w V0 = 0): none has a cached P or E hit. Dark rays next to lit ones, and random dark rays, carry no light in 300 trials per state.
 - **The exception is the photon-ring edge**, where neighbours 1e−5 degrees apart hit or miss chaotically. Its 14,000 dark rays hold (0–4) × 10⁻⁶ of V0, from 300 weighted draws per state.
 - The /15 draws use a mixture with positive probability on every lit ray.

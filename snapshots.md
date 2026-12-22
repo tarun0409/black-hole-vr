@@ -4,7 +4,15 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/14 delivered (2026-12-22). I9 open; independent review pending.**
+**Current status · SCIENCE-01/15 delivered (2026-12-22). I9 open; independent review pending.**
+- **Branch:** `science-01-iteration-15` from `911b463` (the completed /14 tip): code `fe45bd1`, records. [Report](docs/SCIENCE-01-15.md); /14 clarifications [SCIENCE-01-14-clarifications.md](docs/SCIENCE-01-14-clarifications.md); bundle `renders/refinements/SCIENCE-01/15/independent-review.zip`.
+- **Question:** can Compton scattering balance the disk atmosphere?
+- **Findings:** With Compton exchange the original uniform heating gives a finite, converged atmosphere on every fixed column and radius solved (387 states over five structures; emergent flux within 7.1e-6 F0 and local balance within 2.1e-8 F0 where T_eff >= 1e4 K); at zero coupling it fails as in /14, and T_top scales as 1/lambda. Supported domain 6.124-72.68 r_g (theta_e <= 6.1e-4); only the innermost 0.003 r_g is relativistic, in gas already excluded as too cool. Uniform heating leaves the skin above tau_es 0.01 out of force balance (up to 2.4 g). The /14 gap between heating controls does not close for skin70 (rho/ramp at g = 7: 1.77 -> 1.74): the ramp withholds heat from the photosphere itself (tau_es < 2.4), while uniform and rho agree within 7%. Film, last frame, uniform heating: skin70 E/E0 0.669 and E/P - 1 +12.95% (ramp 0.466, +14.25%), skinmu 0.520 and +6.56%, none-C1 0.497 and +4.41%. Compton exchange changes the stills by <= 3 codes against /14 for the same heating law. V integration repaired (path step; table source read at equal column fraction): the published /14 V/E values were 0.4-0.8 points too low; now V/E - 1 at the last frame is +0.83% (skin70), +7.91% (skinmu), +0.21% (none-C1) under uniform heating, and hardly depends on the heating law (<= 0.16 points).
+- **Recommended:** Keep the prescribed source in the film, labelled, and E as the geometric reference. The uniform-heating Compton source is the first that closes the energy budget without an arbitrary control; use it only as a labelled comparison source. Next I9 decision (not started): add bound-free opacity to the same solver (hydrogen alone is 1.0-1.8 x free-free at 550 nm in the photosphere), or close the physical-source question.
+- **Regression:** On `fe45bd1`: CPU 387 passed, 84 skipped; process-isolated GL 471 passed in 55 files, no native crashes; all eleven freezes exact. Conventional one-process GL not run (13.3 GiB of commit headroom against about 16.7 needed).
+- **Next action:** independent review. Stop before /16, deployment or production. Push only on request.
+
+**Earlier status · SCIENCE-01/14 delivered (2026-12-22), since reviewed (accepted as a conditional free-free energy experiment; its V/E values are corrected in docs/SCIENCE-01-14-clarifications.md).**
 - **Branch:** `science-01-iteration-14` from `5e2d38c` (the completed /13 tip): code `a35641f`, records. [Report](docs/SCIENCE-01-14.md); /13 clarifications [SCIENCE-01-13-clarifications.md](docs/SCIENCE-01-13-clarifications.md); bundle `renders/refinements/SCIENCE-01/14/independent-review.zip`.
 - **Question:** can the atmosphere radiate the power supplied to it?
 - **Findings:** Uniform heating is inadmissible for the free-free continuum: T >= (q0/(A rho))^2 diverges in tenuous gas at every radius and structure (mass above 1e6 K 1.1e-7 to 2.7e-3), although the global flux still closes. Two controls that move <= 0.5% of the power close the budget at all radii solved (surface 6.5e-4, depth 6.7e-4 F0, worst layer 8.1e-3), removing the /13 flux defects. The balanced optical flux is 28-50% of a T_eff blackbody (550 nm, 14.149 r_g); visible light agrees between controls within 4%, but the infrared that Doppler shifts bring into the film does not for skin70 (2 um 0.67 against 0.53). Film: E_new/E0 0.25-0.64; skin70 last-frame E/P - 1 +16.53% -> +12.92% (rho) / +14.24% (ramp), skinmu +7.29% -> +6.50 / +6.59%, none-C1 +5.04% -> +4.40 / +4.46%. V/E - 1 at the last frame falls slightly and agrees between controls (skin70 +1.06% -> +0.46 / +0.41%; skinmu +8.98% -> +7.56 / +7.80%). Omitted Compton exchange amounts to 0.21-0.25 F0 (reduced columns) and 1.3-3.7 F0 (C = 1), would cool the rho control's hot layers and warm the ramp's cold ones, and removes the divergence.
@@ -2456,3 +2464,31 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Artifacts.** `renders/refinements/SCIENCE-01/14/`.
 
 **Next authorized action.** Independent review of SCIENCE-01/14; stop before /15. Push only on request.
+
+## 2026-12-22 · SCIENCE-01/14 reviewed; SCIENCE-01/15 started
+
+**/14 review.** Accepted as a conditional free-free energy experiment. The review showed that the V estimate depended on the estimator; two errors in the V integration were found and repaired (docs/SCIENCE-01-14-clarifications.md).
+
+**/15 brief.** `SCIENCE-01-15-Codex.md` (logged in requirements.md; copy in `renders/refinements/SCIENCE-01/15/brief/`).
+
+**Owner's instruction on waiting (same day).** No repeated polling of long jobs: run them in the background with one local watcher and resume on completion, error or stall.
+
+## 2026-12-22 · SCIENCE-01/15 delivered (Compton exchange)
+
+**Decision.** Keep the prescribed source in the film, labelled, and E as the geometric reference. The uniform-heating Compton source is the first that closes the energy budget without an arbitrary control; use it only as a labelled comparison source. Next I9 decision (not started): add bound-free opacity to the same solver (hydrogen alone is 1.0-1.8 x free-free at 550 nm in the photosphere), or close the physical-source question.
+
+**Findings.** With Compton exchange the original uniform heating gives a finite, converged atmosphere on every fixed column and radius solved (387 states over five structures; emergent flux within 7.1e-6 F0 and local balance within 2.1e-8 F0 where T_eff >= 1e4 K); at zero coupling it fails as in /14, and T_top scales as 1/lambda. Supported domain 6.124-72.68 r_g (theta_e <= 6.1e-4); only the innermost 0.003 r_g is relativistic, in gas already excluded as too cool. Uniform heating leaves the skin above tau_es 0.01 out of force balance (up to 2.4 g). The /14 gap between heating controls does not close for skin70 (rho/ramp at g = 7: 1.77 -> 1.74): the ramp withholds heat from the photosphere itself (tau_es < 2.4), while uniform and rho agree within 7%. Film, last frame, uniform heating: skin70 E/E0 0.669 and E/P - 1 +12.95% (ramp 0.466, +14.25%), skinmu 0.520 and +6.56%, none-C1 0.497 and +4.41%. Compton exchange changes the stills by <= 3 codes against /14 for the same heating law. V integration repaired (path step; table source read at equal column fraction): the published /14 V/E values were 0.4-0.8 points too low; now V/E - 1 at the last frame is +0.83% (skin70), +7.91% (skinmu), +0.21% (none-C1) under uniform heating, and hardly depends on the heating law (<= 0.16 points).
+
+**Approach.** A conservative detailed-balance form of the exchange, tested in a closed box; Newton solution of radiation and temperature at every depth; coupling strength 0 to 1 and continuation; separate refinements and starting states; cached states over 39 radii and three heating laws; the /14 traced rays re-weighted; V on a path refined by optical depth with a table reader checked against a known answer; RTX stills at four states.
+
+**Corrected within the iteration.** The first V pass read the tables 0.36-0.88% too dim (found because V fell below E in none-C1); the frequency grid at the cold inner edge exceeded double precision; the /14 expectation that exchange would pull the heating controls together was wrong.
+
+**Alternatives considered.** See docs/DECISIONS.md.
+
+**Verification.** On `fe45bd1`: CPU 387 passed, 84 skipped; process-isolated GL 471 passed in 55 files, no native crashes; all eleven freezes exact. Conventional one-process GL not run (13.3 GiB of commit headroom against about 16.7 needed). Display controls equal /14 to 0 codes; bundle checks in the report.
+
+**Open issues.** Bound-free opacity; the heating profile in the photosphere; density consistent with the new temperature; cool annuli.
+
+**Artifacts.** `renders/refinements/SCIENCE-01/15/`.
+
+**Next authorized action.** Independent review of SCIENCE-01/15; stop before /16. Push only on request.

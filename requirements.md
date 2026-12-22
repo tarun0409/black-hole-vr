@@ -12157,7 +12157,7 @@ Return `docs/SCIENCE-01-14.md` and `renders/refinements/SCIENCE-01/14/independen
 ## 2026-12-22 · SCIENCE-01 / 15 — Can Compton scattering balance the disk atmosphere?
 
 - **Received:** 2026-12-22, as `SCIENCE-01-15-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/15/brief/`); includes the independent review of /14. To start from the completed /14 tip (`911b463`).
-- **Status:** in progress.
+- **Status:** delivered 2026-12-22 for independent review (docs/SCIENCE-01-15.md; renders/refinements/SCIENCE-01/15/independent-review.zip).
 
 ```text
 # Cosmic Engine · SCIENCE-01/15 · Can Compton scattering balance the disk atmosphere?
