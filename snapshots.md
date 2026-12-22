@@ -10,7 +10,7 @@ During iteration 10 review the owner requested a verbatim log of incoming detail
 - **Findings:** With Compton exchange the original uniform heating gives a finite, converged atmosphere on every fixed column and radius solved (387 states over five structures; emergent flux within 7.1e-6 F0 and local balance within 2.1e-8 F0 where T_eff >= 1e4 K); at zero coupling it fails as in /14, and T_top scales as 1/lambda. Supported domain 6.124-72.68 r_g (theta_e <= 6.1e-4); only the innermost 0.003 r_g is relativistic, in gas already excluded as too cool. Uniform heating leaves the skin above tau_es 0.01 out of force balance (up to 2.4 g). The /14 gap between heating controls does not close for skin70 (rho/ramp at g = 7: 1.77 -> 1.74): the ramp withholds heat from the photosphere itself (tau_es < 2.4), while uniform and rho agree within 7%. Film, last frame, uniform heating: skin70 E/E0 0.669 and E/P - 1 +12.95% (ramp 0.466, +14.25%), skinmu 0.520 and +6.56%, none-C1 0.497 and +4.41%. Compton exchange changes the stills by <= 3 codes against /14 for the same heating law. V integration repaired (path step; table source read at equal column fraction): the published /14 V/E values were 0.4-0.8 points too low; now V/E - 1 at the last frame is +0.83% (skin70), +7.91% (skinmu), +0.21% (none-C1) under uniform heating, and hardly depends on the heating law (<= 0.16 points).
 - **Recommended:** Keep the prescribed source in the film, labelled, and E as the geometric reference. The uniform-heating Compton source is the first that closes the energy budget without an arbitrary control; use it only as a labelled comparison source. Next I9 decision (not started): add bound-free opacity to the same solver (hydrogen alone is 1.0-1.8 x free-free at 550 nm in the photosphere), or close the physical-source question.
 - **Regression:** On `fe45bd1`: CPU 387 passed, 84 skipped; process-isolated GL 471 passed in 55 files, no native crashes; all eleven freezes exact. Conventional one-process GL not run (13.3 GiB of commit headroom against about 16.7 needed).
-- **Next action:** independent review. Stop before /16, deployment or production. Pushing is on hold (owner, 2026-12-22): do not push until the owner asks.
+- **Next action:** independent review. Stop before /16, deployment or production. Keep the remote up to date (owner, 2026-12-22): scan, then push all branches after each completed iteration, without force.
 
 **Earlier status · SCIENCE-01/14 delivered (2026-12-22), since reviewed (accepted as a conditional free-free energy experiment; its V/E values are corrected in docs/SCIENCE-01-14-clarifications.md).**
 - **Branch:** `science-01-iteration-14` from `5e2d38c` (the completed /13 tip): code `a35641f`, records. [Report](docs/SCIENCE-01-14.md); /13 clarifications [SCIENCE-01-13-clarifications.md](docs/SCIENCE-01-13-clarifications.md); bundle `renders/refinements/SCIENCE-01/14/independent-review.zip`.
@@ -2510,3 +2510,9 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Owner's instruction.** "ignore pushing as of now". This suspends the entry above: no push until the owner asks again.
 
 **State.** Nothing was pushed: both attempts ended at the GitHub sign-in. The remote still has 17 branches, up to RING-01/01. 33 local branches are not on it (the entry above says 32; that count was wrong).
+
+## 2026-12-22 · All branches pushed
+
+**Owner's instruction.** The owner asked to try the push again, which lifts the hold above and restores the instruction to keep the remote up to date.
+
+**Result.** 33 branches added (RING-01/02 to SCIENCE-01/15). All 50 branches on the remote were compared with the local ones and are identical. No force; `main` unchanged at DISK-01/04.
