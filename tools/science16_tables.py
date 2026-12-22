@@ -56,6 +56,18 @@ def credible(d, h=H_MAX, t=T_MIN, light=LIGHT_MAX):
     return view(d, "Hminus/(ka+Hminus)") <= h and cool(d, t) <= light
 
 
+def departed(d, f=1.5):
+    """True where the estimated LTE departure of H n = 2 or n = 3 at the median contribution depth of any of the four views exceeds a factor f either way."""
+    return max(max(x, 1 / x) for v in SEEN for x in d["formation"][v]["b2_b3"]) > f
+
+
+def doubtful(case, dom, f=1.5):
+    """Radii of the credible domain where LTE is in doubt, as [first, last, number, number of domain radii in between that pass]."""
+    dd = [d for d in checks(case, "uniform", "C") if dom[0] <= d["r"] <= dom[1]]
+    bad = [d["r"] for d in dd if departed(d, f)]
+    return [bad[0], bad[-1], len(bad), sum(bad[0] <= d["r"] <= bad[-1] for d in dd) - len(bad)] if bad else None
+
+
 def run(r, ok):
     """Ends of the contiguous True run that contains the radius nearest 14 r_g."""
     r, ok = np.asarray(r), np.asarray(ok)
@@ -150,11 +162,24 @@ def coverage(out):
                     x = ratio(z, L[:, ~s].sum(1), L.sum(1))
                     e.setdefault(name, {"r": d})[f"{t} {nm}"] = x
         res["light_outside"][case] = e
+        for f in (1.5, 2.0):
+            q = doubtful(case, dom[case]["credible"], f)
+            x = {"radii": q}
+            if q:
+                s, c = select(z, q[:2]), select(z, dom[case]["credible"])
+                for t in ("prescribed", "uniform-C"):
+                    L = z["light"][:, 1, tags.index(t)]
+                    x[f"{t} E share of all light"] = ratio(z, L[:, s].sum(1), L.sum(1))
+                    x[f"{t} E share of the credible light"] = ratio(z, L[:, s & c].sum(1), L[:, c].sum(1))
+            res.setdefault("lte_doubtful", {}).setdefault(case, {})[f"factor {f}"] = x
     write(out, "coverage16.json", res)
     for f, v in res["numerical"].items():
         print(f, v["radii"], "strict", v["accepted_by_the_/15_rule"], "settled", len(v["settled_only"]), "FAILED " + "; ".join(f"{r}: {', '.join(w)}" for r, w in v["failed"].items()) if v["failed"] else "all accepted")
     for case, d in dom.items():
         print(case, {k: [round(x, 3) for x in v] if v else v for k, v in d.items() if k != "radii"})
+    for case, e in res.get("lte_doubtful", {}).items():
+        for f, x in e.items():
+            print(case, "LTE in doubt,", f, x["radii"], *("" if not x["radii"] else " ".join("%s %.1f%%" % (s, 100 * v) for s, v in x["uniform-C E share of the credible light"]["states"].items()),))
     for case, e in res["light_outside"].items():
         for name in ("old", "credible"):
             if e.get(name):
