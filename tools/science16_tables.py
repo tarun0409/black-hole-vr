@@ -1,0 +1,227 @@
+"""SCIENCE-01/16 coverage and film tables from the saved state checks and the radius-binned film light (tools/science16_film eval).
+
+  coverage OUT            numerical acceptance and credible physical coverage by radius, structure, law and model; sensitivity to the thresholds; light affected -> coverage16.json
+  film OUT                E/E0, P/P0, E/P - 1 and the incremental effects A->B->C->D(->N) on matched domains -> film16.json
+  text OUT                the main rows as text
+
+Numerical acceptance (the /15 targets): converged, surface and independent emergent flux within 0.001 F0, depth flux 0.003 F0, integrated absolute gas imbalance 0.001 F0.
+Credible coverage is a statement about the omitted physics, judged on the light: each local property is weighted by the contribution of the layers to the escaping intensity at
+550 nm, 2 um and the wavelengths seen at 550 nm for g = 4.4 and 7. A radius is credible for model C (H I bound-free) or D (with He) when, in the worst of these views,
+  H- would supply at most H_MAX of the absorption, and at most LIGHT_MAX of the light leaves gas cooler than T_MIN (metals, molecules and lines are not modelled there).
+The domain is the contiguous run of accepted and credible radii around 14 r_g; its ends are solved radii, so nothing is extrapolated across a failed one.
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+import science09_film as F9  # noqa: E402
+
+BASE = ROOT / "renders/refinements/SCIENCE-01/16"
+CASES = ("skin70-C0.1", "skinmu-C0.1", "none-C1")
+SEEN = ("550", "2000", "obs550 g4.4", "obs550 g7")
+H_MAX, T_MIN, LIGHT_MAX = 0.10, 7000, 0.10
+NAMED = ("300rg", "14rg", "5rg", "horizon", "1.25rg", "1rg", "last")
+TARGET = {"surface_flux/F0-1": 1e-3, "emergent_formal/F0-1": 1e-3, "depth_flux_error/F0": 3e-3, "int_abs_residual/F0": 1e-3}
+
+
+def checks(case, law, model):
+    out = [json.loads(f.read_text(encoding="utf-8")) for f in (BASE / "checks").glob(f"{case}-{law}-{model}-*.json")]
+    return sorted(out, key=lambda d: d["r"])
+
+
+def failures(d):
+    why = [] if d["converged"] else ["not converged"]
+    return why + [f"{k} {d[k]:+.2e}" for k, v in TARGET.items() if d.get(k) is None or not abs(d[k]) <= v]
+
+
+def view(d, key):
+    return max(d["formation"][v][key] for v in SEEN)
+
+
+def cool(d, t):
+    return max(d["formation"][v]["light_from_T_below"][str(t)] for v in SEEN)
+
+
+def credible(d, h=H_MAX, t=T_MIN, light=LIGHT_MAX):
+    return view(d, "Hminus/(ka+Hminus)") <= h and cool(d, t) <= light
+
+
+def run(r, ok):
+    """Ends of the contiguous True run that contains the radius nearest 14 r_g."""
+    r, ok = np.asarray(r), np.asarray(ok)
+    c = int(np.argmin(abs(r - 14.0)))
+    if not ok[c]:
+        return None
+    i = j = c
+    while i and ok[i - 1]:
+        i -= 1
+    while j < r.size - 1 and ok[j + 1]:
+        j += 1
+    return [float(r[i]), float(r[j])]
+
+
+def domains():
+    """{case: {"old": Teff >= 1e4, "credible": ..., variants}} for uniform heating; the controls A and B only need numerical acceptance on it."""
+    out = {}
+    for case in CASES:
+        D = {m: {round(d["r"], 6): d for d in checks(case, "uniform", m)} for m in "ABCD"}
+        rs = sorted(set.intersection(*(set(v) for v in D.values())))
+        num = [all(not failures(D[m][r]) for m in "ABC") for r in rs]
+        f = lambda **k: run(rs, [n and credible(D["C"][r], **k) for n, r in zip(num, rs)])
+        out[case] = {"radii": rs, "numerical_ABC": run(rs, num), "old": run(rs, [D["C"][r]["Teff"] >= 1e4 for r in rs]), "credible": f(),
+                     "H- <= 0.02": f(h=0.02), "H- <= 0.3": f(h=0.3), "T_min 6000": f(t=6000), "T_min 8000": f(t=8000), "T_min 10000": f(t=10000), "light 0.02": f(light=0.02), "light 0.3": f(light=0.3)}
+    return out
+
+
+# ---------------------------------------------------------------- film light
+def light(case, folder="cpu"):
+    z = np.load(BASE / folder / "film" / f"{case}.npz")
+    return {k: z[k] for k in z.files}
+
+
+def select(z, dom):
+    c = np.sqrt(z["edges"][1:] * z["edges"][:-1])
+    return np.ones(c.size, bool) if dom is None else (c >= dom[0]) & (c <= dom[1])
+
+
+def series(R, x):
+    """A ratio given at the traced states: values there, over the 27,000 playback radii, and the extrema of both."""
+    fr = F9.frames()
+    ext, ins = F9.masks(fr)
+    y = F9.interp(R, x, fr)
+    i, j, a, b = int(np.argmin(x)), int(np.argmax(x)), int(np.argmin(y)), int(np.argmax(y))
+    return {"frame_mean": float(y.mean()), "horizon_frame": float(y[F9.HORIZON_FRAME]), "interior_mean": float(y[ins].mean()), "sampled_extrema": [[float(x[i]), float(R[i])], [float(x[j]), float(R[j])]],
+            "playback_extrema": [[float(y[a]), int(a)], [float(y[b]), int(b)]]}
+
+
+def integral(R, num, den):
+    fr = F9.frames()
+    _, ins = F9.masks(fr)
+    a, b = F9.interp(R, num, fr), F9.interp(R, den, fr)
+    return {"integrated": float(a.sum() / b.sum()), "interior_integrated": float(a[ins].sum() / b[ins].sum())}
+
+
+def ratio(z, num, den):
+    R = z["R"]
+    x = num / den
+    return {"states": {str(s): float(v) for s, v in zip(z["state"], x) if s in NAMED}} | series(R, x) | integral(R, num, den)
+
+
+def coverage(out):
+    dom = domains()
+    res = {"thresholds": {"H-": H_MAX, "T_min": T_MIN, "light": LIGHT_MAX}, "views": SEEN, "domains": dom, "numerical": {}, "light_outside": {}, "physical": {}}
+    for f in sorted({"-".join(p.stem.split("-")[:-1]) for p in (BASE / "checks").glob("*.json")}):
+        case, law, model = f.rsplit("-", 2)
+        dd = checks(case, law, model)
+        bad = {f"{d['r']:.6g}": failures(d) for d in dd if failures(d)}
+        res["numerical"][f] = {"radii": len(dd), "failed": bad}
+        res["physical"][f] = [{"r": d["r"], "Teff": d["Teff"], "ok": not failures(d), "H-": view(d, "Hminus/(ka+Hminus)"), "He/ka": view(d, "He_bf/ka"), "Hbf/ka": view(d, "H_bf/ka"), "Rayleigh": view(d, "Rayleigh/chi"), "H2": view(d, "H2/HI"),
+                               "cool7000": cool(d, 7000), "cool10000": cool(d, 10000), "HII_550": d["formation"]["550"]["HII_mean"], "T_550": d["formation"]["550"]["T_mean"], "T_g7": d["formation"]["obs550 g7"]["T_mean"],
+                               "tes1": d["ionisation"]["tau_old_where_tau_es_new_1"], "band": {g: d["band_ratio"][g]["0.5"] for g in d["band_ratio"]}} for d in dd]
+    for case in CASES:
+        if not (BASE / "cpu/film" / f"{case}.npz").exists():
+            continue
+        z = light(case)
+        tags = [str(t) for t in z["tags"]]
+        e = {}
+        for name, d in dom[case].items():
+            if name == "radii":
+                continue
+            if d is None:
+                e[name] = None
+                continue
+            s = select(z, d)
+            for t in ("prescribed", "uniform-A", "uniform-C", "uniform-D"):
+                if t not in tags:
+                    continue
+                k = tags.index(t)
+                for q, nm in ((1, "E"), (0, "P")):
+                    L = z["light"][:, q, k]
+                    x = ratio(z, L[:, ~s].sum(1), L.sum(1))
+                    e.setdefault(name, {"r": d})[f"{t} {nm}"] = x
+        res["light_outside"][case] = e
+    write(out, "coverage16.json", res)
+    for f, v in res["numerical"].items():
+        print(f, v["radii"], "FAILED " + "; ".join(f"{r}: {', '.join(w)}" for r, w in v["failed"].items()) if v["failed"] else "all accepted")
+    for case, d in dom.items():
+        print(case, {k: [round(x, 3) for x in v] if v else v for k, v in d.items() if k != "radii"})
+    for case, e in res["light_outside"].items():
+        for name in ("old", "credible"):
+            if e.get(name):
+                for t in ("prescribed E", "uniform-C E"):
+                    x = e[name][t]
+                    print(case, name, t, "outside: " + " ".join("%s %.2f%%" % (s, 100 * x["states"][s]) for s in x["states"]), "integrated %.2f%% interior %.2f%%" % (100 * x["integrated"], 100 * x["interior_integrated"]))
+
+
+def film(out, folder="cpu"):
+    dom = domains()
+    res = {}
+    for case in CASES:
+        f = BASE / folder / "film" / f"{case}.npz"
+        if not f.exists():
+            continue
+        z = light(case, folder)
+        tags = [str(t) for t in z["tags"]]
+        L = z["light"]
+        res[case] = {"R": z["R"].tolist(), "state": [str(s) for s in z["state"]]}
+        for name, d in (("all radii", None), ("old", dom[case]["old"]), ("credible", dom[case]["credible"])):
+            if name != "all radii" and d is None:
+                continue
+            s = select(z, d)
+            S = L[:, :, :, s].sum(-1)                                          # state, surface (P, E), tag
+            e = {"domain": d}
+            for t in tags:
+                k = tags.index(t)
+                e[t] = {"E/P": ratio(z, S[:, 1, k], S[:, 0, k])}
+                if k:
+                    e[t] |= {"E/E0": ratio(z, S[:, 1, k], S[:, 1, 0]), "P/P0": ratio(z, S[:, 0, k], S[:, 0, 0])}
+                    if d is not None:                                         # prescribed light outside the domain: a labelled composite
+                        o = L[:, :, 0, ~s].sum(-1)
+                        e[t]["composite E/P"] = ratio(z, S[:, 1, k] + o[:, 1], S[:, 0, k] + o[:, 0])
+                        e[t]["composite E/E0"] = ratio(z, S[:, 1, k] + o[:, 1], S[:, 1, 0] + o[:, 1])
+            for a, b in (("uniform-B", "uniform-A"), ("uniform-C", "uniform-B"), ("uniform-C", "uniform-A"), ("uniform-D", "uniform-C"), ("uniform-N", "uniform-D"), ("ramp-A", "uniform-A"), ("ramp-B", "uniform-B"), ("ramp-C", "uniform-C"),
+                         ("rho-A", "uniform-A"), ("rho-C", "uniform-C"), ("uniform-A", "15-uniform")):
+                if a in tags and b in tags:
+                    i, j = tags.index(a), tags.index(b)
+                    e[f"{a} / {b}"] = {"E": ratio(z, S[:, 1, i], S[:, 1, j]), "P": ratio(z, S[:, 0, i], S[:, 0, j])}
+            res[case][name] = e
+    write(out, "film16.json" if folder == "cpu" else "film16-41.json", res)
+    text(out, "film16.json" if folder == "cpu" else "film16-41.json")
+
+
+def write(out, name, d):
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / name).write_text(json.dumps(d, indent=1), encoding="utf-8", newline="\n")
+
+
+def text(out, name="film16.json"):
+    res = json.loads((Path(out) / name).read_text(encoding="utf-8"))
+    row = lambda x, f: " ".join("%s %s" % (s[:7], f % v) for s, v in x["states"].items()) + " | mean " + f % x["frame_mean"] + " int " + f % x["integrated"] + " inner " + f % x["interior_mean"] + " hor " + f % x["horizon_frame"]
+    for case, c in res.items():
+        for dn in ("all radii", "old", "credible"):
+            if dn not in c:
+                continue
+            print("==", case, dn, c[dn]["domain"])
+            for k, v in c[dn].items():
+                if k == "domain":
+                    continue
+                if " / " in k:
+                    print("  %-24s E  %s" % (k, row(v["E"], "%.4f")))
+                else:
+                    print("  %-24s E/P %s" % (k, row(v["E/P"], "%.4f")))
+                    if "E/E0" in v:
+                        print("  %-24s E/E0 %s" % ("", row(v["E/E0"], "%.4f")))
+
+
+if __name__ == "__main__":
+    a = sys.argv
+    if a[1] == "coverage":
+        coverage(a[2])
+    elif a[1] == "film":
+        film(a[2], *a[3:])
+    else:
+        text(a[2])

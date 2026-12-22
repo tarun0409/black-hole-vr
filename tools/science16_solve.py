@@ -10,9 +10,11 @@ Electron-scattering coordinate: 'tau_old' = 0.034 m (the /12-/15 coordinate) lab
 """
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -31,7 +33,17 @@ STATES = BASE / "states"
 SRC_HASH = hashlib.sha256(b"".join((ROOT / "tools" / f).read_bytes() for f in ("science16_column.py", "science16_ion.py", "science15_compton.py", "science13_atmos.py", "science11_structure.py", "science12_column.py"))).hexdigest()
 R14 = 14.149450944479696
 R68 = 68.37623628738322
-clean, write, structure, heat = S15.clean, S15.write, S15.structure, S15.heat
+clean, write, heat = S15.clean, S15.write, S15.heat
+
+def flush_denormals():
+    """Results below 1e-308 become zero in this thread (Windows C runtime). The frozen-factor radiation solves are full of them and ran 4.5 times slower; the solutions are bit-identical."""
+    try:
+        ctypes.CDLL("ucrtbase")._controlfp(0x01000000, 0x03000000)
+    except OSError:
+        pass
+
+
+flush_denormals()
 OPTS = {"grid": None, "dlny": 0.08, "nmu": 8, "y_lo": 1e-2, "y_scale": 1.0, "n_edge": I.N_EDGE, "nmax": I.NMAX, "w_model": "hhl", "pseudo": False, "gaunt": True, "es_norm": 1.0, "edges": True, "tails": (0.05, 40.0)}
 WARM = 9000.0
 
@@ -44,23 +56,44 @@ def main_radii():
 EXTRA = np.array([6.07, 6.15, 6.2, 6.45, 6.8, 46.0, 54.0, 63.4, 74.0, 86.0, 100.0])
 
 
+def structure(case, r):
+    """The /12 column: /15's cached file where it exists, otherwise solved the same way and kept under /16 (nothing is written into earlier iterations)."""
+    old, new = S15.STATES / "structures" / f"{case}-{r:.10g}.npz", BASE / "structures" / f"{case}-{r:.10g}.npz"
+    if not old.exists() and not new.exists():
+        st = A.structure(*S15.BL.CASES[case], r=r, n=3000)
+        new.parent.mkdir(parents=True, exist_ok=True)
+        t = new.with_suffix(f".{os.getpid()}.npz")
+        np.savez_compressed(t, **{k: st[k] for k in ("m", "rho", "T", "z", "x", "mu", "m0", "F0", "Teff", "H", "tau0", "r", "residual")}, Q=st["a"]["Q"][0])
+        t.replace(new)
+    with np.load(old if old.exists() else new) as z:
+        return {k: (z[k] if z[k].ndim else float(z[k])) for k in z.files}
+
+
 def column(case, r, model, law, o):
     st = structure(case, r)
+    w = heat(law, st)
     lv = None if (o["nmax"], o["w_model"]) == (I.NMAX, "hhl") else I.Levels(o["nmax"], o["w_model"])
-    return C.Column(st, heat(law, st), model, grid=C15.depth_grid(st, **(o["grid"] or {})), y_lo=o["y_lo"], y_hi=S15.top_y(st, law, 1.0) * o["y_scale"], dlny=o["dlny"], nmu=o["nmu"], edges=o["edges"],
+    c = C.Column(st, w, model, grid=C15.depth_grid(st, **(o["grid"] or {})), y_lo=o["y_lo"], y_hi=S15.top_y(st, law, 1.0) * o["y_scale"], dlny=o["dlny"], nmu=o["nmu"], edges=o["edges"],
                     tails=o["tails"], n_edge=o["n_edge"], lv=lv, pseudo=o["pseudo"], gaunt=o["gaunt"], es_norm=o["es_norm"])
+    c.w_heat = w
+    return c
 
 
 def start_T(col, case, r, model, law):
-    """Default initial temperatures, tried in order. A: the accepted /15 state. Others: the /15 state, not below WARM where bound-free opacity is on (a cool transparent
-    start lets the hot interior shine through and the first steps overshoot), then warmer and colder variants."""
-    a = S15.state(case, r, law, iters=20)
-    T = np.exp(np.interp(np.log(col.m), np.log(a.m), np.log(a.T)))
+    """Default initial temperatures (name, T, start), tried in order. A: the /12 temperatures with local balance above the thermalisation depth, as /15. Others: the A state;
+    with bound-free opacity not below WARM (a cool transparent start lets the hot interior shine through and the first steps overshoot), then warmer and colder variants."""
     if model == "A":
-        return [("s15", T)]
+        out = [("balance", col.T12, "balance"), ("/12", col.T12, "none")]
+        m, h = main_radii()
+        if case in ("skin70-C0.1", "skinmu-C0.1", "none-C1") and min(abs(np.concatenate([m, h]) - r)) < 1e-9:
+            a = S15.state(case, r, law, iters=20, save=False)               # cached by /15
+            out.insert(0, ("/15", np.exp(np.interp(np.log(col.m), np.log(a.m), np.log(a.T))), "none"))
+        return out
+    a = state(case, r, "A", law)
+    T = np.exp(np.interp(np.log(col.m), np.log(a.m), np.log(a.T)))
     if model == "B":
-        return [("s15", T), ("warm12", np.maximum(T, 12000.0)), ("cold", np.minimum(T, col.T12))]
-    return [("warm9", np.maximum(T, WARM)), ("warm12", np.maximum(T, 12000.0)), ("s15", T), ("warm7", np.maximum(T, 7000.0)), ("cold", np.minimum(T, col.T12))]
+        return [("A", T, "none"), ("warm12", np.maximum(T, 12000.0), "none"), ("cold", np.minimum(T, col.T12), "none")]
+    return [("warm9", np.maximum(T, WARM), "none"), ("warm12", np.maximum(T, 12000.0), "none"), ("A", T, "none"), ("warm7", np.maximum(T, 7000.0), "none"), ("cold", np.minimum(T, col.T12), "none")]
 
 
 def key_of(case, r, model, law, o, start):
@@ -68,8 +101,24 @@ def key_of(case, r, model, law, o, start):
     return STATES / f"{case}-{law}-{model}-{r:.8g}-{hashlib.sha256(k.encode()).hexdigest()[:16]}.npz", k
 
 
+def formal_flux(col):
+    """Emergent flux of the exact formal solution at the discrete source, over F0, minus 1."""
+    chi, S = col.source(col.J, col.T)
+    Ie = A.formal({"tau": cum_tau(col, chi).T, "S": S.T}, col.mu)
+    return 2 * math.pi * float((col.wn[:, None] * Ie * col.mu * col.w).sum()) / col.F0 - 1
+
+
+def on_grid(col, g):
+    c = C.Column(col.st, col.w_heat, col.model, grid=g, lv=col.cont.lv, pseudo=col.cont.pseudo, es_norm=col.es_norm)
+    for k in ("nu", "h", "y", "wn", "bn", "faces", "edge", "mu", "w", "cont"):
+        setattr(c, k, getattr(col, k))
+    return c
+
+
 def load(col, f):
     with np.load(f) as z:
+        if "grid_m" in z.files:
+            col = on_grid(col, {k: z["grid_" + k] for k in ("m", "rho", "T", "z")})
         col.J, col.T, col.lam, col.seconds, col.start = z["J"], z["T"], 1.0, float(z["seconds"]), str(z["start"])
         col.hist, col.tried = json.loads(str(z["hist"])), json.loads(str(z["tried"]))
     col.converged = C.accepted(col.hist)
@@ -83,11 +132,11 @@ def state(case, r, model, law="uniform", T0=None, tag="", save=True, iters=70, t
     f, key = key_of(case, r, model, law, o, tag)
     if f.exists():
         return load(col, f)
-    starts = [(tag, T0(col))] if T0 is not None else start_T(col, case, r, model, law)[:tries]
+    starts = [(tag, T0(col), "none")] if T0 is not None else start_T(col, case, r, model, law)[:tries]
     tried, best = [], None
-    for name, T in starts:
+    for name, T, kind in starts:
         with np.errstate(all="ignore"):
-            col.solve(T, iters=iters)
+            col.solve(T, iters=iters, start=kind)
         h = clean(col.hist)
         tried.append({"start": name, "converged": C.accepted(h) if h[-1]["dlnT"] is not None else False, "iterations": h[-1]["it"], "int_abs": h[-1]["int_abs"], "dlnT": h[-1]["dlnT"], "seconds": col.seconds})
         good = tried[-1]["int_abs"] is not None and np.isfinite(col.T).all() and np.isfinite(col.J).all()
@@ -98,11 +147,27 @@ def state(case, r, model, law="uniform", T0=None, tag="", save=True, iters=70, t
     if best is None:
         raise RuntimeError(f"no finite state for {case} {model} {law} {r}")
     col.J, col.T, col.hist, col.start = best[0], best[1], best[2], best[4]
-    col.tried, col.seconds, col.converged, col.lam = tried, sum(t["seconds"] for t in tried), C.accepted(col.hist), 1.0
+    col.converged, col.lam, grid = C.accepted(col.hist), 1.0, {}
+    for _ in range(2):                                                        # nodes added at a front the depth grid does not resolve
+        if not col.converged or abs(formal_flux(col)) < 3e-4:
+            break
+        g = C.refined_grid(col, col.T, most=900)
+        if g is None:
+            break
+        c = on_grid(col, g[0])
+        with np.errstate(all="ignore"):
+            c.solve(np.exp(np.interp(np.log(c.m), np.log(col.m), np.log(col.T))), iters=iters)
+        h = clean(c.hist)
+        tried.append({"start": "refined depth", "converged": C.accepted(h) if h[-1]["dlnT"] is not None else False, "iterations": h[-1]["it"], "int_abs": h[-1]["int_abs"], "dlnT": h[-1]["dlnT"], "seconds": c.seconds, "D": c.m.size})
+        if not tried[-1]["converged"]:
+            break
+        c.w_heat, c.hist, c.start, c.converged = col.w_heat, h, col.start, True
+        col, grid = c, {"grid_" + k: g[0][k] for k in ("m", "rho", "T", "z")}
+    col.tried, col.seconds = tried, sum(t["seconds"] for t in tried)
     if save:
         f.parent.mkdir(parents=True, exist_ok=True)
-        t = f.with_suffix(".tmp.npz")
-        np.savez_compressed(t, J=col.J, T=col.T, seconds=col.seconds, hist=json.dumps(col.hist), tried=json.dumps(clean(tried)), start=col.start, key=key)
+        t = f.with_suffix(f".{os.getpid()}.npz")
+        np.savez_compressed(t, J=col.J, T=col.T, seconds=col.seconds, hist=json.dumps(col.hist), tried=json.dumps(clean(tried)), start=col.start, key=key, **grid)
         t.replace(f)
     return col
 
