@@ -1,5 +1,12 @@
 # Benchmarks
 
+## SCIENCE-01 iteration 14 (2026-12-22, RTX 3050, GL_RENDERER checked)
+
+Details: [SCIENCE-01-14.md](SCIENCE-01-14.md) section 11. `NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2`, `3.3.0 NVIDIA 576.28`; no other GPU or CPU job during the display run.
+- **Display (presentation, not GPU execution time):** `tools/science08/replay08.py` unchanged, 2048 x 1024, look I6, four states, 15 kinds, 3 min 15 s; median repeat 155-179 ms; process peak 1.48 GiB working set.
+- **Offline throughput (CPU):** thermal balance 5-17 s per radius (one thread), 90-280 s at the inner edge with a shared CPU; eight 39-radius table sets about 2 h in parallel; re-weighting 63 saved states under 1 min; spectral V about 0.15 s per ray with the per-ray set-up cached (1.5 s before, identical results).
+- **Not measured:** GPU execution time alone; interactive frame intervals (no change to the interactive renderer).
+
 ## SCIENCE-01 iteration 13 (2026-12-21, RTX 3050, GL_RENDERER checked)
 
 Details: [SCIENCE-01-13.md](SCIENCE-01-13.md) section 10. `NVIDIA GeForce RTX 3050 4GB Laptop GPU/PCIe/SSE2`, `3.3.0 NVIDIA 576.28`; two single-threaded CPU ray jobs ran during the display run (wall time not a clean benchmark).

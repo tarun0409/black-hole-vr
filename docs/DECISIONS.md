@@ -681,7 +681,21 @@ Reference: `docs/TEMPORAL-01-02.md`, branch `temporal-01-iteration-02`.
 
 Reference: `docs/CINEMA-01-03.md`, branch `cinema-01-iteration-03`.
 
-## 2026-12-21 · SCIENCE-01/13 escaping spectrum: E/P robust in sign, absolute brightness and colour conditional; next an energy-conserving temperature (pending review)
+## 2026-12-22 · SCIENCE-01/14 thermal balance: uniform heating inadmissible for free-free gas; balanced spectra depend on the heating profile; Compton exchange next (pending review)
+
+**/13 review (received with the /14 brief).** Accepted /13 as a fixed-temperature transfer experiment. Corrections in [SCIENCE-01-13-clarifications.md](SCIENCE-01-13-clarifications.md): thermalisation depths, the tail bound, and withdrawal of the +-3.5-point uncertainty reading.
+
+**Recommended.** Keep E as the geometric film reference with the prescribed source labelled as such; adopt no spectrum from /13 or /14. Next I9 decision (not started): include Compton exchange in the coupled transfer and energy equations, uniform heating first, or stop pursuing a physical source for the film.
+
+**Evidence.** Uniform heating is inadmissible for the free-free continuum: T >= (q0/(A rho))^2 diverges in tenuous gas at every radius and structure (mass above 1e6 K 1.1e-7 to 2.7e-3), although the global flux still closes. Two controls that move <= 0.5% of the power close the budget at all radii solved (surface 6.5e-4, depth 6.7e-4 F0, worst layer 8.1e-3), removing the /13 flux defects. The balanced optical flux is 28-50% of a T_eff blackbody (550 nm, 14.149 r_g); visible light agrees between controls within 4%, but the infrared that Doppler shifts bring into the film does not for skin70 (2 um 0.67 against 0.53). Film: E_new/E0 0.25-0.64; skin70 last-frame E/P - 1 +16.53% -> +12.92% (rho) / +14.24% (ramp), skinmu +7.29% -> +6.50 / +6.59%, none-C1 +5.04% -> +4.40 / +4.46%. V/E - 1 at the last frame falls slightly and agrees between controls (skin70 +1.06% -> +0.46 / +0.41%; skinmu +8.98% -> +7.56 / +7.80%). Omitted Compton exchange amounts to 0.21-0.25 F0 (reduced columns) and 1.3-3.7 F0 (C = 1), would cool the rho control's hot layers and warm the ramp's cold ones, and removes the divergence.
+
+**Alternatives.** Adopt one control's spectrum (rejected: skin70 E_new/E0 differs by 41% between controls at the last frame); cap the temperature or rescale the flux (rejected: hides the failure); density-consistent iteration first (deferred: Compton exchange changes the temperature it would use).
+
+**Revisit when** a solution with Compton exchange exists.
+
+Reference: [SCIENCE-01-14.md](SCIENCE-01-14.md); `renders/refinements/SCIENCE-01/14/independent-review.zip`.
+
+## 2026-12-21 · SCIENCE-01/13 escaping spectrum: E/P robust in sign, absolute brightness and colour conditional; next an energy-conserving temperature (accepted by review as a fixed-temperature transfer experiment; clarifications in /14)
 
 **/12 review (received with the /13 brief).** Accepted /12 as a conditional sensitivity study; reviewer checks (225 entries, 25 manifest hashes, the radii, 228 film reductions, 17 direct and 3 signed residual comparisons at each RGB16 checkpoint, an independent collocation recovering 160 heights within 5e-6 H) recorded apart from local tests. Clarifications in [SCIENCE-01-12-clarifications.md](SCIENCE-01-12-clarifications.md), with the skinmu-C0.1 refinement (converged to about 0.02 points at the last frame, 0.004 on the film).
 

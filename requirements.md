@@ -12071,7 +12071,7 @@ Return `docs/SCIENCE-01-13.md` and `renders/refinements/SCIENCE-01/13/independen
 ## 2026-12-21 · SCIENCE-01 / 14 — Can the atmosphere radiate the power supplied to it?
 
 - **Received:** 2026-12-21, as `SCIENCE-01-14-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/14/brief/`); includes the independent review of /13. To start from the completed /13 tip (`5e2d38c`).
-- **Status:** in progress.
+- **Status:** delivered 2026-12-22 for independent review (docs/SCIENCE-01-14.md; renders/refinements/SCIENCE-01/14/independent-review.zip).
 
 ```text
 # Cosmic Engine · SCIENCE-01/14 · Can the atmosphere radiate the power supplied to it?

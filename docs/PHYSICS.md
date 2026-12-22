@@ -51,6 +51,15 @@ Phase 0 waves are a procedural graphics demonstration. Their center, radius and 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.
 
 
+## SCIENCE-01 / 14 thermal balance of the atmosphere (analysis only; presets unchanged)
+
+Details: [SCIENCE-01-14.md](SCIENCE-01-14.md); /13 clarifications in [SCIENCE-01-13-clarifications.md](SCIENCE-01-13-clarifications.md).
+- **Model.** Fixed /12 density columns, one-sided F0, the /13 continuum. Local balance 4 pi int kappa_a (B - J) dnu = q(m) and F(m) = int_m^m0 q. For free-free gas the emission per mass is A rho T^1/2 with A = 4.3401708e13 (SI), hence T >= (q/(A rho))^2.
+- **Heating.** Uniform q0 = F0/m0 (reference); controls w = rho/(rho + rho_t) with T_s = 1e6 K and w = min(1, mu/0.01), normalised to F0. Sensitivity tests, not heating prescriptions.
+- **Omitted and measured.** Compton exchange C = kappa_es/(m_e c^2) int 4 pi J [4kT - h nu (1 + J c^2/(2 h nu^3))] dnu; hydrostatic residual at the new temperature. **Omitted:** bound-free, lines, metals, non-LTE, partial ionisation.
+- **Effect.** Uniform heating is inadmissible for the free-free continuum: T >= (q0/(A rho))^2 diverges in tenuous gas at every radius and structure (mass above 1e6 K 1.1e-7 to 2.7e-3), although the global flux still closes. Two controls that move <= 0.5% of the power close the budget at all radii solved (surface 6.5e-4, depth 6.7e-4 F0, worst layer 8.1e-3), removing the /13 flux defects. The balanced optical flux is 28-50% of a T_eff blackbody (550 nm, 14.149 r_g); visible light agrees between controls within 4%, but the infrared that Doppler shifts bring into the film does not for skin70 (2 um 0.67 against 0.53). Film: E_new/E0 0.25-0.64; skin70 last-frame E/P - 1 +16.53% -> +12.92% (rho) / +14.24% (ramp), skinmu +7.29% -> +6.50 / +6.59%, none-C1 +5.04% -> +4.40 / +4.46%. V/E - 1 at the last frame falls slightly and agrees between controls (skin70 +1.06% -> +0.46 / +0.41%; skinmu +8.98% -> +7.56 / +7.80%). Omitted Compton exchange amounts to 0.21-0.25 F0 (reduced columns) and 1.3-3.7 F0 (C = 1), would cool the rho control's hot layers and warm the ramp's cold ones, and removes the divergence.
+- **Status.** Keep E as the geometric film reference with the prescribed source labelled as such; adopt no spectrum from /13 or /14. Next I9 decision (not started): include Compton exchange in the coupled transfer and energy equations, uniform heating first, or stop pursuing a physical source for the film.
+
 ## SCIENCE-01 / 13 escaping spectrum of the solved atmospheres (analysis only; presets unchanged)
 
 Details: [SCIENCE-01-13.md](SCIENCE-01-13.md); /12 clarifications in [SCIENCE-01-12-clarifications.md](SCIENCE-01-12-clarifications.md).

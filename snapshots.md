@@ -4,7 +4,15 @@
 
 During iteration 10 review the owner requested a verbatim log of incoming detailed prompts. Read [requirements.md](requirements.md) alongside this handoff on every catch-up.
 
-**Current status · SCIENCE-01/13 delivered (2026-12-21). I9 open; independent review pending.**
+**Current status · SCIENCE-01/14 delivered (2026-12-22). I9 open; independent review pending.**
+- **Branch:** `science-01-iteration-14` from `5e2d38c` (the completed /13 tip): code `a35641f`, records. [Report](docs/SCIENCE-01-14.md); /13 clarifications [SCIENCE-01-13-clarifications.md](docs/SCIENCE-01-13-clarifications.md); bundle `renders/refinements/SCIENCE-01/14/independent-review.zip`.
+- **Question:** can the atmosphere radiate the power supplied to it?
+- **Findings:** Uniform heating is inadmissible for the free-free continuum: T >= (q0/(A rho))^2 diverges in tenuous gas at every radius and structure (mass above 1e6 K 1.1e-7 to 2.7e-3), although the global flux still closes. Two controls that move <= 0.5% of the power close the budget at all radii solved (surface 6.5e-4, depth 6.7e-4 F0, worst layer 8.1e-3), removing the /13 flux defects. The balanced optical flux is 28-50% of a T_eff blackbody (550 nm, 14.149 r_g); visible light agrees between controls within 4%, but the infrared that Doppler shifts bring into the film does not for skin70 (2 um 0.67 against 0.53). Film: E_new/E0 0.25-0.64; skin70 last-frame E/P - 1 +16.53% -> +12.92% (rho) / +14.24% (ramp), skinmu +7.29% -> +6.50 / +6.59%, none-C1 +5.04% -> +4.40 / +4.46%. V/E - 1 at the last frame falls slightly and agrees between controls (skin70 +1.06% -> +0.46 / +0.41%; skinmu +8.98% -> +7.56 / +7.80%). Omitted Compton exchange amounts to 0.21-0.25 F0 (reduced columns) and 1.3-3.7 F0 (C = 1), would cool the rho control's hot layers and warm the ramp's cold ones, and removes the divergence.
+- **Recommended:** Keep E as the geometric film reference with the prescribed source labelled as such; adopt no spectrum from /13 or /14. Next I9 decision (not started): include Compton exchange in the coupled transfer and energy equations, uniform heating first, or stop pursuing a physical source for the film.
+- **Regression:** CPU 378 passed, 84 skipped; process-isolated GL 462 passed in 54 files, every file exit 0, no native crashes; conventional one-process GL not run (14.9 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact on the first attempt; sources unchanged at `a35641f`.
+- **Next action:** independent review. Stop before /15, deployment or production. Push only on request.
+
+**Earlier status · SCIENCE-01/13 delivered (2026-12-21), since reviewed (accepted as a fixed-temperature transfer experiment; clarifications recorded in docs/SCIENCE-01-13-clarifications.md).**
 - **Branch:** `science-01-iteration-13` from `74e505e` (the completed /12 tip): code `f98bd75`, records. [Report](docs/SCIENCE-01-13.md); /12 clarifications [SCIENCE-01-12-clarifications.md](docs/SCIENCE-01-12-clarifications.md); bundle `renders/refinements/SCIENCE-01/13/independent-review.zip`.
 - **Question:** does the prescribed source predict the light that escapes?
 - **Findings:** The solved spectra (free-free + electron scattering, Feautrier, fixed /12 temperature) fail energy closure in every case (free-free C = 1 +36-40% from hot deep layers; reduced columns 0.47-1.06 x F0, grey 0.12-0.99); they are not diluted blackbodies (free-free fits 8-21% rms) and darken less toward the limb (b ~ 1.5-1.75 at 550 nm against 2.06). Optical free-free light thermalises near tau_es 1-3, the bolometric light at tau_es 12-90; the /12 one-zone tau* tracked only the uniform profile. In the film the solved spectra lower E/P - 1 in every case: film mean by 0.08-0.32 points, strict interior by 0.5-2.2, last frame by 0.8-3.5 (skin70-C0.1 +16.53% -> +13.06%); raw, flux-normalised and cool-masked variants agree within 0.35 points; the cause is the non-Planck spectral shape sampled at E's larger Doppler factors. Absolute brightness (E_new/E0 0.31-1.03) and colour are conditional on the failed energy budget. On identical selected rays V and E change alike (V_new/V0 = E_new/E0 within 0.01-0.02); no-hit V light dims to 0.34-0.43. RTX display: the spectral change covers 2.9-9.5% of the sphere over 10 codes, 10-30x the change between support laws; coverage unchanged; controls equal /12 to 0 codes. A first pass clamped g at 4 (the film reaches 8.63) and was superseded (kept as *-g4).
@@ -2423,3 +2431,28 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 
 **Next authorized action.** Independent review of SCIENCE-01/13; stop before /14. Push only on request.
 
+## 2026-12-21 · SCIENCE-01/13 reviewed; SCIENCE-01/14 started
+
+**/13 review.** Accepted as a fixed-temperature transfer experiment; corrections in docs/SCIENCE-01-13-clarifications.md (thermalisation depths, tail bound, withdrawn uncertainty reading).
+
+**/14 brief.** `SCIENCE-01-14-Codex.md` (logged in requirements.md; copy in `renders/refinements/SCIENCE-01/14/brief/`).
+
+## 2026-12-22 · SCIENCE-01/14 delivered (thermal balance)
+
+**Decision.** Keep E as the geometric film reference with the prescribed source labelled as such; adopt no spectrum from /13 or /14. Next I9 decision (not started): include Compton exchange in the coupled transfer and energy equations, uniform heating first, or stop pursuing a physical source for the film.
+
+**Findings.** Uniform heating is inadmissible for the free-free continuum: T >= (q0/(A rho))^2 diverges in tenuous gas at every radius and structure (mass above 1e6 K 1.1e-7 to 2.7e-3), although the global flux still closes. Two controls that move <= 0.5% of the power close the budget at all radii solved (surface 6.5e-4, depth 6.7e-4 F0, worst layer 8.1e-3), removing the /13 flux defects. The balanced optical flux is 28-50% of a T_eff blackbody (550 nm, 14.149 r_g); visible light agrees between controls within 4%, but the infrared that Doppler shifts bring into the film does not for skin70 (2 um 0.67 against 0.53). Film: E_new/E0 0.25-0.64; skin70 last-frame E/P - 1 +16.53% -> +12.92% (rho) / +14.24% (ramp), skinmu +7.29% -> +6.50 / +6.59%, none-C1 +5.04% -> +4.40 / +4.46%. V/E - 1 at the last frame falls slightly and agrees between controls (skin70 +1.06% -> +0.46 / +0.41%; skinmu +8.98% -> +7.56 / +7.80%). Omitted Compton exchange amounts to 0.21-0.25 F0 (reduced columns) and 1.3-3.7 F0 (C = 1), would cool the rho control's hot layers and warm the ramp's cold ones, and removes the divergence.
+
+**Approach.** The analytic bound before any iteration, scanned over 39 radii; a coupled transfer and energy solver on fixed columns with refinements and a second guess; energy-balanced tables in the /13 format; one trace of 21 states re-weighted by every source; a stratified probability sample for V; RTX stills at the opening, horizon, 1.25 r_g and last frame.
+
+**Corrected within the iteration.** The frequency grid tied to T_eff missed hot layers at the inner edge (now sized from the bound, tested); the V control variate was unbounded at the cool inner edge (now clipped); a first replay stopped on a missing pair in the manifest (log folder kept).
+
+**Alternatives considered.** Adopting one control, capping the temperature, rescaling the flux, or iterating the density first (see docs/DECISIONS.md).
+
+**Verification.** CPU 378 passed, 84 skipped; process-isolated GL 462 passed in 54 files, every file exit 0, no native crashes; conventional one-process GL not run (14.9 GiB commit headroom, the suite needs about 16.7; all its tests ran isolated); all 11 freezes exact on the first attempt; sources unchanged at `a35641f`. Display controls equal /13 to 0 codes; bundle checks in the report.
+
+**Open issues.** Compton exchange; heating profile; bound-free opacity; cool annuli; density consistent with the new temperature.
+
+**Artifacts.** `renders/refinements/SCIENCE-01/14/`.
+
+**Next authorized action.** Independent review of SCIENCE-01/14; stop before /15. Push only on request.
