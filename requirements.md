@@ -12071,7 +12071,7 @@ Return `docs/SCIENCE-01-13.md` and `renders/refinements/SCIENCE-01/13/independen
 ## 2026-12-21 · SCIENCE-01 / 14 — Can the atmosphere radiate the power supplied to it?
 
 - **Received:** 2026-12-21, as `SCIENCE-01-14-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/14/brief/`); includes the independent review of /13. To start from the completed /13 tip (`5e2d38c`).
-- **Status:** delivered 2026-12-22 for independent review (docs/SCIENCE-01-14.md; renders/refinements/SCIENCE-01/14/independent-review.zip).
+- **Status:** delivered 2026-12-22 for independent review (docs/SCIENCE-01-14.md; renders/refinements/SCIENCE-01/14/independent-review.zip); accepted by independent review as a conditional free-free energy experiment, corrections recorded in docs/SCIENCE-01-14-clarifications.md (SCIENCE-01/15).
 
 ```text
 # Cosmic Engine · SCIENCE-01/14 · Can the atmosphere radiate the power supplied to it?
@@ -12152,4 +12152,81 @@ Compare the prescribed source, /13 fixed-temperature spectra, and each resolved 
 Lead with a decision table covering energy balance, surface heating sensitivity, force residuals, domain, film effect and what remains uncalibrated. State which conclusions survive both controls. Recommend the next consequential I9 decision and stop before /15. Run CPU tests, isolated GL regression and all eleven freezes against final sources. Run memory-heavy checks separately, preserve failure and retry logs, record memory, timings, commands, revisions, renderer, skips and rollback.
 
 Return `docs/SCIENCE-01-14.md` and `renders/refinements/SCIENCE-01/14/independent-review.zip`. Include the identical report, /13 clarifications, brief, records, applicable patch and changed sources, hashes, compact physical profiles including the benchmark radius, all heating and cooling terms, spectral and optical-depth grids, convergence and failure data, sampled rays with weights, state integrals, playback radii, matched images or failure maps, lossless checkpoints, tests and a standalone reconstruction script. Check patch application on the completed /13 base, CRCs, paths, duplicate names, hashes and clean extraction. Keep large working arrays local with hashes. No full source ZIP.
+```
+
+## 2026-12-22 · SCIENCE-01 / 15 — Can Compton scattering balance the disk atmosphere?
+
+- **Received:** 2026-12-22, as `SCIENCE-01-15-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/15/brief/`); includes the independent review of /14. To start from the completed /14 tip (`911b463`).
+- **Status:** in progress.
+
+```text
+# Cosmic Engine · SCIENCE-01/15 · Can Compton scattering balance the disk atmosphere?
+
+Complete /15 locally from the completed /14 tip including records. Inspect the worktree, follow AGENTS.md and repo conventions, preserve unrelated changes and prior evidence, log this brief verbatim in requirements.md and update snapshots.md and the science records. I8 closed, I9 open. Analysis only. Freeze the production C200 plane, combination `65a8995d90f64873`, presets, shaders, defaults, master and Phase 6. Keep the prescribed source labelled as such and E as the geometric film reference. No push, publishing or destructive cleanup.
+
+## Decision to make
+
+Can the original uniform heating per unit mass give a finite, converged atmosphere on the fixed /12 density columns when photons can exchange energy with electrons? Does the choice of heating still affect the light seen during the fall, particularly the skin70 infrared shifted into view at g = 4–8? Separate mathematical convergence, validity of the approximation, force balance and film relevance. A failure with its cause and affected light quantified is a useful result. Complete the independent checks and reporting even if a solver branch fails.
+
+## 1. Record the independent review and repair the V comparison
+
+Accept the /13 clarifications and /14 as a conditional free-free energy experiment. Add docs/SCIENCE-01-14-clarifications.md. Leave the original report, evidence and historical results intact.
+
+- Independent checks covered 347 archive entries by CRC and uniqueness, the two reports and the brief, 15 final source hashes, 60 nonuniform profiles and five stalled uniform runs, 312 radial diagnostics, 600 film metrics reduced from state sums and 27,000 radii, four 41-state comparisons, 14,400 ray draws and 17 pairs at each of two RGB16 checkpoints. The /14 local logs separately show 378 CPU passes, 84 skips, 462 isolated GL passes and eleven exact freezes.
+- Both controls recover the surface flux within 0.000647 F₀. The integrated absolute local imbalance exceeds 0.001 F₀ in 82 of 312 entries, including 10 with T_eff ≥ 10,000 K. Worst 0.008246 F₀ at 6.05 r_g. The two default controls move up to 0.524% of the power across the scan. For skin70 on the last frame, E_new/E₀ is 0.64037 vs 0.45271 and E/P−1 is +12.916% vs +14.236% (ρ vs ramp). Keep these two measures separate.
+- The /14 stratified draw probability is p_i = w_i V₀_i / V₀,h. V₀ is the cached tracer. V_old is the independently reintegrated prescribed ray. The reported ratio using V_new/V_old estimates a tracer-weighted change. Its expectation for the numerator is Σ w_i V₀_i V_new,i / V_old,i on sampled support. For the direct reintegrated total use Σ_h [known_h + V₀,h mean_h(V_new,i / V₀_i − c_i)], with the existing control c and known_h = Σ_h w_i V₀_i c_i. Equivalently use the recorded probabilities in a Hansen–Hurwitz estimator. Divide by the matched exact E_new total.
+- Reproduce both quantities from the saved draws. These are final-frame V/E−1 estimates in percent on V₀ > 0, with standard errors across four repeats for the direct column.
+
+| Structure | /14 ρ | Direct ρ | /14 ramp | Direct ramp |
+| --- | ---: | ---: | ---: | ---: |
+| none-C1 | −0.183 | +1.336 ± 0.050 | −0.165 | +1.383 ± 0.051 |
+| skin70-C0.1 | +0.456 | +0.481 ± 0.085 | +0.409 | +0.439 ± 0.101 |
+| skinmu-C0.1 | +7.562 | +7.613 ± 0.050 | +7.799 | +7.853 ± 0.192 |
+
+For none-C1, other-E contributes 1.309 of the 1.519 percentage point shift under ρ. Even the prescribed reintegration gives about +1.72% vs +0.117% cached. Locate the cause. Recover the same ray IDs and compare the old and new integrals at successively finer path resolution, against a split or adaptive optical-depth reference. Check the surface crossing, vertical interpolation, endpoints, window and step size. Verify the flat-slab limit for both. Use a small population with known totals to test the sampler. Check support where wV₀ = 0 explicitly, adding a stratum or a mixture with positive probabilities wherever light is possible. Distinguish statistical error from path bias. Neither estimator establishes the converged V until this check passes. Keep any unresolved V result provisional. Continue the atmosphere work independently.
+
+## 2. Reproduce the exchange and screen the surface
+
+At 14.14945094448 r_g a separate finite-volume Feautrier solve on the supplied /14 T and density profiles recovered the exchange on the coherent field. The refinement used 1,500 log-depth points, 10 half-range angles and 361 log frequencies with wider tails. The following values for the ρ control are normalized by F₀. Positive C means gas cooling.
+
+| Structure | ∫ C dm / F₀ | ∫ abs(C) dm / F₀ |
+| --- | ---: | ---: |
+| none-C1 | −0.06740 | 1.33633 |
+| f70-C1 | +0.27869 | 3.62296 |
+| skin70-C0.1 | +0.20746 | 0.25098 |
+| skinmu-C0.1 | +0.20638 | 0.25204 |
+| f70-C0.04 | +0.21132 | 0.21159 |
+
+Report heating, cooling, signed and absolute exchange by depth for the old field and after coupling. Large opposing rates can cancel. These diagnostics alone cannot predict a luminosity change.
+
+In the tenuous limit, test q₀ = F₀/m₀ against Compton cooling alone on the old field. With τ₀ = κ_es m₀ and J_bol = ∫Jν dν, the required k_B(T−T_C)/(m_e c²) is [F₀/(4πJ_bol)]/(4τ₀). Recompute on the full grid. A separate transfer solve on the compact skin70 ρ profiles estimates 1.074, 0.299, 0.114, 0.024 and 0.0045 at r = 6.0002, 6.0005, 6.001, 6.003 and 6.01 r_g. The ramp field gives similar values. This is a warning about the nonrelativistic approximation on a frozen field. It does not prove the coupled temperature. Check top cutoff dependence, actual local cooling and the changed field. Flag unsupported regions explicitly.
+
+## 3. Couple frequency redistribution to transfer and gas energy
+
+Retain the /14 one-sided Page–Thorne F₀, density, vertical geometry, composition, free-free emission/absorption, vacuum surface and symmetric midplane. Add angle-averaged thermal Compton redistribution in the local fluid frame. State the approximation and regime. Use a conservative discretization on a common physical frequency grid at every depth of an annulus. For example, with y = hν/(k_B T_eff), θ_* = k_B T_eff/(m_e c²), θ_e = k_B T(m)/(m_e c²) and n = c²Jν/(2hν³), the change per scattering is
+
+    K[n] = y⁻² ∂_y {y⁴ [θ_e ∂_y n + θ_* n(1+n)]}.
+
+- Include diffusion, recoil and stimulated scattering. Keep the angular scattering term once. For an isotropic correction add λ κ_es (2hν³/c²) K[n] to the emissivity per mass in the transfer equation. Derive the consistent sign and units in the code's convention. The same discrete energy gained by radiation enters the gas as cooling. Solve q = 4π∫κ_ff(Bν−Jν)dν + C with the iterated radiation field and opacity. Independently compare C with the /14 analytic moment, accounting for finite boundaries. Do not apply a cooling-only patch, rescale the spectrum, clip temperatures or silently discard negative populations.
+- λ = 0 must reproduce /14 controls and the uniform failure. Use continuation toward λ = 1 as useful. For uniform heating start at finite coupling from a converged control, then continuously restore q₀ with fixed integrated heating. Try a distinct initial state, check for inversions, multiple branches and stalled residuals. Keep failures. Recheck the returned state after the last update.
+- Demonstrate photon conservation of scattering via ∫y²K dy and its boundary terms, separate true photon sources, and verify energy via ∫y³K dy. Test Planck equilibrium, Bose–Einstein equilibrium for scattering alone, and drift of dilute narrow spectra on both sides of 4k_B T. Show quantitative convergence, positivity, a closed-scattering number test near roundoff, and an independent check of the spectral residual. Widen both frequency tails and refine frequency, depth and angle separately. Normalize tail errors to F₀. Test sensitivity to the hot surface and cool interior separately.
+- Reference methods and limitations are discussed in [Hubeny et al.](https://arxiv.org/abs/astro-ph/0105507) and [Acharya et al.](https://arxiv.org/abs/2105.04496). Document any differences in the operator and conventions.
+
+## 4. Establish where the solution can be used
+
+Start with skin70-C0.1 at the benchmark. Compare uniform, ρ and ramp heating. Extend to skinmu-C0.1 including its detached layer, none-C1 and f70-C1 for deep cancellation, and f70-C0.04 for low column. Reuse verified /14 inputs. Screen 8, 10, 20, 30 and 40 r_g plus the inner edge and cool outer disk. Expand the leading viable skin cases over the film's radial support with independent held-out annuli. Cache converged states and resume by input and solver hashes. Prioritize converged comparisons over a large sweep.
+
+- Target surface and independently integrated emergent flux errors ≤ 0.001 F₀, max depth flux error ≤ 0.003 F₀ and ∫abs(q−cooling)dm ≤ 0.001 F₀. Also report the worst scaled local residual, location, failed mass, power and optical depth. Explicitly test low-density gas and q → 0 layers using a scale that stays meaningful there. Require stable T, spectrum and angular band ratios under refinement. Give achieved errors and justify exclusions. Global flux alone cannot pass a branch.
+- Measure θ_e, relevant hν/(m_e c²), energy and photon support, and force residuals using updated pressure and radiation at fixed density. Track cool/partially ionized regions separately. Keep LTE, missing bound-free/line opacity, the angular approximation and lack of hydrostatic readjustment visible. A finite uniform solution does not select the true dissipation law.
+- Show T, T_C, heating/cooling, flux, effective depths, contribution to emergent intensity and angular spectra at 550 nm and 2 µm. Compare absolute and shape-only spectra and observed bands at g = 1, 4.4, 7 and over actual g and angle support. Quantify whether the /14 control spread shrinks or grows. Check interpolation directly on light-weighted hits.
+
+## 5. Film test and delivery
+
+Reuse the /14 geometry and verified ray caches. Keep exposure, camera, colour response, sky and motion fixed. Carry supported comparisons through P and E at 21 states and the 27,000 actual playback radii. Check key differences with 41 states or adaptive refinement. Report E_new/E₀, P_new/P₀ and E/P−1 separately for frame mean, integrated light, strict interior frames 24,976–26,999, horizon 24,975, extrema and last. Show opening, 14, 5, 2, 1.25, 1 r_g and last. Use matched valid domains and give excluded light and solid angle under a named reference. Avoid interpolation across failed annuli. Label any fallback composite and keep it separate.
+
+For V at 1.25 r_g and last use the converged frequency-coupled source and consistent extinction along the curved ray. Validate the tabulated source against the emergent slab including redistribution. Use paired draws across heating laws, repeated samples, direct totals, paired differences and uncertainty. Keep state estimates separate from film-wide claims. For a supported comparison render matched I6 stills at opening, horizon, 1.25 r_g and last on the RTX 3050 with 4 GB precautions. Include linear light, chromaticity, solid-angle weighted RGB16/257 thresholds 1, 3, 10, peaks, six disjoint faces and the separate forward 100° view. Where no credible comparison survives, deliver failure maps and affected light instead.
+
+Lead the report with a decision table. Record assumptions, evidence, failed attempts, revisions, commands, timings, memory, renderer, skips and rollback. Run CPU tests, isolated GL regression and all eleven freezes on final sources. Serialize memory-heavy checks. Preserve failure and retry logs. Recommend the next consequential I9 decision and stop before /16.
+
+Return `docs/SCIENCE-01-15.md`, `docs/SCIENCE-01-14-clarifications.md` and `renders/refinements/SCIENCE-01/15/independent-review.zip`. Include the identical documents, brief, records, patch and changed sources, manifests, compact benchmark profiles with Jν, frequency faces, quadrature weights, exchange and residual terms, refinement data, supported-domain masks, sampled rays and probabilities, film sums, playback radii, images or failure maps, lossless checkpoints where rendered, regression evidence and a standalone reconstruction script. Verify patch application on the completed /14 base, CRCs, safe unique paths, hashes and reconstruction from a clean extraction. Keep large working arrays local with hashes. No full source ZIP.
 ```
