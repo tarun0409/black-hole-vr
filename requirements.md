@@ -12002,7 +12002,7 @@ Return `docs/SCIENCE-01-12.md` and `renders/refinements/SCIENCE-01/12/independen
 ## 2026-12-21 · SCIENCE-01 / 13 — Does the prescribed source predict the light that escapes?
 
 - **Received:** 2026-12-21, as `SCIENCE-01-13-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/13/brief/`); includes the independent review of /12. To start from the completed /12 tip (`74e505e`).
-- **Status:** delivered 2026-12-21 for independent review (docs/SCIENCE-01-13.md; renders/refinements/SCIENCE-01/13/independent-review.zip).
+- **Status:** delivered 2026-12-21 for independent review (docs/SCIENCE-01-13.md; renders/refinements/SCIENCE-01/13/independent-review.zip); accepted by independent review as a fixed-temperature transfer experiment, clarifications recorded in docs/SCIENCE-01-13-clarifications.md (SCIENCE-01/14).
 
 ```text
 # Cosmic Engine · SCIENCE-01/13 · Does the prescribed source predict the light that escapes?
@@ -12066,4 +12066,90 @@ Use solved annuli spanning emitting radii 6–200 r_g, refining radial interpola
 State what is robust, what fails energy closure and what can be trusted about E versus V. Give the next consequential I9 decision. Keep production frozen and stop before /14. Run CPU tests, process-isolated GL regression and all eleven freezes on final sources. Record revisions, exact commands, renderer, timings, memory, failures, skips and rollback. Check patch application on the completed /12 base, archive paths, duplicates, CRCs, hashes and reconstruction after clean extraction.
 
 Return `docs/SCIENCE-01-13.md` and `renders/refinements/SCIENCE-01/13/independent-review.zip`. Include identical report, /12 clarifications, brief, records, applicable patch and changed sources, manifests, compact profiles, opacity and unit checks, angular spectra and energy residuals, benchmark and convergence tables, selected rays, state and radial integrals, playback radii, matched views, two lossless RGB16 checkpoints, regression logs and a standalone reconstruction script. Keep large arrays local with hashes. No full source ZIP.
+```
+
+## 2026-12-21 · SCIENCE-01 / 14 — Can the atmosphere radiate the power supplied to it?
+
+- **Received:** 2026-12-21, as `SCIENCE-01-14-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/14/brief/`); includes the independent review of /13. To start from the completed /13 tip (`5e2d38c`).
+- **Status:** in progress.
+
+```text
+# Cosmic Engine · SCIENCE-01/14 · Can the atmosphere radiate the power supplied to it?
+
+Complete /14 locally from the completed /13 tip including records. Inspect the worktree, follow AGENTS.md and repository conventions, preserve unrelated work and prior evidence, log this brief verbatim in requirements.md and update snapshots.md and the relevant science records. I8 closed, I9 open. Analysis only. Freeze the production C200 plane, combination `65a8995d90f64873`, presets, shaders, defaults, master and Phase 6. No push, publishing or destructive cleanup.
+
+## Decision
+
+Require an energy budget before using a new physical spectrum. Determine whether the /13 continuum at fixed density can carry the prescribed one-sided Page–Thorne flux F₀ under the original heating law. Where the surface layers make that law physically inconsistent, quantify how much dissipation must move and whether the escaping spectrum depends on how it moves. Then test the consequences for the film. Keep the original failed case visible. A physically diagnosed failure is a legitimate result.
+
+## 1. Record the /13 review and correct the scope
+
+Accept /12 clarifications and /13 as a fixed-temperature transfer experiment. Add concise /13 clarifications without altering the original report or evidence. Separate the independent checks below from local regression.
+
+- The reviewer verified the 194 archive entries by CRC and uniqueness, both supplied documents, 22 final manifest hashes, 60 film reductions using the supplied 27,000 radii, 153 weighted comparisons on 504 selected ray records, and 12 pairs at each lossless RGB16 checkpoint. The local logs show 368 CPU passes and 84 skips, 452 isolated GL passes and eleven exact freezes after the temporal02 rerun.
+- Correct the optical-depth summary. At r = 14.14945094448 r_g, effective depth one at **emitted** 550 nm occurs at the following τ_es. A separate hydrostatic collocation solve and local opacity integration reproduce these values. These are diagnostics of thermalisation. Keep distinct the last scattering, the angle-dependent contribution to escaping light and the geometrical E surface.
+
+| Structure | τ_es at 550 nm | τ_es at 2 µm | Independent fixed-T free-free F_bol/F₀ |
+| --- | ---: | ---: | ---: |
+| none-C1 | 1.6884 | 0.4671 | 1.36259 |
+| f70-C1 | 2.2862 | 0.6532 | 1.39490 |
+| skin70-C0.1 | 9.0837 | 1.6226 | 0.94605 |
+| skinmu-C0.1 | 5.1446 | 2.5624 | 1.05968 |
+| f70-C0.04 | 4.1053 | 1.0134 | 0.47232 |
+
+- The independent flux check used a sparse finite-volume Feautrier solve with 1,450 logarithmic depth points, 10 half-range angles and Simpson integration in ln ν over 0.001–500 in hν/(k_B T_eff), 200 intervals. The /13 free-free results differ by ≤0.0014 F₀. The original energy defect survives. At this radius free-free skin70 is about 5.4% low and skinmu about 6.0% high. The 33% skin70 deficit belongs to the grey opacity control. Distinguish single-annulus values from the wider radial grid.
+- The /13 upper-tail estimate divides by σT_max⁴. To bound omitted flux relative to F₀ use the correct denominator and an explicit integral estimate or a wider grid. Independently refine frequency, depth and angle. Check both the benchmark frequency quadrature and the 10–12,000 nm table used for the shape diagnostic.
+- With the skin70 source, E/P−1 moves from 4.628% to 4.313% as a frame mean and from 4.752% to 4.921% as an integrated ratio. The last frame moves from 16.531% to 13.063% raw or 12.829% masked. Treat these as measured changes for the tested variants. Withdraw the interpretation as a ±3.5-point uncertainty bound. P is a comparison geometry. E/P alone does not measure E's accuracy against V.
+- /12 film-wide V/E values apply only to the prescribed source. The /13 selected rays cannot establish even the direction of the full change in V/E. A smaller absolute no-hit contribution does not determine its ratio to E. Keep the earlier mixed-edge light fraction separate from a bound on light occulted behind that edge. Use only the corrected wide-g outputs.
+
+## 2. Test feasibility before iterating the temperature
+
+Use the same m (downward mass column), μ = m/m₀, fixed /12 density ρ(m), vertical coordinate and F₀ per face. Keep κ_es = 0.034 m²/kg, coherent isotropic scattering and /13's fully ionised H/He free-free opacity, Gaunt factor 1, stimulated emission included. The original q₀ = F₀/m₀ is energy deposited per unit mass per second. Local balance requires
+
+    4π ∫ κ_aν (Bν(T) − Jν) dν = q(m)
+    F(m) = ∫[m,m₀] q(m′) dm′     with F(0) = F₀ and F(m₀) = 0.
+
+For this particular opacity the all-frequency thermal emission per mass is analytic. The Planck and stimulated-emission factors leave exp(−hν/k_BT). With SI ρ and T, verify
+
+    4π ∫ κ_ff,ν Bν(T) dν = A ρ √T
+    A = 8π (3.7 × 10⁸)(0.85)(10⁻⁴) k_B / [(10³ m_p)² c²] ≈ 4.3401708 × 10¹³
+    T ≥ [q/(Aρ)]²   since Jν ≥ 0.
+
+This necessary lower bound is independent of iteration strategy. Uniform q₀ and ρ → 0 force it to diverge. A finite grid can hide that failure. The bound is an internal consistency check on the assumed free-free gas. Never present its extrapolated extremes as physical gas temperatures. Check the opacity with [Rybicki & Lightman, Eq. 5.18b](https://faculty.wcas.northwestern.edu/yoram/teaching/23astron441CP2013/00web/01papers/rlChap5.pdf) and compare the surface-heating issue with [Hubeny et al. 2001](https://arxiv.org/abs/astro-ph/0105507). Their models supply context only.
+
+At the same benchmark radius the two C = 0.1 cases have q₀ ≈ 3.9505 × 10⁶ W/kg. Reproduce these independent checks on the original densities.
+
+- skin70-C0.1 has T_min > 10⁶ K above the layer with τ_es ≈ 0.01016. The affected fraction of one-sided mass and uniform heating is ≈4.24 × 10⁻⁵.
+- skinmu-C0.1 also has a detached interval. T_min > 10⁶ K at τ_es below 0.02292 and again between 0.10338 and 0.72541. The combined fraction is ≈0.00269 and T_min at τ_es = 0.3 is ≈3.44 × 10⁶ K. Check all crossings. A change confined to the topmost numerical cells can miss the second interval.
+- Here 10⁶ K is a diagnostic level. Separately locate k_BT_min comparable to m_e c², where the assumed nonrelativistic emissivity is untenable. Report the associated power, optical depths, distribution of true absorption and overlap with escaping radiation. Scan all emitting radii cheaply.
+
+## 3. Solve for thermal balance on fixed density columns
+
+Preserve uniform q₀ as the reference and quantify its admissible domain. Do not drive the solver into an invalid regime merely to get a small residual. Continue with two explicitly labelled controls that keep total heating fixed and reduce dissipation in tenuous gas. These are sensitivity tests, with no inferred physical heating prescription.
+
+1. Use q = q₀ w / ∫₀¹ w dμ with w = ρ/(ρ + ρ_t), ρ_t = q₀/(A√T_s), T_s = 10⁶ K. This modifies heating, with T still an unknown. At 14.14945 r_g the fractional power moved, ½∫₀¹ |q/q₀−1| dμ, is ≈0.00520 for skin70 and ≈0.00333 for skinmu.
+2. Compare an independently shaped control with w = min(1, μ/0.01), normalised the same way. Verify its lower bound including the detached layer. Test sensitivity to the transition scale only where it changes a decision. Report F(m) for each law. The target 1−μ applies only to the uniform case.
+
+Use /13 as a baseline. Solve the coupled frequency-dependent transfer and material energy equations at fixed ρ, updating κ_ff,ν, total optical depth, ε_ν, Bν and Jν with temperature. Keep the vacuum upper boundary and symmetric midplane. Use a stable implicit or accelerated temperature correction, with flux control at depth, local emission minus absorption in the outer layers, and continuation from a well-resolved case. Retain positive temperatures and check a second initial guess. In weakly coupled layers use the analytic emissivity to check for missing high-frequency power. Do not use a temperature cap, an artificial absorption floor or a rescaling of emergent intensity to obtain closure.
+
+Start at r ≈ 14.14945 r_g with f70-C1, skin70-C0.1 and skinmu-C0.1. Include none-C1 as a control and f70-C0.04 as a stress test. Extend credible solutions first to 8, 10, 20, 30 and 40 r_g, then to the radii required for the comparison below. Use the same grid or quantified interpolation for paired results.
+
+- Verify fixed-T /13 controls, isothermal absorption, a flux-carrying diffusion limit, the emergent formal integral versus the angular moment and independent energy integration. Refine the top boundary, depth, angle, frequency bandwidth and quadrature. Track emitted and absorbed power separately to expose cancellation. Integrate the full spectrum independently of the observer-band grid.
+- Target |F_surface/F₀−1| < 10⁻³ and a maximum depth flux error < 3 × 10⁻³ F₀. Report the integrated absolute local imbalance ∫|cooling−q|dm/F₀, signed residual, worst layers, mass and escaping power affected. Test numerical spread against the film differences. Label unresolved cases and continue with defensible comparisons. Report heating in W/kg and optical depths for failed layers.
+- At fixed density, changing T and flux can spoil hydrostatic balance. Re-evaluate gas-pressure gradients and the net radiative acceleration ∫κ_ext,ν Fν dν/c against the retained gravity and support. Quantify the remaining force imbalance near the emitting layers. Check where Compton exchange, ionisation, non-LTE populations or omitted absorption may matter. Keep this a fixed-density test. No force-law sweep.
+
+## 4. Decide what reaches the film
+
+Compare the prescribed source, /13 fixed-temperature spectra, and each resolved energy-balanced control. Show emitted spectra, flux, limb dependence, effective depths and contribution functions at visible and infrared wavelengths sampled by the film. Distinguish the optical depth of thermalisation from the geometry of last scattering. Keep the same camera, ray weights, geometry, exposure, sky and colour response. No brightness tuning.
+
+- Reuse verified matched hits. Check the actual emitted wavelengths λ_em = g λ_obs, including g up to 8.63 and any extremes outside the grid, with direct observer-band quadrature on high-weight rays. Count clamp and extrapolation events and their light. Refine around the inner edge and the cool transition. Separate everything outside the model from predictions. At the opening 56–66% of solved E light came from cool gas. For unsupported radii use a labelled common baseline substitution, measure its light share in P and E and provide a restricted-domain comparison.
+- Screen opening, 14, 5, 2, 1.25, 1 r_g and last. Carry the leading credible matched P and E cases through 21 states over all 27,000 actual playback radii. Check key differences with 41 states or adaptive refinement. Give E_new/E₀ and P_new/P₀ separately from E/P−1, reporting frame means, integrated light, strict interior frames 24,976–26,999, horizon frame 24,975, extrema and last frame.
+- For V use the same converged local source and extinction on the curved ray. Verify the flat-slab limit. At the final frame and an intermediate state use a weighted stratified sample distinguishing bright hit, grazing, V-only and other directions, with known inclusion probabilities, independent repeats and uncertainty on the ratio of sums. Keep selected extreme rays separate. A state estimate is not a film-wide bound.
+- If no control passes, quantify the affected luminosity and area using the existing rays and show failure maps. Do not render an unphysical solution as a candidate. Otherwise use the RTX 3050 with 4 GB precautions for matched I6 stills of the leading comparison at the opening, horizon, 1.25 r_g and last. Report linear light, chromaticity, solid-angle weighted RGB16/257 thresholds 1, 3, 10, peaks and location, six disjoint faces and the separate forward 100° view.
+
+## Delivery
+
+Lead with a decision table covering energy balance, surface heating sensitivity, force residuals, domain, film effect and what remains uncalibrated. State which conclusions survive both controls. Recommend the next consequential I9 decision and stop before /15. Run CPU tests, isolated GL regression and all eleven freezes against final sources. Run memory-heavy checks separately, preserve failure and retry logs, record memory, timings, commands, revisions, renderer, skips and rollback.
+
+Return `docs/SCIENCE-01-14.md` and `renders/refinements/SCIENCE-01/14/independent-review.zip`. Include the identical report, /13 clarifications, brief, records, applicable patch and changed sources, hashes, compact physical profiles including the benchmark radius, all heating and cooling terms, spectral and optical-depth grids, convergence and failure data, sampled rays with weights, state integrals, playback radii, matched images or failure maps, lossless checkpoints, tests and a standalone reconstruction script. Check patch application on the completed /13 base, CRCs, paths, duplicate names, hashes and clean extraction. Keep large working arrays local with hashes. No full source ZIP.
 ```
