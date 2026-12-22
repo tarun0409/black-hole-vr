@@ -12230,3 +12230,76 @@ Lead the report with a decision table. Record assumptions, evidence, failed atte
 
 Return `docs/SCIENCE-01-15.md`, `docs/SCIENCE-01-14-clarifications.md` and `renders/refinements/SCIENCE-01/15/independent-review.zip`. Include the identical documents, brief, records, patch and changed sources, manifests, compact benchmark profiles with Jν, frequency faces, quadrature weights, exchange and residual terms, refinement data, supported-domain masks, sampled rays and probabilities, film sums, playback radii, images or failure maps, lossless checkpoints where rendered, regression evidence and a standalone reconstruction script. Verify patch application on the completed /14 base, CRCs, safe unique paths, hashes and reconstruction from a clean extraction. Keep large working arrays local with hashes. No full source ZIP.
 ```
+
+## 2026-12-22 · SCIENCE-01 / 16 — Does recombination change the light seen during the fall?
+
+- **Received:** 2026-12-22, as `SCIENCE-01-16-Codex.md` in the repository root (kept local, untracked; copy in `renders/refinements/SCIENCE-01/16/brief/`); includes the independent review of /15. To start from the completed /15 tip with its records (`82b1528`).
+- **Status:** in progress (branch `science-01-iteration-16`). The brief says no push; that overrides the standing instruction to keep the remote up to date for this iteration.
+
+```text
+# Cosmic Engine · SCIENCE-01/16 · Does recombination change the light seen during the fall?
+
+Complete /16 locally from the completed /15 tip including its records. Inspect the worktree, follow AGENTS.md and repo conventions, preserve unrelated changes and previous evidence, log this brief verbatim in requirements.md and update snapshots.md and the relevant science records. I8 closed, I9 open. Analysis only. Freeze production C200 plane P, combination `65a8995d90f64873`, presets, shaders, defaults, master and Phase 6. Keep the prescribed source in the film and E as the labelled geometric reference. No push, publishing or destructive cleanup.
+
+## Decision
+
+Measure separately how changing the free electron abundance and adding hydrogen photoionization change the observed continuum. Can an LTE hydrogen and helium ionization calculation with the leading bound-free opacity make a defensible comparison over more of the opening? Does it change the infrared heating sensitivity near the end or the accuracy of E against V? Keep density and height fixed to isolate these effects. A convergence failure, a thermally ambiguous branch or an unsupported region is a result to quantify. Continue the other tests, regression and delivery.
+
+## 1. Record the /15 review
+
+Accept the /14 clarifications and /15 as a coupled energy and transfer experiment on fixed columns. Add docs/SCIENCE-01-15-clarifications.md. Keep the original report and evidence intact.
+
+- The independent review verified 667 archive entries by CRC and uniqueness, both supplied reports, the brief and 16 final hashes. It checked 387 state diagnostics, reconstructed 261 film quantities using 27,000 playback radii, compared four 41-state runs, recomputed 9,600 /14 ray-law records through both repairs and all 11,520 paired /15 draws, and checked 20 RGB16 pairs at each of two checkpoints. /15 local logs separately show 387 CPU passes, 84 skips, 471 isolated GL passes in 55 files and eleven exact freezes.
+- For all 15 benchmark fields the reviewer rebuilt the Bose frequency flux, formed the energy moment from face fluxes by summation by parts, and integrated the reflected slab with exponential integrals for the angular average of the piecewise-linear source. Worst emergent flux error below 2.92e−6 F₀, integrated absolute energy residual 1.41e−12 F₀ or less, relative scattering photon imbalance below 1.3e−16. For uniform skin70 the signed exchange is +0.06477 F₀ and the absolute exchange 0.10547 F₀. The /15 energy result stands.
+- For /14 none-C1 at the last frame under ρ heating the direct estimate was +1.336%, became −0.151% with the path repair and +0.315% with both repairs. For /15 uniform heating, V/E−1 is +0.208%, +0.830% and +7.910% for none-C1, skin70 and skinmu respectively. Keep the two-state scope and V₀-positive support explicit. The dark-ray tests used prescribed light.
+- Qualify the force table by radius. The quoted 3% cannot be extrapolated across the warm grid. At 6.3 r_g under uniform heating the stored maximum reaches 15.0% for none-C1 at τ_es = 0.1–1 and 9.07% for skinmu at 1–10. Check the gradients there under refinement. The 6.11e−4 maximum θ_e applies to the three warm film structures. Including the extra warm columns gives 1.51e−3.
+- Rename the stored /15 last_scattering diagnostic. It gives the old electron depth where total vertical extinction depth reaches one. Distinguish it from a distribution of final scattering events, the thermalisation depth and the intensity contribution function. Flag a missing crossing when total depth stays below one.
+- Treat T_eff ≥ 10,000 K as a radial selection. Of 69 selected uniform film columns, 32 contain cooler gas (10 skin70, 6 skinmu, 16 none-C1). Of 69 ramp columns, 59 do. For skin70 the excluded annuli supply 50.90% of prescribed E and 63.09% of uniform E at the opening, 2.62% and 3.02% of integrated E, and 0.90% and 0.58% at the end. Keep each denominator visible.
+
+## 2. Establish the scale before solving
+
+Reproduce this independent check with uncompressed states. It used log interpolation of the /15 compact T and ρ at the median normal emergent contribution depth, uniform skin70, r ≈ 68.376 r_g, T_eff ≈ 10,409 K. The screening model uses charge-neutral ground-state Saha H and He, X = 0.70, Y = 0.30 and fixed /15 T and ρ. Ratios use the fully ionised /15 values at identical local conditions.
+
+| Emitted wavelength | Old τ_es at median | T in K | H ionised | n_e ratio | Free-free opacity ratio |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 550 nm | 1.265 | 7,457 | 0.912 | 0.751 | 0.480 |
+| 2 µm | 0.966 | 6,895 | 0.679 | 0.559 | 0.266 |
+
+These values flag the need to recompute the field. After coupling, locate the new contribution depths. Check 6.3, 14.14945094448, 50.3, 68.4 and representative cooler radii. Reproduce /15's hydrogen-only opacity estimate with a documented level cutoff. Give separate ratios to H free-free and total H/He free-free. The /15 estimate alone does not rank all missing opacities.
+
+## 3. Solve matched controls
+
+Use the same /12 mass columns, F₀, vertical coordinate, /15 heating per mass, boundary conditions and conservative thermal Compton operator. Uniform is the primary law. Preserve the ρ and ramp laws for matched comparisons. Reuse verified caches with input and code hashes.
+
+1. A reproduces /15 fully ionised free-free plus Compton. Recover its normalization before introducing any physical-constant changes.
+2. B solves local LTE populations for H I/II and He I/II/III with charge neutrality and number conservation. Update scattering, Compton rate, free-free and gas pressure consistently. This isolates electron abundance with bound-free opacity switched off.
+3. C adds at least H I bound-free absorption and its LTE inverse process to B. Re-solve T and J together. Estimate the importance of He I and He II continua in the heating, cooling and escaping bands. Include a matched additional control where material and tractable. Quantify unresolved helium, H⁻, line, metal, molecular and non-LTE limitations before extending any physical claim to cool annuli.
+
+Use n_e σ_T / ρ for electron scattering, and n_e Σ Z_i² n_i for free-free. Maintain the same local scattering rate in angular redistribution, the Kompaneets term, gas energy and momentum. Document the reference opacity normalization. Solve or refresh populations throughout the nonlinear iteration, including the temperature dependence in the correction. Provide low and high ionization limits and an independent charge-root check. Check that the fixed-density force diagnostic includes the change in particle count and radiative acceleration.
+
+For hydrogen use a documented cross-section and a consistent finite-level partition or occupation model. State thresholds, degeneracies, Gaunt factors, units and stimulated recombination. Enforce LTE Kirchhoff balance with the stimulated factor counted once. Test neutral and ionised limits, cross-sections on each side of thresholds, level truncation and suppression of high levels. Avoid a divergent infinite hydrogen partition sum. A pure-hydrogenic estimate for neutral helium requires independent validation.
+
+Resolve frequency edges in both the solve and the emitted tables. Verify the Lyman, Balmer, Paschen, Brackett, Pfund and higher relevant series limits. Use edge-aware quadrature or demonstrably converged refinement. Preserve scattering photon conservation, Bose equilibrium and the discrete gas/radiation energy identity if the grid changes. Check shifted edges in observer wavelength at actual g and angle, with a finer independent band integral. A coarse smooth interpolant through an edge can hide the effect being measured.
+
+Method references include [Rutten, Radiative Transfer in Stellar Atmospheres, §2](https://www.astro.amu.edu.pl/~voyager/SPECTROSCOPY/Ksiazki/afy.pdf), [Saha and level populations](https://home.ifa.hawaii.edu/users/kud/teaching_09/6_Stellar_spectra.pdf) and [Hubeny et al., H/He disk spectra](https://arxiv.org/abs/astro-ph/9911317). Cite the actual atomic data and approximations used locally. Keep the distinction between this LTE test and non-LTE models clear.
+
+## 4. Acceptance and coverage
+
+Start with uniform skin70 at 14.14945 and 68.376 r_g, then the inner transition at 6.3. Include skinmu and none-C1, the 8–40 r_g screen, outer cool annuli and the inner-edge validity screen. Expand viable comparisons to the /15 film grid with withheld radii and adaptive refinement across recombination. Test distinct temperature starts and forward and reverse continuation in opacity and radius. Track branches, inversions, stability diagnostics and failures. Do not silently cap, clip, extrapolate across a failed annulus or renormalize a spectrum.
+
+- Retain /15 targets for surface and independent emergent flux (≤ 0.001 F₀), depth flux (≤ 0.003 F₀) and integrated absolute gas imbalance (≤ 0.001 F₀). Report local residuals, failed mass and power, charge and species errors, photon number, energy moment, positivity and refinement in depth, angles, frequencies, edge location and tails. Verify increased resolution changes the measured effect less than its size or report it as unresolved.
+- At the benchmark and transitions plot T, populations, n_e, opacity components, signed and absolute Compton exchange, total and scattering depths, force residual and emergent contribution by mass. Include 550 nm, 2 µm, both sides of the Balmer and Paschen edges and observer bands at g = 1, 4.4 and 7. Compare A→B, B→C and A→C. Keep the alternate heating comparison on skin70 through the layers responsible for g = 4–8.
+- Map accepted numerical solutions separately from credible physical coverage. Use local properties weighted by the contributions to the escaping light. Quantify cool and unsupported light by state, full film and strict interior under the prescribed and solved sources. Retain the old mask as a control. Document any new mask with the sensitivity of the conclusions to it.
+
+## 5. Carry the result to the film
+
+Keep P and the existing E geometry fixed for the primary comparison. Preserve m or the /12 reference optical coordinate to locate gas on a ray. Integrate the new τ_es = ∫κ_es dm and total frequency-dependent extinction separately. Never reuse the old constant κ_es as the new path opacity. Measure where the new τ_es = 1 surface lies and the light affected by missing crossings. Label any moved-surface comparison separately. Verify V with the same local source, range checks, slab limit and adaptive path refinement. Check support for the new sources on previously dark directions. Use paired direct totals, common draws and statistical and systematic errors at 1.25 r_g and last.
+
+For viable comparisons reuse 21 traced states and the 27,000 playback radii. Cross-check with 41 states or adaptive refinement. Report E/E₀, P/P₀, E/P−1 and the incremental effects on matched domains. Give opening, 14, 5, 2, 1.25, 1 r_g and last, frame mean, integrated light, horizon frame 24,975, strict interior frames 24,976–26,999 and extrema. Identify sampled-state versus playback extrema. Keep fallback composites separate. Hold camera, exposure, sky and response fixed. Render matched I6 opening, horizon, 1.25 r_g and last stills for the leading comparison on the RTX 3050 with 4 GB precautions. Report linear light, chromaticity, solid-angle weighted RGB16/257 thresholds 1, 3 and 10, peaks, six disjoint faces and forward 100°. If no credible comparison survives, supply failure maps and affected light.
+
+## Delivery
+
+Lead with a decision table on physical coverage, heating sensitivity, accuracy of E, and whether the added opacity materially changes the opening or ending. Recommend the next consequential I9 decision and stop before /17. Run CPU tests, isolated GL regression and all eleven freezes on final sources. Serialize memory-heavy checks. Record commands, revisions, renderer, timings, memory, skips, failures, retries and rollback.
+
+Return `docs/SCIENCE-01-16.md`, `docs/SCIENCE-01-15-clarifications.md` and `renders/refinements/SCIENCE-01/16/independent-review.zip`. Package the identical documents, brief, records, applicable patch, changed sources, hashes, compact benchmark and transition profiles including Jν, atomic inputs, populations, frequency faces and weights, energy terms, contribution curves, refinement and failure evidence, domain masks, rays with probabilities, state sums, playback radii, display evidence and standalone reconstruction. Verify patch application on the completed /15 base, CRCs, safe unique paths, hashes and clean extraction. Keep large working arrays local with hashes. No full source ZIP.
+```
