@@ -245,6 +245,21 @@ def held(out, case, model, r):
     print("%-12s %s r %-7.5g in %.4g-%.4g ok %s u=0.5: g1 %+.2f%% g4.4 %+.2f%% g7 %+.2f%% worst %.2f%%" % (case, model, r, *res["between"], res["accepted"], 100 * e[0, 2], 100 * e[2, 2], 100 * e[4, 2], 100 * res["worst"]), flush=True)
 
 
+def fine(out):
+    """Film change when the withheld and gap radii are added to the model C tables (science16_source fine, science16_film eval OUT CASE uniform-C,uniform-Cfine) -> OUT/fine16.json."""
+    dom, res = domains(), {}
+    for case in CASES:
+        z = np.load(Path(out) / "film" / f"{case}.npz")
+        tags, st = [str(t) for t in z["tags"]], [str(x) for x in z["state"]]
+        i, j, k = tags.index("uniform-C"), tags.index("uniform-Cfine"), [st.index(n) for n in NAMED]
+        for nm, d in (("credible", dom[case]["credible"]), ("all radii", None)):
+            L = z["light"][:, :, :, select(z, d)].sum(-1)
+            e, p = L[:, 1, j] / L[:, 1, i] - 1, 100 * (L[:, 1, j] / L[:, 0, j] - L[:, 1, i] / L[:, 0, i])
+            res[f"{case} {nm}"] = {"E fine/table-1": dict(zip(NAMED, e[k].tolist())), "E/P points": dict(zip(NAMED, p[k].tolist())), "worst E": float(np.abs(e).max()), "worst E/P points": float(np.abs(p).max())}
+            print(case, nm, "E worst %.3f%%, E/P worst %.3f points" % (100 * np.abs(e).max(), np.abs(p).max()))
+    write(out, "fine16.json", res)
+
+
 def write(out, name, d):
     Path(out).mkdir(parents=True, exist_ok=True)
     (Path(out) / name).write_text(json.dumps(d, indent=1), encoding="utf-8", newline="\n")
@@ -273,6 +288,8 @@ if __name__ == "__main__":
     a = sys.argv
     if a[1] == "coverage":
         coverage(a[2])
+    elif a[1] == "fine":
+        fine(a[2])
     elif a[1] == "held":
         held(*a[2:])
     elif a[1] == "film":
