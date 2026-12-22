@@ -309,6 +309,7 @@ H⁻ (D → N) changes nothing inside the domain (< 0.005%). B fails at 6.1–6.
 | A against /15's own tables | ≤ 0.10% in light, ≤ 0.03% at the last frame |
 | Table against 62 direct solves at 13 radii outside it | up to 5.9% at 40 r_g (skin70 C), 3.4% at 25 and 3.1% at 7.2 r_g (none-C1 C), at most 1.9% in every other accepted state |
 | **Film change when those radii are added** | ≤ 0.16% in light, ≤ 0.021 points of E/P |
+| Invalid or spiky cells in 880 table rows | 43 rows hold some non-finite or negative intensities, all outside the 137–7,162 nm that the film's rays use (g 0.379–8.63). Inside that range none is invalid, and in the 625 accepted credible rows no cell is more than 1.9% off its neighbours |
 | Film rays re-integrated on 0.05 nm steps at their own g and angle | 44 rays drawn by their light, model C: the solver's own band rule agrees to 0.002%. The table differs by up to 2.6% on a single ray inside the credible domain (none-C1, 7.2 r_g; median 0.12%), averaging −0.01% over those 38 rays. Two rays beyond 160 r_g, outside the domain, differ by up to 2.3% |
 
 ## 7. V with the solved gas
@@ -402,6 +403,8 @@ Stopped before /17.
 - **Three singular matrices** in the sweep (§4). The solver now tries the next start.
 - **"Not converged" was too strict** for 77 accepted states that are balanced. Now a separate class (§4).
 - **Slow radiation solves** came from denormal numbers. Flushing them to zero is 4.5 times faster and gives identical results.
+- **Invalid table cells, found while packing the bundle.** The ramp C state at 147 r_g had failed and returned non-physical numbers at 10–23 nm, and 42 other rows hold negative values at 10–23 nm, 77.8 nm or 11,032 nm (a hydrogen edge). The film reader would have clipped them silently. None lies where a film ray reads (§6), so no result changed. A scan and a test now guard this.
+- **Failed states enter only the "all radii" figures.** They were used there as solved. At the opening, the +2.6% between ramp and uniform heating in C comes from them (147 r_g: flux +18%).
 - **Table interpolation near 40 r_g** was found by the added withheld radii, not by the original six.
 
 **Not measured.** Interactive frame intervals and GPU execution time alone: the renderer is unchanged.

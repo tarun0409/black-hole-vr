@@ -35,6 +35,7 @@ python tools/science16_film.py eval B/cpu CASE TAGS ; python tools/science16_fil
 python tools/science16_tables.py coverage B/tables ; python tools/science16_tables.py film B/tables ; python tools/science16_tables.py film B/tables cpu41
 python tools/science16_tables.py held B/held CASE MODEL R                 # table ratio against a direct solve at a radius outside the table
 python tools/science16_source.py fine CASE uniform-C R[,R] ; python tools/science16_film.py eval B/fine CASE uniform-C,uniform-Cfine ; python tools/science16_tables.py fine B/fine
+python tools/science16_tables.py scan B/tables                              # invalid or spiky table cells, in and outside the wavelengths the film uses
 python tools/science16_film.py vsample B/cpu CASE STATE REP N TAGS ; python tools/science16_film.py vsum B/cpu
 python tools/science16_film.py dark B/cpu CASE STATE N TAGS ; python tools/science16_film.py vcheck B/cpu CASE STATE N TAGS
 python tools/science16_maps.py composite CASE LO HI ; python tools/science16_maps.py bake B/maps VARIANT STATES ; python tools/science16_maps.py pack B/maps STATES

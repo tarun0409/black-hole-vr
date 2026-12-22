@@ -2,6 +2,7 @@
 
   coverage OUT            numerical acceptance and credible physical coverage by radius, structure, law and model; sensitivity to the thresholds; light affected -> coverage16.json
   film OUT                E/E0, P/P0, E/P - 1 and the incremental effects A->B->C->D(->N) on matched domains -> film16.json
+  scan OUT                invalid cells and spikes in the source tables, in and outside the wavelengths the film uses -> scan16.json
   text OUT                the main rows as text
 
 Numerical acceptance (the /15 targets): converged, surface and independent emergent flux within 0.001 F0, depth flux 0.003 F0, integrated absolute gas imbalance 0.001 F0.
@@ -260,6 +261,39 @@ def fine(out):
     write(out, "fine16.json", res)
 
 
+def spikes(lam, I, lo=130.0, hi=7300.0):
+    """Largest |ln| distance of each cell of I (wavelength, angle) from the extrapolation of its two nearest neighbours on one side, the better side, never across an edge pair."""
+    pair, x, y, out = np.diff(lam) / lam[:-1] < 1e-5, np.log(lam), np.log(np.maximum(I, 1e-300)), np.zeros(lam.size)
+    for j in np.flatnonzero((lam > lo) & (lam < hi)):
+        q = [(a, b) for a, b, u, v in ((j - 1, j - 2, j - 1, j - 2), (j + 1, j + 2, j, j + 1)) if not pair[u] and not pair[v]]
+        if q:
+            out[j] = np.min([np.abs(y[j] - y[a] - (y[a] - y[b]) * (x[j] - x[a]) / (x[a] - x[b])) for a, b in q], axis=0).max()
+    return out
+
+
+def scan(out, lo=130.0, hi=7300.0):
+    """Invalid (non-finite or negative) and spiky cells of every film table -> OUT/scan16.json. The traced rays have g 0.379 to 8.63, so visible light uses 137 to 7,162 nm."""
+    dom, res = domains(), []
+    for f in sorted((BASE / "source").glob("*/*-bands.npz")):
+        case, tag = f.stem[:-6], f.parent.name
+        if tag in ("pieces", "composite-C", "uniform-Cfine") or case not in CASES:
+            continue
+        z, C, (a, b) = np.load(f.with_name(case + ".npz")), checks(case, *tag.split("-")), dom[case]["credible"]
+        lam = z["lam_em"]
+        used = (lam > lo) & (lam < hi)
+        for r, I in zip(z["main_r"], z["main_I"]):
+            bad = ~np.isfinite(I) | (I < 0)
+            d = min(C, key=lambda d: abs(d["r"] - r))
+            res.append({"case": case, "source": tag, "r": float(r), "accepted": not failures(d), "credible": bool(a - 1e-6 <= r <= b + 1e-6), "invalid": int(bad.sum()), "invalid_used": int(bad[used].sum()),
+                        "invalid_nm": [float(lam[bad.any(1)].min()), float(lam[bad.any(1)].max())] if bad.any() else None, "spike": float(spikes(lam, I, lo, hi).max()) if not bad[used].any() else None})
+    ok = [e for e in res if e["accepted"] and e["credible"]]
+    s = {"rows": len(res), "rows_with_invalid_cells": sum(e["invalid"] > 0 for e in res), "invalid_cells_in_the_film_range": sum(e["invalid_used"] for e in res), "accepted_credible_rows": len(ok),
+         "largest_spike_in_them": max(e["spike"] for e in ok), "table": res}
+    write(out, "scan16.json", s)
+    print({k: v for k, v in s.items() if k != "table"})
+    return s
+
+
 def write(out, name, d):
     Path(out).mkdir(parents=True, exist_ok=True)
     (Path(out) / name).write_text(json.dumps(d, indent=1), encoding="utf-8", newline="\n")
@@ -292,6 +326,8 @@ if __name__ == "__main__":
         fine(a[2])
     elif a[1] == "held":
         held(*a[2:])
+    elif a[1] == "scan":
+        scan(a[2])
     elif a[1] == "film":
         film(a[2], *a[3:])
     else:

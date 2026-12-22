@@ -203,6 +203,18 @@ class Acceptance(unittest.TestCase):
         self.assertIsNone(T.run(r, [1, 1, 0, 1, 1, 1]))
 
 
+    def test_spikes(self):
+        import science16_tables as T
+        lam = np.sort(np.concatenate([np.geomspace(100, 8000, 60), [364.6, 364.6 * (1 + 1e-6)]]))
+        k = int(np.searchsorted(lam, 364.6))
+        y = (lam / 500) ** -2.0 * np.where(np.arange(lam.size) > k, 1.3, 1.0)               # a power law with a jump at the edge is clean on both sides
+        self.assertLess(T.spikes(lam, y[:, None]).max(), 1e-9)
+        for j in (k, k + 1, 20):
+            w = y.copy()
+            w[j] *= 1.1
+            self.assertGreater(T.spikes(lam, w[:, None])[j], 0.09)
+
+
 TAB = ROOT / "renders/refinements/SCIENCE-01/16/source/uniform-C/skin70-C0.1.npz"
 
 
@@ -214,6 +226,15 @@ class Path16(unittest.TestCase):
         for x in (6.6, 14.768, 50.3):
             e = V.slab(TAB, int(np.argmin(abs(r - x))), 0.5)
             self.assertLess(max(abs(q) for v in e.values() for q in v), 1.5e-2)
+
+    def test_scan(self):
+        import tempfile
+
+        import science16_tables as T
+        with tempfile.TemporaryDirectory() as t:
+            s = T.scan(t)
+        self.assertEqual(s["invalid_cells_in_the_film_range"], 0)
+        self.assertLess(s["largest_spike_in_them"], 0.03)
 
     def test_reader(self):
         import science16_vray as V

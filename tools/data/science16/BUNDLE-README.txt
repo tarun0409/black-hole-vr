@@ -9,6 +9,7 @@ Models: A fully ionised, free-free (as /15); B H/He ionisation balance; C = B + 
   profiles/              profile-CASE-LAW-MODEL-R.npz: T, rho, J_nu(m) in double precision, frequency cells and faces, ion fractions, n_e, opacity components,
                          heating, cooling and Compton terms, extinction and source at 550 nm, 2 um, both sides of the Balmer and Paschen edges, 2.42 and 3.85 um
   profiles/tables        compact float32 table sets by source: T, rho, electron opacity, H+ fraction, I(r, lambda, u), log band ratio to the prescribed source
+                         NaN in main_I marks a cell where the solver returned no physical intensity; invalid_cells counts them by radius (tables/scan16.json)
   checks/                every diagnostic of every solved state (CASE-LAW-MODEL-R.json), accepted or not
   refine/, starts/, stability/   depth, frequency, angle, edge, tail and atomic variants; starting states and continuation; linear stability
   limits/                limits.json: size of the omitted metal and non-LTE physics (estimates); test-*.json: matched solves with changed opacity
