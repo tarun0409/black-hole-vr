@@ -10,7 +10,7 @@ During iteration 10 review the owner requested a verbatim log of incoming detail
 - **Findings:** LTE recombination alone changes the film's light by at most 3.1% where all controls pass. Hydrogen bound-free opacity raises it by 26-114% at the last frame (E/E0 0.888 skin70, 0.654 skinmu, 1.065 none-C1) and by 53-91% at the opening on the credible domain: the photosphere absorbs the disk's own ultraviolet light, cool layers warm (68 r_g 7,700 -> 10,900 K) and Compton exchange falls from 0.105 to 0.024 F0 at 14 r_g. The heating law stops mattering for skin70 (ramp against uniform at the last frame -30.4% -> -0.4%; within 6% in the band even with a tenth of the hydrogen opacity). E/P - 1 at the last frame stays +13.9% / +6.8% / +4.7%. V/E - 1 at the last frame under C: +0.90 +- 0.02% (skin70), +8.21 +- 0.10% (skinmu), +0.38 +- 0.09% (none-C1), against +0.88, +7.89 and +0.24% under A. Credible domain 6.1-100 / 6.1-108 / 6.1-93 r_g; 45-52% of the solved light at the opening and 0.5-0.8% at the last frame lies outside it. LTE is doubtful at 7-43 r_g in skin70 (n = 2 and 3 populations 2-3.4x), and metals could move the 14 r_g band by up to 12-24%. 987 of 1,097 states accepted (77 of them balanced but outside /15's strict stopping rule); failures at 6.03-6.15 r_g and beyond 108-147 r_g recorded.
 - **Recommended:** Keep the prescribed source in the film, labelled, and E as the geometric reference. For physical comparisons use the source with bound-free opacity (model C or D) instead of /15's. Next I9 decision (not started): let the density respond to the solved temperature and opacity, or close the physical-source question.
 - **Regression:** On the final sources `5e24c69`: CPU 405 passed / 84 skipped; process-isolated GL 489 passed in 56 files, none skipped, no native crashes; all eleven freezes exact on the RTX 3050. The conventional one-process GL run was skipped (12.7 GiB of commit free, about 16.7 needed).
-- **Next action:** independent review. Stop before /17, deployment or production. /16 is committed locally and **not pushed**: its brief said no push. The owner's standing instruction to keep the remote up to date applies again once they release it.
+- **Next action:** independent review. Stop before /17, deployment or production. /16 was delivered without a push, as its brief required; the owner then approved it, and the branch was pushed on 2026-12-22.
 
 **Earlier status · SCIENCE-01/15 delivered (2026-12-22), since reviewed (accepted by independent review as a conditional Compton-exchange experiment; force table and depth label corrected in /16).**
 - **Branch:** `science-01-iteration-15` from `911b463` (the completed /14 tip): code `fe45bd1`, records. [Report](docs/SCIENCE-01-15.md); /14 clarifications [SCIENCE-01-14-clarifications.md](docs/SCIENCE-01-14-clarifications.md); bundle `renders/refinements/SCIENCE-01/15/independent-review.zip`.
@@ -2548,3 +2548,11 @@ The headset diagnostic (`tools/sky03_headset.py`) follows.
 **Artifacts.** `renders/refinements/SCIENCE-01/16/`.
 
 **Next authorized action.** Independent review of SCIENCE-01/16; stop before /17. Do not push /16 until the owner says so.
+
+## 2026-12-22 · SCIENCE-01/16 pushed
+
+**Owner's instruction.** After the delivery the owner approved pushing the SCIENCE-01/16 branch, which lifts the hold in the entry above.
+
+**Result.** `science-01-iteration-16` was added to the remote without force, after a scan of its commits for credentials, machine paths, personal data and large files found nothing. `main` is unchanged at DISK-01/04. The report's line "Nothing is pushed" describes the state at delivery and is kept, so that the report stays identical to the copy in the review bundle.
+
+**Next authorized action.** Independent review of SCIENCE-01/16; stop before /17.
