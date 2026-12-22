@@ -33,8 +33,14 @@ def checks(case, law, model):
     return sorted(out, key=lambda d: d["r"])
 
 
+def settled(d):
+    """Balanced to 1e-6 F0 with steps below 1e-5 although /15's rule rejects the last joint step (negative photon numbers in empty cells); see science16_solve.settled."""
+    s = [t["dlnT"] for t in d["tried"] if t["start"] == d["start"] and t["dlnT"] is not None]
+    return bool(s) and s[-1] < 1e-5 and d["int_abs_residual/F0"] < 1e-6 and d["field_recheck"] < 1e-5
+
+
 def failures(d):
-    why = [] if d["converged"] else ["not converged"]
+    why = [] if d["converged"] or settled(d) else ["not converged"]
     return why + [f"{k} {d[k]:+.2e}" for k, v in TARGET.items() if d.get(k) is None or not abs(d[k]) <= v]
 
 
@@ -65,14 +71,14 @@ def run(r, ok):
 
 
 def domains():
-    """{case: {"old": Teff >= 1e4, "credible": ..., variants}} for uniform heating; the controls A and B only need numerical acceptance on it."""
+    """{case: {"old": Teff >= 1e4, "credible": ..., variants}} for uniform heating. A and C must be numerically accepted on every domain; "credible B" also asks it of B."""
     out = {}
     for case in CASES:
         D = {m: {round(d["r"], 6): d for d in checks(case, "uniform", m)} for m in "ABCD"}
         rs = sorted(set.intersection(*(set(v) for v in D.values())))
-        num = [all(not failures(D[m][r]) for m in "ABC") for r in rs]
+        num, nab = ([all(not failures(D[m][r]) for m in ms) for r in rs] for ms in ("AC", "ABC"))
         f = lambda **k: run(rs, [n and credible(D["C"][r], **k) for n, r in zip(num, rs)])
-        out[case] = {"radii": rs, "numerical_ABC": run(rs, num), "old": run(rs, [D["C"][r]["Teff"] >= 1e4 for r in rs]), "credible": f(),
+        out[case] = {"radii": rs, "numerical_AC": run(rs, num), "numerical_ABC": run(rs, nab), "old": run(rs, [D["C"][r]["Teff"] >= 1e4 for r in rs]), "credible": f(), "credible B": run(rs, [n and credible(D["C"][r]) for n, r in zip(nab, rs)]),
                      "H- <= 0.02": f(h=0.02), "H- <= 0.3": f(h=0.3), "T_min 6000": f(t=6000), "T_min 8000": f(t=8000), "T_min 10000": f(t=10000), "light 0.02": f(light=0.02), "light 0.3": f(light=0.3)}
     return out
 
@@ -118,7 +124,7 @@ def coverage(out):
         case, law, model = f.rsplit("-", 2)
         dd = checks(case, law, model)
         bad = {f"{d['r']:.6g}": failures(d) for d in dd if failures(d)}
-        res["numerical"][f] = {"radii": len(dd), "failed": bad}
+        res["numerical"][f] = {"radii": len(dd), "accepted_by_the_/15_rule": sum(d["converged"] for d in dd), "settled_only": [d["r"] for d in dd if not d["converged"] and settled(d)], "failed": bad}
         res["physical"][f] = [{"r": d["r"], "Teff": d["Teff"], "ok": not failures(d), "H-": view(d, "Hminus/(ka+Hminus)"), "He/ka": view(d, "He_bf/ka"), "Hbf/ka": view(d, "H_bf/ka"), "Rayleigh": view(d, "Rayleigh/chi"), "H2": view(d, "H2/HI"),
                                "cool7000": cool(d, 7000), "cool10000": cool(d, 10000), "HII_550": d["formation"]["550"]["HII_mean"], "T_550": d["formation"]["550"]["T_mean"], "T_g7": d["formation"]["obs550 g7"]["T_mean"],
                                "tes1": d["ionisation"]["tau_old_where_tau_es_new_1"], "band": {g: d["band_ratio"][g]["0.5"] for g in d["band_ratio"]}} for d in dd]
@@ -146,7 +152,7 @@ def coverage(out):
         res["light_outside"][case] = e
     write(out, "coverage16.json", res)
     for f, v in res["numerical"].items():
-        print(f, v["radii"], "FAILED " + "; ".join(f"{r}: {', '.join(w)}" for r, w in v["failed"].items()) if v["failed"] else "all accepted")
+        print(f, v["radii"], "strict", v["accepted_by_the_/15_rule"], "settled", len(v["settled_only"]), "FAILED " + "; ".join(f"{r}: {', '.join(w)}" for r, w in v["failed"].items()) if v["failed"] else "all accepted")
     for case, d in dom.items():
         print(case, {k: [round(x, 3) for x in v] if v else v for k, v in d.items() if k != "radii"})
     for case, e in res["light_outside"].items():
@@ -168,7 +174,7 @@ def film(out, folder="cpu"):
         tags = [str(t) for t in z["tags"]]
         L = z["light"]
         res[case] = {"R": z["R"].tolist(), "state": [str(s) for s in z["state"]]}
-        for name, d in (("all radii", None), ("old", dom[case]["old"]), ("credible", dom[case]["credible"])):
+        for name, d in (("all radii", None), ("old", dom[case]["old"]), ("credible", dom[case]["credible"]), ("credible B", dom[case]["credible B"])):
             if name != "all radii" and d is None:
                 continue
             s = select(z, d)
@@ -202,7 +208,7 @@ def text(out, name="film16.json"):
     res = json.loads((Path(out) / name).read_text(encoding="utf-8"))
     row = lambda x, f: " ".join("%s %s" % (s[:7], f % v) for s, v in x["states"].items()) + " | mean " + f % x["frame_mean"] + " int " + f % x["integrated"] + " inner " + f % x["interior_mean"] + " hor " + f % x["horizon_frame"]
     for case, c in res.items():
-        for dn in ("all radii", "old", "credible"):
+        for dn in ("all radii", "old", "credible", "credible B"):
             if dn not in c:
                 continue
             print("==", case, dn, c[dn]["domain"])

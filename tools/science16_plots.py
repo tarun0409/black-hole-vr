@@ -36,10 +36,23 @@ def profiles(out, case, law, r):
         d = {"m": c.m, "dm": c.dm, "z": c.z, "rho": c.rho, "T": c.T, "T12": c.T12, "q": c.q, "tau_old": S.KES * c.m, "tau_es_new": np.concatenate([[0], np.cumsum(0.5 * (ks[1:, 0] + ks[:-1, 0]) * c.dmf)]),
              "nu": c.nu, "ln_width": c.h, "faces": c.faces, "J": c.J, "HII": p["HII"] / (S.I.X_H * p["N"]), "HeII": p["HeII"] / (p["HeI"] + p["HeII"] + p["HeIII"]), "HeIII": p["HeIII"] / (p["HeI"] + p["HeII"] + p["HeIII"]),
              "ne_over_full": ks[:, 0] / S.KES, "kappa_es": ks[:, 0], "views": np.array(views), "view_nm": np.array(lam), "chi_views": chi, "S_views": Sv, "ka_views": ka, "tau_views": tn, "Hminus_views": hm,
-             "emission": rt["em"], "absorption": rt["abs"], "compton": rt["compton"], "F0": c.F0, "Teff": c.Teff, "m0": c.m0, "converged": c.converged} | {"kappa_" + k: v for k, v in comp.items()}
+             "emission": rt["em"], "absorption": rt["abs"], "compton": rt["compton"], "F0": c.F0, "Teff": c.Teff, "m0": c.m0, "converged": c.converged, "force": force_residual(c, ks)} | {"kappa_" + k: v for k, v in comp.items()}
         Path(out).mkdir(parents=True, exist_ok=True)
         np.savez_compressed(Path(out) / f"profile-{case}-{law}-{model}-{r:.6g}.npz", **{k: (v.astype(np.float32) if isinstance(v, np.ndarray) and v.ndim == 2 and k != "J" else v) for k, v in d.items()})
         print("PROFILE", case, law, model, r, c.converged, flush=True)
+
+
+def force_residual(c, ks):
+    """(gas-pressure gradient + radiation force - force of the /12 flux law) / gravity in the fixed column, from the same terms as science16_solve.check."""
+    S = __import__("science16_solve")
+    chi, Sv = c.source(c.J, c.T)
+    dt = 0.5 * (chi[1:] + chi[:-1]) * c.dmf[:, None]
+    Hf = S.C15.formal(dt, chi * c.dm[:, None], Sv, c.mu, c.w)[3]
+    p = S.I.full(c.rho, c.T) if c.model == "A" else S.I.populations(c.rho, c.T, c.cont.lv)
+    pg = c.rho * S.KB * (c.T * S.I.particles(p) - c.T12) / (S.V.MU_MOL * S.A.MP)
+    ar = np.interp(c.m, 0.5 * (c.m[1:] + c.m[:-1]), 4 * math.pi * (c.wn * 0.5 * (chi[1:] + chi[:-1]) * Hf).sum(1) / S.C_L)
+    with np.errstate(all="ignore"):
+        return (np.gradient(pg, c.m) + ar - S.KES * c.F0 * (1 - c.m / c.m0) / S.C_L) / (c.st["Q"] * np.maximum(c.z, 0))
 
 
 # ---------------------------------------------------------------- drawing
@@ -206,6 +219,8 @@ def figures(prof, tables, out):
         cp.append({"title": tt(r), "lines": ls, "xlabel": X, "xlim": (1e-3, 1000), "hline": 0.0})
     cp += [{"title": "absolute, " + tt(r), "lines": [(P[r][m]["tau_old"], np.cumsum(np.abs(P[r][m]["compton"]) * P[r][m]["dm"]) / P[r][m]["F0"], m) for m in "ABC"], "xlabel": X, "xlim": (1e-3, 1000)} for r in RR]
     figure(out / "fig-compton.png", "Compton exchange accumulated from the surface, in units of F0 (top signed, positive cools the gas; bottom absolute)", cp, 3, keyM[:3])
+    figure(out / "fig-force.png", "Vertical force left unbalanced in the fixed column, over gravity (positive: the column would expand)", [{"title": tt(r), "lines": [(P[r][m]["tau_old"], P[r][m]["force"], m) for m in "ABC"], "xlabel": X, "xlim": (1e-2, 100),
+           "ylim": (-0.4, 0.4), "hline": 0.0} for r in RR], 3, keyM[:3])
     v = [str(x) for x in P[RR[0]]["C"]["views"]]
     cc = [{"title": "%s, %.4g r_g" % ({"obs550 g4.4": "2.42 µm (550 nm at g = 4.4)", "obs550 g7": "3.85 µm (g = 7)"}.get(n, n + " nm"), r), "lines": [(*contribution(P[r][m], v.index(n)), m) for m in "ABC"], "xlabel": X, "xlim": (1e-2, 30)}
           for n in ("550", "obs550 g4.4", "obs550 g7") for r in RR]

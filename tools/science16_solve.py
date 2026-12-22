@@ -125,6 +125,11 @@ def load(col, f):
     return col
 
 
+def settled(h):
+    """Balanced to 1e-6 F0 with steps below 1e-5, but not accepted by /15's rule: the last joint step was not taken in full, because it left negative photon numbers in cells that hold no energy."""
+    return bool(h["dlnT"] is not None and h["int_abs"] is not None and h["J_resid"] is not None and h["dlnT"] < 1e-5 and h["int_abs"] < 1e-6 and h["J_resid"] < 1e-5)
+
+
 def state(case, r, model, law="uniform", T0=None, tag="", save=True, iters=70, tries=3, **opt):
     """T0: function of the column giving one initial temperature (tag names it); otherwise the default sequence, stopping at the first accepted state."""
     o = OPTS | opt
@@ -133,16 +138,25 @@ def state(case, r, model, law="uniform", T0=None, tag="", save=True, iters=70, t
     if f.exists():
         return load(col, f)
     starts = [(tag, T0(col), "none")] if T0 is not None else start_T(col, case, r, model, law)[:tries]
+    if law != "uniform" and T0 is None and model != "A":
+        starts.append(("uniform law", None, "none"))
     tried, best = [], None
     for name, T, kind in starts:
-        with np.errstate(all="ignore"):
-            col.solve(T, iters=iters, start=kind)
+        try:
+            if T is None:
+                a = state(case, r, model)
+                T = np.exp(np.interp(np.log(col.m), np.log(a.m), np.log(a.T)))
+            with np.errstate(all="ignore"):
+                col.solve(T, iters=iters, start=kind)
+        except np.linalg.LinAlgError as e:                                    # opacities beyond double range in a cold start: the next start is tried
+            tried.append({"start": name, "converged": False, "iterations": None, "int_abs": None, "dlnT": None, "seconds": None, "error": str(e)})
+            continue
         h = clean(col.hist)
         tried.append({"start": name, "converged": C.accepted(h) if h[-1]["dlnT"] is not None else False, "iterations": h[-1]["it"], "int_abs": h[-1]["int_abs"], "dlnT": h[-1]["dlnT"], "seconds": col.seconds})
         good = tried[-1]["int_abs"] is not None and np.isfinite(col.T).all() and np.isfinite(col.J).all()
         if good and (best is None or tried[-1]["converged"] or tried[-1]["int_abs"] < best[3]):
             best = (col.J, col.T, h, tried[-1]["int_abs"], name)
-        if tried[-1]["converged"]:
+        if tried[-1]["converged"] or settled(h[-1]):
             break
     if best is None:
         raise RuntimeError(f"no finite state for {case} {model} {law} {r}")
@@ -163,7 +177,7 @@ def state(case, r, model, law="uniform", T0=None, tag="", save=True, iters=70, t
             break
         c.w_heat, c.hist, c.start, c.converged = col.w_heat, h, col.start, True
         col, grid = c, {"grid_" + k: g[0][k] for k in ("m", "rho", "T", "z")}
-    col.tried, col.seconds = tried, sum(t["seconds"] for t in tried)
+    col.tried, col.seconds = tried, sum(t["seconds"] or 0 for t in tried)
     if save:
         f.parent.mkdir(parents=True, exist_ok=True)
         t = f.with_suffix(f".{os.getpid()}.npz")
