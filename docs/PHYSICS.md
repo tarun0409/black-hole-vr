@@ -51,6 +51,16 @@ Phase 0 waves are a procedural graphics demonstration. Their center, radius and 
 In Phase 1, the distribution of stars, their warm and cool color palette, and the spiral galaxies are artistic. They use no star catalogue, calibrated color temperatures or photometric units. Nearby dust uses distance to the viewing ray and procedural noise to approximate the appearance of diffuse clouds. Scene distances have arbitrary units. The dust model omits absorption, scattering and radiative transfer.
 
 
+## SCIENCE-01 / 16 recombination and bound-free opacity (analysis only; presets unchanged)
+
+Details: [SCIENCE-01-16.md](SCIENCE-01-16.md); /15 clarifications in [SCIENCE-01-15-clarifications.md](SCIENCE-01-15-clarifications.md).
+- **Model.** The /15 columns, flux, heating and joint Newton solution, plus LTE ionisation of H (X 0.70) and He (Y 0.30) with charge neutrality at every Newton step. 60 hydrogen levels with Hummer-Mihalas occupation probabilities; kappa_es = 0.034 n_e/n_e,full m^2/kg in the transfer, Compton term, gas energy and radiation force. Free-free 3.7e8 T^-1/2 n_e sum Z^2 n nu^-3, Gaunt 1. Bound-free: H I and He II hydrogenic with Menzel-Pekeris/Seaton Gaunt factors (n = 1 exact, threshold 6.303 Mb), He I Opacity Project fits, H- from John (1988). Kirchhoff emission with one stimulated factor; Milne relation to 7e-15. Every threshold lies on a frequency-cell face.
+- **Controls.** A fully ionised (= /15), B ionisation only, C = B + hydrogen bound-free, D = C + helium bound-free, N = D + H-.
+- **Coverage.** Numerical acceptance is separate from physical coverage. Credible domain (H- at most 10% of the absorption and at most 10% of the light from gas below 7,000 K in four views): 6.1-100 r_g (skin70), 6.1-108 (skinmu), 6.1-93 (none-C1). It leaves 45-52% of the solved light at the opening outside, and 0.5-0.8% at the last frame. LTE is doubtful inside it: estimated n = 2 and 3 populations are 2-3.4x LTE at 7-43 r_g in skin70.
+- **Effect.** Ionisation alone changes the light by at most 3% where all controls pass. Hydrogen bound-free opacity lets the photosphere absorb the disk's own ultraviolet light: cool layers warm (68 r_g: 7,700 -> 10,900 K), hydrogen stays ionised, and Compton exchange falls from 0.105 to 0.024 F0 at 14 r_g. E rises by 26-114% at the last frame against /15. The heating law stops mattering (skin70, ramp against uniform at the last frame: -30.4% -> -0.4%; still within 6% in the band with a tenth of the hydrogen opacity). E/P - 1 stays +4.7 to +13.9%.
+- **Omitted.** Non-LTE, metals, line blanketing, molecules, density response (force residual up to 0.6 g at tau_es 1-10, 6.3 r_g). Two thermal states exist in a few thin layers at the foot of the hot skin, with at most 0.04% effect on the light in skin70 and 0.8% in skinmu.
+- **Status.** Keep the prescribed source in the film, labelled, and E as the geometric reference. Next I9 decision (not started): let the density respond to the solved temperature and opacity, or close the physical-source question.
+
 ## SCIENCE-01 / 15 Compton exchange in the atmosphere (analysis only; presets unchanged)
 
 Details: [SCIENCE-01-15.md](SCIENCE-01-15.md); /14 clarifications in [SCIENCE-01-14-clarifications.md](SCIENCE-01-14-clarifications.md).

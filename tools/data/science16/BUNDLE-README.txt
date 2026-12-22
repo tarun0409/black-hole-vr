@@ -11,6 +11,8 @@ Models: A fully ionised, free-free (as /15); B H/He ionisation balance; C = B + 
   profiles/tables        compact float32 table sets by source: T, rho, electron opacity, H+ fraction, I(r, lambda, u), log band ratio to the prescribed source
   checks/                every diagnostic of every solved state (CASE-LAW-MODEL-R.json), accepted or not
   refine/, starts/, stability/   depth, frequency, angle, edge, tail and atomic variants; starting states and continuation; linear stability
+  limits/                limits.json: size of the omitted metal and non-LTE physics (estimates); test-*.json: matched solves with changed opacity
+  held/, fine/           source tables against direct solves at radii outside them; the film with those radii added (fine16.json)
   lines/, observer/      hydrogen-line estimate on the solved columns; band integrals at the actual g and angle on 0.05 nm steps
   tables/                coverage16.json (numerical acceptance, credible coverage, thresholds, light outside), film16.json, film16-41.json, radii.txt, frames.txt
   film/                  radius-binned light of P and E for every source at the 21 traced states (domain masks can be re-applied)
